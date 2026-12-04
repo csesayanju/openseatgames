@@ -73,6 +73,7 @@ function homeView() {
           <input class="pf-input" id="pf-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Priya" value="${esc(myName())}"></div>
         <div class="pf-field"><label for="pf-code">Joining a friend? Enter their code</label>
           <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Table code"><button class="pf-btn" type="button" data-act="join">Join</button></div></div>
+        <label class="pf-check"><input type="checkbox" id="pf-hints0" ${lsGet('hints') === '1' ? 'checked' : ''}> Suggested moves: show each player the 3 best moves on their turn (for tables you start)</label>
       </div>
     </section>
     <div class="pf-cols">
@@ -82,6 +83,7 @@ function homeView() {
     </div>`;
   const nameEl = $('pf-name');
   nameEl.addEventListener('input', () => lsSet('name', nameEl.value.trim().slice(0, 20)));
+  $('pf-hints0').addEventListener('change', e => lsSet('hints', e.target.checked ? '1' : '0'));
   $('pf-code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
 
   function needName() {
@@ -92,7 +94,7 @@ function homeView() {
   async function create(game) {
     if (needName()) return;
     try {
-      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game }) });
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1' }) });
       const b = await r.json();
       if (!r.ok) throw new Error(b.error || 'failed');
       sessionStorage.setItem('osg-autosit', b.code);
@@ -132,7 +134,7 @@ function homeView() {
       if (!alive) return;
       const rooms = b.rooms || [];
       $('pf-open').innerHTML = rooms.length ? rooms.map(t => `<div class="pf-trow"><span class="c">${esc(t.code)}</span>
-          <span class="m"><b>${esc(t.hostName || 'Someone')}</b> · ${esc((GAMES[t.game] && GAMES[t.game].meta.name) || t.game)} · ${t.seats}/${t.max} seated</span>
+          <span class="m"><b>${esc(t.hostName || 'Someone')}</b> · ${esc((GAMES[t.game] && GAMES[t.game].meta.name) || t.game)} · ${t.seats}/${t.max} seated${t.hints ? ' · suggested moves on' : ''}</span>
           <button class="pf-btn" type="button" data-join="${esc(t.code)}">Join</button></div>`).join('')
         : `<div class="pf-empty">No one is waiting right now. Start a table and send the code to a friend.</div>`;
     } catch {
@@ -171,7 +173,7 @@ function roomView(code) {
       if (ev.data === 'pong') return;
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'state') onState(m);
-      else if (m.t === 'error') { toast(m.msg); if (gameView) gameView.error(); }
+      else if (m.t === 'error') { toast(m.msg); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'missing') { alive = false; showMissing(); }
       else if (m.t === 'closed') { alive = false; toast(`Table ${code} was closed.`); location.hash = ''; }
     };
@@ -201,14 +203,28 @@ function roomView(code) {
     if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; renderLobby(); return; }
     if (mode !== 'game') {
       mode = 'game';
-      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>You're watching this game.</p><div id="pf-game" class="pf-gamewrap"></div>`;
+      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>You're watching this game.</p><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div>`;
+      $('pf-hints').addEventListener('click', e => {
+        const b = e.target.closest('button[data-hint]'); if (!b || !snap || !snap.hints) return;
+        const h = snap.hints[+b.dataset.hint]; if (!h) return;
+        $('pf-hints').querySelectorAll('button').forEach(x => { x.disabled = true; });
+        send({ t: 'move', move: h.move });
+      });
       gameEl = $('pf-game');
       const mod = await g.load();
       if (!alive || mode !== 'game') return;
       gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast });
     }
     const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
+    renderHints();
     if (gameView) gameView.update(snap);
+  }
+  function renderHints() {
+    const el = $('pf-hints'); if (!el) return;
+    const h = snap.hints || [];
+    if (!h.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = `<h2>Suggested moves</h2><ol>${h.map((x, i) => `<li><span>${esc(x.text)}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">Play</button></li>`).join('')}</ol>`;
   }
   function teardownGame() { if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
@@ -224,11 +240,12 @@ function roomView(code) {
           ${g && g.meta.bots ? `<button class="pf-btn" type="button" data-act="addbot" ${n < r.max ? '' : 'disabled'}>Add a bot</button>` : ''}</div>
         <p class="pf-note">${n < r.min ? `You need at least ${r.min} players. Send the code to a friend${g && g.meta.bots ? ' or add a bot' : ''}.` : `${n} players seated. Start when everyone's here.`}</p>
         <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''}> Show this table in the open tables list</label>
+        <label class="pf-check"><input type="checkbox" id="pf-hintsopt" ${r.hints ? 'checked' : ''}> Suggested moves: show each player the 3 best moves on their turn</label>
         ${confirmClose ? `<div class="pf-confirm"><span>Close table ${esc(r.code)}? Everyone here is sent back to the games list.</span>
             <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">Close table</button><button class="pf-btn" type="button" data-act="closeno">Keep it open</button></div></div>`
           : `<div class="pf-row"><button class="pf-btn danger" type="button" data-act="close">Close table</button></div>`}`;
     } else if (seated) {
-      actions = `<p style="margin:0;font-weight:600">You're seated. Waiting for the host to start.</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">Leave seat</button></div>`;
+      actions = `<p style="margin:0;font-weight:600">You're seated. Waiting for the host to start.</p><p class="pf-note">Suggested moves are ${r.hints ? 'on' : 'off'} at this table.</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">Leave seat</button></div>`;
     } else {
       actions = `<div class="pf-field"><label for="pf-name2">Your name</label><input class="pf-input" id="pf-name2" maxlength="20" placeholder="e.g. Priya" value="${esc(myName())}"></div>
         <div class="pf-row"><button class="pf-btn primary" type="button" data-act="sit" ${n < r.max ? '' : 'disabled'}>Take a seat</button></div>
@@ -240,6 +257,7 @@ function roomView(code) {
       <section class="pf-card"><h2 class="pf-h2">Players · ${n}/${r.max}</h2><div class="pf-seats">${seats}</div>
         ${r.spectators ? `<p class="pf-note">${r.spectators} watching</p>` : ''}</section></div>`;
     const lst = $('pf-listed'); if (lst) lst.addEventListener('change', () => send({ t: 'listed', on: lst.checked }));
+    const hn = $('pf-hintsopt'); if (hn) hn.addEventListener('change', () => send({ t: 'hints', on: hn.checked }));
   }
 
   function onClick(e) {

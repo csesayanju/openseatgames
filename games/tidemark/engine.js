@@ -251,7 +251,35 @@ function endTurn(s) {
 export function pass(s) { glog(s, { k: 'pass', p: s.turn }); endTurn(s); }
 
 /* ---------- bot ---------- */
-export function botMove(s, seat, rnd = Math.random) {
+export function botMove(s, seat, rnd = Math.random) { return rankMoves(s, seat, rnd)[0].m; }
+
+/** Plain-English description of a move, from the mover's point of view. */
+export function describe(s, seat, m) {
+  switch (m.k) {
+    case 'take': { const g = s.river[m.idx[0]], c = m.idx.reduce((a, i) => a + boatCost(s, i), 0); const at = [...m.idx].sort((x, y) => x - y).map(i => i + 1);
+      return `Buy ${m.idx.length} ${GN1[g]} (boat${at.length === 2 ? `s ${at[0]} and ${at[1]}` : ` ${at[0]}`}) for ${c} coin${c === 1 ? '' : 's'}`; }
+    case 'sell': return `Sell ${m.n} ${GN1[m.good]} for ${saleValue(s, m.good, m.n)} coins`;
+    case 'fill': return `Fill ${ORDERS[m.order].name} for ${ORDERS[m.order].value} coins`;
+    case 'work': return `Work the docks for ${DOCK_PAY} coins`;
+  }
+  return '';
+}
+/** Up to 3 suggested moves for the seat whose turn it is, best first. */
+export function suggest(s, seat) {
+  const out = [], seen = new Set();
+  for (const { m } of rankMoves(s, seat, () => 0.5)) {
+    // Buying the same good in the same amount from different boats is one idea: keep only the best-ranked one.
+    const key = m.k === 'take' ? `take:${s.river[m.idx[0]]}:${m.idx.length}` : JSON.stringify(m);
+    if (seen.has(key)) continue; seen.add(key);
+    if (applyMove(JSON.parse(JSON.stringify(s)), seat, m) !== null) continue;
+    out.push({ move: m, text: describe(s, seat, m) });
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
+/** Every move the bot considers, scored, best first. */
+export function rankMoves(s, seat, rnd = Math.random) {
   const p = s.players[seat];
   const held = handCount(p);
   const late = s.lastRound || s.deck.length <= 3;
@@ -293,5 +321,5 @@ export function botMove(s, seat, rnd = Math.random) {
     });
   }
   opts.sort((a, b) => b.v - a.v);
-  return opts[0].m;
+  return opts;
 }

@@ -111,3 +111,12 @@ button,input{font:inherit;color:inherit}
 
 /* Keep the footer below the fold while the page fills in, so nothing jumps */
 #main.pf-main{min-height:100vh;min-height:100svh}
+/* suggested moves panel (shown above the board on your turn when the table has them on) */
+.pf-hints{background:var(--pf-surface);border:1px solid var(--pf-line);border-left:4px solid var(--pf-accent);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.pf-hints h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--pf-muted);margin:0 0 6px;font-weight:700}
+.pf-hints ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.pf-hints li{padding-left:2px}
+.pf-hints li>span{display:inline-block;margin-right:10px;font-weight:600}
+.pf-hints .pf-btn{padding:4px 12px;font-size:13px;vertical-align:middle}
+.pf-card .pf-check+.pf-check{margin-top:6px}
+.pf-card>.pf-check{margin-top:12px;align-items:flex-start;font-size:13px;color:var(--pf-muted)}

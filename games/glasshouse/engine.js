@@ -217,3 +217,67 @@ export function botMove(s, seat, rnd = Math.random) {
 
 /** Skip a turn when the seat has no legal move (very rare). */
 export function pass(s) { glog(s, { k: 'pass', p: s.turn }); finishTurn(s); }
+
+/* ---------- suggestions ---------- */
+/** Plain-English description of a move, from the mover's point of view. */
+export function describe(s, seat, m) {
+  const p = s.players[seat];
+  switch (m.k) {
+    case 'take': return m.els.length === 2 && m.els[0] === m.els[1] ? `Collect 2 ${EN[m.els[0]]}` : `Collect ${m.els.map(e => EN[e]).join(', ')}`;
+    case 'buy': { const id = m.from.type === 'market' ? s.market[m.from.tier][m.from.idx] : p.reserved[m.from.idx].id; const c = CAT[id];
+      return `Cultivate ${c.name}${m.from.type === 'reserve' ? ' from your cuttings' : ''} (${c.pts} bloom, gives ${EN[c.el]})`; }
+    case 'reserve': return m.from.type === 'deck' ? `Take a blind ${TIER[m.from.tier].toLowerCase()} cutting` : `Take a cutting of ${CAT[s.market[m.from.tier][m.from.idx]].name}`;
+    case 'return': return `Return 1 ${EN[m.el]}`;
+  }
+  return '';
+}
+function legalMoves(s, seat) {
+  const p = s.players[seat], out = [];
+  if (s.phase === 'return') { ALL.forEach(el => { if (p.tokens[el] > 0) out.push({ k: 'return', el }); }); return out; }
+  const av = EL.filter(e => s.bank[e] > 0);
+  for (let a = 0; a < av.length; a++) for (let b = a + 1; b < av.length; b++) for (let c = b + 1; c < av.length; c++) out.push({ k: 'take', els: [av[a], av[b], av[c]] });
+  if (av.length < 3) { if (av.length === 2) out.push({ k: 'take', els: av.slice() }); if (av.length === 1) out.push({ k: 'take', els: av.slice() }); }
+  EL.forEach(e => { if (s.bank[e] >= 4) out.push({ k: 'take', els: [e, e] }); });
+  s.market.forEach((row, t) => row.forEach((id, i) => {
+    if (!id) return;
+    if (canAfford(p, CAT[id])) out.push({ k: 'buy', from: { type: 'market', tier: t, idx: i } });
+    if (p.reserved.length < MAX_CUTTINGS) out.push({ k: 'reserve', from: { type: 'market', tier: t, idx: i } });
+  }));
+  p.reserved.forEach((r, i) => { if (canAfford(p, CAT[r.id])) out.push({ k: 'buy', from: { type: 'reserve', idx: i } }); });
+  return out;
+}
+/** How good a grower's position looks (rough, for ranking suggestions). */
+function evalGrower(s, p) {
+  let v = points(p) * 5;
+  EL.forEach(e => { v += Math.min(bonus(p, e), 5) * 1.4; });
+  s.nats.forEach(id => { const r = NATS[id].req; const need = Object.values(r).reduce((a, b) => a + b, 0);
+    const have = Object.entries(r).reduce((a, [e, k]) => a + Math.min(k, bonus(p, e)), 0); v += (have / need) * 2.5; });
+  const toks = ntok(p);
+  v += EL.reduce((a, e) => a + p.tokens[e], 0) * 0.55 + p.tokens.honey * 0.85 - Math.max(0, toks - HAND_LIMIT) * 1.2;
+  const targets = [...s.market.flat().filter(Boolean), ...p.reserved.map(r => r.id)].map(id => CAT[id])
+    .map(c => (c.pts + 1) * Math.max(0, 1 - shortfall(p, c) / 7)).sort((a, b) => b - a).slice(0, 3);
+  v += targets.reduce((a, b) => a + b, 0) * 0.8 + p.reserved.length * 0.3;
+  return v;
+}
+/** Up to 3 suggested moves for the seat whose turn it is, best first. The bot's own choice leads. */
+export function suggest(s, seat) {
+  const legal = legalMoves(s, seat).filter(m => applyMove(JSON.parse(JSON.stringify(s)), seat, m) === null);
+  const scored = legal.map(m => {
+    const c = JSON.parse(JSON.stringify(s)); c.players[seat].bot = false;
+    // Don't let the ranking peek at the real next card in a tray: draw from a neutral (sorted) order instead.
+    c.decks = c.decks.map(d => d.slice().sort());
+    applyMove(c, seat, m);
+    return { m, v: evalGrower(c, c.players[seat]) };
+  }).sort((a, b) => b.v - a.v);
+  const first = botMove(s, seat, () => 0.5);
+  const list = [first, ...scored.map(x => x.m)];
+  const out = [], seen = new Set();
+  for (const m of list) {
+    const key = JSON.stringify(m.k === 'take' ? { k: 'take', els: [...m.els].sort() } : m);
+    if (seen.has(key)) continue; seen.add(key);
+    if (applyMove(JSON.parse(JSON.stringify(s)), seat, m) !== null) continue;
+    out.push({ move: m, text: describe(s, seat, m) });
+    if (out.length === 3) break;
+  }
+  return out;
+}

@@ -199,9 +199,31 @@ export function pass(s) {
 /* ---------- bots ---------- */
 const minBoatDist = (boats, x) => boats.reduce((m, b) => Math.min(m, DIST[b][x]), Infinity);
 
-export function botMove(s, seat, rnd = Math.random) {
-  if (s.phase === 'smuggler') return smugglerBot(s, rnd);
-  return patrolBot(s, seat, rnd);
+export function botMove(s, seat, rnd = Math.random) { return rankMoves(s, seat, rnd)[0].m; }
+/** Every move the bot considers (the best few for the patrol), scored, best first. */
+export function rankMoves(s, seat, rnd = Math.random) {
+  return s.phase === 'smuggler' ? smugglerBot(s, rnd) : patrolBot(s, seat, rnd);
+}
+/** Plain-English description of a move, from the mover's point of view. */
+export function describe(s, seat, m) {
+  if (m.k === 'sail') return `${m.fast ? 'Fast sail' : 'Sail'} to ${NAMES[m.to]}${m.drop ? ' and land cargo' : ''}`;
+  if (m.k === 'patrol') {
+    const mine = boatsOf(s, seat);
+    return mine.map((b, k) => `boat ${b.i + 1} ${m.to[k] === b.at ? 'holds' : 'to ' + NAMES[m.to[k]]}`).join(', ').replace(/^b/, 'B');
+  }
+  return '';
+}
+/** Up to 3 suggested moves for the seat whose turn it is, best first. Uses only what that seat knows. */
+export function suggest(s, seat) {
+  const out = [], seen = new Set();
+  for (const { m } of rankMoves(s, seat, () => 0.5)) {
+    const key = m.k === 'sail' ? m.to : JSON.stringify(m); // three different islands for the smuggler
+    if (seen.has(key)) continue; seen.add(key);
+    if (applyMove(JSON.parse(JSON.stringify(s)), seat, m) !== null) continue;
+    out.push({ move: m, text: describe(s, seat, m) });
+    if (out.length === 3) break;
+  }
+  return out;
 }
 
 function smugglerBot(s, rnd) {
@@ -223,9 +245,9 @@ function smugglerBot(s, rnd) {
       opts.push({ m: { k: 'sail', to, fast }, v });
     }
   }
-  if (!opts.length) return { k: 'sail', to: -1 };
+  if (!opts.length) return [{ m: { k: 'sail', to: -1 }, v: 0 }];
   opts.sort((a, b) => b.v - a.v);
-  return opts[0].m;
+  return opts;
 }
 
 function patrolBot(s, seat, rnd) {
@@ -234,7 +256,7 @@ function patrolBot(s, seat, rnd) {
   const fog = s.fog;
   const open = HARBOURS.filter(h => !s.used.includes(h));
   const choices = mine.map(b => [b.at, ...ADJ[b.at]].filter(x => !fixed.includes(x)));
-  let best = null, bestV = -Infinity;
+  const top = []; // best few configurations, kept sorted
   const pick = (k, acc) => {
     if (k === choices.length) {
       if (new Set(acc).size !== acc.length) return;
@@ -251,11 +273,14 @@ function patrolBot(s, seat, rnd) {
       // spread out
       for (let i = 0; i < acc.length; i++) for (let j = 0; j < all.length; j++) if (all[j] !== acc[i] && DIST[acc[i]][all[j]] <= 1) v -= 0.6;
       v += rnd() * 0.3;
-      if (v > bestV) { bestV = v; best = acc.slice(); }
+      if (top.length < 4 || v > top[top.length - 1].v) {
+        top.push({ m: { k: 'patrol', to: acc.slice() }, v });
+        top.sort((a, b) => b.v - a.v); if (top.length > 4) top.pop();
+      }
       return;
     }
     for (const c of choices[k]) pick(k + 1, [...acc, c]);
   };
   pick(0, []);
-  return { k: 'patrol', to: best || mine.map(b => b.at) };
+  return top.length ? top : [{ m: { k: 'patrol', to: mine.map(b => b.at) }, v: 0 }];
 }
