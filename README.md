@@ -10,6 +10,8 @@ Games so far:
 - **Tidemark**: market trading for 2–4 players, with bots. Every sale sinks that good's price and lifts the others.
 - **Fogbound**: hidden movement for 2–5 players, with bots. One smuggler in the fog against the harbour patrol.
 
+Any table can turn on **suggested moves** (a tick box when you start a table, or the host's switch in the lobby). Each player then sees the 3 best moves the bot would consider on their turn, with a Play button. Suggestions only use what that player can see.
+
 ## How it fits together
 
 ```
@@ -29,7 +31,7 @@ The server is the referee. It keeps the real game state, checks every move, play
 
 ### Adding a game
 
-1. Write `web/games/<id>/engine.js` exporting `meta`, `setup(seats)`, `actor(state)`, `isOver(state)`, `view(state, seat)`, `applyMove(state, seat, move)`, `botMove(state, seat)` and `ranking(state)`.
+1. Write `web/games/<id>/engine.js` exporting `meta`, `setup(seats)`, `actor(state)`, `isOver(state)`, `view(state, seat)`, `applyMove(state, seat, move)`, `botMove(state, seat)` and `ranking(state)`. Optionally export `suggest(state, seat)` returning up to 3 `{move, text}` for the suggested-moves panel.
 2. Write `web/games/<id>/view.js` exporting `mount(element, ctx)` that returns `{update(snapshot), error(), destroy()}`.
 3. Register it in `server/src/games.js` and in `GAMES` at the top of `web/app.js`.
 
