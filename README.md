@@ -1,0 +1,60 @@
+# Common Table
+
+Original board games with friends, in the browser. Start a table, share the 4-letter code, and everyone plays from their own phone or computer. No accounts.
+
+Games so far:
+
+- **Glasshouse**: botanical engine-building for 2–4 players, with bots.
+
+## How it fits together
+
+```
+web/                    static website (GitHub Pages)
+  index.html, app.js    home page, open tables, table rooms
+  platform.css          site styles
+  config.js             address of the game server
+  games/<id>/engine.js  the game's rules: pure code, also run by the server
+  games/<id>/view.js    the game's board in the browser
+server/                 game server (Cloudflare Worker + Durable Objects)
+  src/index.js          one Room per table code, plus a Lobby of open tables
+  src/games.js          which games the server can run
+tests/                  rules test and an end-to-end multiplayer test
+```
+
+The server is the referee. It keeps the real game state, checks every move, plays the bots, and sends each player only what they're allowed to see (hidden cards stay hidden). Players keep a random id in their browser, so a dropped connection or a page reload puts them back in their seat.
+
+### Adding a game
+
+1. Write `web/games/<id>/engine.js` exporting `meta`, `setup(seats)`, `actor(state)`, `isOver(state)`, `view(state, seat)`, `applyMove(state, seat, move)`, `botMove(state, seat)` and `ranking(state)`.
+2. Write `web/games/<id>/view.js` exporting `mount(element, ctx)` that returns `{update(snapshot), error(), destroy()}`.
+3. Register it in `server/src/games.js` and in `GAMES` at the top of `web/app.js`.
+
+## Run it locally
+
+```
+cd server
+npm install
+npx wrangler dev --port 8787
+```
+
+In another terminal, serve the website and open http://localhost:8000:
+
+```
+python -m http.server 8000 --directory web
+```
+
+Add `?profile=alice` / `?profile=bob` to the address to play as different people in one browser.
+
+Tests (with the server running):
+
+```
+node tests/engine.test.mjs
+node tests/server.test.mjs
+```
+
+## Deploy
+
+1. `cd server`, then `npx wrangler login` and `npx wrangler deploy`. Note the `https://common-table.<subdomain>.workers.dev` address it prints.
+2. Put that address in `web/config.js`.
+3. Check `ALLOWED_ORIGINS` in `server/wrangler.jsonc` matches the website's address.
+4. Publish the `web` folder with GitHub Pages.

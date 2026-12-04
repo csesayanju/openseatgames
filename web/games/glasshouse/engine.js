@@ -1,0 +1,219 @@
+// Glasshouse rules engine. Pure ES module shared by the game server (authoritative)
+// and the browser (catalog data for drawing). No DOM, no network.
+
+export const meta = {
+  id: 'glasshouse',
+  name: 'Glasshouse',
+  minPlayers: 2,
+  maxPlayers: 4,
+  bots: true,
+  blurb: 'Gather sun, rain, soil, wind and moonlight. Grow plants that make the next ones cheaper, and win over visiting naturalists.',
+  time: '30–45 min',
+};
+
+export const EL = ['sun', 'rain', 'soil', 'wind', 'moon'];
+export const ALL = [...EL, 'honey'];
+export const EN = { sun: 'Sun', rain: 'Rain', soil: 'Soil', wind: 'Wind', moon: 'Moonlight', honey: 'Honey' };
+export const TIER = ['Seedling', 'Shrub', 'Rare bloom'];
+export const WIN = 15;
+export const HAND_LIMIT = 10;
+export const MAX_CUTTINGS = 3;
+
+const NAMES = {
+  sun: [["Marigold","Zinnia","Poppy","Calendula","Cosmos","Lantana","Portulaca","Gazania"],["Sunflower","Agave","Bird of Paradise","Hibiscus","Bougainvillea","King Protea"],["Saguaro","Welwitschia","Dragon Blood Tree","Baobab"]],
+  rain: [["Maidenhair Fern","Watercress","Spearmint","Blue Flag Iris","Horsetail","Duckweed","Sedge","Marsh Violet"],["Water Lily","Sacred Lotus","Papyrus","Pitcher Plant","Tree Fern","Taro"],["Giant Water Lily","Rafflesia","Red Mangrove","Corpse Flower"]],
+  soil: [["Radish","Wild Garlic","Beetroot","Turnip","Crocus","Tulip","Shallot","Red Clover"],["Ginseng","Saffron Crocus","Wasabi","Ginger","Turmeric","Tree Peony"],["Truffle Oak","Ancient Ginkgo","Wollemi Pine","Mandrake"]],
+  wind: [["Dandelion","Thistle","Foxtail","Milkweed","Lavender","Yarrow","Blue Fescue","Clematis"],["Giant Bamboo","Pampas Grass","Sugar Maple","Wisteria","Cotton","Olive"],["Giant Sequoia","Bristlecone Pine","Kapok Tree","Cedar of Lebanon"]],
+  moon: [["Evening Primrose","Four O'Clock","Nicotiana","Moonwort","Night Phlox","Night Stock","Dame's Rocket","Silver Sage"],["Moonflower","Night Jasmine","Datura","Tuberose","Angel's Trumpet","Night Gladiolus"],["Ghost Orchid","Night-blooming Cereus","Kadupul","Black Bat Flower"]],
+};
+// cost patterns: offset from the plant's own element -> amount, then bloom
+const PAT = [
+  [[{1:1,2:1,3:1,4:1},0],[{1:1,2:1,3:2,4:1},0],[{1:2,4:2},0],[{3:3},0],[{0:1,1:1,2:3},0],[{1:2,3:1},0],[{2:1,3:2,4:2},0],[{4:4},1]],
+  [[{1:2,2:2,3:3},1],[{0:2,3:3,4:3},1],[{1:4,2:2,4:1},2],[{3:5},2],[{0:5,2:3},2],[{2:6},3]],
+  [[{1:3,2:3,3:5,4:3},3],[{2:7},4],[{0:3,2:6,3:3},4],[{0:3,2:7},5]],
+];
+const NATN = [["Amara Osei","fern hunter"],["Lucien Thorne","seed collector"],["Mira Halvorsen","alpine botanist"],["Tomás Iturbe","orchid smuggler"],["Yuki Asahara","moss cartographer"],
+  ["Petra Vlk","root physician"],["Hamid Sadeghi","saffron trader"],["Odile Marchetti","herbarium keeper"],["Rafael Quispe","cloud-forest guide"],["Agnes Llewelyn","night gardener"]];
+
+export const CAT = {};
+const TIER_IDS = [[], [], []];
+EL.forEach((el, i) => PAT.forEach((tp, t) => tp.forEach(([p, pts], j) => {
+  const cost = {};
+  for (const k in p) cost[EL[(i + +k) % 5]] = p[k];
+  const id = `${t}-${el}-${j}`;
+  CAT[id] = { id, tier: t, el, pts, cost, name: NAMES[el][t][j] };
+  TIER_IDS[t].push(id);
+})));
+export const NATS = {};
+EL.forEach((e, i) => {
+  const a = 'n' + i * 2, b = 'n' + (i * 2 + 1);
+  NATS[a] = { id: a, req: { [e]: 4, [EL[(i + 2) % 5]]: 4 } };
+  NATS[b] = { id: b, req: { [e]: 3, [EL[(i + 1) % 5]]: 3, [EL[(i + 3) % 5]]: 3 } };
+});
+Object.values(NATS).forEach((n, i) => { n.name = NATN[i][0]; n.ep = NATN[i][1]; });
+
+function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- queries (work on full state and on views) ---------- */
+export const bonus = (p, e) => p.cards.reduce((s, id) => s + (CAT[id].el === e ? 1 : 0), 0);
+export const ntok = p => ALL.reduce((s, k) => s + p.tokens[k], 0);
+export const points = p => p.cards.reduce((s, id) => s + CAT[id].pts, 0) + 3 * p.nats.length;
+export function shortfall(p, c) { let s = 0; for (const e in c.cost) s += Math.max(0, c.cost[e] - bonus(p, e) - p.tokens[e]); return s; }
+export const canAfford = (p, c) => shortfall(p, c) <= p.tokens.honey;
+export function takeValid(bank, s) {
+  if (!Array.isArray(s) || !s.length || s.some(e => !EL.includes(e))) return false;
+  if (s.length === 2 && s[0] === s[1]) return bank[s[0]] >= 4;
+  return new Set(s).size === s.length && s.length <= 3 && s.every(e => bank[e] > 0);
+}
+export function ranking(state) {
+  return state.players.map((q, i) => ({ seat: i, points: points(q), cards: q.cards.length }))
+    .sort((a, b) => b.points - a.points || a.cards - b.cards);
+}
+
+/* ---------- lifecycle ---------- */
+// seats: [{bot:boolean}] in turn order
+export function setup(seats, rnd = Math.random) {
+  const n = seats.length, per = n === 2 ? 4 : n === 3 ? 5 : 7;
+  const bank = {}; EL.forEach(e => bank[e] = per); bank.honey = 5;
+  const decks = [0, 1, 2].map(t => shuffle(TIER_IDS[t].slice(), rnd));
+  const market = decks.map(d => [d.pop(), d.pop(), d.pop(), d.pop()]);
+  return {
+    players: seats.map(s => ({ bot: !!s.bot, tokens: Object.fromEntries(ALL.map(k => [k, 0])), cards: [], reserved: [], nats: [] })),
+    bank, decks, market, nats: shuffle(Object.keys(NATS), rnd).slice(0, n + 1),
+    turn: 0, round: 1, finalRound: false, over: false, phase: 'act', log: [{ k: 'start', p: 0 }],
+  };
+}
+/** The seat whose input the game is waiting for, or null when it is over. */
+export const actor = s => (s.over ? null : s.turn);
+export const isOver = s => !!s.over;
+
+/** What one seat may see. seat = null for spectators. */
+export function view(s, seat) {
+  const v = JSON.parse(JSON.stringify(s));
+  v.deckCounts = s.decks.map(d => d.length);
+  delete v.decks;
+  v.players.forEach((p, i) => {
+    p.reserved = p.reserved.map(r => (r.blind && i !== seat ? { hidden: true, tier: CAT[r.id].tier } : r));
+  });
+  return v;
+}
+
+/* ---------- moves ---------- */
+function glog(s, e) { s.log.unshift(e); s.log = s.log.slice(0, 40); }
+function cardAt(s, f) {
+  if (!f || typeof f !== 'object') return null;
+  if (f.type === 'market') return (s.market[f.tier] || [])[f.idx] || null;
+  if (f.type === 'reserve') { const r = s.players[s.turn].reserved[f.idx]; return r ? r.id : null; }
+  return null;
+}
+function refill(s, t, i) { s.market[t][i] = s.decks[t].pop() || null; }
+
+/** Apply a move for `seat`. Returns an error message, or null when applied. Mutates `s`. */
+export function applyMove(s, seat, m) {
+  if (s.over) return 'The game is over.';
+  if (seat !== s.turn) return "It isn't your turn.";
+  if (!m || typeof m !== 'object') return 'Unknown move.';
+  const p = s.players[s.turn];
+  if (s.phase === 'return') {
+    if (m.k !== 'return') return 'Return elements until you hold 10.';
+    if (!ALL.includes(m.el) || p.tokens[m.el] <= 0) return "You don't have that element.";
+    p.tokens[m.el]--; s.bank[m.el]++;
+    if (ntok(p) <= HAND_LIMIT) { glog(s, { k: 'ret', p: s.turn }); s.phase = 'act'; finishTurn(s); }
+    return null;
+  }
+  switch (m.k) {
+    case 'take': {
+      if (!takeValid(s.bank, m.els)) return 'Take 3 different elements, or 2 of one when the supply has at least 4.';
+      m.els.forEach(e => { s.bank[e]--; p.tokens[e]++; });
+      glog(s, { k: 'take', p: s.turn, els: m.els.slice() });
+      return afterAction(s);
+    }
+    case 'buy': {
+      const id = cardAt(s, m.from); if (!id) return 'That plant is not available.';
+      const c = CAT[id]; if (!canAfford(p, c)) return "You can't afford that plant yet.";
+      for (const e in c.cost) {
+        let need = Math.max(0, c.cost[e] - bonus(p, e));
+        const use = Math.min(need, p.tokens[e]); p.tokens[e] -= use; s.bank[e] += use; need -= use;
+        p.tokens.honey -= need; s.bank.honey += need;
+      }
+      p.cards.push(id);
+      if (m.from.type === 'market') refill(s, m.from.tier, m.from.idx); else p.reserved.splice(m.from.idx, 1);
+      glog(s, { k: 'buy', p: s.turn, c: id });
+      return afterAction(s);
+    }
+    case 'reserve': {
+      if (p.reserved.length >= MAX_CUTTINGS) return 'You already hold 3 cuttings.';
+      const f = m.from || {};
+      let id, blind = false;
+      if (f.type === 'deck') { if (![0, 1, 2].includes(f.tier)) return 'Unknown tray.'; id = s.decks[f.tier].pop(); blind = true; if (!id) return 'That tray is empty.'; }
+      else if (f.type === 'market') { id = cardAt(s, f); if (!id) return 'That plant is not available.'; refill(s, f.tier, f.idx); }
+      else return 'Unknown move.';
+      p.reserved.push({ id, blind });
+      const h = s.bank.honey > 0; if (h) { s.bank.honey--; p.tokens.honey++; }
+      glog(s, blind ? { k: 'resDeck', p: s.turn, t: f.tier, h } : { k: 'res', p: s.turn, c: id, h });
+      return afterAction(s);
+    }
+    default: return 'Unknown move.';
+  }
+}
+function afterAction(s) {
+  const p = s.players[s.turn];
+  if (ntok(p) > HAND_LIMIT) {
+    if (p.bot) { while (ntok(p) > HAND_LIMIT) { const k = [...EL].sort((a, b) => p.tokens[b] - p.tokens[a])[0]; p.tokens[k]--; s.bank[k]++; } glog(s, { k: 'ret', p: s.turn }); }
+    else { s.phase = 'return'; return null; }
+  }
+  finishTurn(s);
+  return null;
+}
+function finishTurn(s) {
+  const p = s.players[s.turn];
+  const ok = s.nats.filter(id => Object.entries(NATS[id].req).every(([e, v]) => bonus(p, e) >= v));
+  if (ok.length) { const n = ok[0]; s.nats = s.nats.filter(x => x !== n); p.nats.push(n); glog(s, { k: 'nat', p: s.turn, n }); }
+  if (!s.finalRound && points(p) >= WIN) { s.finalRound = true; glog(s, { k: 'win', p: s.turn }); }
+  s.turn = (s.turn + 1) % s.players.length;
+  if (s.turn === 0) { if (s.finalRound) { s.over = true; glog(s, { k: 'end', p: 0 }); } else s.round++; }
+  s.phase = 'act';
+}
+
+/* ---------- bot ---------- */
+/** Choose a move for the bot in `seat`. Never mutates `s`. */
+export function botMove(s, seat, rnd = Math.random) {
+  const p = s.players[seat];
+  if (s.phase === 'return') return { k: 'return', el: [...EL].sort((a, b) => p.tokens[b] - p.tokens[a])[0] };
+  const cands = [];
+  s.market.forEach((row, t) => row.forEach((id, i) => { if (id) cands.push({ c: CAT[id], from: { type: 'market', tier: t, idx: i } }); }));
+  p.reserved.forEach((r, i) => cands.push({ c: CAT[r.id], from: { type: 'reserve', idx: i } }));
+  const natHelp = c => (s.nats.some(id => NATS[id].req[c.el] && bonus(p, c.el) < NATS[id].req[c.el]) ? 1 : 0);
+  const early = p.cards.length < 8;
+  const val = c => c.pts * 3 + natHelp(c) * 1.5 + (c.tier === 0 && early ? 1 : 0) - shortfall(p, c) * 0.1 + rnd() * 0.3;
+  const aff = cands.filter(x => canAfford(p, x.c)).sort((a, b) => val(b.c) - val(a.c));
+  if (aff.length && (aff[0].c.pts > 0 || early || natHelp(aff[0].c))) return { k: 'buy', from: aff[0].from };
+  const score = x => x.c.pts * 1.6 + natHelp(x.c) * 0.9 + (early && x.c.tier === 0 ? 1.2 : 0) - Math.max(0, shortfall(p, x.c) - p.tokens.honey);
+  cands.sort((a, b) => score(b) - score(a));
+  const target = cands[0];
+  const takeAny = () => {
+    const av = shuffle(EL.filter(e => s.bank[e] > 0), rnd).slice(0, 3);
+    if (av.length) return { k: 'take', els: av };
+    if (p.reserved.length < MAX_CUTTINGS) for (let t = 0; t < 3; t++) for (let i = 0; i < 4; i++) if (s.market[t][i]) return { k: 'reserve', from: { type: 'market', tier: t, idx: i } };
+    if (aff.length) return { k: 'buy', from: aff[0].from };
+    return { k: 'take', els: [] }; // no legal move exists; the server passes the turn
+  };
+  if (!target) return aff.length ? { k: 'buy', from: aff[0].from } : takeAny();
+  const need = EL.map(e => [e, Math.max(0, (target.c.cost[e] || 0) - bonus(p, e) - p.tokens[e])]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const room = HAND_LIMIT - ntok(p);
+  const avail = need.filter(([e]) => s.bank[e] > 0);
+  if (room <= 1 && p.reserved.length < MAX_CUTTINGS && target.from.type === 'market') return { k: 'reserve', from: target.from };
+  if (avail.length === 1 && avail[0][1] >= 2 && s.bank[avail[0][0]] >= 4 && room >= 2) return { k: 'take', els: [avail[0][0], avail[0][0]] };
+  if (avail.length) {
+    const pick = avail.map(x => x[0]).slice(0, 3);
+    const others = shuffle(EL.filter(e => !pick.includes(e) && s.bank[e] > 0), rnd);
+    while (pick.length < 3 && pick.length < Math.max(1, room) && others.length) pick.push(others.pop());
+    return { k: 'take', els: pick };
+  }
+  if (aff.length) return { k: 'buy', from: aff[0].from };
+  if (p.reserved.length < MAX_CUTTINGS && target.from.type === 'market' && s.bank.honey > 0) return { k: 'reserve', from: target.from };
+  return takeAny();
+}
+
+/** Skip a turn when the seat has no legal move (very rare). */
+export function pass(s) { glog(s, { k: 'pass', p: s.turn }); finishTurn(s); }

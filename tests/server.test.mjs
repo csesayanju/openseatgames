@@ -1,0 +1,122 @@
+// End-to-end protocol test against a running server (npx wrangler dev on :8787).
+// Two human clients + one bot play a full game of Glasshouse; checks turn order,
+// refusals, hidden information, reconnects and the open-tables list.
+import * as G from '../web/games/glasshouse/engine.js';
+
+const BASE = process.env.CT_BASE || 'http://127.0.0.1:8787';
+const ORIGIN = 'http://localhost:8000';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+let failures = 0;
+const check = (ok, what) => { if (!ok) { failures++; console.log('FAIL', what); } else console.log('ok  ', what); };
+
+async function api(path, opts = {}) {
+  const r = await fetch(BASE + path, { ...opts, headers: { 'Content-Type': 'application/json', Origin: ORIGIN } });
+  return { status: r.status, body: await r.json().catch(() => null) };
+}
+function client(code, name, pid = rid()) {
+  const c = { name, pid, last: null, errors: [], waiters: [] };
+  c.open = () => new Promise((res, rej) => {
+    const ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${code}/ws?pid=${pid}&name=${encodeURIComponent(name)}`, { headers: { Origin: ORIGIN } });
+    c.ws = ws;
+    ws.onopen = () => res(c);
+    ws.onerror = e => rej(e);
+    ws.onmessage = ev => {
+      const m = JSON.parse(ev.data);
+      if (m.t === 'state') { c.last = m; c.waiters.splice(0).forEach(f => f()); }
+      if (m.t === 'error') c.errors.push(m.msg);
+    };
+  });
+  c.send = o => c.ws.send(JSON.stringify(o));
+  c.until = async (pred, ms = 8000) => { const t0 = Date.now(); while (!(c.last && pred(c.last))) { if (Date.now() - t0 > ms) throw new Error(`${name}: timed out`); await sleep(40); } return c.last; };
+  return c;
+}
+
+const created = await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse' }) });
+check(created.status === 201 && /^[A-Z]{4}$/.test(created.body.code), 'create table returns a code');
+const code = created.body.code;
+check((await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'nope' }) })).status === 400, 'unknown game refused');
+const bad = await fetch(BASE + '/api/rooms', { headers: { Origin: 'https://evil.example' } });
+check(bad.status === 403, 'requests from other websites refused');
+
+const alice = await client(code, 'Alice').open();
+const bob = await client(code, 'Bob').open();
+await alice.until(s => s.room.code === code);
+alice.send({ t: 'sit' });
+await alice.until(s => s.room.you === 0 && s.room.isHost);
+check(true, 'first to sit becomes host');
+let list = (await api('/api/rooms')).body.rooms;
+check(list.some(r => r.code === code && r.seats === 1), 'table appears in open-tables list');
+bob.send({ t: 'sit' });
+await bob.until(s => s.room.you === 1);
+bob.send({ t: 'start' });
+await sleep(300);
+check(alice.last.room.status === 'lobby', 'non-host cannot start');
+alice.send({ t: 'addBot' });
+await alice.until(s => s.room.seats.length === 3);
+alice.send({ t: 'start' });
+await bob.until(s => s.room.status === 'playing');
+list = (await api('/api/rooms')).body.rooms;
+check(!list.some(r => r.code === code), 'started table leaves the open list');
+check(!('decks' in bob.last.view), 'deck order is never sent to players');
+
+// out of turn
+bob.send({ t: 'move', move: { k: 'take', els: ['sun', 'rain', 'soil'] } });
+await sleep(250);
+check(bob.errors.some(e => /isn't your turn/.test(e)), 'out-of-turn move refused');
+
+// Alice takes a blind cutting: Bob must not see which card it is
+alice.send({ t: 'move', move: { k: 'reserve', from: { type: 'deck', tier: 2 } } });
+await bob.until(s => s.view.players[0].reserved.length === 1);
+check(bob.last.view.players[0].reserved[0].hidden === true, 'opponent sees a blind cutting face down');
+await alice.until(s => s.view.players[0].reserved.length === 1);
+check(!!alice.last.view.players[0].reserved[0].id, 'owner sees their own blind cutting');
+
+// reconnect: Bob drops and comes back with the same id
+const bobPid = bob.pid;
+bob.ws.close();
+await alice.until(s => s.room.seats[1].connected === false);
+check(true, 'others see a dropped player as disconnected');
+const bob2 = await client(code, 'Bob', bobPid).open();
+await bob2.until(s => s.room.you === 1);
+check(true, 'reconnecting player gets their seat back');
+
+// play to the end: each human plays bot-quality moves through the protocol
+const players = [alice, bob2];
+let moves = 0;
+const t0 = Date.now();
+while (Date.now() - t0 < 180000) {
+  const s = alice.last;
+  if (s.room.status === 'over') break;
+  const v = s.view, a = v.turn;
+  const me = players[a];
+  if (me && !s.room.seats[a].bot) {
+    const st = me.last.view;
+    // botMove needs decks only for nothing; give it the view
+    const mv = G.botMove({ ...st, decks: [[], [], []] }, a);
+    const before = me.last.view.log.length + ':' + me.last.view.turn + ':' + me.last.view.phase + ':' + JSON.stringify(me.last.view.players[a].tokens);
+    me.send({ t: 'move', move: mv.k === 'take' && !mv.els.length ? { k: 'take', els: G.EL.filter(e => st.bank[e] > 0).slice(0, 1) } : mv });
+    moves++;
+    await me.until(x => (x.view.log.length + ':' + x.view.turn + ':' + x.view.phase + ':' + JSON.stringify(x.view.players[a].tokens)) !== before || x.room.status === 'over', 8000).catch(() => {});
+  } else {
+    await sleep(100);
+  }
+}
+check(alice.last.room.status === 'over', `game finished (${moves} human moves, ${alice.last.view.round} rounds)`);
+check(Array.isArray(alice.last.ranking) && alice.last.ranking.length === 3, 'final ranking sent');
+await bob2.until(s => s.room.status === 'over');
+check(true, 'every player sees the game end');
+
+alice.send({ t: 'rematch' });
+await bob2.until(s => s.room.status === 'playing' && s.view.round === 1);
+check(true, 'host rematch starts a fresh game for everyone');
+
+alice.send({ t: 'close' });
+await sleep(400);
+const ghost = client(code, 'Late');
+await ghost.open().catch(() => {});
+await sleep(400);
+check(!ghost.last, 'closed table can no longer be joined');
+for (const c of [alice, bob2, ghost]) { try { c.ws.close(); } catch {} }
+console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
+process.exit(failures ? 1 : 0);
