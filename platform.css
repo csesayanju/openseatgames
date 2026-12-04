@@ -1,15 +1,10 @@
-/* Fallback fonts sized to match the web fonts, so text doesn't reflow when they load */
-@font-face{font-family:"IS fallback";src:local("Segoe UI");size-adjust:102%}
-@font-face{font-family:"IS fallback 2";src:local("Arial"),local("Roboto");size-adjust:101%}
-@font-face{font-family:"BG fallback";src:local("Segoe UI");size-adjust:97.5%}
-@font-face{font-family:"BG fallback 2";src:local("Arial"),local("Roboto");size-adjust:87%}
 /* Open Seat Games platform chrome. Layout: a narrow top bar, then one centred column;
    games mount below the table bar and bring their own scoped styles. */
 :root{
   --pf-bg:#EDEFF4; --pf-surface:#FFFFFF; --pf-ink:#161B26; --pf-muted:#5B6376; --pf-line:#D3D8E2;
   --pf-accent:#3B47B8; --pf-accent-ink:#FFFFFF; --pf-ok:#2F8A5B; --pf-warn:#B5651D;
-  --pf-display:"Bricolage Grotesque","BG fallback","BG fallback 2",system-ui,sans-serif;
-  --pf-body:"Instrument Sans","IS fallback","IS fallback 2",system-ui,sans-serif;
+  --pf-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --pf-body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
