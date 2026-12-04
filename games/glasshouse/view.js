@@ -1,4 +1,4 @@
-// Glasshouse board for the Common Table website. Draws the server's view of the game
+// Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
 import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js';
 

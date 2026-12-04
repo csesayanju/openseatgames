@@ -1,4 +1,4 @@
-// Common Table website: home (catalog, open tables, join) and table rooms over WebSocket.
+// Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
 import * as glasshouse from './games/glasshouse/engine.js';
 
 const GAMES = {
@@ -6,10 +6,10 @@ const GAMES = {
 };
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-const API = LOCAL ? `http://${location.hostname}:8787` : ((window.CT_CONFIG && window.CT_CONFIG.api) || '').replace(/\/$/, '');
+const API = LOCAL ? `http://${location.hostname}:8787` : ((window.OSG_CONFIG && window.OSG_CONFIG.api) || '').replace(/\/$/, '');
 const WS_API = API.replace(/^http/, 'ws');
 const PROFILE = new URLSearchParams(location.search).get('profile') || ''; // lets one browser hold several test players
-const K = k => `ct-${k}${PROFILE ? '-' + PROFILE : ''}`;
+const K = k => `osg-${k}${PROFILE ? '-' + PROFILE : ''}`;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -47,12 +47,12 @@ function homeView() {
       <div class="pf-game-body">
         <div class="pf-box"><span>${g.meta.minPlayers}–${g.meta.maxPlayers} players</span><span>${esc(g.meta.time)}</span>${g.meta.bots ? '<span>Bots</span>' : ''}</div>
         <p>${esc(g.meta.blurb)}</p>
-        <button class="pf-btn primary" type="button" data-create="${id}">Start a table</button>
+        <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">Start a table</button><a class="pf-link" href="${id}/">How to play</a></div>
       </div>
     </article>`).join('');
   main.innerHTML = `
     <section class="pf-hero">
-      <div><h1>Board games with friends, right in the browser.</h1>
+      <div><h1>Free online board games with friends, right in your browser.</h1>
         <p>Start a table, send the 4-letter code, and everyone plays from their own phone or computer. No accounts, no downloads.</p></div>
       <div class="pf-card">
         <div class="pf-field"><label for="pf-name">Your name at the table</label>
@@ -81,7 +81,7 @@ function homeView() {
       const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game }) });
       const b = await r.json();
       if (!r.ok) throw new Error(b.error || 'failed');
-      sessionStorage.setItem('ct-autosit', b.code);
+      sessionStorage.setItem('osg-autosit', b.code);
       location.hash = b.code;
     } catch { toast("Couldn't start a table. Check your connection and try again."); }
   }
@@ -89,7 +89,7 @@ function homeView() {
     code = (code || $('pf-code').value || '').trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(code)) { toast('Table codes are 4 letters.'); return; }
     if (needName()) return;
-    sessionStorage.setItem('ct-autosit', code);
+    sessionStorage.setItem('osg-autosit', code);
     location.hash = code;
   }
   function onClick(e) {
@@ -99,6 +99,17 @@ function homeView() {
     else if (t.dataset.join) join(t.dataset.join);
   }
   main.addEventListener('click', onClick);
+  document.title = 'Open Seat Games: Free Online Board Games with Friends';
+
+  // Arriving from a game page's "Start a table" link (?create=<game>)
+  const params = new URLSearchParams(location.search);
+  const wanted = params.get('create');
+  if (wanted && GAMES[wanted]) {
+    params.delete('create');
+    try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { /* ignore */ }
+    if (myName()) create(wanted);
+    else { toast(`Add your name, then tap Start a table on ${GAMES[wanted].meta.name}.`); nameEl.focus(); }
+  }
 
   let alive = true, timer = null, fails = 0;
   async function poll() {
@@ -127,10 +138,11 @@ function roomView(code) {
       <button class="pf-btn" type="button" data-act="invite">Copy invite link</button><button class="pf-btn" type="button" data-act="home">All games</button></div>
     <div id="pf-room"><p class="pf-note">Joining table ${esc(code)}…</p></div>`;
   const roomEl = $('pf-room');
+  document.title = `Table ${code} · Open Seat Games`;
   let ws = null, alive = true, snap = null, retry = 0, retryTimer = null, pingTimer = null;
   let gameView = null, gameEl = null, mode = null, confirmClose = false;
-  let autosit = sessionStorage.getItem('ct-autosit') === code;
-  sessionStorage.removeItem('ct-autosit');
+  let autosit = sessionStorage.getItem('osg-autosit') === code;
+  sessionStorage.removeItem('osg-autosit');
 
   function connect() {
     if (!alive) return;
