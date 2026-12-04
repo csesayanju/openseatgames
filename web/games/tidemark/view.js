@@ -1,6 +1,6 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, handCount, canFill, saleValue, setBonus, pricesAfterSale } from './engine.js';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#tm-i-${g}"/></svg>`;
@@ -15,18 +15,20 @@ const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" a
 </svg>`;
 
 const RULES = `<details class="rules"><summary>How to play Tidemark</summary><ul>
-  <li>On your turn, do one thing: <b>take</b> goods from the river, <b>sell</b> at the pier, or <b>fill an order</b>.</li>
-  <li><b>Take:</b> one boat, or two boats carrying the same good. You can hold ${HAND} goods.</li>
+  <li>Everyone starts with ${START_COINS} coins. On your turn, do one thing: <b>buy</b> from the river, <b>sell</b> at the pier, <b>fill an order</b>, or <b>work the docks</b> for ${DOCK_PAY} coins.</li>
+  <li><b>Buy:</b> one boat, or two boats carrying the same good. A boat costs its good's pier price, minus a discount near the downstream end (${DISCOUNT.filter(d => d).join(" and ")} off, never below 1 coin). You can hold ${HAND} goods.</li>
+  <li><b>The river flows:</b> at the end of each round the downstream boat drifts away and a new one arrives upstream.</li>
+  <li><b>Market news</b> opens each round and shifts some prices. Everyone can see the next piece of news coming.</li>
   <li><b>Sell:</b> sell any number of one good for its price each. Selling 3 or more earns a bonus (3: +2, 4: +5, 5+: +8).</li>
   <li><b>Prices move:</b> the good you sell drops one step per item sold, and the other goods rise by the same total, starting with whichever has gone unsold the longest.</li>
   <li><b>Fill an order:</b> hand in the goods an order asks for and collect its coins.</li>
-  <li>Later seats start with a few coins. When the river can't be refilled, or the orders run out, the round plays out and the market closes. Most coins wins; unsold goods are worth nothing.</li></ul></details>`;
+  <li>Who goes first rotates every round. When the river can't be refilled, or the orders run out, the round plays out and the market closes. Unsold goods are worth ${LEFTOVER} coin each. Most coins wins.</li></ul></details>`;
 
 export function mount(el, ctx) {
   el.classList.add('tm');
   el.innerHTML = `${ICONS}<div class="tm-board">
     <div class="tm-left">
-      <section class="tm-pane"><h2 class="tm-label">Pier prices</h2><div data-r="prices"></div></section>
+      <section class="tm-pane"><h2 class="tm-label">Pier prices</h2><div data-r="prices"></div><div data-r="news"></div></section>
       <section class="tm-pane"><h2 class="tm-label" data-r="riverlabel">The river</h2><div class="tm-river" data-r="river"></div><div data-r="riveract"></div></section>
       <section class="tm-pane"><h2 class="tm-label">Orders</h2><div class="tm-orders" data-r="orders"></div></section>
       ${RULES}
@@ -54,7 +56,10 @@ export function mount(el, ctx) {
     const n = `<b>${esc(nameOf(e.p))}</b>`;
     switch (e.k) {
       case 'start': return `The market opens at dawn. ${n} goes first.`;
-      case 'take': return `${n} took ${e.n === 2 ? 'two boats of' : 'a boat of'} ${GN1[e.g]}.`;
+      case 'take': return `${n} bought ${e.n === 2 ? 'two boats of' : 'a boat of'} ${GN1[e.g]}${e.c !== undefined ? ` for ${e.c} coin${e.c === 1 ? '' : 's'}` : ''}.`;
+      case 'work': return `${n} worked the docks for ${e.c} coins.`;
+      case 'drift': return `A boat of ${GN1[e.g]} drifted away downstream.`;
+      case 'news': return `News: <b>${esc(NEWS[e.n].name)}</b>.${e.ch.length ? ' ' + e.ch.map(([g, d]) => `${GN[g]} ${d > 0 ? '+' : ''}${d}`).join(', ') + '.' : ''}`;
       case 'sell': return `${n} sold ${e.n} ${GN1[e.g]} for ${e.c} coins. ${GN[e.g]} ${e.from}→${e.to}${e.up.length ? `; ${e.up.map(x => GN1[x]).join(', ')} rose` : ''}.`;
       case 'fill': return `${n} filled <b>${esc(ORDERS[e.o].name)}</b> for ${e.c} coins.`;
       case 'last': return 'The river is running dry. This is the last round.';
@@ -77,18 +82,27 @@ export function mount(el, ctx) {
         ${g === nextUp && !v.over ? '<span class="tm-next" title="Unsold the longest, so it rises first after the next sale">rises next</span>' : '<span class="tm-next ph"></span>'}
       </div>`).join('')}</div>`;
 
-    $('riverlabel').textContent = `The river · ${v.deckCount} boats waiting`;
+    const shiftHTML = sh => { const e = Object.entries(sh); return e.length ? e.map(([g, d]) => `<span class="tm-chip g-${g}">${ico(g)}${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>`).join('') : '<span class="tm-hint">No price change</span>'; };
+    $('news').innerHTML = `<div class="tm-news">
+        ${v.news ? `<div class="tm-newsitem"><span class="tm-nk">This round</span><span class="tm-nn">${esc(NEWS[v.news].name)}</span><span class="tm-ns">${shiftHTML(NEWS[v.news].shift)}</span></div>` : ''}
+        ${v.nextNews && !v.lastRound && !v.over ? `<div class="tm-newsitem next"><span class="tm-nk">Next round</span><span class="tm-nn">${esc(NEWS[v.nextNews].name)}</span><span class="tm-ns">${shiftHTML(NEWS[v.nextNews].shift)}</span></div>` : ''}
+      </div>`;
+
+    $('riverlabel').textContent = `The river · ${v.deckCount} boats upstream`;
     const selGood = sel.length ? v.river[sel[0]] : null;
     $('river').innerHTML = v.river.map((g, i) => {
       const on = sel.includes(i);
       const ok = act && (on || !sel.length || (sel.length === 1 && g === selGood));
-      return `<button type="button" class="tm-boat g-${g} ${on ? 'sel' : ''}" data-boat="${i}" ${ok ? '' : 'disabled'} aria-pressed="${on}" aria-label="Boat with ${GN1[g]}${on ? ', selected' : ''}">
-        <span class="tm-boat-ico">${ico(g)}</span><span class="tm-boat-n">${GN[g]}</span><span class="tm-boat-p">${coin(v.prices[g])}</span></button>`;
+      const c = boatCost(v, i), disc = c < v.prices[g];
+      return `<button type="button" class="tm-boat g-${g} ${on ? 'sel' : ''}" data-boat="${i}" ${ok ? '' : 'disabled'} aria-pressed="${on}" aria-label="Boat with ${GN1[g]}, costs ${c}${on ? ', selected' : ''}">
+        ${i === 0 ? '<span class="tm-drift">drifts next</span>' : ''}
+        <span class="tm-boat-ico">${ico(g)}</span><span class="tm-boat-n">${GN[g]}</span><span class="tm-boat-p">${disc ? `<s>${v.prices[g]}</s>` : ''}${coin(c)}</span></button>`;
     }).join('') || '<p class="tm-hint">The river is empty.</p>';
     const room2 = p ? HAND - handCount(p) : 0;
-    $('riveract').innerHTML = act ? `<div class="tm-actrow"><button type="button" class="tm-btn primary" data-a="take" ${sel.length && sel.length <= room2 ? '' : 'disabled'}>Take ${sel.length === 2 ? 'both boats' : sel.length ? '1 boat' : ''}</button>
+    const cost = sel.reduce((a, i) => a + boatCost(v, i), 0), broke = p && cost > p.coins;
+    $('riveract').innerHTML = act ? `<div class="tm-actrow"><button type="button" class="tm-btn primary" data-a="take" ${sel.length && sel.length <= room2 && !broke ? '' : 'disabled'}>${sel.length ? `Buy${sel.length === 2 ? " both" : ""} for ${cost}` : 'Buy'}</button>
         <button type="button" class="tm-btn" data-a="clear" ${sel.length ? '' : 'disabled'}>Clear</button>
-        <span class="tm-hint">${sel.length > room2 ? `You can hold ${HAND}. Sell something first.` : sel.length === 1 && v.river.filter(x => x === selGood).length > 1 ? `Tap another ${GN1[selGood]} boat to take two.` : ''}</span></div>` : '';
+        <span class="tm-hint">${sel.length > room2 ? `You can hold ${HAND}. Sell something first.` : broke ? `You have ${p.coins} coins.` : sel.length === 1 && v.river.filter(x => x === selGood).length > 1 ? `Tap another ${GN1[selGood]} boat to buy two.` : !sel.length ? '← downstream boats are cheaper' : ''}</span></div>` : '';
 
     $('orders').innerHTML = v.orders.map(id => {
       const o = ORDERS[id], can = act && p && canFill(p, o);
@@ -102,10 +116,11 @@ export function mount(el, ctx) {
       status = w === you ? 'You made the most coins' : `${nameOf(w)} made the most coins`;
       hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
     } else if (busy) { status = 'Sending your move…'; hint = 'One moment.'; }
-    else if (mine()) { status = 'Your turn'; hint = 'Take boats from the river, tap a good in your hand to sell it, or tap an order to fill it.'; }
+    else if (mine()) { status = 'Your turn'; hint = 'Buy from the river, tap a good in your hand to sell it, tap an order to fill it, or work the docks.'; }
     else if (room.seats[v.turn] && room.seats[v.turn].bot) { status = `${nameOf(v.turn)} is haggling…`; hint = v.lastRound ? 'Last round.' : `Round ${v.round}.`; }
     else { status = `${nameOf(v.turn)}'s turn`; hint = you < 0 ? 'You are watching this game.' : (room.seats[v.turn] && !room.seats[v.turn].connected ? 'They seem to be offline. The game waits for them to come back.' : 'Their move appears as soon as they make it.'); }
-    const hand = p && !v.over ? `<h2 class="tm-label" style="margin-top:12px">Your goods · ${handCount(p)}/${HAND}</h2><div class="tm-hand">${GOODS.map(g => {
+    const hand = p && !v.over ? `<div class="tm-purse"><span>Your purse</span>${coin(p.coins)}${mine() ? `<button type="button" class="tm-btn" data-a="work" ${act ? '' : 'disabled'}>Work the docks +${DOCK_PAY}</button>` : ''}</div>
+      <h2 class="tm-label" style="margin-top:12px">Your goods · ${handCount(p)}/${HAND}</h2><div class="tm-hand">${GOODS.map(g => {
         const n = p.hand[g];
         return `<button type="button" class="tm-hgood g-${g}" data-sell="${g}" ${act && n ? '' : 'disabled'} aria-label="${n} ${GN1[g]}${act && n ? ', tap to sell' : ''}"><span class="tm-hico">${ico(g)}</span><span class="tm-hn">${n}</span><span class="tm-hl">${GN[g]}</span></button>`;
       }).join('')}</div>` : '';
@@ -154,8 +169,8 @@ export function mount(el, ctx) {
         ${can ? '' : `<p class="tm-miss">You still need ${esc(miss.join(', '))}.</p>`}
         <div class="tm-actrow"><button type="button" class="tm-btn primary" data-s="fill" ${can ? '' : 'disabled'}>Fill order</button><button type="button" class="tm-btn" data-s="close">Cancel</button></div>`;
     } else if (sheet.kind === 'results' && snap.ranking) {
-      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Final coins after ${v.round} rounds.</p>
-        <div class="tm-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} coins · ${r.orders} orders</span></div>`).join('')}</div>
+      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Final coins after ${v.round} rounds, including ${LEFTOVER} coin for each unsold good.</p>
+        <div class="tm-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} coins · ${r.orders} order${r.orders === 1 ? "" : "s"}</span></div>`).join('')}</div>
         <div class="tm-actrow"><button type="button" class="tm-btn" data-s="close">Close</button></div>`;
     } else { root.innerHTML = ''; return; }
     root.innerHTML = `<div class="tm-overlay" data-s="backdrop"><div class="tm-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
@@ -165,6 +180,7 @@ export function mount(el, ctx) {
     const t = e.target.closest('button,[data-s]'); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset, v = V();
     if (d.a === 'take') { if (canAct() && sel.length) send({ k: 'take', idx: sel.slice() }); return; }
+    if (d.a === 'work') { if (canAct()) send({ k: 'work' }); return; }
     if (d.a === 'clear') { sel = []; render(); return; }
     if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
     if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
