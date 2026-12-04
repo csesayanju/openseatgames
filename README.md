@@ -7,6 +7,8 @@ Original board games with friends, in the browser. Start a table, share the 4-le
 Games so far:
 
 - **Glasshouse**: botanical engine-building for 2–4 players, with bots.
+- **Tidemark**: market trading for 2–4 players, with bots. Every sale sinks that good's price and lifts the others.
+- **Fogbound**: hidden movement for 2–5 players, with bots. One smuggler in the fog against the harbour patrol.
 
 ## How it fits together
 
@@ -51,6 +53,8 @@ Tests (with the server running):
 
 ```
 node tests/engine.test.mjs
+node tests/tidemark.test.mjs
+node tests/fogbound.test.mjs
 node tests/server.test.mjs
 ```
 

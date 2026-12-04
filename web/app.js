@@ -1,8 +1,22 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
 import * as glasshouse from './games/glasshouse/engine.js';
+import * as tidemark from './games/tidemark/engine.js';
+import * as fogbound from './games/fogbound/engine.js';
+
+/** Load a game's stylesheet once, then its board module. */
+function loadGame(id) {
+  const href = `games/${id}/${id}.css`;
+  if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
+    document.head.appendChild(l);
+  }
+  return import(`./games/${id}/view.js`);
+}
 
 const GAMES = {
-  glasshouse: { meta: glasshouse.meta, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => import('./games/glasshouse/view.js') },
+  glasshouse: { meta: glasshouse.meta, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => loadGame('glasshouse') },
+  tidemark: { meta: tidemark.meta, art: 'linear-gradient(135deg,#2E5E86,#C2502A 60%,#E0A23A)', load: () => loadGame('tidemark') },
+  fogbound: { meta: fogbound.meta, art: 'linear-gradient(135deg,#0F2230,#1F6F8B 60%,#A9C4D6)', load: () => loadGame('fogbound') },
 };
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -63,7 +77,7 @@ function homeView() {
     </section>
     <div class="pf-cols">
       <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2">Games</h2>
-        <div class="pf-games">${gameCards}<div class="pf-game pf-soon"><p>More games are on the way: hidden roles, island trading, a city chase and more.</p></div></div></section>
+        <div class="pf-games">${gameCards}<div class="pf-game pf-soon"><p>More games are on the way: hidden roles, island trading, picture storytelling and more.</p></div></div></section>
       <section class="pf-card"><h2 class="pf-h2">Open tables</h2><div class="pf-list" id="pf-open"><div class="pf-empty">Looking for tables…</div></div></section>
     </div>`;
   const nameEl = $('pf-name');

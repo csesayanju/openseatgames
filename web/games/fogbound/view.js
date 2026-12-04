@@ -1,0 +1,226 @@
+// Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
+// the server decides what is legal and keeps the Smuggler's position secret.
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BOAT_COLORS = ['#E4572E', '#2E86AB', '#D9A21B', '#8E5BC2', '#2FA36B'];
+
+const RULES = `<details class="rules"><summary>How to play Fogbound</summary><ul>
+  <li>One player is the <b>Smuggler</b>. Everyone else crews the <b>Harbour Patrol</b>'s four boats, shared out between them.</li>
+  <li><b>Smuggler:</b> each turn, sail up to ${SAIL} lanes, never through a patrol boat. Twice a night you can make a fast sail of ${SAIL + 1} lanes. Land cargo at ${DROPS_TO_WIN} different harbours (anchors) to win. Landing cargo shows everyone where you are.</li>
+  <li><b>Patrol:</b> on your turn, move each of your boats one lane, or leave it where it is. Sail onto the Smuggler's island to catch them. If the Smuggler can't move, they're trapped.</li>
+  <li>After a patrol boat moves, it <b>hears oars</b> if the Smuggler is one lane away.</li>
+  <li>The shaded islands are everywhere the Smuggler could be, worked out from what everyone has seen.</li>
+  <li>If dawn breaks after ${NIGHT_LENGTH} smuggler moves, the Patrol wins.</li></ul></details>`;
+
+export function mount(el, ctx) {
+  el.classList.add('fb');
+  el.innerHTML = `<div class="fb-board">
+    <div class="fb-left"><section class="fb-pane fb-mapwrap"><div data-r="map"></div></section>${RULES}</div>
+    <div class="fb-right">
+      <section class="fb-pane" data-r="status"></section>
+      <section class="fb-pane"><h2 class="fb-label">The night</h2><div data-r="night"></div></section>
+      <section class="fb-pane"><h2 class="fb-label">Ship's log</h2><ol class="fb-log" data-r="log"></ol></section>
+    </div></div><div data-r="overlay"></div>`;
+  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  let snap = null, busy = false, sheet = null;
+  let fast = false, dest = null, drop = true;          // smuggler's plan
+  let plan = [], selBoat = 0;                          // patrol's plan (node per own boat)
+
+  const V = () => snap.view, R = () => snap.room;
+  const nameOf = i => (R().seats[i] ? R().seats[i].name : `Player ${i + 1}`);
+  const you = () => R().you;
+  const myRole = () => (you() >= 0 ? V().roles[you()] : null);
+  const mine = () => { const v = V(); return v && !v.over && v.turn === you(); };
+  const canAct = () => mine() && !busy;
+  const boatColor = i => BOAT_COLORS[V().boats[i].owner % BOAT_COLORS.length];
+  const send = move => { busy = true; sheet = null; ctx.send(move); render(); };
+
+  function resetPlan() {
+    const v = V();
+    fast = false; dest = null; drop = true;
+    plan = you() >= 0 ? boatsOf(v, you()).map(b => b.at) : [];
+    selBoat = 0;
+  }
+
+  function targets() {
+    const v = V();
+    if (!canAct()) return [];
+    if (v.phase === 'smuggler') return v.smuggler.at === null ? [] : smugglerMoves(v, v.smuggler.at, fast);
+    const myB = boatsOf(v, you()), b = myB[selBoat];
+    if (!b) return [];
+    const others = new Set(v.boats.filter(x => x.owner !== you()).map(x => x.at));
+    const planned = new Set(plan.filter((_, k) => k !== selBoat));
+    return [b.at, ...ADJ[b.at]].filter(x => !others.has(x) && !planned.has(x));
+  }
+
+  function mapSVG() {
+    const v = V(), fog = new Set(v.fog), tg = new Set(targets()), seeSm = v.smuggler.at !== null;
+    const isSm = myRole() === 'smuggler';
+    const portrait = el.clientWidth > 0 && el.clientWidth < 600;
+    const P = i => (portrait ? [NODES[i][1], NODES[i][0]] : NODES[i]);
+    const myB = you() >= 0 && v.phase === 'patrol' && canAct() ? boatsOf(v, you()) : [];
+    let s = `<svg viewBox="${portrait ? '-44 36 724 930' : '30 26 920 606'}" class="fb-map" role="group" aria-label="Archipelago map">
+      <defs><radialGradient id="fb-mist"><stop offset="0" stop-color="var(--mist)" stop-opacity=".85"/><stop offset="1" stop-color="var(--mist)" stop-opacity="0"/></radialGradient></defs>`;
+    s += EDGES.map(([a, b]) => `<line class="fb-lane" x1="${P(a)[0]}" y1="${P(a)[1]}" x2="${P(b)[0]}" y2="${P(b)[1]}"/>`).join('');
+    if (!v.over) s += [...fog].map(i => `<circle class="fb-fog" cx="${P(i)[0]}" cy="${P(i)[1]}" r="40" fill="url(#fb-mist)"/>`).join('');
+    // smuggler trail (only the smuggler, and everyone after the game)
+    if (seeSm && v.smuggler.path && v.smuggler.path.length > 1) {
+      s += `<polyline class="fb-trail" points="${v.smuggler.path.map(i => P(i).join(',')).join(' ')}"/>`;
+    }
+    // patrol plan arrows
+    myB.forEach((b, k) => { if (plan[k] !== undefined && plan[k] !== b.at) s += `<line class="fb-plan" x1="${P(b.at)[0]}" y1="${P(b.at)[1]}" x2="${P(plan[k])[0]}" y2="${P(plan[k])[1]}" stroke="${boatColor(b.i)}"/>`; });
+    if (dest !== null && v.phase === 'smuggler' && seeSm) s += `<line class="fb-plan" x1="${P(v.smuggler.at)[0]}" y1="${P(v.smuggler.at)[1]}" x2="${P(dest)[0]}" y2="${P(dest)[1]}" stroke="var(--smug)"/>`;
+    NODES.forEach((_, i) => {
+      const [x, y] = P(i);
+      const harb = HARBOURS.includes(i), used = v.used.includes(i), t = tg.has(i);
+      const label = `${NAMES[i]}${harb ? (used ? ', harbour, cargo landed' : ', harbour') : ''}${fog.has(i) ? ', the smuggler could be here' : ''}`;
+      s += `<g class="fb-node ${t ? 'tgt' : ''} ${harb ? 'harb' : ''} ${used ? 'used' : ''} ${dest === i || (myB.length && plan[selBoat] === i && t) ? 'chosen' : ''}" ${t ? `data-node="${i}" role="button" tabindex="0"` : ''} aria-label="${esc(label)}">
+        ${t ? `<circle class="fb-hit" cx="${x}" cy="${y}" r="26"/>` : ''}
+        <circle class="fb-isle" cx="${x}" cy="${y}" r="${harb ? 15 : 12}"/>
+        ${harb ? `<path class="fb-anchor" transform="translate(${x - 8} ${y - 8}) scale(.667)" d="M12 2a3 3 0 0 1 1 5.8V10h3v2h-3v7.9c2.6-.4 4.7-2.3 5.4-4.9H16l3.5-4 3.5 4h-2.1C20 19.6 16.4 23 12 23S4 19.6 3.1 15H1l3.5-4L8 15H5.6c.7 2.6 2.8 4.5 5.4 4.9V12H8v-2h3V7.8A3 3 0 0 1 12 2zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>` : ''}
+        <text class="fb-name ${harb ? 'h' : ''}" x="${x}" y="${y + (harb ? 32 : 28)}">${esc(NAMES[i])}</text></g>`;
+    });
+    // boats
+    v.boats.forEach((b, i) => {
+      const [x, y] = P(b.at), heard = v.heard.includes(i), sel = myB.length && myB[selBoat] && myB[selBoat].i === i;
+      const myBoat = myB.some(q => q.i === i);
+      s += `<g class="fb-boat ${sel ? 'sel' : ''}" ${myBoat ? `data-boat="${i}" role="button" tabindex="0" aria-label="Your boat ${i + 1}"` : `aria-label="Patrol boat ${i + 1}"`} transform="translate(${x} ${y}) scale(${portrait ? 1.5 : 1.3})">
+        ${heard ? '<circle class="fb-heard" r="30"/>' : ''}
+        <path d="M-17 -3h34l-6 11h-22z" fill="${boatColor(i)}"/><path d="M-1 -20v17h-11z" fill="${boatColor(i)}" opacity=".75"/><path d="M1 -22v19h10z" fill="${boatColor(i)}"/>
+        <text class="fb-bn" y="5">${i + 1}</text></g>`;
+    });
+    if (seeSm) {
+      const [x, y] = P(v.smuggler.at);
+      s += `<g class="fb-smug" transform="translate(${x} ${y}) scale(${portrait ? 1.4 : 1.2})" aria-label="${isSm ? 'You' : 'The smuggler'}"><circle r="19" class="fb-smug-ring"/>
+        <path d="M-15 4h30l-5 9h-20z"/><path d="M0 -19v21h-13z"/><path d="M2 -16v18h11z" opacity=".8"/></g>`;
+    }
+    return s + '</svg>';
+  }
+
+  function logText(e) {
+    const n = e.p !== undefined ? `<b>${esc(nameOf(e.p))}</b>` : '';
+    switch (e.k) {
+      case 'start': return `Night falls over the islands. ${n} is the smuggler, hidden in the fog.`;
+      case 'sail': return `The smuggler slipped through the fog${e.fast ? ' on a fast sail' : ''}. (Move ${e.n})`;
+      case 'drop': return `Cargo landed at <b>${esc(NAMES[e.at])}</b>! The smuggler was seen there${e.fast ? ' after a fast sail' : ''}.`;
+      case 'patrol': return `${n} moved their boat${e.moved.length > 1 ? 's' : ''}. ${e.heard && e.heard.length ? `Boat ${e.heard.map(i => i + 1).join(' and ')} heard oars nearby!` : e.heard ? 'No oars heard.' : ''}`;
+      case 'end': return e.w === 'smuggler' ? `The last cargo is ashore. The smuggler wins!` : e.r === 'caught' ? `The patrol caught the smuggler at <b>${esc(NAMES[e.at])}</b>!` : e.r === 'trapped' ? `The smuggler is boxed in at <b>${esc(NAMES[e.at])}</b>. The patrol wins!` : `Dawn breaks over ${esc(NAMES[e.at])}. The patrol wins!`;
+      case 'pass': return `${n} passed.`;
+    }
+    return '';
+  }
+
+  function render() {
+    if (!snap || !snap.view) return;
+    const v = V(), room = R(), me = you(), role = myRole(), act = canAct();
+    $('map').innerHTML = mapSVG();
+
+    const smName = nameOf(v.smuggler.seat);
+    let status, hint, controls = '';
+    if (v.over) {
+      const smWon = v.winner === 'smuggler';
+      status = role ? ((role === 'smuggler') === smWon ? 'You win' : 'You lose') : (smWon ? 'The smuggler wins' : 'The patrol wins');
+      hint = (smWon ? `${smName} landed ${DROPS_TO_WIN} cargoes.` : v.reason === 'caught' ? `The patrol caught ${smName}.` : v.reason === 'trapped' ? `${smName} was trapped.` : `Dawn broke before ${smName} landed ${DROPS_TO_WIN} cargoes.`) + ' The dotted line shows the smuggler\'s route.';
+      controls = `<div class="fb-actrow"><button type="button" class="fb-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="fb-btn primary" data-a="rematch">Rematch</button>' : ''}</div>`;
+    } else if (busy) { status = 'Sending your move…'; hint = 'One moment.'; }
+    else if (mine() && v.phase === 'smuggler') {
+      status = 'Your move, smuggler';
+      const open = dest !== null && isOpenHarbour(v, dest);
+      hint = dest === null ? `Tap a glowing island to sail there (up to ${fast ? SAIL + 1 : SAIL} lanes). Harbours with an anchor take your cargo.` : `Sail to ${NAMES[dest]}.`;
+      controls = `<div class="fb-actrow">
+          <button type="button" class="fb-btn ${fast ? 'on' : ''}" data-a="fast" ${v.smuggler.fast > 0 ? '' : 'disabled'} aria-pressed="${fast}">Fast sail · ${v.smuggler.fast} left</button></div>
+        ${open ? `<label class="fb-check"><input type="checkbox" data-a="drop" ${drop ? 'checked' : ''}> Land cargo here. Everyone will see where you are.</label>` : ''}
+        <div class="fb-actrow"><button type="button" class="fb-btn primary" data-a="sail" ${dest !== null ? '' : 'disabled'}>${dest === null ? 'Choose an island' : open && drop ? 'Sail and land cargo' : 'Sail'}</button>
+          <button type="button" class="fb-btn" data-a="reset" ${dest !== null || fast ? '' : 'disabled'}>Reset</button></div>`;
+    } else if (mine()) {
+      const myB = boatsOf(v, me);
+      status = 'Your patrol';
+      hint = myB.length > 1 ? `Pick a boat, then tap where it goes (or tap its own island to hold). Boat ${myB[selBoat].i + 1} is selected.` : 'Tap where your boat goes, or tap its own island to hold position.';
+      controls = `<div class="fb-boats">${myB.map((b, k) => `<button type="button" class="fb-bchip ${k === selBoat ? 'sel' : ''}" data-sb="${k}" style="--bc:${boatColor(b.i)}">Boat ${b.i + 1}: ${plan[k] === b.at ? 'hold' : 'to ' + esc(NAMES[plan[k]])}</button>`).join('')}</div>
+        <div class="fb-actrow"><button type="button" class="fb-btn primary" data-a="patrol">Move ${myB.length > 1 ? 'boats' : 'boat'}</button><button type="button" class="fb-btn" data-a="reset">Reset</button></div>`;
+    } else if (room.seats[v.turn] && room.seats[v.turn].bot) {
+      status = v.phase === 'smuggler' ? `${nameOf(v.turn)} is slipping through the fog…` : `${nameOf(v.turn)} is steering the patrol…`;
+      hint = role === 'smuggler' ? 'Stay out of reach of the boats.' : `The smuggler could be on ${v.fog.length} island${v.fog.length === 1 ? '' : 's'}.`;
+    } else {
+      status = `${nameOf(v.turn)}'s turn`;
+      hint = me < 0 ? 'You are watching this game.' : (room.seats[v.turn] && !room.seats[v.turn].connected ? 'They seem to be offline. The game waits for them to come back.' : v.phase === 'smuggler' ? 'The smuggler is moving in secret.' : 'Their move appears as soon as they make it.');
+    }
+    const roleCard = role === 'smuggler' ? `<div class="fb-role smug">You are the <b>Smuggler</b>. Land ${DROPS_TO_WIN} cargoes before dawn without being caught.</div>`
+      : role === 'patrol' ? `<div class="fb-role pat">You crew the <b>Patrol</b>: ${boatsOf(v, me).map(b => `<span class="fb-dot" style="background:${boatColor(b.i)}"></span>boat ${b.i + 1}`).join(', ')}. Catch the smuggler (${esc(smName)}).</div>` : '';
+    $('status').innerHTML = `${roleCard}<p class="fb-status">${esc(status)}</p><p class="fb-hint">${esc(hint)}</p>${controls}`;
+
+    const crews = [...new Set(v.boats.map(b => b.owner))];
+    $('night').innerHTML = `<div class="fb-meters">
+        <div><span class="fb-mk">Move</span><span class="fb-mv">${v.night}<small>/${NIGHT_LENGTH}</small></span></div>
+        <div><span class="fb-mk">Cargo landed</span><span class="fb-mv">${v.drops}<small>/${DROPS_TO_WIN}</small></span></div>
+        <div><span class="fb-mk">Fast sails</span><span class="fb-mv">${v.smuggler.fast}<small>/${FAST_SAILS}</small></span></div>
+        <div><span class="fb-mk">Could be on</span><span class="fb-mv">${v.over ? '–' : v.fog.length}<small> islands</small></span></div></div>
+      ${v.used.length ? `<p class="fb-hint">Landed at: ${v.used.map(h => esc(NAMES[h])).join(', ')}.</p>` : ''}
+      <div class="fb-crew"><span><span class="fb-dot smug"></span>${esc(smName)} (smuggler)${room.seats[v.smuggler.seat] && room.seats[v.smuggler.seat].bot ? ' · bot' : ''}</span>
+        ${crews.map(o => `<span>${v.boats.map((b, i) => b.owner === o ? `<span class="fb-dot" style="background:${boatColor(i)}"></span>` : '').join('')}${esc(nameOf(o))}${o === me ? ' (you)' : ''}${room.seats[o] && room.seats[o].bot ? ' · bot' : ''}</span>`).join('')}</div>`;
+
+    $('log').innerHTML = v.log.slice(0, 14).map(e => `<li>${logText(e)}</li>`).join('');
+    renderSheet();
+  }
+
+  function renderSheet() {
+    const root = $('overlay');
+    if (!sheet || !snap || !snap.ranking) { root.innerHTML = ''; return; }
+    const v = V(), smWon = v.winner === 'smuggler';
+    root.innerHTML = `<div class="fb-overlay" data-s="backdrop"><div class="fb-sheet" role="dialog" aria-modal="true">
+      <h2>${smWon ? 'The smuggler wins' : 'The patrol wins'}</h2><p>${v.drops} of ${DROPS_TO_WIN} cargoes landed in ${v.night} moves.</p>
+      <div class="fb-results">${snap.ranking.map(r => `<div class="${r.won ? 'won' : ''}"><span>${esc(nameOf(r.seat))}</span><span>${r.role === 'smuggler' ? 'Smuggler' : 'Patrol'} · ${r.won ? 'won' : 'lost'}</span></div>`).join('')}</div>
+      <div class="fb-actrow"><button type="button" class="fb-btn" data-s="close">Close</button></div></div></div>`;
+  }
+
+  function pickNode(i) {
+    const v = V();
+    if (!canAct() || !targets().includes(i)) return;
+    if (v.phase === 'smuggler') { dest = i; drop = true; }
+    else {
+      plan[selBoat] = i;
+      const n = boatsOf(v, you()).length;
+      if (n > 1) selBoat = (selBoat + 1) % n;
+    }
+    render();
+  }
+
+  function onClick(e) {
+    const t = e.target.closest('button,[data-node],[data-boat],[data-s],input[data-a]'); if (!t || !el.contains(t) || !snap) return;
+    const d = t.dataset, v = V();
+    if (d.a === 'results') { sheet = true; renderSheet(); return; }
+    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
+    if (d.s) { if (d.s === 'backdrop' && e.target !== t) return; sheet = null; renderSheet(); return; }
+    if (!canAct()) return;
+    if (d.node !== undefined) { pickNode(+d.node); return; }
+    if (d.boat !== undefined) { const k = boatsOf(v, you()).findIndex(b => b.i === +d.boat); if (k >= 0) { selBoat = k; render(); } return; }
+    if (d.sb !== undefined) { selBoat = +d.sb; render(); return; }
+    if (d.a === 'fast') { fast = !fast; if (dest !== null && !smugglerMoves(v, v.smuggler.at, fast).includes(dest)) dest = null; render(); return; }
+    if (d.a === 'drop') { drop = t.checked; render(); return; }
+    if (d.a === 'reset') { resetPlan(); render(); return; }
+    if (d.a === 'sail' && dest !== null) { send({ k: 'sail', to: dest, fast, drop: isOpenHarbour(v, dest) && drop }); return; }
+    if (d.a === 'patrol') { send({ k: 'patrol', to: plan.slice() }); return; }
+  }
+  function onKey(e) {
+    if (e.key === 'Escape' && sheet) { sheet = null; renderSheet(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-node],[data-boat]') && el.contains(e.target)) { e.preventDefault(); onClick(e); }
+  }
+  let lastPortrait = null;
+  function onResize() { const p = el.clientWidth < 600; if (p !== lastPortrait) { lastPortrait = p; render(); } }
+  el.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('resize', onResize);
+
+  return {
+    update(s) {
+      const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.log.length, x.view.log[0]]) : '');
+      const changed = k(s) !== k(snap);
+      snap = s; busy = false;
+      if (changed) resetPlan();
+      render();
+    },
+    error() { busy = false; render(); },
+    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
+  };
+}

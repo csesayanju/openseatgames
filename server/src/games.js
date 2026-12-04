@@ -1,6 +1,5 @@
-// Registry of playable games. Each module is a pure rules engine exporting:
-// meta, setup(seats), actor(state), isOver(state), view(state, seat), applyMove(state, seat, move),
-// botMove(state, seat), ranking(state), and optionally pass(state).
 import * as glasshouse from '../../web/games/glasshouse/engine.js';
+import * as tidemark from '../../web/games/tidemark/engine.js';
+import * as fogbound from '../../web/games/fogbound/engine.js';
 
-export const GAMES = { glasshouse };
+export const GAMES = { glasshouse, tidemark, fogbound };
