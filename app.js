@@ -1,0 +1,257 @@
+// Common Table website: home (catalog, open tables, join) and table rooms over WebSocket.
+import * as glasshouse from './games/glasshouse/engine.js';
+
+const GAMES = {
+  glasshouse: { meta: glasshouse.meta, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => import('./games/glasshouse/view.js') },
+};
+
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const API = LOCAL ? `http://${location.hostname}:8787` : ((window.CT_CONFIG && window.CT_CONFIG.api) || '').replace(/\/$/, '');
+const WS_API = API.replace(/^http/, 'ws');
+const PROFILE = new URLSearchParams(location.search).get('profile') || ''; // lets one browser hold several test players
+const K = k => `ct-${k}${PROFILE ? '-' + PROFILE : ''}`;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function lsGet(k) { try { return localStorage.getItem(K(k)) || ''; } catch { return ''; } }
+function lsSet(k, v) { try { localStorage.setItem(K(k), v); } catch { /* private mode */ } }
+function newPid() { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); }
+let PID = lsGet('pid'); if (!/^[a-z0-9]{16,64}$/.test(PID)) { PID = newPid(); lsSet('pid', PID); }
+const myName = () => lsGet('name').trim();
+
+function toast(msg) {
+  const t = $('toast'); t.innerHTML = `<div>${esc(msg)}</div>`;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.innerHTML = ''; }, 3800);
+}
+function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
+
+/* ================= routing ================= */
+let current = null; // {kind:'home'|'room', destroy()}
+function route() {
+  const code = (location.hash || '').replace('#', '').toUpperCase();
+  if (current) { current.destroy(); current = null; }
+  setConn('');
+  current = /^[A-Z]{4}$/.test(code) ? roomView(code) : homeView();
+}
+window.addEventListener('hashchange', route);
+if (!API) {
+  $('main').innerHTML = `<div class="pf-card"><p class="pf-note">The game server address isn't set yet. Add it to <code>config.js</code>.</p></div>`;
+} else route();
+
+/* ================= home ================= */
+function homeView() {
+  const main = $('main');
+  const gameCards = Object.entries(GAMES).map(([id, g]) => `
+    <article class="pf-game">
+      <div class="pf-game-art" style="background:${g.art}"><b>${esc(g.meta.name)}</b></div>
+      <div class="pf-game-body">
+        <div class="pf-box"><span>${g.meta.minPlayers}–${g.meta.maxPlayers} players</span><span>${esc(g.meta.time)}</span>${g.meta.bots ? '<span>Bots</span>' : ''}</div>
+        <p>${esc(g.meta.blurb)}</p>
+        <button class="pf-btn primary" type="button" data-create="${id}">Start a table</button>
+      </div>
+    </article>`).join('');
+  main.innerHTML = `
+    <section class="pf-hero">
+      <div><h1>Board games with friends, right in the browser.</h1>
+        <p>Start a table, send the 4-letter code, and everyone plays from their own phone or computer. No accounts, no downloads.</p></div>
+      <div class="pf-card">
+        <div class="pf-field"><label for="pf-name">Your name at the table</label>
+          <input class="pf-input" id="pf-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Priya" value="${esc(myName())}"></div>
+        <div class="pf-field"><label for="pf-code">Joining a friend? Enter their code</label>
+          <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Table code"><button class="pf-btn" type="button" data-act="join">Join</button></div></div>
+      </div>
+    </section>
+    <div class="pf-cols">
+      <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2">Games</h2>
+        <div class="pf-games">${gameCards}<div class="pf-game pf-soon"><p>More games are on the way: hidden roles, island trading, a city chase and more.</p></div></div></section>
+      <section class="pf-card"><h2 class="pf-h2">Open tables</h2><div class="pf-list" id="pf-open"><div class="pf-empty">Looking for tables…</div></div></section>
+    </div>`;
+  const nameEl = $('pf-name');
+  nameEl.addEventListener('input', () => lsSet('name', nameEl.value.trim().slice(0, 20)));
+  $('pf-code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+
+  function needName() {
+    if (myName()) return false;
+    toast('Add your name first, so others know who you are.');
+    nameEl.focus(); return true;
+  }
+  async function create(game) {
+    if (needName()) return;
+    try {
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game }) });
+      const b = await r.json();
+      if (!r.ok) throw new Error(b.error || 'failed');
+      sessionStorage.setItem('ct-autosit', b.code);
+      location.hash = b.code;
+    } catch { toast("Couldn't start a table. Check your connection and try again."); }
+  }
+  function join(code) {
+    code = (code || $('pf-code').value || '').trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(code)) { toast('Table codes are 4 letters.'); return; }
+    if (needName()) return;
+    sessionStorage.setItem('ct-autosit', code);
+    location.hash = code;
+  }
+  function onClick(e) {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.create) create(t.dataset.create);
+    else if (t.dataset.act === 'join') join();
+    else if (t.dataset.join) join(t.dataset.join);
+  }
+  main.addEventListener('click', onClick);
+
+  let alive = true, timer = null, fails = 0;
+  async function poll() {
+    try {
+      const r = await fetch(`${API}/api/rooms`); const b = await r.json(); fails = 0;
+      if (!alive) return;
+      const rooms = b.rooms || [];
+      $('pf-open').innerHTML = rooms.length ? rooms.map(t => `<div class="pf-trow"><span class="c">${esc(t.code)}</span>
+          <span class="m"><b>${esc(t.hostName || 'Someone')}</b> · ${esc((GAMES[t.game] && GAMES[t.game].meta.name) || t.game)} · ${t.seats}/${t.max} seated</span>
+          <button class="pf-btn" type="button" data-join="${esc(t.code)}">Join</button></div>`).join('')
+        : `<div class="pf-empty">No one is waiting right now. Start a table and send the code to a friend.</div>`;
+    } catch {
+      fails++;
+      if (alive && fails >= 2) $('pf-open').innerHTML = `<div class="pf-empty">The game server isn't answering right now. Tables will show up here once it's back.</div>`;
+    }
+    if (alive) timer = setTimeout(poll, 5000);
+  }
+  poll();
+  return { kind: 'home', destroy() { alive = false; clearTimeout(timer); main.removeEventListener('click', onClick); } };
+}
+
+/* ================= room ================= */
+function roomView(code) {
+  const main = $('main');
+  main.innerHTML = `<div class="pf-tablebar"><span class="code">${esc(code)}</span><span class="game" id="pf-gname"></span><span class="sp"></span>
+      <button class="pf-btn" type="button" data-act="invite">Copy invite link</button><button class="pf-btn" type="button" data-act="home">All games</button></div>
+    <div id="pf-room"><p class="pf-note">Joining table ${esc(code)}…</p></div>`;
+  const roomEl = $('pf-room');
+  let ws = null, alive = true, snap = null, retry = 0, retryTimer = null, pingTimer = null;
+  let gameView = null, gameEl = null, mode = null, confirmClose = false;
+  let autosit = sessionStorage.getItem('ct-autosit') === code;
+  sessionStorage.removeItem('ct-autosit');
+
+  function connect() {
+    if (!alive) return;
+    const name = myName() || 'Guest';
+    try { ws = new WebSocket(`${WS_API}/api/rooms/${code}/ws?pid=${PID}&name=${encodeURIComponent(name)}`); }
+    catch { scheduleRetry(); return; }
+    ws.onopen = () => {
+      retry = 0; setConn('');
+      clearInterval(pingTimer); pingTimer = setInterval(() => { try { ws.send('ping'); } catch {} }, 30000);
+    };
+    ws.onmessage = ev => {
+      if (ev.data === 'pong') return;
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.t === 'state') onState(m);
+      else if (m.t === 'error') { toast(m.msg); if (gameView) gameView.error(); }
+      else if (m.t === 'missing') { alive = false; showMissing(); }
+      else if (m.t === 'closed') { alive = false; toast(`Table ${code} was closed.`); location.hash = ''; }
+    };
+    ws.onclose = ev => {
+      clearInterval(pingTimer);
+      if (!alive || ev.code === 4404 || ev.code === 4410) return;
+      scheduleRetry();
+    };
+  }
+  function scheduleRetry() {
+    setConn('Reconnecting…');
+    const d = Math.min(10000, 800 * 2 ** retry++);
+    clearTimeout(retryTimer); retryTimer = setTimeout(connect, d);
+  }
+  const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast("You're offline. Reconnecting…"); };
+
+  function showMissing() {
+    roomEl.innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">There's no table with the code ${esc(code)}.</p>
+      <p class="pf-note">It may have been closed, or the code has a typo.</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="home">Back to games</button></div></div>`;
+  }
+
+  async function onState(m) {
+    snap = m;
+    const g = GAMES[m.room.game];
+    $('pf-gname').textContent = g ? g.meta.name : m.room.game;
+    if (autosit && m.room.status === 'lobby' && m.room.you < 0 && m.room.seats.length < m.room.max && myName()) { autosit = false; send({ t: 'sit' }); }
+    if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; renderLobby(); return; }
+    if (mode !== 'game') {
+      mode = 'game';
+      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>You're watching this game.</p><div id="pf-game" class="pf-gamewrap"></div>`;
+      gameEl = $('pf-game');
+      const mod = await g.load();
+      if (!alive || mode !== 'game') return;
+      gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast });
+    }
+    const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
+    if (gameView) gameView.update(snap);
+  }
+  function teardownGame() { if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+
+  function renderLobby() {
+    const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;
+    const seats = r.seats.map((s, i) => `<div class="pf-seat"><span class="pf-dot ${s.bot ? 'bot' : s.connected ? '' : 'off'}" title="${s.bot ? 'Bot' : s.connected ? 'Online' : 'Offline'}"></span>
+        <span class="n">${esc(s.name)}</span>${i === r.you ? '<span class="pf-tag you">You</span>' : ''}${s.host ? '<span class="pf-tag">Host</span>' : ''}${s.bot ? '<span class="pf-tag">Bot</span>' : ''}
+        ${r.isHost && i !== r.you ? `<button class="pf-btn" type="button" data-kick="${i}" aria-label="Remove ${esc(s.name)}">Remove</button>` : ''}</div>`).join('')
+      + Array.from({ length: Math.max(0, r.max - n) }, () => `<div class="pf-seat open"><span class="n">Open seat</span></div>`).join('');
+    let actions;
+    if (r.isHost) {
+      actions = `<div class="pf-row"><button class="pf-btn primary" type="button" data-act="start" ${n >= r.min ? '' : 'disabled'}>Start the game</button>
+          ${g && g.meta.bots ? `<button class="pf-btn" type="button" data-act="addbot" ${n < r.max ? '' : 'disabled'}>Add a bot</button>` : ''}</div>
+        <p class="pf-note">${n < r.min ? `You need at least ${r.min} players. Send the code to a friend${g && g.meta.bots ? ' or add a bot' : ''}.` : `${n} players seated. Start when everyone's here.`}</p>
+        <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''}> Show this table in the open tables list</label>
+        ${confirmClose ? `<div class="pf-confirm"><span>Close table ${esc(r.code)}? Everyone here is sent back to the games list.</span>
+            <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">Close table</button><button class="pf-btn" type="button" data-act="closeno">Keep it open</button></div></div>`
+          : `<div class="pf-row"><button class="pf-btn danger" type="button" data-act="close">Close table</button></div>`}`;
+    } else if (seated) {
+      actions = `<p style="margin:0;font-weight:600">You're seated. Waiting for the host to start.</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">Leave seat</button></div>`;
+    } else {
+      actions = `<div class="pf-field"><label for="pf-name2">Your name</label><input class="pf-input" id="pf-name2" maxlength="20" placeholder="e.g. Priya" value="${esc(myName())}"></div>
+        <div class="pf-row"><button class="pf-btn primary" type="button" data-act="sit" ${n < r.max ? '' : 'disabled'}>Take a seat</button></div>
+        ${n >= r.max ? '<p class="pf-note">This table is full. You can watch once the game starts.</p>' : ''}`;
+    }
+    roomEl.innerHTML = `<div class="pf-cols">
+      <section class="pf-card"><h2 class="pf-h2">Table code</h2><div class="pf-bigcode">${esc(r.code)}</div>
+        <p class="pf-note">Friends open this site and enter the code, or use your invite link. ${g ? esc(g.meta.name) + ': ' + esc(g.meta.blurb) : ''}</p>${actions}</section>
+      <section class="pf-card"><h2 class="pf-h2">Players · ${n}/${r.max}</h2><div class="pf-seats">${seats}</div>
+        ${r.spectators ? `<p class="pf-note">${r.spectators} watching</p>` : ''}</section></div>`;
+    const lst = $('pf-listed'); if (lst) lst.addEventListener('change', () => send({ t: 'listed', on: lst.checked }));
+  }
+
+  function onClick(e) {
+    const t = e.target.closest('button'); if (!t) return;
+    const a = t.dataset.act;
+    if (a === 'home') { location.hash = ''; return; }
+    if (a === 'invite') {
+      const link = `${location.origin}${location.pathname}#${code}`;
+      const fallback = () => toast(`Invite link: ${link}`);
+      try { navigator.clipboard.writeText(link).then(() => toast('Invite link copied.'), fallback); } catch { fallback(); }
+      return;
+    }
+    if (a === 'sit') {
+      const n2 = $('pf-name2'); const v = n2 ? n2.value.trim().slice(0, 20) : myName();
+      if (!v) { toast('Add your name first.'); if (n2) n2.focus(); return; }
+      if (v !== myName()) { // reconnect so the server learns the name, then sit
+        lsSet('name', v); autosit = true;
+        try { ws.onclose = null; ws.close(1000); } catch {}
+        retry = 0; connect(); return;
+      }
+      send({ t: 'sit' }); return;
+    }
+    if (a === 'leave') { send({ t: 'leave' }); return; }
+    if (a === 'addbot') { send({ t: 'addBot' }); return; }
+    if (a === 'start') { send({ t: 'start' }); return; }
+    if (a === 'close') { confirmClose = true; renderLobby(); return; }
+    if (a === 'closeno') { confirmClose = false; renderLobby(); return; }
+    if (a === 'closeyes') { send({ t: 'close' }); return; }
+    if (t.dataset.kick !== undefined) { send({ t: 'kick', i: +t.dataset.kick }); }
+  }
+  main.addEventListener('click', onClick);
+  connect();
+  return {
+    kind: 'room',
+    destroy() {
+      alive = false; clearTimeout(retryTimer); clearInterval(pingTimer);
+      try { ws && ws.close(1000); } catch {}
+      teardownGame(); main.removeEventListener('click', onClick);
+    },
+  };
+}
