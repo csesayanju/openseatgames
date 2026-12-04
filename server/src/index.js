@@ -1,4 +1,4 @@
-// Common Table game server: a Cloudflare Worker with two Durable Objects.
+// Open Seat Games game server: a Cloudflare Worker with two Durable Objects.
 //   Room  — one per table code. Holds the authoritative game state, validates every move,
 //           plays bots, and sends each connected player only the view they are allowed to see.
 //   Lobby — a single directory of tables that are waiting for players.
@@ -45,7 +45,7 @@ export default {
         'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' } });
     }
     if (url.pathname === '/api/health') return json({ ok: true, games: Object.keys(GAMES) }, 200, origin);
-    if (!origin) return json({ error: 'This server only accepts requests from the Common Table website.' }, 403, null);
+    if (!origin) return json({ error: 'This server only accepts requests from the Open Seat Games website.' }, 403, null);
 
     // GET /api/games — catalog
     if (url.pathname === '/api/games' && req.method === 'GET') {

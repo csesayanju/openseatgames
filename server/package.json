@@ -1,5 +1,5 @@
 {
-  "name": "common-table-server",
+  "name": "open-seat-games-server",
   "private": true,
   "type": "module",
   "scripts": {

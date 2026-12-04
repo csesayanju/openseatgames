@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://csesayanju.github.io/openseatgames/sitemap.xml

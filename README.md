@@ -1,6 +1,8 @@
-# Common Table
+# Open Seat Games
 
 Original board games with friends, in the browser. Start a table, share the 4-letter code, and everyone plays from their own phone or computer. No accounts.
+
+**Play:** https://csesayanju.github.io/openseatgames/
 
 Games so far:
 
@@ -54,7 +56,9 @@ node tests/server.test.mjs
 
 ## Deploy
 
-1. `cd server`, then `npx wrangler login` and `npx wrangler deploy`. Note the `https://common-table.<subdomain>.workers.dev` address it prints.
+1. `cd server`, then `npx wrangler login` and `npx wrangler deploy`. Note the `https://open-seat-games.<subdomain>.workers.dev` address it prints.
 2. Put that address in `web/config.js`.
 3. Check `ALLOWED_ORIGINS` in `server/wrangler.jsonc` matches the website's address.
-4. Publish the `web` folder with GitHub Pages.
+4. Publish the site: `git subtree push --prefix web origin gh-pages`. GitHub Pages serves the `gh-pages` branch.
+
+Live now: site at https://csesayanju.github.io/openseatgames/, game server at https://open-seat-games.open-seat-games-server.workers.dev. Server changes need `npx wrangler deploy` again; site changes go live on push.
