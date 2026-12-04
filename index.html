@@ -38,8 +38,17 @@
   </div>
 </header>
 <main id="main" class="pf-main">
-  <h1 class="pf-sr">Free online board games with friends</h1>
-  <p class="pf-note">Setting the table…</p>
+  <section class="pf-hero" id="pf-static-hero">
+    <div><h1>Free online board games with friends, right in your browser.</h1>
+      <p>Start a table, send the 4-letter code, and everyone plays from their own phone or computer. No accounts, no downloads.</p></div>
+    <div class="pf-card">
+      <div class="pf-field"><label for="pf-name">Your name at the table</label>
+        <input class="pf-input" id="pf-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Priya"></div>
+      <div class="pf-field"><label for="pf-code">Joining a friend? Enter their code</label>
+        <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Table code"><button class="pf-btn" type="button">Join</button></div></div>
+    </div>
+  </section>
+  <script>if (/^#[A-Za-z]{4}$/.test(location.hash)) document.getElementById('main').innerHTML = '<p class="pf-note">Setting the table…</p>';</script>
 </main>
 <footer class="pf-foot">
   <div class="pf-foot-in">
