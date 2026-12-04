@@ -1,10 +1,11 @@
 // Tidemark rules engine. Pure ES module shared by the game server (authoritative)
 // and the browser (for drawing). No DOM, no network.
 //
-// A floating market at dawn. Players take goods from the boats on the river, then
-// sell them at the pier or fill a buyer's order. Prices move: selling a good sinks its
-// price, and the same number of steps lifts the cheapest other goods. The sum of all
-// prices never changes, so every sale reshapes the market for everyone else.
+// A floating market at dawn. Players buy goods off the boats on the river, then sell them
+// at the pier or fill a buyer's order. Boats near the downstream end are cheaper, and the
+// last one drifts away at the end of every round. Prices move: selling a good sinks its
+// price and lifts the goods that have gone unsold longest, and each round opens with market
+// news that shifts prices again. The next piece of news is public, so you can buy ahead of it.
 
 export const meta = {
   id: 'tidemark',
@@ -12,19 +13,26 @@ export const meta = {
   minPlayers: 2,
   maxPlayers: 4,
   bots: true,
-  blurb: 'Trade rice, mangoes, fish, tea and silk at a floating dawn market. Every sale sinks that price and lifts the others, so pick your moment.',
+  blurb: 'Buy low off the river boats, sell high at the pier. Every sale sinks that price, and the market news moves it again. Trade rice, mangoes, fish, tea and silk.',
   time: '15–25 min',
 };
 
 export const GOODS = ['rice', 'mango', 'fish', 'tea', 'silk'];
 export const GN = { rice: 'Rice', mango: 'Mangoes', fish: 'Fish', tea: 'Tea', silk: 'Silk' };
 export const GN1 = { rice: 'rice', mango: 'mango', fish: 'fish', tea: 'tea', silk: 'silk' };
-const COUNT = { rice: 13, mango: 11, fish: 10, tea: 9, silk: 7 };
+const COUNT = { rice: 16, mango: 14, fish: 12, tea: 11, silk: 9 };
 export const START_PRICE = { rice: 2, mango: 3, fish: 4, tea: 5, silk: 6 };
 export const MIN_PRICE = 1, MAX_PRICE = 10;
-/** Later seats start with a few coins to make up for going later. */
-export const SEAT_COINS = 2;
+export const START_COINS = 10;
+/** Later seats start with a few more coins (who starts each round also rotates). */
+export const SEAT_COINS = 0;
 export const HAND = 7, RIVER = 5, OPEN_ORDERS = 3;
+/** Discount on a boat by berth: berth 0 is downstream and drifts away next. */
+export const DISCOUNT = [2, 1, 0, 0, 0];
+export const DOCK_PAY = 2;
+/** Each unsold good is worth this much when the market closes. */
+export const LEFTOVER = 1;
+export const boatCost = (s, i) => Math.max(1, s.prices[s.river[i]] - (DISCOUNT[i] || 0));
 export const setBonus = n => (n >= 5 ? 8 : n === 4 ? 5 : n === 3 ? 2 : 0);
 
 const ORDER_LIST = [
@@ -45,6 +53,37 @@ const ORDER_LIST = [
   ['Rice Barge', { rice: 4 }],
   ['Pearl Diver Party', { fish: 3, mango: 1 }],
 ];
+// Market news: price shifts that open each round. Steps up and down always match, so the
+// total of all prices stays the same.
+const NEWS_LIST = [
+  ['Monsoon floods the paddies', { rice: 2, fish: -2 }],
+  ['A royal wedding is announced', { silk: 2, rice: -2 }],
+  ['Blight in the upriver orchards', { mango: 2, tea: -2 }],
+  ['Record catch at the reef', { fish: -2, mango: 2 }],
+  ['Tea clippers held up by storms', { tea: 2, silk: -2 }],
+  ['The silk road reopens', { silk: -2, fish: 2 }],
+  ['Temple festival week', { mango: 1, rice: 1, tea: -1, silk: -1 }],
+  ['Drought in the lowlands', { rice: 2, mango: -1, fish: -1 }],
+  ['Fishing ban for the spawning season', { fish: 2, rice: -2 }],
+  ['Bumper tea harvest', { tea: -2, rice: 1, mango: 1 }],
+  ['A merchant fleet drops anchor', { silk: 1, tea: 1, rice: -1, fish: -1 }],
+  ['Mango season peaks', { mango: -2, silk: 1, tea: 1 }],
+  ['Calm waters, a quiet market', {}],
+  ['Spice traders buy up the tea', { tea: 2, mango: -1, fish: -1 }],
+];
+export const NEWS = {};
+NEWS_LIST.forEach(([name, shift], i) => { NEWS['n' + i] = { id: 'n' + i, name, shift }; });
+/** Prices after a piece of news (pure). Each step up is paired with a step down. */
+export function pricesAfterNews(prices, shift) {
+  const pr = { ...prices };
+  const ups = [], downs = [];
+  for (const [g, d] of Object.entries(shift)) for (let i = 0; i < Math.abs(d); i++) (d > 0 ? ups : downs).push(g);
+  for (let i = 0; i < Math.min(ups.length, downs.length); i++) {
+    if (pr[ups[i]] < MAX_PRICE && pr[downs[i]] > MIN_PRICE) { pr[ups[i]]++; pr[downs[i]]--; }
+  }
+  return pr;
+}
+
 export const ORDERS = {};
 ORDER_LIST.forEach(([name, need], i) => {
   const n = Object.values(need).reduce((a, b) => a + b, 0);
@@ -84,24 +123,26 @@ export function setup(seats, rnd = Math.random) {
   const players = seats.map((sx, seatNo) => {
     const hand = Object.fromEntries(GOODS.map(g => [g, 0]));
     for (let i = 0; i < 3; i++) hand[deck.pop()]++;
-    return { bot: !!sx.bot, hand, coins: seatNo * SEAT_COINS, orders: [] };
+    return { bot: !!sx.bot, hand, coins: START_COINS + seatNo * SEAT_COINS, orders: [] };
   });
   const orders = shuffle(Object.keys(ORDERS), rnd);
   return {
     players, deck, river: deck.splice(-RIVER), prices: { ...START_PRICE },
     idle: Object.fromEntries(GOODS.map(g => [g, 0])),
     orderDeck: orders, orders: orders.splice(-OPEN_ORDERS),
-    turn: 0, round: 1, lastRound: false, over: false, log: [{ k: 'start', p: 0 }],
+    newsDeck: shuffle(Object.keys(NEWS), rnd), news: null, drifted: 0,
+    turn: 0, first: 0, round: 1, lastRound: false, over: false, log: [{ k: 'start', p: 0 }],
   };
 }
 export const actor = s => (s.over ? null : s.turn);
 export const isOver = s => !!s.over;
 
-/** What one seat may see: other hands become counts, the deck becomes a count. */
+/** What one seat may see: other hands become counts, decks become counts, only the next news shows. */
 export function view(s, seat) {
   const v = JSON.parse(JSON.stringify(s));
   v.deckCount = s.deck.length; delete v.deck;
   v.orderDeckCount = s.orderDeck.length; delete v.orderDeck;
+  v.nextNews = s.newsDeck.length ? s.newsDeck[s.newsDeck.length - 1] : null; delete v.newsDeck;
   v.players.forEach((p, i) => {
     p.cards = handCount(p);
     if (i !== seat && !s.over) p.hand = null;
@@ -114,7 +155,8 @@ function glog(s, e) { s.log.unshift(e); s.log = s.log.slice(0, 40); }
 
 /**
  * Moves:
- *   {k:'take', idx:[i] | [i,j]}   take one boat, or two boats carrying the same good
+ *   {k:'take', idx:[i] | [i,j]}   buy one boat, or two boats carrying the same good
+ *   {k:'work'}                    work the docks for a few coins
  *   {k:'sell', good, n}           sell n of one good at the pier
  *   {k:'fill', order}             fill an open order with goods from your hand
  */
@@ -130,10 +172,13 @@ export function applyMove(s, seat, m) {
       const goods = idx.map(i => s.river[i]);
       if (goods.length === 2 && goods[0] !== goods[1]) return 'Two boats must carry the same good.';
       if (handCount(p) + goods.length > HAND) return `You can hold ${HAND} goods. Sell or fill an order first.`;
+      const cost = idx.reduce((a, i) => a + boatCost(s, i), 0);
+      if (cost > p.coins) return `That costs ${cost} coins and you have ${p.coins}.`;
+      p.coins -= cost;
       goods.forEach(g => p.hand[g]++);
       [...idx].sort((a, b) => b - a).forEach(i => s.river.splice(i, 1));
       while (s.river.length < RIVER && s.deck.length) s.river.push(s.deck.pop());
-      glog(s, { k: 'take', p: seat, g: goods[0], n: goods.length });
+      glog(s, { k: 'take', p: seat, g: goods[0], n: goods.length, c: cost });
       if (s.river.length < RIVER && !s.lastRound) { s.lastRound = true; glog(s, { k: 'last', p: seat }); }
       return endTurn(s);
     }
@@ -148,6 +193,11 @@ export function applyMove(s, seat, m) {
       GOODS.forEach(x => { s.idle[x] = x === g ? 0 : s.idle[x] + 1; });
       const up = GOODS.filter(x => s.prices[x] > before[x]);
       glog(s, { k: 'sell', p: seat, g, n, c: coins, from: before[g], to: s.prices[g], up });
+      return endTurn(s);
+    }
+    case 'work': {
+      p.coins += DOCK_PAY;
+      glog(s, { k: 'work', p: seat, c: DOCK_PAY });
       return endTurn(s);
     }
     case 'fill': {
@@ -167,11 +217,34 @@ export function applyMove(s, seat, m) {
   }
 }
 function endTurn(s) {
-  s.turn = (s.turn + 1) % s.players.length;
-  if (s.turn === 0) {
-    if (s.lastRound) { s.over = true; glog(s, { k: 'end', p: 0 }); }
-    else s.round++;
+  const n = s.players.length;
+  s.turn = (s.turn + 1) % n;
+  if (s.turn !== s.first) return null;
+  // round over: the next round starts one seat further on, so nobody always gets first pick
+  if (s.lastRound) {
+    s.over = true;
+    s.players.forEach(p => { const n = handCount(p); p.leftover = n * LEFTOVER; p.coins += p.leftover; });
+    glog(s, { k: 'end', p: 0 });
+    return null;
   }
+  s.round++;
+  s.first = (s.first + 1) % n; s.turn = s.first;
+  // the current carries the downstream boat away
+  if (s.river.length) {
+    const g = s.river.shift();
+    s.drifted++;
+    while (s.river.length < RIVER && s.deck.length) s.river.push(s.deck.pop());
+    glog(s, { k: 'drift', p: 0, g });
+    if (s.river.length < RIVER) { s.lastRound = true; glog(s, { k: 'last', p: 0 }); }
+  }
+  // market news
+  if (s.newsDeck.length) {
+    const n = NEWS[s.newsDeck.pop()];
+    const before = { ...s.prices };
+    s.prices = pricesAfterNews(s.prices, n.shift);
+    s.news = n.id;
+    glog(s, { k: 'news', p: 0, n: n.id, ch: GOODS.filter(g => s.prices[g] !== before[g]).map(g => [g, s.prices[g] - before[g]]) });
+  } else s.news = null;
   return null;
 }
 /** Skip a turn when the seat has no legal move. */
@@ -181,39 +254,44 @@ export function pass(s) { glog(s, { k: 'pass', p: s.turn }); endTurn(s); }
 export function botMove(s, seat, rnd = Math.random) {
   const p = s.players[seat];
   const held = handCount(p);
-  const late = s.lastRound || s.deck.length <= 4;
-  // How much an order wants a good we might pick up
+  const late = s.lastRound || s.deck.length <= 3;
+  const next = s.newsDeck.length ? NEWS[s.newsDeck[s.newsDeck.length - 1]].shift : {};
+  const idleRank = GOODS.slice().sort((a, b) => s.idle[b] - s.idle[a]);
+  // What a good in hand is probably worth later: drifts toward the average, nudged by the coming news
+  const est = g => s.prices[g] * 0.55 + 4 * 0.45 + (next[g] || 0) * 0.7 + (idleRank[0] === g ? 0.6 : idleRank[1] === g ? 0.3 : 0);
   const orderPull = g => s.orders.reduce((a, id) => {
-    const o = ORDERS[id]; if (!o.need[g]) return a;
+    const o = ORDERS[id]; if (!o.need[g] || p.hand[g] >= o.need[g]) return a;
     const missing = Object.entries(o.need).reduce((m, [x, k]) => m + Math.max(0, k - p.hand[x]), 0);
-    return a + (p.hand[g] < o.need[g] ? 3 / (1 + missing) : 0);
+    return a + 3 / (1 + missing);
   }, 0);
 
-  const opts = [];
+  const opts = [{ m: { k: 'work' }, v: DOCK_PAY - 1.5 + (p.coins < 3 ? 2 : 0) }];
   for (const id of s.orders) {
     const o = ORDERS[id]; if (!canFill(p, o)) continue;
-    const cost = Object.entries(o.need).reduce((a, [g, k]) => a + k * s.prices[g], 0);
-    opts.push({ m: { k: 'fill', order: id }, v: o.value - cost * 0.55 + 4 });
+    const worth = Object.entries(o.need).reduce((a, [g, k]) => a + k * (late ? LEFTOVER : est(g)), 0);
+    opts.push({ m: { k: 'fill', order: id }, v: o.value - worth + 2 });
   }
   for (const g of GOODS) {
     const n = p.hand[g]; if (!n) continue;
-    const val = saleValue(s, g, n);
-    let v = val - (late ? 0 : 7) - (n === 1 && !late ? 4 : 0) + (held >= HAND - 1 ? 4 : 0);
-    if (s.prices[g] >= 7) v += 3;
-    opts.push({ m: { k: 'sell', good: g, n }, v });
+    for (const k of new Set([n, Math.min(n, 3), 1])) {
+      const keep = late ? LEFTOVER : est(g) + (next[g] || 0) * 0.3;
+      let v = saleValue(s, g, k) - k * keep + (held >= HAND - 1 ? 2 : 0) + (late ? 3 : 0) - 0.5;
+      opts.push({ m: { k: 'sell', good: g, n: k }, v });
+    }
   }
   const room = HAND - held;
-  if (room > 0 && !late) {
+  if (room > 0) {
     s.river.forEach((g, i) => {
-      const unit = s.prices[g] * 0.55 + orderPull(g) + p.hand[g] * 0.6 + rnd() * 0.5;
-      opts.push({ m: { k: 'take', idx: [i] }, v: unit });
-      if (room >= 2) for (let j = i + 1; j < s.river.length; j++) if (s.river[j] === g) opts.push({ m: { k: 'take', idx: [i, j] }, v: unit * 2 + 0.8 });
+      const c = boatCost(s, i);
+      const gain = (late ? LEFTOVER : est(g) + (p.hand[g] >= 2 ? 0.8 : p.hand[g] * 0.4)) + orderPull(g) - c + rnd() * 0.4;
+      if (c <= p.coins) opts.push({ m: { k: 'take', idx: [i] }, v: gain });
+      if (room >= 2) for (let j = i + 1; j < s.river.length; j++) {
+        if (s.river[j] !== g) continue;
+        const c2 = c + boatCost(s, j);
+        if (c2 <= p.coins) opts.push({ m: { k: 'take', idx: [i, j] }, v: gain * 2 - (c2 - 2 * c) + 0.6 });
+      }
     });
-  } else if (room > 0) {
-    // Last round: only grab goods we can still cash in this turn... we can't, so take nothing unless forced
-    s.river.forEach((g, i) => opts.push({ m: { k: 'take', idx: [i] }, v: -5 }));
   }
-  if (!opts.length) return { k: 'take', idx: [] }; // no legal move; the server passes
   opts.sort((a, b) => b.v - a.v);
   return opts[0].m;
 }
