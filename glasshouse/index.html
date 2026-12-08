@@ -34,6 +34,7 @@
 <header class="pf-top">
   <div class="pf-top-in">
     <a class="pf-brand" href="../">Open Seat Games</a>
+    <button class="pf-btn pf-tourbtn" id="pf-tour" type="button" aria-label="Take the page tour">Tour</button>
   </div>
 </header>
 <main class="pf-main">
@@ -46,7 +47,7 @@
     <a class="pf-btn primary pf-cta" href="../?create=glasshouse">Start a Glasshouse table</a>
     <p>Start a table, send your friends the 4-letter code, and everyone plays from their own device. Short a player? Add a bot.</p>
 
-    <h2>How to play Glasshouse</h2>
+    <h2 id="how">How to play Glasshouse</h2>
     <p>Each player runs a glasshouse. You collect elements to pay for plants, and every plant you grow counts as a free element of its colour for the rest of the game, so your glasshouse gets more efficient as it grows. Plants and visiting naturalists earn <b>bloom</b>. When someone reaches 15 bloom, the round plays out and the most bloom wins.</p>
     <p>On your turn, do one of these:</p>
     <ol>
@@ -56,7 +57,7 @@
     </ol>
     <p>You can hold at most 10 elements; return any extras at the end of your turn. Naturalists visit automatically once your plants match their interests, worth 3 bloom each. Ties go to whoever grew fewer plants.</p>
 
-    <h2>Strategy tips</h2>
+    <h2 id="tips">Strategy tips</h2>
     <ul>
       <li><b>Build your engine early.</b> Cheap seedlings rarely score, but each one is a permanent discount.</li>
       <li><b>Watch the naturalists.</b> Steer your plant colours toward a visitor that fits, and notice when a rival is two plants away from one.</li>
@@ -74,5 +75,6 @@
     <p><b>Open Seat Games</b>: free online board games with friends. <a href="../">See all games and open tables</a>.</p>
   </div>
 </footer>
+<script type="module" src="../pagetour.js"></script>
 </body>
 </html>
