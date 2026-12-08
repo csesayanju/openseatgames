@@ -1,6 +1,8 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxen4qsg';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxepn27t';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxepn27t';
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BOAT_COLORS = ['#E4572E', '#2E86AB', '#D9A21B', '#8E5BC2', '#2FA36B'];
@@ -19,7 +21,7 @@ export function mount(el, ctx) {
     <div class="fb-left"><section class="fb-pane fb-mapwrap"><div data-r="map"></div></section>${RULES}</div>
     <div class="fb-right">
       <section class="fb-pane" data-r="status"></section>
-      <section class="fb-pane"><h2 class="fb-label">The night</h2><div data-r="night"></div></section>
+      <section class="fb-pane"><h2 class="fb-label">The night<span class="lore-tip"> · tap any island for its story</span></h2><div data-r="night"></div></section>
       <section class="fb-pane"><h2 class="fb-label">Ship's log</h2><ol class="fb-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
@@ -75,7 +77,7 @@ export function mount(el, ctx) {
       const [x, y] = P(i);
       const harb = HARBOURS.includes(i), used = v.used.includes(i), t = tg.has(i);
       const label = `${NAMES[i]}${harb ? (used ? ', harbour, cargo landed' : ', harbour') : ''}${fog.has(i) ? ', the smuggler could be here' : ''}`;
-      s += `<g class="fb-node ${t ? 'tgt' : ''} ${harb ? 'harb' : ''} ${used ? 'used' : ''} ${dest === i || (myB.length && plan[selBoat] === i && t) ? 'chosen' : ''}" ${t ? `data-node="${i}" role="button" tabindex="0"` : ''} aria-label="${esc(label)}">
+      s += `<g class="fb-node ${t ? 'tgt' : ''} ${harb ? 'harb' : ''} ${used ? 'used' : ''} ${dest === i || (myB.length && plan[selBoat] === i && t) ? 'chosen' : ''}" data-isle="${i}" ${t ? `data-node="${i}" role="button" tabindex="0"` : ''} aria-label="${esc(label)}">
         ${t ? `<circle class="fb-hit" cx="${x}" cy="${y}" r="26"/>` : ''}
         <circle class="fb-isle" cx="${x}" cy="${y}" r="${harb ? 15 : 12}"/>
         ${harb ? `<path class="fb-anchor" transform="translate(${x - 8} ${y - 8}) scale(.667)" d="M12 2a3 3 0 0 1 1 5.8V10h3v2h-3v7.9c2.6-.4 4.7-2.3 5.4-4.9H16l3.5-4 3.5 4h-2.1C20 19.6 16.4 23 12 23S4 19.6 3.1 15H1l3.5-4L8 15H5.6c.7 2.6 2.8 4.5 5.4 4.9V12H8v-2h3V7.8A3 3 0 0 1 12 2zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>` : ''}
@@ -146,8 +148,8 @@ export function mount(el, ctx) {
       status = `${nameOf(v.turn)}'s turn`;
       hint = me < 0 ? 'You are watching this game.' : (room.seats[v.turn] && !room.seats[v.turn].connected ? 'They seem to be offline. The game waits for them to come back.' : v.phase === 'smuggler' ? 'The smuggler is moving in secret.' : 'Their move appears as soon as they make it.');
     }
-    const roleCard = role === 'smuggler' ? `<div class="fb-role smug">You are the <b>Smuggler</b>. Land ${DROPS_TO_WIN} cargoes before dawn without being caught.</div>`
-      : role === 'patrol' ? `<div class="fb-role pat">You crew the <b>Patrol</b>: ${boatsOf(v, me).map(b => `<span class="fb-dot" style="background:${boatColor(b.i)}"></span>boat ${b.i + 1}`).join(', ')}. Catch the smuggler (${esc(smName)}).</div>` : '';
+    const roleCard = role === 'smuggler' ? `<div class="fb-role smug">You are the <b>Smuggler</b>. Land ${DROPS_TO_WIN} cargoes before dawn without being caught. <button type="button" class="lore-link" data-a="role">Your story</button></div>`
+      : role === 'patrol' ? `<div class="fb-role pat">You crew the <b>Patrol</b>: ${boatsOf(v, me).map(b => `<span class="fb-dot" style="background:${boatColor(b.i)}"></span>boat ${b.i + 1}`).join(', ')}. Catch the smuggler (${esc(smName)}). <button type="button" class="lore-link" data-a="role">Your story</button></div>` : '';
     $('status').innerHTML = `${roleCard}<p class="fb-status">${esc(status)}</p><p class="fb-hint">${esc(hint)}</p>${controls}`;
 
     const crews = [...new Set(v.boats.map(b => b.owner))];
@@ -155,7 +157,7 @@ export function mount(el, ctx) {
         <div><span class="fb-mk">Move</span><span class="fb-mv">${v.night}<small>/${NIGHT_LENGTH}</small></span></div>
         <div><span class="fb-mk">Cargo landed</span><span class="fb-mv">${v.drops}<small>/${DROPS_TO_WIN}</small></span></div>
         <div><span class="fb-mk">Fast sails</span><span class="fb-mv">${v.smuggler.fast}<small>/${FAST_SAILS}</small></span></div>
-        <div><span class="fb-mk">Could be on</span><span class="fb-mv">${v.over ? '–' : v.fog.length}<small> islands</small></span></div></div>
+        <div><span class="fb-mk">Could be on</span><span class="fb-mv">${v.over ? '–' : v.fog.length}<small> island${v.fog.length === 1 && !v.over ? '' : 's'}</small></span></div></div>
       ${v.used.length ? `<p class="fb-hint">Landed at: ${v.used.map(h => esc(NAMES[h])).join(', ')}.</p>` : ''}
       <div class="fb-crew"><span><span class="fb-dot smug"></span>${esc(smName)} (smuggler)${room.seats[v.smuggler.seat] && room.seats[v.smuggler.seat].bot ? ' · bot' : ''}</span>
         ${crews.map(o => `<span>${v.boats.map((b, i) => b.owner === o ? `<span class="fb-dot" style="background:${boatColor(i)}"></span>` : '').join('')}${esc(nameOf(o))}${o === me ? ' (you)' : ''}${room.seats[o] && room.seats[o].bot ? ' · bot' : ''}</span>`).join('')}</div>`;
@@ -166,8 +168,25 @@ export function mount(el, ctx) {
 
   function renderSheet() {
     const root = $('overlay');
-    if (!sheet || !snap || !snap.ranking) { root.innerHTML = ''; return; }
+    if (!sheet || !snap || !snap.view) { root.innerHTML = ''; return; }
     const v = V(), smWon = v.winner === 'smuggler';
+    const wrap = body => `<div class="fb-overlay" data-s="backdrop"><div class="fb-sheet" role="dialog" aria-modal="true">${body}
+      <div class="fb-actrow"><button type="button" class="fb-btn" data-s="close">Close</button></div></div></div>`;
+    if (sheet.kind === 'isle') {
+      const i = sheet.i, harb = HARBOURS.includes(i), used = v.used.includes(i);
+      const here = v.boats.map((b, k) => (b.at === i ? k + 1 : 0)).filter(Boolean);
+      const facts = [harb ? (used ? 'Harbour: cargo has already landed here.' : 'Harbour: the smuggler can land cargo here.') : 'No harbour, so no cargo can land here.',
+        here.length ? `Patrol boat ${here.join(' and ')} is here.` : '', !v.over && v.fog.includes(i) ? 'The smuggler could be here.' : ''].filter(Boolean);
+      root.innerHTML = wrap(`<h2>${esc(NAMES[i])}</h2><div class="lore-box"><p>${esc(ISLE_LORE[i] || '')}</p></div>
+        <p class="lore-rule">${facts.map(esc).join(' ')}</p>`);
+      return;
+    }
+    if (sheet.kind === 'role') {
+      const r = myRole();
+      root.innerHTML = wrap(`<h2>${r === 'smuggler' ? 'The smuggler' : 'The Harbour Patrol'}</h2><p class="lore-story">${esc(ROLE_LORE[r] || '')}</p>`);
+      return;
+    }
+    if (!snap.ranking) { root.innerHTML = ''; return; }
     root.innerHTML = `<div class="fb-overlay" data-s="backdrop"><div class="fb-sheet" role="dialog" aria-modal="true">
       <h2>${smWon ? 'The smuggler wins' : 'The patrol wins'}</h2><p>${v.drops} of ${DROPS_TO_WIN} cargoes landed in ${v.night} moves.</p>
       <div class="fb-results">${snap.ranking.map(r => `<div class="${r.won ? 'won' : ''}"><span>${esc(nameOf(r.seat))}</span><span>${r.role === 'smuggler' ? 'Smuggler' : 'Patrol'} · ${r.won ? 'won' : 'lost'}</span></div>`).join('')}</div>
@@ -187,9 +206,11 @@ export function mount(el, ctx) {
   }
 
   function onClick(e) {
-    const t = e.target.closest('button,[data-node],[data-boat],[data-s],input[data-a]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest('button,[data-node],[data-boat],[data-isle],[data-s],input[data-a]'); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset, v = V();
-    if (d.a === 'results') { sheet = true; renderSheet(); return; }
+    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
+    if (d.a === 'role') { sheet = { kind: 'role' }; renderSheet(); return; }
+    if (d.isle !== undefined && !(d.node !== undefined && canAct())) { sheet = { kind: 'isle', i: +d.isle }; renderSheet(); return; }
     if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.s) { if (d.s === 'backdrop' && e.target !== t) return; sheet = null; renderSheet(); return; }
     if (!canAct()) return;

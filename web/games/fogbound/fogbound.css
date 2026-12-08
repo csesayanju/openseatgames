@@ -104,3 +104,4 @@
   .fb-overlay{align-items:end;padding:0}
   .fb-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
+.fb-node{cursor:pointer}

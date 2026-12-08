@@ -1,21 +1,21 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxen4qsg';
-import * as tidemark from './games/tidemark/engine.js?v=mxen4qsg';
-import * as fogbound from './games/fogbound/engine.js?v=mxen4qsg';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxen4qsg';
-import * as kitefall from './games/kitefall/engine.js?v=mxen4qsg';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxen4qsg';
-import { ART } from './art.js?v=mxen4qsg';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxen4qsg';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxepn27t';
+import * as tidemark from './games/tidemark/engine.js?v=mxepn27t';
+import * as fogbound from './games/fogbound/engine.js?v=mxepn27t';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxepn27t';
+import * as kitefall from './games/kitefall/engine.js?v=mxepn27t';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxepn27t';
+import { ART } from './art.js?v=mxepn27t';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxepn27t';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxen4qsg`;
+  const href = `games/${id}/${id}.css?v=mxepn27t`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxen4qsg`);
+  return import(`./games/${id}/view.js?v=mxepn27t`);
 }
 
 const GAMES = {
@@ -57,7 +57,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxen4qsg');
+const tourMod = () => import('./tour.js?v=mxepn27t');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -348,7 +348,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, name = (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxen4qsg`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxepn27t`)])
       .then(([t, g]) => t.startTour({ steps: g.slides.map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf' }[id] || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));

@@ -3,7 +3,7 @@
 // Fogbound a slow, misty night at sea, Emberdeep a dripping mine, Kitefall a breezy hillside. Every loop follows a fixed chord progression, and the
 // tune on top is improvised from the chord's scale, so it never repeats exactly.
 // The music has its own on/off and volume, separate from the sound effects, kept on this device.
-import { audioCtx } from './sfx.js?v=mxen4qsg';
+import { audioCtx } from './sfx.js?v=mxepn27t';
 
 const KEY = 'osg-music', VOL_KEY = 'osg-music-volume';
 let off = (() => { try { return localStorage.getItem(KEY) === 'off'; } catch { return false; } })();

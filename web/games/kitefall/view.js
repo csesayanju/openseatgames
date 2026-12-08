@@ -1,6 +1,7 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxen4qsg';
+import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxepn27t';
+import { CLUB_LORE, KITE_LORE } from './lore.js?v=mxepn27t';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#kf-i-${g}"/></svg>`;
@@ -42,7 +43,7 @@ export function mount(el, ctx) {
       <section class="kf-pane"><h2 class="kf-label">Festival log</h2><ol class="kf-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
-  let snap = null, busy = false, sel = null, bid = null, results = false, shown = new Set();
+  let snap = null, busy = false, sel = null, bid = null, results = false, shown = new Set(), lore = null;
 
   const V = () => snap.view, R = () => snap.room;
   const nameOf = i => (R().seats[i] ? R().seats[i].name : `Flyer ${i + 1}`);
@@ -69,7 +70,7 @@ export function mount(el, ctx) {
     const v = V(), room = R(), you = room.you, act = canAct(), n = v.players.length, trump = trumpOf(v);
     const me = you >= 0 ? v.players[you] : null;
 
-    $('gust').innerHTML = `<div class="kf-gust">${cardHTML(v.gust, { size: 'sm', gust: true })}<div><span class="kf-label" style="margin:0">The gust · round ${v.round} of ${HANDS.length}</span>
+    $('gust').innerHTML = `<div class="kf-gust"><button type="button" class="lore-btn" data-kite="${v.gust}" aria-label="${cardName(v.gust)}: read its story">${cardHTML(v.gust, { size: 'sm', gust: true })}</button><div><span class="kf-label" style="margin:0">The gust · round ${v.round} of ${HANDS.length}<span class="lore-tip"> · tap a kite for its story</span></span>
       <span class="kf-gn c-${trump}">${ico('wind')} ${CN[trump]} kites ride the wind</span></div></div>`;
 
     // the trick in progress, or the last one taken
@@ -88,7 +89,7 @@ export function mount(el, ctx) {
     const fresh = k => !shown.has(k);
     $('trick').innerHTML = seatsShown.map(s => {
       const t = bySeat[s], key = t ? `${v.round}:${v.tricksPlayed - (showLast ? 1 : 0)}:${s}:${t.c}` : '';
-      return `<div class="kf-play ${t && fresh(key) ? 'in' : ''} ${t && t.win ? 'won' : ''} ${!t && s === v.turn && v.phase === 'play' ? 'wait' : ''} ${showLast ? 'old' : ''}">
+      return `<div ${t ? `data-kite="${t.c}"` : ''} class="kf-play ${t && fresh(key) ? 'in' : ''} ${t && t.win ? 'won' : ''} ${!t && s === v.turn && v.phase === 'play' ? 'wait' : ''} ${showLast ? 'old' : ''}">
         ${t ? cardHTML(t.c, { gust: colorOf(t.c) === (showLast ? v.lastTrick.gust : trump), win: t.win }) : '<span class="kf-card empty"></span>'}
         <span class="kf-pn">${s === you ? 'You' : esc(nameOf(s))}</span></div>`;
     }).join('');
@@ -99,8 +100,8 @@ export function mount(el, ctx) {
     if (sel && !can.includes(sel)) sel = null;
     $('handlabel').textContent = me ? `Your hand · ${me.hand ? me.hand.length : 0} card${me && me.hand && me.hand.length === 1 ? '' : 's'}` : 'Hands';
     $('hand').innerHTML = me && me.hand ? `<div class="kf-hand">${me.hand.map(c => {
-        const ok = can.includes(c);
-        return `<button type="button" class="kf-hcard ${sel === c ? 'sel' : ''} ${act && v.phase === 'play' && !ok ? 'no' : ''}" data-card="${c}" ${ok ? '' : 'disabled'} aria-pressed="${sel === c}" aria-label="${cardName(c)}${ok ? (sel === c ? ', selected: tap again to play' : ', tap to choose') : ''}">${cardHTML(c, { gust: colorOf(c) === trump })}</button>`;
+        const ok = can.includes(c), playing = act && v.phase === 'play';
+        return `<button type="button" class="kf-hcard ${sel === c ? 'sel' : ''} ${playing && !ok ? 'no' : ''} ${playing ? '' : 'look'}" data-card="${c}" ${ok || !playing ? '' : 'disabled'} aria-pressed="${sel === c}" aria-label="${cardName(c)}${ok ? (sel === c ? ', selected: tap again to play' : ', tap to choose') : ''}">${cardHTML(c, { gust: colorOf(c) === trump })}</button>`;
       }).join('') || '<p class="kf-hint">No cards left.</p>'}</div>
       ${act && v.phase === 'play' ? `<div class="kf-actrow"><button type="button" class="kf-btn primary" data-a="play" ${sel ? '' : 'disabled'}>${sel ? `Play ${cardName(sel)}` : 'Choose a card'}</button>
         <span class="kf-hint">${v.trick.length && can.length && can.every(c => colorOf(c) === colorOf(v.trick[0].c)) ? `You must follow ${CN[colorOf(v.trick[0].c)]}.` : v.trick.length ? `No ${CN[colorOf(v.trick[0].c)]}: play anything. A ${CN[trump]} kite would ride the gust.` : 'You lead: play any card.'}</span></div>` : ''}`
@@ -143,6 +144,16 @@ export function mount(el, ctx) {
 
   function renderResults() {
     const root = $('overlay');
+    if (lore && snap && snap.view) {
+      const c = colorOf(lore), [kite, story] = KITE_LORE[valueOf(lore)], gust = c === trumpOf(V());
+      root.innerHTML = `<div class="kf-overlay" data-s="backdrop"><div class="kf-sheet" role="dialog" aria-modal="true">
+        <div class="lore-head">${cardHTML(lore, { size: 'sm', gust })}<div><h2>${esc(kite)}</h2><span class="kf-hint">${cardName(lore)}</span></div></div>
+        <div class="lore-box"><p>${esc(story)}</p></div>
+        <p class="lore-story">${esc(CLUB_LORE[c])}</p>
+        <p class="lore-rule">${gust ? `${CN[c]} kites ride the gust this round and beat every other colour.` : `Beats lower ${CN[c]} kites when ${CN[c]} is led.`}</p>
+        <div class="kf-actrow"><button type="button" class="kf-btn" data-s="close">Close</button></div></div></div>`;
+      return;
+    }
     if (!results || !snap || !snap.ranking) { root.innerHTML = ''; return; }
     root.innerHTML = `<div class="kf-overlay" data-s="backdrop"><div class="kf-sheet" role="dialog" aria-modal="true">
       <h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Points after ${HANDS.length} rounds.</p>
@@ -151,8 +162,9 @@ export function mount(el, ctx) {
   }
 
   function onClick(e) {
-    const t = e.target.closest('button,[data-s]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest('button,[data-s],[data-kite]'); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
+    if (d.kite || (d.card && !(canAct() && V().phase === 'play'))) { lore = d.kite || d.card; renderResults(); return; }
     if (d.card && canAct()) { if (sel === d.card) send({ k: 'play', card: sel }); else { sel = d.card; render(); } return; }
     if (d.a === 'play') { if (canAct() && sel) send({ k: 'play', card: sel }); return; }
     if (d.bid !== undefined && canAct()) { bid = +d.bid; render(); return; }
@@ -161,10 +173,10 @@ export function mount(el, ctx) {
     if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.s) {
       if (d.s === 'backdrop' && e.target !== t) return;
-      results = false; renderResults();
+      results = false; lore = null; renderResults();
     }
   }
-  function onKey(e) { if (e.key === 'Escape' && results) { results = false; renderResults(); } }
+  function onKey(e) { if (e.key === 'Escape' && (results || lore)) { results = false; lore = null; renderResults(); } }
   el.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
 
