@@ -30,6 +30,7 @@
 <header class="pf-top">
   <div class="pf-top-in">
     <a class="pf-brand" href="../">Open Seat Games</a>
+    <button class="pf-btn pf-tourbtn" id="pf-tour" type="button" aria-label="Take the page tour">Tour</button>
   </div>
 </header>
 <main class="pf-main">
@@ -42,7 +43,7 @@
     <a class="pf-btn primary pf-cta" href="../?create=fogbound">Start a Fogbound table</a>
     <p>Start a table and share the 4-letter code. One player is picked at random to be the smuggler; the rest share the four patrol boats. Short on players? Bots can take either side.</p>
 
-    <h2>How to play Fogbound</h2>
+    <h2 id="how">How to play Fogbound</h2>
     <p>The game is played on a map of islands joined by sea lanes. Eight islands are harbours, marked with an anchor.</p>
     <ol>
       <li><b>The smuggler</b> moves in secret. Each turn they sail up to 2 lanes, never through a patrol boat, and twice a game they can make a fast sail of 3 lanes. Landing cargo at a harbour shows everyone where they are. Land cargo at 4 different harbours to win.</li>
@@ -51,7 +52,7 @@
     </ol>
     <p>The map shades every island where the smuggler could be, worked out only from what everyone has seen. If dawn breaks after 18 smuggler moves, the patrol wins.</p>
 
-    <h2>Strategy tips</h2>
+    <h2 id="tips">Strategy tips</h2>
     <ul>
       <li><b>Smuggler: land cargo far from the boats.</b> Every landing gives your position away, so make sure you can slip away afterwards.</li>
       <li><b>Smuggler: save your fast sails</b> for escaping after a landing or getting past a blockade.</li>
@@ -69,5 +70,6 @@
     <p><b>Open Seat Games</b>: free online board games with friends. <a href="../">See all games and open tables</a>.</p>
   </div>
 </footer>
+<script type="module" src="../pagetour.js"></script>
 </body>
 </html>

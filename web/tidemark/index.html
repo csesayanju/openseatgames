@@ -30,6 +30,7 @@
 <header class="pf-top">
   <div class="pf-top-in">
     <a class="pf-brand" href="../">Open Seat Games</a>
+    <button class="pf-btn pf-tourbtn" id="pf-tour" type="button" aria-label="Take the page tour">Tour</button>
   </div>
 </header>
 <main class="pf-main">
@@ -42,7 +43,7 @@
     <a class="pf-btn primary pf-cta" href="../?create=tidemark">Start a Tidemark table</a>
     <p>Start a table, send your friends the 4-letter code, and everyone trades from their own device. Playing alone? Add a bot or two.</p>
 
-    <h2>How to play Tidemark</h2>
+    <h2 id="how">How to play Tidemark</h2>
     <p>Boats on the river carry five goods: rice, mangoes, fish, tea and silk. Each good has a price at the pier, from 1 to 10. Everyone starts with 10 coins. Buy low, sell high, fill buyers' orders, and finish with the most coins.</p>
     <p>On your turn, do one of these:</p>
     <ol>
@@ -54,7 +55,7 @@
     <p>Prices never stand still. When you sell, that good's price drops one step for every item sold, and the other goods rise by the same total, starting with whichever good has gone unsold the longest. At the end of each round the downstream boat drifts away, and the next round opens with <b>market news</b> that shifts prices again, like a monsoon lifting rice or a silk caravan flooding the market. The next piece of news is always on show, so you can buy ahead of it.</p>
     <p>Who goes first rotates every round. When the river can't be refilled, or the orders run out, the round plays out and the market closes. Unsold goods are worth 1 coin each.</p>
 
-    <h2>Strategy tips</h2>
+    <h2 id="tips">Strategy tips</h2>
     <ul>
       <li><b>Read the news.</b> If next round's news lifts silk, buy silk now while it's cheap.</li>
       <li><b>Shop downstream.</b> The boat about to drift away is 2 coins off. If nobody wants it, it's gone.</li>
@@ -74,5 +75,6 @@
     <p><b>Open Seat Games</b>: free online board games with friends. <a href="../">See all games and open tables</a>.</p>
   </div>
 </footer>
+<script type="module" src="../pagetour.js"></script>
 </body>
 </html>
