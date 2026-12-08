@@ -220,11 +220,3 @@ export function mount(el, ctx) {
   };
 }
 
-/** Board tour steps (see tour.js). */
-export const tour = [
-  { sel: '#pf-game [data-r="status"]', up: '.tm-pane', title: 'Your purse and goods', text: 'Whose turn it is, your coins and the goods you hold. Tap a good to sell it at the pier, or Work the docks for a few coins.' },
-  { sel: '#pf-game [data-r="prices"]', up: '.tm-pane', title: 'Pier prices', text: 'What each good sells for right now. Every sale sinks that price, and goods nobody sells slowly rise. The news below shifts prices each round.' },
-  { sel: '#pf-game [data-r="river"]', up: '.tm-pane', title: 'The river', text: 'Buy one boat, or two carrying the same good. The boats nearest the front are cheaper. The front boat drifts away at the end of each round.' },
-  { sel: '#pf-game [data-r="orders"]', up: '.tm-pane', title: 'Orders', text: 'Hand in the listed goods to fill an order for a big payout. When an order is filled, a new one replaces it.' },
-  { sel: '#pf-game [data-r="players"]', up: '.tm-pane', title: 'Traders', text: 'Everyone’s coins and orders filled. When the market closes, most coins wins.' },
-];

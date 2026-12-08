@@ -1,6 +1,7 @@
-// Site tours: short guided walks through the home page and through each game's board. Each opens
-// by itself the first time a device sees that page; the "Tour" button in the header replays the one
-// for the page you're on. A step can spotlight a part of the page (sel, optionally widened to the
+// Site tours: short guided walks through the home page and the How to play pages. Each opens by
+// itself the first time a device sees that page; the "Tour" button in the header replays it.
+// (During a game, the header button opens the game's illustrated How to play instead: howto.js.)
+// A step can spotlight a part of the page (sel, optionally widened to the
 // nearest `up` ancestor); a step without a target is a centred card, and an `optional` step whose
 // target isn't on screen is left out.
 
@@ -18,17 +19,6 @@ const DONE_KEY = 'osg-tour-done';
 /** Has this device finished or skipped the tour stored under `key`? */
 export function tourSeen(key = DONE_KEY) { try { return localStorage.getItem(key) === '1'; } catch { return true; } }
 function markSeen(key) { try { localStorage.setItem(key, '1'); } catch { /* private mode */ } }
-
-/** Steps for a game board, shared start and end around the game's own steps. */
-export function gameSteps(name, steps) {
-  return [
-    { title: `How ${name} works here`, text: `A quick look around the ${name} table. Everything updates live for every player, and the board tells you when it's your turn.` },
-    ...steps,
-    { sel: '#pf-hints', optional: true, title: 'Suggested moves', text: 'This table has suggested moves on. On your turn, the 3 best moves show up here. Tap Play to make one, or ignore them and play your own way.' },
-    { sel: '#pf-game details', optional: true, title: 'Full rules', text: 'Open this any time for the complete rules.' },
-    { sel: '#pf-tour', title: "You're ready", text: 'Good luck! Tap Tour up here to see this again.' },
-  ];
-}
 
 let active = null;
 
