@@ -12,7 +12,8 @@ const SHY = { Bougainvillea:'Bougain|villea', Welwitschia:'Welwit|schia', Moonfl
   Wollemi:'Wolle|mi', Wisteria:'Wiste|ria', Trumpet:'Trum|pet', Jasmine:'Jas|mine', Kadupul:'Kadu|pul' };
 const shy = n => n.split(' ').map(w => (SHY[w] ? SHY[w].replace('|', '­') : w)).join(' ');
 
-const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+/** Icon sprite; also used by the How to play page pictures. */
+export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <symbol id="gh-i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></symbol>
   <symbol id="gh-i-rain" viewBox="0 0 24 24"><path d="M12 2.5S5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.5-7-12.5z"/></symbol>
   <symbol id="gh-i-soil" viewBox="0 0 24 24"><path d="M12 4c.9 2.5.4 4.6-1 6.2 1.8-.6 3.6-.4 5 .8-1.9.6-3.4 1.4-4 3H11c-.3-2.7.1-6.6 1-10z"/><path d="M2 20c2.2-4.2 6-6 10-6s7.8 1.8 10 6z"/></symbol>

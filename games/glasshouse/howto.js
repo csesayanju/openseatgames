@@ -1,5 +1,6 @@
-// Illustrated How to play slides for Glasshouse (shown by tour.js next to the part of the board each one is about). Pictures use the board's
-// colours and icon sprites, which are on the page while a game is open.
+// Illustrated How to play slides for Glasshouse (shown by tour.js beside the part of the board each one is about, `sel`,
+// or on the How to play page beside the matching rule, `page`). Pictures use the board's
+// colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
 import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js';
 
 const ico = k => `<svg class="ht-ico"><use href="#gh-i-${k}"/></svg>`;
@@ -10,6 +11,7 @@ const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${
 
 export const slides = [
   {
+    page: '#how + p',
     sel: '#pf-game .p-players',
     title: `Grow ${WIN} bloom`,
     text: `Everyone runs a glasshouse. Grow plants and attract naturalists to earn <b>bloom</b>. When someone reaches <b>${WIN} bloom</b>, the round plays out and the most bloom wins.`,
@@ -17,6 +19,7 @@ export const slides = [
       <div class="ht-row"><span class="ht-op">=</span><span class="ht-badge big" style="--c:var(--honey)">${WIN} bloom wins</span></div>`,
   },
   {
+    page: '#how ~ ol > li:nth-child(1)',
     sel: '#pf-game [data-r="supply"]',
     title: 'Collect elements',
     text: 'On your turn, do <b>one</b> thing. The simplest is to collect: take <b>3 different</b> elements, or <b>2 of the same</b> if the supply has at least 4 of it.',
@@ -24,6 +27,7 @@ export const slides = [
       ${col(`<div class="ht-row">${tok('soil')}${tok('soil')}</div>`, '2 the same (4+ left)')}</div>`,
   },
   {
+    page: '#how ~ ol > li:nth-child(2)',
     sel: '#pf-game .p-market',
     title: 'Cultivate a plant',
     text: 'Pay a plant’s cost in elements to grow it. Its number is the bloom it’s worth. Tap a plant in the nursery to grow it.',
@@ -31,6 +35,7 @@ export const slides = [
       ${col(card('sun', 1, { sun: 2, rain: 1 }, 'Marigold'), 'Yours, 1 bloom')}</div>`,
   },
   {
+    page: '#how ~ ol > li:nth-child(2)',
     sel: '#pf-game .p-players',
     title: 'Plants make plants cheaper',
     text: 'Every plant you own counts as <b>one free element of its colour</b>, forever. Grow a few of one colour and the big plants get cheap.',
@@ -39,12 +44,14 @@ export const slides = [
       <div class="ht-row"><span class="ht-cap" style="max-width:none">You pay only</span>${tok('sun')}${tok('rain')}${tok('rain')}</div>`,
   },
   {
+    page: '#how ~ ol > li:nth-child(3)',
     sel: '#pf-game .p-market',
     title: 'Take a cutting',
     text: `Reserve a plant to grow later, or a blind one from a tray, and gain <b>1 honey</b>. Honey pays for any element. You can hold ${MAX_CUTTINGS} cuttings.`,
     art: `<div class="ht-row">${col(card('moon', 3, { moon: 3, wind: 3 }, 'Moonwort'), 'Saved for later')}<span class="ht-op">+</span>${col(tok('honey'), 'Honey: any element')}</div>`,
   },
   {
+    page: '#how ~ ol + p',
     sel: '#pf-game .p-nats',
     title: 'Naturalists visit',
     text: 'Each naturalist wants plants of certain colours. Once your plants match, they visit you for <b>3 bloom</b>, automatically.',
@@ -52,6 +59,7 @@ export const slides = [
       <span class="ht-op">→</span>${col(`<span class="ht-badge big" style="--c:var(--honey)">+3</span>`, 'Visits the first to match')}</div>`,
   },
   {
+    page: '#how ~ ol + p',
     sel: '#pf-game .p-players',
     title: 'A few limits',
     text: `You can hold <b>${HAND_LIMIT} elements</b>; return extras at the end of your turn. Ties at the end go to whoever grew <b>fewer plants</b>.`,

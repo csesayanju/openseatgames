@@ -5,7 +5,8 @@ import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFT
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#tm-i-${g}"/></svg>`;
 
-const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+/** Icon sprite; also used by the How to play page pictures. */
+export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <symbol id="tm-i-rice" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><ellipse cx="8" cy="8.2" rx="1.6" ry="1"/><ellipse cx="12" cy="7" rx="1.6" ry="1"/><ellipse cx="16" cy="8.2" rx="1.6" ry="1"/><ellipse cx="10" cy="9.6" rx="1.4" ry=".8"/><ellipse cx="14" cy="9.6" rx="1.4" ry=".8"/></symbol>
   <symbol id="tm-i-mango" viewBox="0 0 24 24"><path d="M13 6c5 0 8 4.2 7 9-1 4.6-6 7.4-10.6 5.6C5 19 3.4 14.6 5.4 10.6 7 7.6 9.8 6 13 6z"/><path d="M12.6 6.2C12 4 10.4 2.8 8.4 2.6c.4 2 1.8 3.4 4.2 3.6z"/></symbol>
   <symbol id="tm-i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3-4.6 8.4-6.4 13-4.2 1.6.8 2.8 2 3.6 3.2l3-2.4v6.8l-3-2.4c-.8 1.2-2 2.4-3.6 3.2-4.6 2.2-10-.4-13-4.2zm5.3-1.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" fill-rule="evenodd"/></symbol>

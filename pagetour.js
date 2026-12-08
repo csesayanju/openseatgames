@@ -1,20 +1,42 @@
-// Tour for the "How to play" pages (glasshouse/, tidemark/, fogbound/). Opens by itself the first
-// time a device visits one of these pages; the header Tour button replays it.
+// Walkthrough for the How to play pages (glasshouse/, tidemark/, fogbound/). It shows the game's
+// illustrated How to play slides (games/<id>/howto.js, the same ones players see on the board),
+// each one beside the rule on this page that it pictures. Opens by itself the first time a device
+// visits one of these pages; the header Tour button replays it.
 import { startTour, tourSeen } from './tour.js';
 
-const KEY = 'osg-tour-howto';
+const KEY = 'osg-tour-howto-pics';
+const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb' };
+const cta = document.querySelector('.pf-cta');
+const id = cta ? new URL(cta.href, location.href).searchParams.get('create') : null;
 const name = (document.querySelector('.pf-banner h1') || {}).textContent || 'this game';
 
-const steps = [
-  { title: `Learn ${name}`, text: `This page explains how ${name} plays, with tips to help you win. Here's what's on it.` },
-  { sel: '.pf-facts', pad: 8, title: 'At a glance', text: 'How many players, how long a game takes, and whether bots can fill empty seats.' },
-  { sel: '.pf-cta', pad: 6, title: 'Start a table', text: `Ready to play? This opens a new ${name} table and gives you a 4-letter code to send to friends. Playing alone? Add bots in the lobby.` },
-  { sel: '#how', pad: 8, title: 'How to play', text: 'The rules, short and in order. The full rules are also one tap away during a game.' },
-  { sel: '#tips', pad: 8, title: 'Strategy tips', text: 'A few ideas to get you started. Turn on suggested moves when you start a table and the game shows you the 3 best moves on your turn.' },
-  { sel: '.pf-brand', pad: 6, title: 'All games', text: 'Go back to every game and the list of open tables waiting for players.' },
-  { sel: '#pf-tour', pad: 6, title: "You're set", text: 'Tap Tour up here any time to see this again.' },
-];
+let ready = null;
+/** Load the game's colours, icons and slides once. */
+function load() {
+  if (ready) return ready;
+  if (!ROOT[id]) return (ready = Promise.resolve([]));
+  if (!document.querySelector(`link[data-game="${id}"]`)) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css`; l.dataset.game = id;
+    document.head.appendChild(l);
+  }
+  ready = Promise.all([import(`./games/${id}/howto.js`), import(`./games/${id}/view.js`)]).then(([h, v]) => {
+    if (v.ICONS && !document.getElementById('pf-howto-icons')) {
+      const d = document.createElement('div'); d.id = 'pf-howto-icons'; d.innerHTML = v.ICONS; document.body.appendChild(d);
+    }
+    return h.slides;
+  }).catch(() => []);
+  return ready;
+}
 
-const go = () => startTour({ steps, key: KEY });
+async function go() {
+  const slides = await load();
+  const steps = [
+    { title: `Learn ${name} in pictures`, text: `A quick picture walk through the rules on this page. Each picture sits next to the rule it shows.` },
+    ...slides.map(sl => ({ title: sl.title, text: sl.text, art: sl.art, html: true, sel: sl.page, pad: 8 })),
+    { sel: '.pf-cta', pad: 6, title: 'Ready to play?', text: 'Start a table here and send the code to friends, or add bots. Tap Tour at the top to see this again.' },
+  ];
+  startTour({ steps, key: KEY, artClass: ROOT[id] || '', kicker: `How to play ${name}`, firstLabel: 'Show me', lastLabel: 'Done' });
+}
+
 document.getElementById('pf-tour').addEventListener('click', go);
 if (!tourSeen(KEY)) setTimeout(go, 400);

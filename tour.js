@@ -91,6 +91,17 @@ export function startTour({ steps = STEPS, key = DONE_KEY, artClass = '', kicker
   }
   const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
 
+  let settle = 0;
+  /** Scroll so the target is clear of the header and (on phones) of the bottom sheet. */
+  function reveal(behavior) {
+    if (!target || !document.contains(target)) return;
+    const r = target.getBoundingClientRect(), narrow = innerWidth < 600;
+    const top = 64, bottom = innerHeight - (narrow ? card.offsetHeight + 24 : 24);
+    if (r.top < top || (r.bottom > bottom && r.height < bottom - top)) {
+      const y = scrollY + r.top - (narrow ? top : Math.max(top, (innerHeight - r.height) / 3));
+      scrollTo({ top: Math.max(0, y), behavior });
+    } else if (r.bottom > bottom && r.top > top) scrollTo({ top: Math.max(0, scrollY + r.top - top), behavior }); // taller than the room: show its top
+  }
   function show(n) {
     i = Math.max(0, Math.min(steps.length - 1, n));
     const step = steps[i];
@@ -106,15 +117,9 @@ export function startTour({ steps = STEPS, key = DONE_KEY, artClass = '', kicker
     root.querySelector('[data-t=next]').textContent = i === steps.length - 1 ? lastLabel : i === 0 ? firstLabel : 'Next';
     root.querySelector('[data-t=skip]').hidden = i === steps.length - 1;
     target = targetFor(step);
-    if (target) {
-      const r = target.getBoundingClientRect(), narrow = innerWidth < 600;
-      // keep the target clear of the header, and (on phones) of the bottom sheet
-      const top = 64, bottom = innerHeight - (narrow ? card.offsetHeight + 24 : 24);
-      if (r.top < top || r.bottom > bottom) {
-        const y = scrollY + r.top - (narrow ? top : Math.max(top, (innerHeight - r.height) / 3));
-        scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
-      }
-    }
+    reveal(reduce ? 'auto' : 'smooth');
+    // a quick run of clicks can cut a smooth scroll short: check again once it has settled
+    clearTimeout(settle); settle = setTimeout(() => reveal('auto'), 700);
     place(); queue();
     card.focus({ preventScroll: true });
   }
@@ -122,7 +127,7 @@ export function startTour({ steps = STEPS, key = DONE_KEY, artClass = '', kicker
     markSeen(key);
     removeEventListener('resize', queue); removeEventListener('scroll', queue, true);
     document.removeEventListener('keydown', onKey, true);
-    cancelAnimationFrame(raf); clearInterval(tick);
+    cancelAnimationFrame(raf); clearInterval(tick); clearTimeout(settle);
     root.remove(); active = null;
     if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
   }
