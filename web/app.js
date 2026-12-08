@@ -2,7 +2,7 @@
 import * as glasshouse from './games/glasshouse/engine.js';
 import * as tidemark from './games/tidemark/engine.js';
 import * as fogbound from './games/fogbound/engine.js';
-import { play, isMuted, setMuted } from './sfx.js';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
@@ -68,20 +68,45 @@ function drawSoundButton() {
   const b = $('pf-sound'); if (!b) return;
   const on = !isMuted();
   b.innerHTML = `${SPEAKER(on)}<span class="pf-sndtxt">${on ? 'Sound on' : 'Muted'}</span>`;
-  b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound effects are on. Tap to mute.' : 'Sound effects are muted. Tap to turn them on.';
+  b.removeAttribute('aria-pressed'); b.title = 'Sound settings';
 }
 /** Turn sound effects on or off, and update every control that shows it. */
 function setSound(on) {
   setMuted(!on); drawSoundButton();
   document.querySelectorAll('input[data-sfx]').forEach(x => { x.checked = on; });
+  document.querySelectorAll('input[data-vol]').forEach(x => { x.disabled = !on; });
   if (on) play('tap');
 }
-const soundCheck = () => `<label class="pf-check"><input type="checkbox" data-sfx ${isMuted() ? '' : 'checked'}> Sound effects</label>`;
+let volPreview = 0;
+/** Set the volume from a slider, update the others, and play a short sample so you can hear the level. */
+function setVol(v) {
+  setVolume(v);
+  document.querySelectorAll('input[data-vol]').forEach(x => { x.value = getVolume(); x.setAttribute('aria-valuetext', `${getVolume()} percent`); });
+  document.querySelectorAll('[data-volout]').forEach(x => { x.textContent = `${getVolume()}%`; });
+  clearTimeout(volPreview); volPreview = setTimeout(() => play('coin1'), 120);
+}
+const volSlider = () => `<label class="pf-vol"><span>Volume</span><input type="range" min="0" max="100" step="5" data-vol value="${getVolume()}"
+  aria-valuetext="${getVolume()} percent" ${isMuted() ? 'disabled' : ''}><output data-volout>${getVolume()}%</output></label>`;
+/** Sound effects tick box plus volume slider, for the home card and the lobby. */
+const soundCheck = () => `<div class="pf-sfxrow"><label class="pf-check"><input type="checkbox" data-sfx ${isMuted() ? '' : 'checked'}> Sound effects</label>${volSlider()}</div>`;
 if ($('pf-sound')) {
   drawSoundButton();
-  $('pf-sound').addEventListener('click', () => setSound(isMuted()));
+  // the header button opens a small panel: sound on/off and volume, reachable during a game too
+  const btn = $('pf-sound'), pop = document.createElement('div');
+  pop.className = 'pf-soundpop'; pop.id = 'pf-soundpop'; pop.hidden = true;
+  pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Sound settings');
+  btn.after(pop); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pf-soundpop');
+  const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', () => {
+    if (!pop.hidden) { close(); return; }
+    pop.innerHTML = soundCheck(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    pop.querySelector('input').focus();
+  });
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { close(); btn.focus(); } });
 }
 document.addEventListener('change', e => { if (e.target.matches && e.target.matches('input[data-sfx]')) setSound(e.target.checked); });
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[data-vol]')) setVol(e.target.value); });
 /** The header button reads "How to play" during a game and "Tour" everywhere else. */
 function setTourButton(game) {
   const b = $('pf-tour'); if (!b) return;
