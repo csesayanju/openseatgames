@@ -2,6 +2,8 @@
 import * as glasshouse from './games/glasshouse/engine.js';
 import * as tidemark from './games/tidemark/engine.js';
 import * as fogbound from './games/fogbound/engine.js';
+import * as emberdeep from './games/emberdeep/engine.js';
+import * as kitefall from './games/kitefall/engine.js';
 import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js';
 import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js';
 
@@ -19,6 +21,8 @@ const GAMES = {
   glasshouse: { meta: glasshouse.meta, engine: glasshouse, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => loadGame('glasshouse') },
   tidemark: { meta: tidemark.meta, engine: tidemark, art: 'linear-gradient(135deg,#2E5E86,#C2502A 60%,#E0A23A)', load: () => loadGame('tidemark') },
   fogbound: { meta: fogbound.meta, engine: fogbound, art: 'linear-gradient(135deg,#0F2230,#1F6F8B 60%,#A9C4D6)', load: () => loadGame('fogbound') },
+  emberdeep: { meta: emberdeep.meta, engine: emberdeep, art: 'linear-gradient(135deg,#2B1D16,#8A3A16 55%,#E39A2D)', load: () => loadGame('emberdeep') },
+  kitefall: { meta: kitefall.meta, engine: kitefall, art: 'linear-gradient(135deg,#4655D4,#2D7FD3 50%,#F2C04A)', load: () => loadGame('kitefall') },
 };
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -345,7 +349,7 @@ function roomView(code) {
     const id = snap.room.game, name = (GAMES[id] && GAMES[id].meta.name) || id;
     Promise.all([tourMod(), import(`./games/${id}/howto.js`)])
       .then(([t, g]) => t.startTour({ steps: g.slides.map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
-        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb' }[id] || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
+        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf' }[id] || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;
   }
