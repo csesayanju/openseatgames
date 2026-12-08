@@ -1,6 +1,6 @@
 // Background music for the games, composed on the fly with the Web Audio API (no music files).
 // Each game has its own mood: Glasshouse a calm greenhouse, Tidemark a lively floating market,
-// Fogbound a slow, misty night at sea. Every loop follows a fixed chord progression, and the
+// Fogbound a slow, misty night at sea, Emberdeep a dripping mine, Kitefall a breezy hillside. Every loop follows a fixed chord progression, and the
 // tune on top is improvised from the chord's scale, so it never repeats exactly.
 // The music has its own on/off and volume, separate from the sound effects, kept on this device.
 import { audioCtx } from './sfx.js';
@@ -138,6 +138,32 @@ const THEMES = {
       if (s % 8 === 0) bass(chord[0], t, 0.35, 0.12);
       if (s % 8 === 1) bass(chord[0], t, 0.3, 0.07);
       if (chance(0.16)) bell(walk(this.scale, 3), t, 0.028, 3.5);
+    },
+  },
+  // Emberdeep: A minor down in the mine, a plodding pick-and-shovel bass, water drips and a lantern-glow tune.
+  emberdeep: {
+    bpm: 84, bar: 16,
+    chords: [[45, 52, 57, 60, 64], [41, 48, 53, 57, 60], [43, 50, 55, 59, 62], [40, 47, 52, 56, 59]], // Am F G E
+    scale: [69, 71, 72, 76, 77, 81, 83],
+    play({ chord, s, t, beat }) {
+      if (s === 0) pad(chord.slice(1, 4), t, beat * 16, 0.02, 800);
+      if (s % 4 === 0) bass(chord[0], t, beat * 1.5, 0.1);
+      if (s % 4 === 2) pluck(chord[0] + 24, t, 0.03, 0.08, 'square'); // pick on stone
+      if (s % 8 === 6 && chance(0.6)) pluck(walk(this.scale), t, 0.045, 0.9);
+      if (chance(0.08)) voice(96 + Math.floor(Math.random() * 6), t, { dur: 0.12, vol: 0.02, attack: 0.002 }); // drip
+    },
+  },
+  // Kitefall: breezy G major on a windy hill, strummed chords and a high, floating whistle tune.
+  kitefall: {
+    bpm: 100, bar: 8,
+    chords: [[43, 55, 59, 62, 67], [40, 52, 55, 59, 64], [36, 52, 55, 60, 64], [38, 54, 57, 62, 66]], // G Em C D
+    scale: [74, 76, 79, 81, 83, 86, 88],
+    play({ chord, s, t, beat }) {
+      if (s === 0) bass(chord[0], t, beat * 3, 0.09);
+      if (s === 4) bass(chord[0] + 7, t, beat * 3, 0.07);
+      if (s === 2 || s === 5 || s === 6) chord.slice(1).forEach((m, i) => pluck(m, t + i * 0.012, 0.018, 0.5));
+      if (s === 0) pad(chord.slice(2), t, beat * 8, 0.01, 2000);
+      if (s % 2 === 0 && chance(0.55)) voice(walk(this.scale), t, { dur: beat * 1.6, type: 'sine', vol: 0.035, attack: 0.05 });
     },
   },
 };

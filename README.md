@@ -9,10 +9,12 @@ Games so far:
 - **Glasshouse**: botanical engine-building for 2–4 players, with bots.
 - **Tidemark**: market trading for 2–4 players, with bots. Every sale sinks that good's price and lifts the others.
 - **Fogbound**: hidden movement for 2–5 players, with bots. One smuggler in the fog against the harbour patrol.
+- **Emberdeep**: push-your-luck mining for 2–5 players, with bots. Dig for gems one card at a time; four cracks and the tunnel caves in.
+- **Kitefall**: trick-taking for 2–4 players, with bots. Sealed bids, a gust colour that beats the rest, and points only for hitting your bid exactly.
 
 New visitors get a short **site tour** (7 slides, numbered, with Skip) the first time they open the home page on a device. The **Tour** button in the header, or "Take the site tour" in the footer, replays it. During a game the header button reads **How to play** and opens illustrated rule slides for that game (7 each, drawn in the game's own colours). Each slide lights up the part of the real board it's about (the river, the map, the supply…) with the picture beside it. They open by themselves the first time a device plays that game. Each game's slides (picture, text and board location) live in `web/games/<id>/howto.js`; `web/tour.js` shows them. The "How to play" pages show the same picture slides (`web/pagetour.js`), each one beside the rule on the page that it pictures; it opens on a device's first visit to any of them and the page's Tour button replays it. The tour engine lives in `web/tour.js`.
 
-Games have **sound effects** (`web/sfx.js`), made on the fly with the Web Audio API, so there are no sound files. Each game's `view.js` exports `sfx(entry)` to pick a sound for each new log entry; the site adds your-turn, start, win/lose, button and error sounds. Each game also has its own **background music** (`web/music.js`), composed live the same way: a calm C major greenhouse for Glasshouse, a bouncy market tune for Tidemark and a slow, misty D minor night for Fogbound. Each loops a chord progression with an improvised tune on top, and plays only while a game is on screen. The "Sound on / Muted" button in the header opens a small panel with a tick box and a Volume slider for sound effects (default 70%) and for music (default 40%); the same controls sit on the home page and in the lobby, all kept in sync and remembered per device.
+Games have **sound effects** (`web/sfx.js`), made on the fly with the Web Audio API, so there are no sound files. Each game's `view.js` exports `sfx(entry)` to pick a sound for each new log entry; the site adds your-turn, start, win/lose, button and error sounds. Each game also has its own **background music** (`web/music.js`), composed live the same way: a calm C major greenhouse for Glasshouse, a bouncy market tune for Tidemark, a slow, misty D minor night for Fogbound, a dripping A minor mine for Emberdeep and a breezy G major hillside for Kitefall. Each loops a chord progression with an improvised tune on top, and plays only while a game is on screen. The "Sound on / Muted" button in the header opens a small panel with a tick box and a Volume slider for sound effects (default 70%) and for music (default 40%); the same controls sit on the home page and in the lobby, all kept in sync and remembered per device.
 
 Any table can turn on **suggested moves** (a tick box when you start a table, or the host's switch in the lobby). Each player then sees the 3 best moves the bot would consider on their turn, with a Play button. Suggestions only use what that player can see.
 
@@ -61,6 +63,8 @@ Tests (with the server running):
 node tests/engine.test.mjs
 node tests/tidemark.test.mjs
 node tests/fogbound.test.mjs
+node tests/emberdeep.test.mjs
+node tests/kitefall.test.mjs
 node tests/server.test.mjs
 ```
 

@@ -95,6 +95,21 @@ const SOUNDS = {
   cargo: () => { tone(130, { dur: 0.3, type: 'triangle', vol: 0.3, to: 90 }); noise({ dur: 0.12, freq: 1800, q: 4, vol: 0.12 }); coin(0.15, 0.14); },
   caught: () => { for (let i = 0; i < 3; i++) tone(i % 2 ? 660 : 880, { at: i * 0.15, dur: 0.14, type: 'square', vol: 0.12 }); },
   dawn: () => notes([392, 523, 659, 784, 1047], { step: 0.14, dur: 0.6, vol: 0.14 }),
+  // Emberdeep
+  gem: (v = 1) => { const f = [0, 1047, 1175, 1319, 1568, 1760, 1976, 2093][Math.min(7, v)] || 1047; noise({ dur: 0.05, freq: 2400, q: 3, vol: 0.1 }); tone(f, { at: 0.03, dur: 0.35, vol: 0.16 }); tone(f * 1.5, { at: 0.08, dur: 0.3, vol: 0.06 }); },
+  crack: (n = 1) => { noise({ dur: 0.18, freq: 700 - n * 90, q: 2, vol: 0.18 + n * 0.04 }); tone(140 - n * 15, { dur: 0.2, type: 'square', vol: 0.06 + n * 0.02, to: 70 }); },
+  timber: () => { [0, 0.11].forEach(a => { noise({ at: a, dur: 0.05, freq: 900, q: 6, vol: 0.22 }); tone(330, { at: a, dur: 0.07, type: 'triangle', vol: 0.12 }); }); },
+  lantern: () => { noise({ dur: 0.3, freq: 1200, to: 3500, q: 1.5, vol: 0.06 }); tone(1568, { at: 0.12, dur: 0.5, vol: 0.08 }); },
+  haul: (v = 5) => { noise({ dur: 0.5, freq: 250, q: 2, vol: 0.12, type: 'lowpass' }); const k = Math.min(5, 1 + Math.floor(v / 6)); for (let i = 0; i < k; i++) coin(0.25 + i * 0.08, 0.13); },
+  cavein: () => { noise({ dur: 1.2, freq: 900, to: 80, q: 0.8, vol: 0.32, type: 'lowpass' }); tone(90, { dur: 0.9, type: 'sawtooth', vol: 0.08, to: 40 }); noise({ at: 0.2, dur: 0.15, freq: 2000, q: 2, vol: 0.12 }); noise({ at: 0.45, dur: 0.12, freq: 1500, q: 2, vol: 0.1 }); },
+  // Kitefall
+  deal: () => { for (let i = 0; i < 5; i++) noise({ at: i * 0.06, dur: 0.05, freq: 3000, q: 1.5, vol: 0.09 }); },
+  seal: () => { tone(520, { dur: 0.08, type: 'triangle', vol: 0.12 }); noise({ at: 0.04, dur: 0.06, freq: 1500, q: 2, vol: 0.08 }); },
+  reveal: () => notes([523, 659, 784], { step: 0.07, dur: 0.25, type: 'triangle', vol: 0.15 }),
+  card: () => noise({ dur: 0.09, freq: 2600, to: 1400, q: 1.2, vol: 0.13 }),
+  trick: () => { noise({ dur: 0.25, freq: 800, to: 2400, q: 1, vol: 0.08 }); tone(784, { at: 0.08, dur: 0.2, type: 'triangle', vol: 0.12 }); },
+  gust: () => { noise({ dur: 0.7, freq: 400, to: 2600, q: 0.8, vol: 0.13 }); tone(988, { at: 0.3, dur: 0.35, vol: 0.12 }); },
+  score: () => notes([659, 784, 988, 1319], { step: 0.08, dur: 0.3, type: 'triangle', vol: 0.15 }),
 };
 
 /** Play a named sound (silently ignored before the first touch, when muted, or for unknown names). */

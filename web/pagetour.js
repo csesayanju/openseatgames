@@ -5,7 +5,7 @@
 import { startTour, tourSeen } from './tour.js';
 
 const KEY = 'osg-tour-howto-pics';
-const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb' };
+const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf' };
 const cta = document.querySelector('.pf-cta');
 const id = cta ? new URL(cta.href, location.href).searchParams.get('create') : null;
 const name = (document.querySelector('.pf-banner h1') || {}).textContent || 'this game';
