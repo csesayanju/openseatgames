@@ -56,7 +56,14 @@ button,input{font:inherit;color:inherit}
 .pf-game{background:var(--pf-surface);border:1px solid var(--pf-line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .pf-game-art{height:96px;display:flex;align-items:flex-end;padding:12px 14px;color:#fff;
   background:linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)}
-.pf-game-art b{font-family:"Fraunces",Georgia,serif;font-size:28px;font-weight:700;line-height:1}
+.pf-game-art b{font-family:"Fraunces",Georgia,serif;font-size:28px;font-weight:700;line-height:1;position:relative;text-shadow:0 1px 8px rgb(0 0 0 / .35)}
+/* scene illustrations (art.js) */
+.pf-game-art{position:relative;overflow:hidden}
+.pf-game-art .pf-art{position:absolute;right:-6px;bottom:0;height:100%;width:auto;pointer-events:none}
+.pf-banner{position:relative;overflow:hidden}
+.pf-banner .pf-art{position:absolute;right:10px;bottom:0;height:88%;max-height:150px;width:auto;pointer-events:none}
+.pf-banner.has-art h1,.pf-banner.has-art p{position:relative;max-width:calc(100% - 250px)}
+@media (max-width:640px){.pf-banner .pf-art{opacity:.35;height:70%}.pf-banner.has-art h1,.pf-banner.has-art p{max-width:none}}
 .pf-game-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .pf-box{display:flex;gap:10px;font-size:12px;font-weight:700;color:var(--pf-muted);text-transform:uppercase;letter-spacing:.06em}
 .pf-game-body p{margin:0;font-size:14px;flex:1}
@@ -168,6 +175,8 @@ button,input{font:inherit;color:inherit}
 .ht-card .cost .ht-tok b{font-size:10px;min-width:15px;height:15px;right:-7px;top:-6px}
 .ht-card .nm{font-size:11px;font-weight:700;line-height:1.15;margin-top:auto;margin-bottom:4px}
 .ht-card.ghost{opacity:.45;border-style:dashed}
+.ht-card .ht-plant{position:absolute;right:3px;bottom:3px;width:34px;height:40px;color:var(--c)}
+.ht-card .cost{position:relative;z-index:1;max-width:60px}
 .ht-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-weight:800;background:var(--panel,#fff);border:2px solid var(--c,var(--accent));color:var(--ink)}
 .ht-badge.big{font-size:20px;padding:8px 16px;font-family:var(--display)}
 .ht-x{color:var(--danger,#C2412D)}

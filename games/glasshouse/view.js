@@ -1,6 +1,7 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
 import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js';
+import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,7 +21,7 @@ export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hi
   <symbol id="gh-i-wind" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 8.5h10.5a3 3 0 1 0-3-3"/><path d="M3 13h15.5a3 3 0 1 1-3 3"/><path d="M3 17.5h7"/></g></symbol>
   <symbol id="gh-i-moon" viewBox="0 0 24 24"><path d="M15.5 3a9 9 0 1 0 5.6 15.4A7.6 7.6 0 0 1 15.5 3z"/></symbol>
   <symbol id="gh-i-honey" viewBox="0 0 24 24"><path d="M12 2.2l8.5 4.9v9.8L12 21.8l-8.5-4.9V7.1z"/></symbol>
-</svg>`;
+</svg>${PLANT_SPRITES}`;
 
 const RULES = `<details class="rules"><summary>How to play Glasshouse</summary><ul>
   <li>On your turn, do one thing: <b>collect</b> elements, <b>cultivate</b> a plant, or <b>take a cutting</b>.</li>
@@ -63,7 +64,7 @@ export function mount(el, ctx) {
   function cardHTML(c, attrs, extra = '') {
     return `<button type="button" class="card el-${c.el} ${extra}" ${attrs} aria-label="${esc(c.name)}, ${TIER[c.tier]}, ${c.pts} bloom, gives ${EN[c.el]}">
       <div class="c-top"><span class="pts">${c.pts || ''}</span><span class="bonus t-${c.el}" title="Gives ${EN[c.el]}">${ico(c.el)}</span></div>
-      <div class="c-name">${esc(shy(c.name))}</div><div class="c-cost">${costHTML(c.cost)}</div></button>`;
+      <div class="c-name">${esc(shy(c.name))}</div><div class="c-cost">${costHTML(c.cost)}</div>${plantSVG(c.name, 'plant c-pic')}</button>`;
   }
   function logText(e) {
     const n = `<b>${esc(nameOf(e.p))}</b>`;
@@ -91,8 +92,8 @@ export function mount(el, ctx) {
     if (!snap || !snap.view) return;
     const v = V(), room = R(), you = room.you, p = v.players[v.turn], act = canAct();
 
-    $('nats').innerHTML = v.nats.length ? v.nats.map(id => { const n = NATS[id]; return `<div class="nat"><div class="nat-head"><div><div class="nat-name">${esc(n.name)}</div><div class="nat-ep">${esc(n.ep)}</div></div><span class="nat-pts">3</span></div>
-      <div class="reqs">${EL.filter(e => n.req[e]).map(e => `<span class="req t-${e}" title="${n.req[e]} ${EN[e]} plants">${ico(e)}${n.req[e]}</span>`).join('')}</div></div>`; }).join('')
+    $('nats').innerHTML = v.nats.length ? v.nats.map(id => { const n = NATS[id]; return `<div class="nat"><div class="nat-head">${natPortrait(+id.slice(1))}<div class="nat-who"><div class="nat-name">${esc(n.name)}</div><div class="nat-ep">${esc(n.ep)}</div></div></div>
+      <div class="reqs">${EL.filter(e => n.req[e]).map(e => `<span class="req t-${e}" title="${n.req[e]} ${EN[e]} plants">${ico(e)}${n.req[e]}</span>`).join('')}<span class="nat-pts" title="3 bloom">3</span></div></div>`; }).join('')
       : `<p class="hint" style="margin:0">Every naturalist has found a host this season.</p>`;
 
     $('market').innerHTML = [2, 1, 0].map(t => `<div class="tray">
@@ -132,7 +133,7 @@ export function mount(el, ctx) {
       const cuttings = q.reserved.map((r, i) => {
         if (r.hidden) return `<span class="mini"><b>?</b>Blind ${TIER[r.tier].toLowerCase()}</span>`;
         const c = CAT[r.id];
-        return `<button type="button" class="mini el-${c.el}" data-res="${i}" ${canUse ? '' : 'disabled'}><span class="bonus t-${c.el}" style="width:18px;height:18px;font-size:11px">${ico(c.el)}</span><b>${c.pts || ''}</b>${esc(c.name)}${r.blind ? ' (blind)' : ''}</button>`;
+        return `<button type="button" class="mini el-${c.el}" data-res="${i}" ${canUse ? '' : 'disabled'}>${plantSVG(c.name, 'plant mini-pic')}<span class="bonus t-${c.el}" style="width:18px;height:18px;font-size:11px">${ico(c.el)}</span><b>${c.pts || ''}</b>${esc(c.name)}${r.blind ? ' (blind)' : ''}</button>`;
       }).join('');
       return `<section class="pl ${isCur ? 'cur' : ''}">
         <div class="pl-head"><span class="pl-name">${esc(nameOf(qi))}</span>${qi === you ? '<span class="tag">You</span>' : ''}${seat.bot ? '<span class="tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="tag">Offline</span>' : ''}<span class="pl-pts">${points(q)} <small>/ ${WIN}</small></span></div>

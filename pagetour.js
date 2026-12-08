@@ -3,6 +3,7 @@
 // each one beside the rule on this page that it pictures. Opens by itself the first time a device
 // visits one of these pages; the header Tour button replays it.
 import { startTour, tourSeen } from './tour.js';
+import { ART } from './art.js';
 
 const KEY = 'osg-tour-howto-pics';
 const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf' };
@@ -37,6 +38,10 @@ async function go() {
   ];
   startTour({ steps, key: KEY, artClass: ROOT[id] || '', kicker: `How to play ${name}`, firstLabel: 'Show me', lastLabel: 'Done' });
 }
+
+// the game's scene illustration in the page banner
+const banner = document.querySelector('.pf-banner');
+if (banner && ART[id]) { banner.insertAdjacentHTML('afterbegin', ART[id]); banner.classList.add('has-art'); }
 
 document.getElementById('pf-tour').addEventListener('click', go);
 if (!tourSeen(KEY)) setTimeout(go, 400);

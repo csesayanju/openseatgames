@@ -1,18 +1,18 @@
 /* Glasshouse board styles, scoped to .gh. Layout: a greenhouse bench. Nursery trays (market) on the left under the visiting naturalists; supply, growers and journal in a side column. Stacks on phones. */
 .gh{
   --bg:#E6EEE5; --pane:#F5F9F3; --panel:#FFFFFF; --ink:#18261D; --muted:#5B6E61; --line:#C6D4C5; --frame:#2D4A39; --accent:#2E6B48; --accent-ink:#FFFFFF;
-  --sun:#D9572B; --rain:#2A73B8; --soil:#86532F; --wind:#22897F; --moon:#6E4FC0; --honey:#C99312;
+  --sun:#D9572B; --rain:#2A73B8; --soil:#86532F; --wind:#22897F; --moon:#6E4FC0; --honey:#C99312; --leaf:#3F8A55; --trunk:#7A5232;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
   --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --shadow:0 1px 2px rgb(20 40 28 / .08), 0 4px 14px rgb(20 40 28 / .06);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gh{
   --bg:#0E1813; --pane:#14211A; --panel:#1A2A21; --ink:#E2ECE4; --muted:#8FA597; --line:#2A3D32; --frame:#9CC3A8; --accent:#5DB585; --accent-ink:#0B1610;
-  --sun:#EE7447; --rain:#4C95DA; --soil:#B07A50; --wind:#3BB3A6; --moon:#9A7CE8; --honey:#E2AE2C;
+  --sun:#EE7447; --rain:#4C95DA; --soil:#B07A50; --wind:#3BB3A6; --moon:#9A7CE8; --honey:#E2AE2C; --leaf:#5DB27A; --trunk:#A47650;
   --shadow:0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25); color-scheme:dark}}
 :root[data-theme="dark"] .gh{
   --bg:#0E1813; --pane:#14211A; --panel:#1A2A21; --ink:#E2ECE4; --muted:#8FA597; --line:#2A3D32; --frame:#9CC3A8; --accent:#5DB585; --accent-ink:#0B1610;
-  --sun:#EE7447; --rain:#4C95DA; --soil:#B07A50; --wind:#3BB3A6; --moon:#9A7CE8; --honey:#E2AE2C;
+  --sun:#EE7447; --rain:#4C95DA; --soil:#B07A50; --wind:#3BB3A6; --moon:#9A7CE8; --honey:#E2AE2C; --leaf:#5DB27A; --trunk:#A47650;
   --shadow:0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25); color-scheme:dark}
 
 .gh{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
@@ -41,11 +41,11 @@
 /* naturalists */
 .nats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .nat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px}
-.nat-head{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.nat-name{font-family:var(--display);font-weight:600;font-size:14px;line-height:1.15}
+.nat-head{display:flex;justify-content:space-between;gap:7px;align-items:center}
+.nat-name{font-family:var(--display);font-weight:600;font-size:13.5px;line-height:1.15}
 .nat-ep{font-size:11px;color:var(--muted)}
-.nat-pts{font-family:var(--display);font-weight:700;font-size:18px;color:var(--honey)}
-.reqs{display:flex;gap:4px;flex-wrap:wrap}
+.nat-pts{font-family:var(--display);font-weight:700;font-size:18px;color:var(--honey);margin-left:auto;line-height:1}
+.reqs{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .req{display:inline-flex;align-items:center;gap:2px;border-radius:5px;padding:1px 5px;color:#fff;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
 
 /* market */
@@ -71,6 +71,17 @@
 .cost{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:1px 7px 1px 4px;color:#fff;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
 .t-sun{background:var(--sun)} .t-rain{background:var(--rain)} .t-soil{background:var(--soil)} .t-wind{background:var(--wind)} .t-moon{background:var(--moon)} .t-honey{background:var(--honey)}
 .el-sun{--el:var(--sun)} .el-rain{--el:var(--rain)} .el-soil{--el:var(--soil)} .el-wind{--el:var(--wind)} .el-moon{--el:var(--moon)}
+/* botanical drawings (plants.js): blooms take the element colour, leaves --leaf */
+.gh .plant{color:var(--el);display:block;flex:none}
+.card .c-pic{position:absolute;right:4px;bottom:4px;width:46%;max-width:58px;height:auto;aspect-ratio:48/56;opacity:.95;pointer-events:none;
+  filter:drop-shadow(0 1px 0 color-mix(in srgb,var(--panel) 70%,transparent))}
+.card .c-cost{position:relative;z-index:1}
+.card.empty .c-pic{display:none}
+.mini .mini-pic{width:18px;height:21px}
+.nat-head{align-items:center!important}
+.nat-pic{width:30px;height:30px;flex:none;border-radius:50%}
+.nat-head{justify-content:flex-start!important}
+.nat-who{flex:1;min-width:0}
 @media (max-width:520px){.card{padding:5px;min-height:118px}.c-name{font-size:11px}.pts{font-size:18px}.bonus{width:20px;height:20px;font-size:12px}.cost{font-size:11px;padding:0 5px 0 3px}.deck .tn{font-size:8px}}
 
 /* supply */
