@@ -48,6 +48,16 @@ function route() {
   current = /^[A-Z]{4}$/.test(code) ? roomView(code) : homeView();
 }
 window.addEventListener('hashchange', route);
+
+/* ================= site tour ================= */
+const tourMod = () => import('./tour.js');
+function launchTour() {
+  const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
+  if (current && current.kind === 'home') { go(); return; }
+  pendingTour = true; location.hash = ''; // back to the home page, where the tour points at things
+}
+let pendingTour = false;
+document.addEventListener('click', e => { if (e.target.closest('#pf-tour, [data-tour]')) launchTour(); });
 if (!API) {
   $('main').innerHTML = `<div class="pf-card"><p class="pf-note">The game server address isn't set yet. Add it to <code>config.js</code>.</p></div>`;
 } else route();
@@ -144,7 +154,10 @@ function homeView() {
     if (alive) timer = setTimeout(poll, 5000);
   }
   poll();
-  return { kind: 'home', destroy() { alive = false; clearTimeout(timer); main.removeEventListener('click', onClick); } };
+  // First visit on this device (and not arriving to start a table): show the tour.
+  let seenTour = true; try { seenTour = localStorage.getItem('osg-tour-done') === '1'; } catch { /* private mode */ }
+  if (pendingTour || (!seenTour && !wanted)) { pendingTour = false; setTimeout(() => { if (alive) tourMod().then(t => t.startTour()).catch(() => {}); }, 300); }
+  return { kind: 'home', destroy() { alive = false; clearTimeout(timer); main.removeEventListener('click', onClick); tourMod().then(t => t.closeTour()).catch(() => {}); } };
 }
 
 /* ================= room ================= */
