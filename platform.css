@@ -208,3 +208,6 @@ button,input{font:inherit;color:inherit}
 }
 .pf-iconbtn{padding:5px 8px;display:inline-grid;place-items:center;line-height:0}
 .pf-iconbtn[aria-pressed="false"]{color:var(--pf-muted)}
+.pf-iconbtn{grid-auto-flow:column;gap:6px;font-size:13px;line-height:1}
+@media (max-width:480px){.pf-sndtxt{display:none}}
+.pf-seats+.pf-check,.pf-note+.pf-check{margin-top:12px}

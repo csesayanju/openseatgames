@@ -67,12 +67,21 @@ const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidd
 function drawSoundButton() {
   const b = $('pf-sound'); if (!b) return;
   const on = !isMuted();
-  b.innerHTML = SPEAKER(on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (tap to mute)' : 'Sound off (tap to turn on)';
+  b.innerHTML = `${SPEAKER(on)}<span class="pf-sndtxt">${on ? 'Sound on' : 'Muted'}</span>`;
+  b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound effects are on. Tap to mute.' : 'Sound effects are muted. Tap to turn them on.';
 }
+/** Turn sound effects on or off, and update every control that shows it. */
+function setSound(on) {
+  setMuted(!on); drawSoundButton();
+  document.querySelectorAll('input[data-sfx]').forEach(x => { x.checked = on; });
+  if (on) play('tap');
+}
+const soundCheck = () => `<label class="pf-check"><input type="checkbox" data-sfx ${isMuted() ? '' : 'checked'}> Sound effects</label>`;
 if ($('pf-sound')) {
   drawSoundButton();
-  $('pf-sound').addEventListener('click', () => { setMuted(!isMuted()); drawSoundButton(); play('tap'); });
+  $('pf-sound').addEventListener('click', () => setSound(isMuted()));
 }
+document.addEventListener('change', e => { if (e.target.matches && e.target.matches('input[data-sfx]')) setSound(e.target.checked); });
 /** The header button reads "How to play" during a game and "Tour" everywhere else. */
 function setTourButton(game) {
   const b = $('pf-tour'); if (!b) return;
@@ -106,6 +115,7 @@ function homeView() {
         <div class="pf-field"><label for="pf-code">Joining a friend? Enter their code</label>
           <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Table code"><button class="pf-btn" type="button" data-act="join">Join</button></div></div>
         <label class="pf-check"><input type="checkbox" id="pf-hints0" ${lsGet('hints') === '1' ? 'checked' : ''}> Suggested moves: show each player the 3 best moves on their turn (for tables you start)</label>
+        ${soundCheck()}
       </div>
     </section>
     <div class="pf-cols">
@@ -335,7 +345,7 @@ function roomView(code) {
       <section class="pf-card"><h2 class="pf-h2">Table code</h2><div class="pf-bigcode">${esc(r.code)}</div>
         <p class="pf-note">Friends open this site and enter the code, or use your invite link. ${g ? esc(g.meta.name) + ': ' + esc(g.meta.blurb) : ''}</p>${actions}</section>
       <section class="pf-card"><h2 class="pf-h2">Players · ${n}/${r.max}</h2><div class="pf-seats">${seats}</div>
-        ${r.spectators ? `<p class="pf-note">${r.spectators} watching</p>` : ''}</section></div>`;
+        ${r.spectators ? `<p class="pf-note">${r.spectators} watching</p>` : ''}${soundCheck()}</section></div>`;
     const lst = $('pf-listed'); if (lst) lst.addEventListener('change', () => send({ t: 'listed', on: lst.checked }));
     const hn = $('pf-hintsopt'); if (hn) hn.addEventListener('change', () => send({ t: 'hints', on: hn.checked }));
   }
