@@ -142,3 +142,74 @@ button,input{font:inherit;color:inherit}
 .pf-tour-dots i.on{background:var(--pf-accent);width:18px;border-radius:4px}
 .pf-tour-card.pf-tour-sheet{left:0!important;right:0;bottom:0;top:auto!important;width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion: reduce){.pf-tour-hole,.pf-tour-card{transition:none}}
+/* illustrated How to play slides (howto.js); the picture uses the game's palette */
+.ht-overlay{position:fixed;inset:0;z-index:100;background:rgb(8 11 18 / .6);display:grid;place-items:center;padding:16px}
+.ht-sheet{background:var(--pf-surface);color:var(--pf-ink);border:1px solid var(--pf-line);border-radius:16px;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;
+  padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 24px 60px rgb(0 0 0 / .35);outline:none}
+.ht-head{display:flex;align-items:center;gap:10px}
+.ht-kicker{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pf-muted)}
+.ht-n{font-size:12px;font-weight:700;color:var(--pf-accent);margin-left:auto}
+.ht-skip{border:0;background:none;color:var(--pf-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 2px;text-decoration:underline}
+.ht-skip:hover{color:var(--pf-ink)}
+.ht-sheet h2{font-family:var(--pf-display);font-size:22px;margin:4px 0 0;line-height:1.2}
+.ht-sheet p{margin:0;font-size:15px;color:var(--pf-muted)}
+.ht-sheet p b{color:var(--pf-ink)}
+.ht-foot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.ht-dots{display:flex;gap:5px;margin-right:auto}
+.ht-dots i{width:7px;height:7px;border-radius:50%;background:var(--pf-line)}
+.ht-dots i.on{background:var(--pf-accent);width:18px;border-radius:4px}
+.ht-art{background:var(--pane,var(--pf-bg));border:1px solid var(--line,var(--pf-line));border-radius:12px;min-height:220px;padding:18px 12px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;color:var(--ink);font-family:var(--body);overflow:hidden}
+.ht-art.ht-in>*{animation:ht-pop .35s ease both}
+.ht-art.ht-in>*:nth-child(2){animation-delay:.08s}.ht-art.ht-in>*:nth-child(3){animation-delay:.16s}
+@keyframes ht-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.ht-art.ht-in>*{animation:none}}
+.ht-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.ht-col{display:flex;flex-direction:column;align-items:center;gap:5px}
+.ht-cap{font-size:12px;font-weight:700;color:var(--muted);text-align:center;max-width:120px;line-height:1.25}
+.ht-op{font-size:26px;font-weight:800;color:var(--muted);line-height:1}
+.ht-or{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.ht-ico{width:1em;height:1em;fill:currentColor;flex:none}
+.ht-tok{--c:var(--accent);width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:21px;position:relative;
+  box-shadow:inset 0 -3px 0 rgb(0 0 0 / .18)}
+.ht-tok.sm{width:28px;height:28px;font-size:14px}
+.ht-tok b{position:absolute;right:-6px;top:-6px;background:var(--ink);color:var(--pane,#fff);font-size:11px;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.ht-card{--c:var(--accent);width:92px;height:116px;border-radius:10px;background:var(--panel,#fff);border:2px solid var(--c);position:relative;display:flex;flex-direction:column;
+  justify-content:flex-start;padding:6px;box-shadow:0 2px 0 color-mix(in srgb,var(--c) 30%,transparent)}
+.ht-card .pts{font-family:var(--display);font-weight:800;font-size:22px;line-height:1}
+.ht-card .gem{position:absolute;right:6px;top:6px}
+.ht-card .cost{display:flex;gap:7px;flex-wrap:wrap;padding-top:4px}
+.ht-card .cost .ht-tok.sm,.ht-card .gem .ht-tok.sm{width:22px;height:22px;font-size:12px}
+.ht-card .cost .ht-tok b{font-size:10px;min-width:15px;height:15px;right:-7px;top:-6px}
+.ht-card .nm{font-size:11px;font-weight:700;line-height:1.15;margin-top:auto;margin-bottom:4px}
+.ht-card.ghost{opacity:.45;border-style:dashed}
+.ht-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-weight:800;background:var(--panel,#fff);border:2px solid var(--c,var(--accent));color:var(--ink)}
+.ht-badge.big{font-size:20px;padding:8px 16px;font-family:var(--display)}
+.ht-x{color:var(--danger,#C2412D)}
+.ht-strike{text-decoration:line-through;opacity:.55;font-weight:600;margin-right:3px}
+.ht-up{color:#2F8A5B;font-weight:800}.ht-down{color:#C2412D;font-weight:800}
+/* tidemark pieces */
+.ht-boat{--c:var(--accent);display:flex;flex-direction:column;align-items:center;gap:2px}
+.ht-boat .hull{width:62px;height:50px;border-radius:6px 6px 22px 22px;background:var(--panel,#fff);border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font-size:24px}
+.ht-boat .p{font-size:13px;font-weight:800;display:flex;align-items:center;gap:3px;margin-top:4px;min-height:22px}
+.ht-river{gap:8px;flex-wrap:nowrap;align-items:flex-start}
+.ht-river .ht-op{align-self:center;margin-top:-20px}
+.ht-boat.hot .hull{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold,#C99312) 60%,transparent)}
+.ht-coin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold,#C99312);color:#fff;font-size:11px;font-weight:800;vertical-align:middle}
+.ht-coin.lg{width:40px;height:40px;font-size:16px}
+.ht-bar{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;width:min(300px,100%)}
+.ht-bar span:first-child{width:22px;color:var(--c)}
+.ht-bar i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--v),color-mix(in srgb,var(--c) 15%,transparent) var(--v))}
+.ht-order{border:2px dashed var(--accent);border-radius:10px;padding:8px 12px;background:var(--panel,#fff);display:flex;flex-direction:column;gap:6px;align-items:center}
+.ht-order .nm{font-family:var(--display);font-weight:700}
+/* fogbound map */
+.ht-map{width:100%;max-width:400px;height:auto;display:block}
+@media (max-width:600px){
+  .ht-overlay{place-items:end stretch;padding:0}
+  .ht-sheet{width:100%;border-radius:18px 18px 0 0;max-height:94dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .ht-art{min-height:180px}
+  .ht-card{width:80px;height:108px}
+  .ht-river{gap:5px}
+  .ht-boat .hull{width:46px;height:40px;font-size:20px}
+  .ht-op{font-size:20px}
+}
