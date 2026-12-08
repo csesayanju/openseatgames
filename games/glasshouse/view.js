@@ -1,7 +1,8 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
-import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxem38h6';
-import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxem38h6';
+import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxen4qsg';
+import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxen4qsg';
+import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxen4qsg';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,8 +37,8 @@ export function mount(el, ctx) {
   el.classList.add('gh');
   el.innerHTML = `${ICONS}<div class="board">
     <div class="left">
-      <section class="pane p-nats"><h2 class="label">Visiting naturalists · 3 bloom each</h2><div class="nats" data-r="nats"></div></section>
-      <section class="pane p-market"><h2 class="label">Nursery</h2><div data-r="market"></div></section>
+      <section class="pane p-nats"><h2 class="label">Visiting naturalists · 3 bloom each<span class="lab-tip"> · tap one to meet them</span></h2><div class="nats" data-r="nats"></div></section>
+      <section class="pane p-market"><h2 class="label">Nursery<span class="lab-tip"> · tap a plant for its story</span></h2><div data-r="market"></div></section>
       ${RULES}
     </div>
     <div class="right">
@@ -69,7 +70,7 @@ export function mount(el, ctx) {
   function logText(e) {
     const n = `<b>${esc(nameOf(e.p))}</b>`;
     switch (e.k) {
-      case 'start': return `The season begins. ${n} goes first.`;
+      case 'start': return `The glasshouses on Lantern Hill open for the season. ${n} goes first.`;
       case 'take': return `${n} collected ${e.els.map(x => EN[x]).join(', ')}.`;
       case 'buy': { const c = CAT[e.c]; return `${n} cultivated ${esc(c.name)}${c.pts ? ` (+${c.pts} bloom)` : ''}.`; }
       case 'res': return `${n} took a cutting of ${esc(CAT[e.c].name)}${e.h ? ' and 1 honey' : ''}.`;
@@ -92,14 +93,14 @@ export function mount(el, ctx) {
     if (!snap || !snap.view) return;
     const v = V(), room = R(), you = room.you, p = v.players[v.turn], act = canAct();
 
-    $('nats').innerHTML = v.nats.length ? v.nats.map(id => { const n = NATS[id]; return `<div class="nat"><div class="nat-head">${natPortrait(+id.slice(1))}<div class="nat-who"><div class="nat-name">${esc(n.name)}</div><div class="nat-ep">${esc(n.ep)}</div></div></div>
-      <div class="reqs">${EL.filter(e => n.req[e]).map(e => `<span class="req t-${e}" title="${n.req[e]} ${EN[e]} plants">${ico(e)}${n.req[e]}</span>`).join('')}<span class="nat-pts" title="3 bloom">3</span></div></div>`; }).join('')
+    $('nats').innerHTML = v.nats.length ? v.nats.map(id => { const n = NATS[id]; return `<button type="button" class="nat" data-nat="${id}" aria-label="${esc(n.name)}, ${esc(n.ep)}: read their story"><div class="nat-head">${natPortrait(+id.slice(1))}<div class="nat-who"><div class="nat-name">${esc(n.name)}</div><div class="nat-ep">${esc(n.ep)}</div></div></div>
+      <div class="reqs">${EL.filter(e => n.req[e]).map(e => `<span class="req t-${e}" title="${n.req[e]} ${EN[e]} plants">${ico(e)}${n.req[e]}</span>`).join('')}<span class="nat-pts" title="3 bloom">3</span></div></button>`; }).join('')
       : `<p class="hint" style="margin:0">Every naturalist has found a host this season.</p>`;
 
     $('market').innerHTML = [2, 1, 0].map(t => `<div class="tray">
-      <button type="button" class="deck" data-deck="${t}" ${act && v.deckCounts[t] && p.reserved.length < 3 ? '' : 'disabled'} title="Take a blind cutting">
+      <button type="button" class="deck ${act && v.deckCounts[t] && p.reserved.length < 3 ? '' : 'off'}" data-deck="${t}" title="${TIER[t]}: read about them${act ? ', or take a blind cutting' : ''}">
         <span class="pips">${'●'.repeat(t + 1)}</span><span class="tn">${TIER[t]}</span><span class="dc">${v.deckCounts[t]}</span></button>
-      ${v.market[t].map((id, i) => (id ? cardHTML(CAT[id], `data-mk="${t},${i}" ${act ? '' : 'disabled'}`, act && canAfford(p, CAT[id]) ? 'can' : '') : `<div class="card empty" aria-hidden="true"></div>`)).join('')}
+      ${v.market[t].map((id, i) => (id ? cardHTML(CAT[id], `data-mk="${t},${i}"`, act && canAfford(p, CAT[id]) ? 'can' : '') : `<div class="card empty" aria-hidden="true"></div>`)).join('')}
     </div>`).join('');
 
     let status, hint;
@@ -133,7 +134,7 @@ export function mount(el, ctx) {
       const cuttings = q.reserved.map((r, i) => {
         if (r.hidden) return `<span class="mini"><b>?</b>Blind ${TIER[r.tier].toLowerCase()}</span>`;
         const c = CAT[r.id];
-        return `<button type="button" class="mini el-${c.el}" data-res="${i}" ${canUse ? '' : 'disabled'}>${plantSVG(c.name, 'plant mini-pic')}<span class="bonus t-${c.el}" style="width:18px;height:18px;font-size:11px">${ico(c.el)}</span><b>${c.pts || ''}</b>${esc(c.name)}${r.blind ? ' (blind)' : ''}</button>`;
+        return `<button type="button" class="mini el-${c.el}" data-res="${i}" data-pl="${qi}">${plantSVG(c.name, 'plant mini-pic')}<span class="bonus t-${c.el}" style="width:18px;height:18px;font-size:11px">${ico(c.el)}</span><b>${c.pts || ''}</b>${esc(c.name)}${r.blind ? ' (blind)' : ''}</button>`;
       }).join('');
       return `<section class="pl ${isCur ? 'cur' : ''}">
         <div class="pl-head"><span class="pl-name">${esc(nameOf(qi))}</span>${qi === you ? '<span class="tag">You</span>' : ''}${seat.bot ? '<span class="tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="tag">Offline</span>' : ''}<span class="pl-pts">${points(q)} <small>/ ${WIN}</small></span></div>
@@ -147,6 +148,13 @@ export function mount(el, ctx) {
     renderSheet();
   }
 
+  const pin = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+  function loreHTML(c) {
+    const l = PLANT_LORE[c.name]; if (!l) return '';
+    return `<div class="lore"><p class="hab">${pin}<span><b>Grows wild:</b> ${esc(l[0])}</span></p><p>${esc(l[1])}</p></div>`;
+  }
+  const reqHTML = n => EL.filter(e => n.req[e]).map(e => `<span class="req t-${e}" title="${n.req[e]} ${EN[e]} plants">${ico(e)}${n.req[e]}</span>`).join('');
+
   function renderSheet() {
     const root = $('overlay');
     if (!sheet || !snap || !snap.view) { root.innerHTML = ''; return; }
@@ -155,18 +163,33 @@ export function mount(el, ctx) {
     if (sheet.kind === 'card') {
       const p = v.players[v.turn], id = cardAt(sheet.f);
       if (!id || !canAct()) { sheet = null; root.innerHTML = ''; return; }
+      const c0 = CAT[id];
       const c = CAT[id], aff = canAfford(p, c);
       const miss = EL.map(e => [e, Math.max(0, (c.cost[e] || 0) - bonus(p, e) - p.tokens[e])]).filter(x => x[1]);
       const missTxt = miss.length ? `Short ${miss.map(([e, n]) => `${n} ${EN[e]}`).join(', ')}${p.tokens.honey ? `; you have ${p.tokens.honey} honey` : ''}.` : '';
       const canRes = sheet.f.type === 'market' && p.reserved.length < 3;
       body = `<div class="big">${cardHTML(c, 'disabled tabindex="-1"')}<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
           <h2>${esc(c.name)}</h2><p>${TIER[c.tier]} · ${c.pts} bloom · counts as 1 ${EN[c.el]} forever</p>
-          ${aff ? '<p>You can cultivate this now.</p>' : `<p class="miss">${esc(missTxt)}</p>`}</div></div>
+          ${aff ? '<p>You can cultivate this now.</p>' : `<p class="miss">${esc(missTxt)}</p>`}</div></div>${loreHTML(c0)}
         <div class="row"><button type="button" class="btn primary" data-s="buy" ${aff ? '' : 'disabled'}>Cultivate</button>
         ${sheet.f.type === 'market' ? `<button type="button" class="btn" data-s="reserve" ${canRes ? '' : 'disabled'}>Take a cutting${v.bank.honey ? ' (+1 honey)' : ''}</button>` : ''}
         <button type="button" class="btn" data-s="close">Cancel</button></div>`;
+    } else if (sheet.kind === 'info') {
+      const c = CAT[sheet.id];
+      body = `<div class="big">${cardHTML(c, 'disabled tabindex="-1"')}<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+          <h2>${esc(c.name)}</h2><p>${TIER[c.tier]} · ${c.pts} bloom · counts as 1 ${EN[c.el]} forever</p></div></div>${loreHTML(c)}
+        <div class="row"><button type="button" class="btn" data-s="close">Close</button></div>`;
+    } else if (sheet.kind === 'nat') {
+      const n = NATS[sheet.id], i = +sheet.id.slice(1);
+      body = `<div class="nat-big">${natPortrait(i)}<div><h2>${esc(n.name)}</h2><p class="nat-ep">${esc(n.ep)}</p></div></div>
+        <p class="story">${esc(NAT_LORE[i] || '')}</p>
+        <div class="lore"><p><b>Will stay with the first grower who has</b></p><div class="reqs">${reqHTML(n)}</div><p>plants of these colours, and brings them 3 bloom.</p></div>
+        <div class="row"><button type="button" class="btn" data-s="close">Close</button></div>`;
+    } else if (sheet.kind === 'tier') {
+      body = `<h2>${TIER[sheet.tier]}s</h2><p class="story">${esc(TIER_LORE[sheet.tier])}</p><p>${v.deckCounts[sheet.tier]} left in the tray.</p>
+        <div class="row"><button type="button" class="btn" data-s="close">Close</button></div>`;
     } else if (sheet.kind === 'deck') {
-      body = `<h2>Blind cutting</h2><p>Take the top ${TIER[sheet.tier].toLowerCase()} from the tray without seeing it${v.bank.honey ? ', and gain 1 honey' : ''}. Only you will see which plant it is.</p>
+      body = `<h2>Blind ${TIER[sheet.tier].toLowerCase()} cutting</h2><p class="story">${esc(TIER_LORE[sheet.tier])}</p><p>Take the top ${TIER[sheet.tier].toLowerCase()} from the tray without seeing it${v.bank.honey ? ', and gain 1 honey' : ''}. Only you will see which plant it is.</p>
         <div class="row"><button type="button" class="btn primary" data-s="deck">Take cutting</button><button type="button" class="btn" data-s="close">Cancel</button></div>`;
     } else if (sheet.kind === 'results' && snap.ranking) {
       body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Final bloom after ${v.round} rounds.</p>
@@ -192,9 +215,12 @@ export function mount(el, ctx) {
     if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
     if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.tok && canAct()) { toggleTok(d.tok); render(); return; }
+    if (d.nat) { sheet = { kind: 'nat', id: d.nat }; renderSheet(); return; }
+    if (d.mk && !canAct()) { const [tier, idx] = d.mk.split(',').map(Number); const id = V().market[tier][idx]; if (id) { sheet = { kind: 'info', id }; renderSheet(); } return; }
     if (d.mk && canAct()) { const [tier, idx] = d.mk.split(',').map(Number); sheet = { kind: 'card', f: { type: 'market', tier, idx } }; renderSheet(); return; }
+    if (d.res !== undefined && !(canAct() && +d.pl === V().turn)) { const r = V().players[+d.pl].reserved[+d.res]; if (r && r.id) { sheet = { kind: 'info', id: r.id }; renderSheet(); } return; }
     if (d.res !== undefined && canAct()) { sheet = { kind: 'card', f: { type: 'reserve', idx: +d.res } }; renderSheet(); return; }
-    if (d.deck !== undefined && canAct()) { sheet = { kind: 'deck', tier: +d.deck }; renderSheet(); return; }
+    if (d.deck !== undefined) { const tier = +d.deck, v = V(), p = v.players[v.turn]; sheet = { kind: canAct() && v.deckCounts[tier] && p.reserved.length < 3 ? 'deck' : 'tier', tier }; renderSheet(); return; }
     if (d.ret && mine() && V().phase === 'return' && !busy) { send({ k: 'return', el: d.ret }); return; }
     if (d.s) {
       if (d.s === 'backdrop' && e.target !== t) return;
@@ -214,7 +240,7 @@ export function mount(el, ctx) {
       const prevKey = snap && snap.view ? JSON.stringify([snap.view.turn, snap.view.phase, snap.view.log.length, snap.view.log[0]]) : '';
       snap = s; busy = false;
       const key = s.view ? JSON.stringify([s.view.turn, s.view.phase, s.view.log.length, s.view.log[0]]) : '';
-      if (key !== prevKey && sheet && sheet.kind !== 'results') sheet = null;
+      if (key !== prevKey && sheet && (sheet.kind === 'card' || sheet.kind === 'deck')) sheet = null;
       if (!mine()) sel = [];
       render();
     },

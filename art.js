@@ -27,4 +27,67 @@ export const ART = {
     <path d="M140 12h16v-6h-16z" fill="rgb(255 255 255 / .85)"/><path d="M148 6V1" stroke="rgb(255 255 255 / .85)" stroke-width="1.6"/>
     <path d="M86 60l8-6M107 66l10-9M184 62l7-6" stroke="rgb(255 255 255 / .5)" stroke-width="2" stroke-linecap="round"/>
   </svg>`,
+
+  // A river market at sunset: a laden sailing boat pulls in to a pier stacked with crates.
+  tidemark: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <circle cx="186" cy="44" r="17" fill="#FFD27A"/><circle cx="186" cy="44" r="24" fill="#FFD27A" opacity=".18"/>
+    ${[[24, 3], [34, 4]].map(([x, y]) => `<path d="M${x + 80} ${y + 10}l4 3 4-3M${x + 92} ${y + 16}l3 2.4 3-2.4" stroke="rgb(255 255 255 / .75)" stroke-width="1.3" fill="none" stroke-linecap="round"/>`).join('')}
+    <path d="${Array.from({length:14},(_,i)=>i).reduce((d,i)=>d+`q4.5 -3 9 0t9 0`,`M0 74`)}V100H0z" fill="rgb(12 40 70 / .5)"/>
+    <path d="${Array.from({length:14},(_,i)=>i).reduce((d,i)=>d+`q4.5 -3 9 0t9 0`,`M0 82`)}V100H0z" fill="rgb(12 40 70 / .45)"/>
+    <path d="M172 78h28M176 85h20M180 92h12" stroke="#FFD27A" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+    <rect x="156" y="64" width="76" height="4" rx="1" fill="#5A3A22"/>${[160, 180, 200, 220].map(x => `<rect x="${x}" y="67" width="4" height="30" fill="#3E2716"/>`).join('')}
+    <rect x="170" y="50" width="14" height="14" fill="#C98B4A" stroke="#7A4E25" stroke-width="1.2"/><path d="M170 50l14 14M184 50l-14 14" stroke="#7A4E25" stroke-width="1"/>
+    <rect x="186" y="55" width="11" height="9" fill="#D9A35E" stroke="#7A4E25" stroke-width="1.2"/>
+    <path d="M202 64c-1-8 2-12 6-12s7 4 6 12z" fill="#E8D7A8" stroke="#A88A52" stroke-width="1"/><path d="M205 53l3-3 3 3" stroke="#A88A52" stroke-width="1" fill="none"/>
+    <path d="M110 22v48" stroke="#4A2A14" stroke-width="2.2"/>
+    <path d="M112 24c14 10 24 26 26 42h-26z" fill="#F6EBD2"/><path d="M108 30c-10 9-18 22-20 36h20z" fill="#E9C98C"/>
+    <path d="M74 68h76l-9 12H86z" fill="#8A4422"/><path d="M76 72h72" stroke="#B8642E" stroke-width="1.4"/>
+    ${[[90, 65, '#F2A03A'], [96, 64, '#E8B53B'], [126, 65, '#7FC25A'], [132, 64, '#F2A03A']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`).join('')}
+    <rect x="102" y="60" width="10" height="8" rx="1" fill="#C25A7A"/><rect x="114" y="61" width="8" height="7" rx="1" fill="#E7E2CF"/>
+  </svg>`,
+
+  // A smuggler's boat slipping between foggy islands under the moon, past a lighthouse.
+  fogbound: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <circle cx="96" cy="20" r="9" fill="#F4F1DE"/><circle cx="99" cy="17" r="9" fill="#173548" opacity=".0"/>
+    ${[[70, 12], [128, 8], [150, 26], [118, 34], [78, 40], [214, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff" opacity=".8"/>`).join('')}
+    <path d="M196 46L230 34v26z" fill="#FFE9A8" opacity=".22"/><path d="M188 46L120 30v24z" fill="#FFE9A8" opacity=".16"/>
+    <path d="M150 100q8-22 30-22 6-10 18-8 14 2 20 12 8 2 12 18z" fill="#0A1822"/>
+    <path d="M186 80l2-32h8l2 32z" fill="#E8EEF2"/><path d="M187 66h10M187 57h9" stroke="#C2412D" stroke-width="4"/>
+    <rect x="185" y="42" width="14" height="7" rx="1" fill="#FFE08A"/><path d="M183 42h18l-9-6z" fill="#2B3A44"/>
+    <path d="M56 100q10-18 26-18 10-12 24-6 14 4 16 24z" fill="#0F2230"/>
+    <path d="M60 74c30-6 60 4 90-1s50-4 74 0" stroke="rgb(230 240 245 / .45)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M84 90c24-5 52 3 80-1" stroke="rgb(230 240 245 / .35)" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M124 86h30l-5 7h-21z" fill="#3A2A1E"/><path d="M138 86V64" stroke="#3A2A1E" stroke-width="1.6"/><path d="M139 66l11 18h-11z" fill="#B9C6CF"/>
+    <circle cx="128" cy="82" r="7" fill="#FFB347" opacity=".25"/><circle cx="128" cy="82" r="2.4" fill="#FFC870"/>
+    <path d="M60 60c24-4 44 2 66-2" stroke="rgb(230 240 245 / .28)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  </svg>`,
+
+  // A timbered mine mouth with a hanging lantern, and a cart heaped with gems on the rails.
+  emberdeep: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true"><g transform="translate(22 0)">
+    <path d="M100 100l14-50 22-20 30 4 24 18 16 22 4 26z" fill="#2A1A12" opacity=".75"/>
+    <path d="M128 100V60q0-20 26-20t26 20v40z" fill="#120A06"/>
+    <rect x="124" y="50" width="7" height="50" fill="#8A5A32"/><rect x="177" y="50" width="7" height="50" fill="#8A5A32"/><rect x="118" y="44" width="72" height="8" rx="1" fill="#A06A3A"/>
+    <path d="M124 60h7M177 70h7M124 80h7" stroke="#5E3A1E" stroke-width="1.2"/>
+    <circle cx="154" cy="66" r="16" fill="#FFB347" opacity=".22"/><path d="M154 52v6" stroke="#3A2A1E" stroke-width="1.2"/>
+    <rect x="149" y="58" width="10" height="13" rx="2" fill="#3A2A1E"/><rect x="151" y="60" width="6" height="9" rx="1" fill="#FFD27A"/>
+    <path d="M60 96l70-14M66 100l74-15" stroke="#B98A5A" stroke-width="1.6"/>${[0, 1, 2, 3, 4].map(i => `<path d="M${72 + i * 14} ${95 - i * 2.8}l2 4" stroke="#6E4A2A" stroke-width="2"/>`).join('')}
+    <path d="M70 74h44l-5 14H75z" fill="#5A4636" stroke="#2A1E14" stroke-width="1.2"/>
+    <circle cx="80" cy="89" r="4" fill="#2A1E14"/><circle cx="104" cy="89" r="4" fill="#2A1E14"/>
+    ${[[78, 70, '#4FC3F7'], [88, 66, '#E0457B'], [98, 69, '#7CD67C'], [106, 71, '#FFD54F'], [92, 72, '#B388FF']].map(([x, y, c]) => `<path d="M${x - 5} ${y}l5-6 5 6-5 6z" fill="${c}" stroke="rgb(255 255 255 / .6)" stroke-width=".8"/>`).join('')}
+    ${[[200, 30], [92, 50], [216, 64], [116, 26]].map(([x, y]) => `<path d="M${x} ${y - 5}l1.3 3.7 3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3z" fill="#FFE08A"/>`).join('')}</g>
+  </svg>`,
+
+  // Kites riding the wind above a green hill, tails streaming.
+  kitefall: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M150 24a9 9 0 0 1 17-3 7 7 0 0 1 12 4 6 6 0 0 1-2 11h-26a6 6 0 0 1-1-12z" fill="#fff" opacity=".85"/>
+    <path d="M76 44a7 7 0 0 1 13-2 5 5 0 0 1 9 3 4 4 0 0 1-2 8H77a5 5 0 0 1-1-9z" fill="#fff" opacity=".7"/>
+    <path d="M60 70c20-6 40 2 58-2M150 54c18-5 34 2 52-1" stroke="rgb(255 255 255 / .7)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M40 100q60-34 120-26t90 6v20z" fill="#3E8E5A"/><path d="M110 100q40-18 80-14t50 4v10z" fill="#5BAE6E"/>
+    ${[[118, 18, '#F0566A', 1], [196, 40, '#FFD04A', .85], [92, 34, '#4CC9A2', .75]].map(([x, y, c, s]) => `
+      <path d="M${x} ${y + 21 * s}C${x - 6} ${y + 34 * s} ${x + 8} ${y + 40 * s} ${x - 2} ${y + 52 * s}" stroke="${c}" stroke-width="1.4" fill="none"/>
+      ${[0.7, 0.85, 1].map(t => `<path d="M${x - 3 + (t - .7) * 6} ${y + 21 * s + 31 * s * t - 3}l3 3-3 3M${x + 3 + (t - .7) * 6} ${y + 21 * s + 31 * s * t - 3}l-3 3 3 3" stroke="${c}" stroke-width="2" fill="none"/>`).join('')}
+      <path d="M${x} ${y}l${11 * s} ${9 * s}-${11 * s} ${12 * s}-${11 * s}-${12 * s}z" fill="${c}"/><path d="M${x} ${y}v${21 * s}M${x - 11 * s} ${y + 9 * s}h${22 * s}" stroke="rgb(255 255 255 / .75)" stroke-width="1"/>
+      <path d="M${x} ${y + 21 * s}L160 80" stroke="rgb(255 255 255 / .5)" stroke-width=".7"/>`).join('')}
+    <circle cx="160" cy="74" r="3" fill="#2B1B12"/><path d="M160 77v8M156 81h8M160 85l-3 6M160 85l3 6" stroke="#2B1B12" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
 };
