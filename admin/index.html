@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Open Seat Games</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../platform.css?v=mxer7kqc">
+<script src="../config.js?v=mxer7kqc"></script>
+<style>
+  :root { --surf:#ffffff; --ink:#191919; --mut:#666666; --line:#e4e4e7; --bar:#257de0; --bg2:#f6f7f9; }
+  @media (prefers-color-scheme: dark) { :root { --surf:#191919; --ink:#efefef; --mut:#9c9c9c; --line:#333338; --bar:#338ced; --bg2:#111113; } }
+  body { background:var(--bg2); color:var(--ink); }
+  .ad { max-width:1240px; margin:0 auto; padding:20px 16px 60px; display:flex; flex-direction:column; gap:16px; }
+  .ad h1 { font-size:24px; margin:0; }
+  .ad h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin:0 0 10px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .card { background:var(--surf); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+  .grid2 { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); }
+  .tile .k { font-size:12.5px; color:var(--mut); }
+  .tile .v { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; }
+  .tile .s { font-size:12.5px; color:var(--mut); }
+  .live-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#0aac23; margin-right:6px; vertical-align:middle; }
+  input.key { padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surf); color:var(--ink); min-width:260px; font:inherit; }
+  .muted { color:var(--mut); font-size:13px; }
+  .err { color:#dc3c3d; font-weight:600; }
+  /* column chart */
+  .chart { position:relative; }
+  .cols { display:grid; grid-template-columns:repeat(30,1fr); gap:2px; align-items:end; height:150px; border-bottom:1px solid var(--line); }
+  .col { height:100%; display:flex; align-items:flex-end; cursor:default; }
+  .col i { display:block; width:100%; background:var(--bar); border-radius:4px 4px 0 0; min-height:0; }
+  .col:hover i { filter:brightness(1.15); }
+  .col.zero i { height:0 !important; }
+  .axis { display:flex; justify-content:space-between; font-size:11.5px; color:var(--mut); margin-top:4px; }
+  .ymax { position:absolute; top:-2px; left:0; font-size:11.5px; color:var(--mut); }
+  .tip { position:fixed; pointer-events:none; background:var(--ink); color:var(--surf); font-size:12.5px; padding:6px 8px; border-radius:6px; z-index:50; white-space:nowrap; }
+  /* horizontal bars */
+  .hb { display:grid; grid-template-columns:minmax(80px,140px) 1fr 44px; gap:6px 8px; align-items:center; font-size:13px; }
+  .hb .t { height:10px; background:transparent; }
+  .hb .t i { display:block; height:100%; background:var(--bar); border-radius:0 4px 4px 0; }
+  .hb .n { text-align:right; font-variant-numeric:tabular-nums; color:var(--mut); }
+  .hb .l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* tables */
+  .tw { overflow:auto; max-height:520px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { position:sticky; top:0; background:var(--surf); color:var(--mut); font-weight:600; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  code { font-size:12px; }
+  details summary { cursor:pointer; color:var(--mut); font-size:13px; margin-top:8px; }
+</style>
+</head>
+<body>
+<header class="pf-top"><div class="pf-top-in"><a class="pf-brand" href="../">Open Seat Games</a><span class="muted">Admin</span></div></header>
+<main class="ad">
+  <div class="row" style="justify-content:space-between">
+    <h1>Players and devices</h1>
+    <div class="row" id="bar"></div>
+  </div>
+  <section class="card" id="login">
+    <h2>Sign in</h2>
+    <form class="row" id="f">
+      <input class="key" id="key" type="password" autocomplete="current-password" placeholder="Admin key" aria-label="Admin key">
+      <label class="muted"><input type="checkbox" id="remember"> Remember on this device</label>
+      <button class="pf-btn primary" type="submit">Open</button>
+    </form>
+    <p class="muted" id="msg" style="margin:10px 0 0">The admin key is the ADMIN_KEY secret set on the game server.</p>
+  </section>
+  <div id="out" hidden></div>
+  <p class="muted">Counted anonymously: a random ID kept in each browser, browser, system, device type, screen size, language, time zone and the rough location from the connection. No names, accounts or IP addresses are stored, nothing that needs a permission prompt is collected, and browsers that ask not to be tracked are skipped. Raw visits and sessions are deleted after 180 days.</p>
+</main>
+<div class="tip" id="tip" hidden></div>
+<script type="module">
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const API = LOCAL ? `http://${location.hostname}:8787` : ((window.OSG_CONFIG && window.OSG_CONFIG.api) || '').replace(/\/$/, '');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get: k => { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch { return ''; } } };
+let KEY = ls.get('osg-admin-key'), timer = null, data = null;
+const regionName = (() => { try { const d = new Intl.DisplayNames(['en'], { type: 'region' }); return c => (c && c !== 'Unknown' && c !== 'XX' && c !== 'T1' ? d.of(c) : c || 'Unknown'); } catch { return c => c || 'Unknown'; } })();
+const fmtN = n => Number(n || 0).toLocaleString('en');
+function dur(ms) {
+  ms = Math.max(0, ms || 0); const m = Math.round(ms / 60000);
+  if (ms < 60000) return `${Math.round(ms / 1000)}s`;
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60); return h < 48 ? `${h}h ${m % 60}m` : `${Math.floor(h / 24)}d ${h % 24}h`;
+}
+function ago(t) {
+  if (!t) return '–'; const s = (Date.now() - t) / 1000;
+  if (s < 60) return 'just now'; if (s < 3600) return `${Math.floor(s / 60)}m ago`; if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return new Date(t).toLocaleDateString('en', { day: 'numeric', month: 'short' }) + (s < 86400 * 300 ? '' : ' ' + new Date(t).getFullYear());
+}
+const when = t => (t ? new Date(t).toLocaleString('en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–');
+const place = d => [d.city, regionName(d.country)].filter(x => x && x !== 'Unknown').join(', ') || 'Unknown';
+const devLine = d => [d.kind, d.os, d.browser].filter(Boolean).join(' · ') || 'Unknown';
+const short = id => (id ? id.slice(0, 6) : '');
+const GAME = g => (g ? g[0].toUpperCase() + g.slice(1) : '');
+
+function bar() {
+  const off = (() => { try { return localStorage.getItem('osg-noanalytics') === '1'; } catch { return false; } })();
+  $('bar').innerHTML = KEY ? `<label class="muted"><input type="checkbox" id="me" ${off ? 'checked' : ''}> Don't count this device</label>
+    <span class="muted" id="upd"></span><button class="pf-btn" id="refresh" type="button">Refresh</button><button class="pf-btn" id="out-btn" type="button">Sign out</button>` : '';
+  if (!KEY) return;
+  $('me').onchange = e => { try { e.target.checked ? localStorage.setItem('osg-noanalytics', '1') : localStorage.removeItem('osg-noanalytics'); } catch {} };
+  $('refresh').onclick = load;
+  $('out-btn').onclick = () => { try { localStorage.removeItem('osg-admin-key'); sessionStorage.removeItem('osg-admin-key'); } catch {} KEY = ''; clearInterval(timer); $('out').hidden = true; $('login').hidden = false; bar(); };
+}
+
+async function load() {
+  if (!API) { $('msg').innerHTML = '<span class="err">No game server is configured.</span>'; return; }
+  try {
+    const r = await fetch(`${API}/api/admin/stats`, { headers: { Authorization: 'Bearer ' + KEY }, cache: 'no-store' });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error || `Server error ${r.status}`);
+    data = b; $('login').hidden = true; $('out').hidden = false; render(); bar();
+    $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    clearInterval(timer); timer = setInterval(load, 30000);
+  } catch (e) {
+    if (!$('out').hidden && data) { const u = $('upd'); if (u) u.textContent = 'Could not refresh: ' + e.message; return; }
+    $('login').hidden = false; $('out').hidden = true;
+    $('msg').innerHTML = `<span class="err">${esc(e.message)}</span>`;
+    if (/Wrong admin key/.test(e.message)) { try { localStorage.removeItem('osg-admin-key'); sessionStorage.removeItem('osg-admin-key'); } catch {} KEY = ''; bar(); }
+  }
+}
+
+$('f').onsubmit = e => {
+  e.preventDefault(); KEY = $('key').value.trim(); if (!KEY) return;
+  try { ($('remember').checked ? localStorage : sessionStorage).setItem('osg-admin-key', KEY); } catch {}
+  $('key').value = ''; load();
+};
+
+/** One single-series column chart (no legend: the title names the series). */
+function columns(rows, key, label, unit) {
+  const max = Math.max(1, ...rows.map(r => r[key]));
+  const cols = rows.map(r => `<div class="col ${r[key] ? '' : 'zero'}" data-tip="${esc(new Date(r.day + 'T00:00:00Z').toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }))}: ${fmtN(r[key])} ${unit}"><i style="height:${(r[key] / max) * 100}%"></i></div>`).join('');
+  const d = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `<div class="card"><h2>${label}</h2><div class="chart"><div class="cols" role="img" aria-label="${esc(label)}, last 30 days">${cols}</div>
+    <div class="axis"><span>${d(rows[0].day)}</span><span>${rows.some(r => r[key]) ? `Peak ${fmtN(rows.reduce((a, r) => Math.max(a, r[key]), 0))} ${unit}` : "No data yet"}</span><span>${d(rows[rows.length - 1].day)}</span></div></div>
+    <details><summary>Show as table</summary><div class="tw" style="max-height:260px"><table><thead><tr><th>Day (UTC)</th><th class="num">${esc(unit)}</th></tr></thead>
+    <tbody>${rows.slice().reverse().map(r => `<tr><td>${r.day}</td><td class="num">${fmtN(r[key])}</td></tr>`).join('')}</tbody></table></div></details></div>`;
+}
+/** Horizontal bars for a breakdown; values are always printed as text. */
+function hbars(title, rows, nameFn = x => x) {
+  const max = Math.max(1, ...rows.map(r => r.n)), total = rows.reduce((a, r) => a + r.n, 0) || 1;
+  return `<div class="card"><h2>${esc(title)}</h2>${rows.length ? `<div class="hb">${rows.map(r => `<span class="l" title="${esc(nameFn(r.k))}">${esc(nameFn(r.k))}</span>
+    <span class="t" data-tip="${esc(nameFn(r.k))}: ${fmtN(r.n)} (${Math.round(r.n / total * 100)}%)"><i style="width:${r.n / max * 100}%"></i></span><span class="n">${fmtN(r.n)}</span>`).join('')}</div>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`;
+}
+const tile = (k, v, s = '') => `<div class="card tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+
+function render() {
+  const d = data, s = d.summary;
+  const q = ($('q') && $('q').value || '').toLowerCase();
+  const devices = d.devices.filter(x => !q || JSON.stringify(x).toLowerCase().includes(q) || place(x).toLowerCase().includes(q));
+  $('out').innerHTML = `
+  <div class="grid">
+    ${tile('<span class="live-dot"></span>Playing now', fmtN(s.liveDevices), `${s.liveTables} table${s.liveTables === 1 ? '' : 's'} open`)}
+    ${tile('Active devices · 24 hours', fmtN(s.active1), `${fmtN(s.active7)} in 7 days · ${fmtN(s.active30)} in 30`)}
+    ${tile('Devices ever', fmtN(s.devices), 'unique browsers seen')}
+    ${tile('Play time · 7 days', dur(s.playMs7), `${dur(s.playMs)} all time`)}
+    ${tile('Average session', dur(s.avgSessionMs), 'time at a table, last 30 days')}
+    ${tile('Games started · 7 days', fmtN(s.games7), `${fmtN(s.finished7)} played to the end`)}
+    ${tile('Page visits · 7 days', fmtN(s.visits7), '')}
+  </div>
+  <div class="grid2">${columns(d.daily, 'devices', 'Active devices per day', 'devices')}${columns(d.daily, 'playMin', 'Minutes played per day', 'minutes')}</div>
+  <div class="card"><h2>Playing now</h2>${d.live.length ? `<div class="tw"><table><thead><tr><th>Device</th><th>Game</th><th>Table</th><th>Seat</th><th>Where</th><th>Device ID</th><th class="num">For</th></tr></thead><tbody>
+    ${d.live.map(x => `<tr><td>${esc(devLine(x))}</td><td>${esc(GAME(x.game))}</td><td><code>${esc(x.code)}</code></td><td>${x.seated ? 'Playing' : 'Watching'}</td><td>${esc(place(x))}</td><td><code>${short(x.did)}</code></td><td class="num">${dur(d.now - x.start)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="muted" style="margin:0">Nobody is at a table right now.</p>'}</div>
+  <div class="card"><h2>Games · last 30 days</h2>${d.byGame.length ? `<div class="tw"><table><thead><tr><th>Game</th><th class="num">Started</th><th class="num">Finished</th><th class="num">Human seats</th><th class="num">Bot seats</th><th class="num">Devices</th><th class="num">Time at tables</th></tr></thead><tbody>
+    ${d.byGame.map(g => `<tr><td>${esc(GAME(g.game))}</td><td class="num">${fmtN(g.games)}</td><td class="num">${fmtN(g.finished)}</td><td class="num">${fmtN(g.humans)}</td><td class="num">${fmtN(g.bots)}</td><td class="num">${fmtN(g.devices)}</td><td class="num">${dur(g.ms)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="muted" style="margin:0">No games started yet.</p>'}</div>
+  <p class="muted" style="margin:0">Breakdowns count devices active in the last 30 days.</p>
+  <div class="grid2">${hbars('Device type', d.kinds)}${hbars('System', d.os)}${hbars('Browser', d.browsers)}${hbars('Country', d.countries, regionName)}${hbars('Pages · 30 days (visits)', d.pages)}${hbars('Came from · 30 days (visits)', d.referrers)}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Devices · ${fmtN(devices.length)} most recent</h2><input class="key" id="q" placeholder="Filter: Android, Chrome, India…" value="${esc(q)}" style="min-width:220px"></div>
+    <div class="tw" style="margin-top:10px"><table><thead><tr><th>Device ID</th><th>Last seen</th><th>First seen</th><th>Device</th><th>Screen</th><th>Language</th><th>Time zone</th><th>Where</th><th>Came from</th><th class="num">Visits</th><th class="num">Sessions</th><th class="num">Play time</th></tr></thead><tbody>
+    ${devices.map(x => `<tr><td><code>${short(x.did)}</code></td><td title="${esc(when(x.last))}">${ago(x.last)}</td><td title="${esc(when(x.first))}">${ago(x.first)}</td><td>${esc(devLine(x))}</td><td>${esc(x.screen || '–')}</td><td>${esc(x.lang || '–')}</td><td>${esc(x.tz || '–')}</td><td>${esc(place(x))}</td><td>${esc(x.ref || 'Direct')}</td><td class="num">${fmtN(x.visits)}</td><td class="num">${fmtN(x.sessions)}</td><td class="num">${dur(x.play_ms)}</td></tr>`).join('')}
+    </tbody></table></div></div>
+  <div class="card"><h2>Recent table sessions</h2><div class="tw"><table><thead><tr><th>Started</th><th>Game</th><th>Table</th><th>Seat</th><th>Device</th><th>Where</th><th>Device ID</th><th class="num">Length</th></tr></thead><tbody>
+    ${d.sessions.map(x => `<tr><td>${when(x.start)}</td><td>${esc(GAME(x.game))}</td><td><code>${esc(x.code)}</code></td><td>${x.seated ? 'Playing' : 'Watching'}</td><td>${esc(devLine(x))}</td><td>${esc(place(x))}</td><td><code>${short(x.did)}</code></td><td class="num">${x.end ? dur(x.ms) : '<span class="live-dot"></span>now'}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  const qi = $('q'); qi.oninput = () => { const pos = qi.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+
+// hover tooltips for chart marks
+const tip = $('tip');
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.hidden = true; return; }
+  tip.textContent = t.dataset.tip; tip.hidden = false;
+  const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 34) + 'px';
+});
+
+bar();
+if (KEY) load();
+</script>
+</body>
+</html>
