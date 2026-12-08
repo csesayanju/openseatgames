@@ -34,9 +34,11 @@ function unlock() {
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = level(); master.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  // Safari can also leave it 'interrupted' (after a call or switching apps); older Safari's resume() returns nothing.
+  if (ctx.state !== 'running' && ctx.resume) { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch { /* ignore */ } }
 }
-['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
+// iPhone and iPad Safari only allow audio from touchend or click, not touchstart.
+['pointerdown', 'keydown', 'touchstart', 'touchend', 'click'].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
 
 /* ---------- building blocks ---------- */
 function tone(freq, { at = 0, dur = 0.15, type = 'sine', vol = 0.3, to = null, attack = 0.005 } = {}) {

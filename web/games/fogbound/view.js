@@ -1,6 +1,6 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxem38h6';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BOAT_COLORS = ['#E4572E', '#2E86AB', '#D9A21B', '#8E5BC2', '#2FA36B'];
@@ -61,7 +61,7 @@ export function mount(el, ctx) {
     const P = i => (portrait ? [NODES[i][1], NODES[i][0]] : NODES[i]);
     const myB = you() >= 0 && v.phase === 'patrol' && canAct() ? boatsOf(v, you()) : [];
     let s = `<svg viewBox="${portrait ? '-44 36 724 930' : '30 26 920 606'}" class="fb-map" role="group" aria-label="Archipelago map">
-      <defs><radialGradient id="fb-mist"><stop offset="0" stop-color="var(--mist)" stop-opacity=".85"/><stop offset="1" stop-color="var(--mist)" stop-opacity="0"/></radialGradient></defs>`;
+      <defs><radialGradient id="fb-mist"><stop offset="0" style="stop-color:var(--mist)" stop-opacity=".85"/><stop offset="1" style="stop-color:var(--mist)" stop-opacity="0"/></radialGradient></defs>`;
     s += EDGES.map(([a, b]) => `<line class="fb-lane" x1="${P(a)[0]}" y1="${P(a)[1]}" x2="${P(b)[0]}" y2="${P(b)[1]}"/>`).join('');
     if (!v.over) s += [...fog].map(i => `<circle class="fb-fog" cx="${P(i)[0]}" cy="${P(i)[1]}" r="40" fill="url(#fb-mist)"/>`).join('');
     // smuggler trail (only the smuggler, and everyone after the game)
@@ -70,7 +70,7 @@ export function mount(el, ctx) {
     }
     // patrol plan arrows
     myB.forEach((b, k) => { if (plan[k] !== undefined && plan[k] !== b.at) s += `<line class="fb-plan" x1="${P(b.at)[0]}" y1="${P(b.at)[1]}" x2="${P(plan[k])[0]}" y2="${P(plan[k])[1]}" stroke="${boatColor(b.i)}"/>`; });
-    if (dest !== null && v.phase === 'smuggler' && seeSm) s += `<line class="fb-plan" x1="${P(v.smuggler.at)[0]}" y1="${P(v.smuggler.at)[1]}" x2="${P(dest)[0]}" y2="${P(dest)[1]}" stroke="var(--smug)"/>`;
+    if (dest !== null && v.phase === 'smuggler' && seeSm) s += `<line class="fb-plan" x1="${P(v.smuggler.at)[0]}" y1="${P(v.smuggler.at)[1]}" x2="${P(dest)[0]}" y2="${P(dest)[1]}" style="stroke:var(--smug)"/>`;
     NODES.forEach((_, i) => {
       const [x, y] = P(i);
       const harb = HARBOURS.includes(i), used = v.used.includes(i), t = tg.has(i);

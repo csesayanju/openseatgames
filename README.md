@@ -73,6 +73,6 @@ node tests/server.test.mjs
 1. `cd server`, then `npx wrangler login` and `npx wrangler deploy`. Note the `https://open-seat-games.<subdomain>.workers.dev` address it prints.
 2. Put that address in `web/config.js`.
 3. Check `ALLOWED_ORIGINS` in `server/wrangler.jsonc` matches the website's address.
-4. Publish the site: `git subtree push --prefix web origin gh-pages`. GitHub Pages serves the `gh-pages` branch.
+4. Publish the site: `node tools/stamp.mjs`, commit, then `git subtree push --prefix web origin gh-pages`. GitHub Pages serves the `gh-pages` branch. The stamp adds a fresh `?v=` to every script and stylesheet link so browsers load the new files together (otherwise a browser can mix new scripts with old cached styles).
 
 Live now: site at https://csesayanju.github.io/openseatgames/, game server at https://open-seat-games.open-seat-games-server.workers.dev. Server changes need `npx wrangler deploy` again; site changes go live on push.

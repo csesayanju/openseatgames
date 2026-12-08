@@ -1,13 +1,13 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxem38h6';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#ed-i-${g}"/></svg>`;
 
 /** Icon sprite; also used by the How to play pictures. */
 export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
-  <symbol id="ed-i-gem" viewBox="0 0 24 24"><path d="M7 3h10l5 6-10 12L2 9z"/><path d="M2 9h20M7 3l5 18M17 3l-5 18M7 3l-1.5 6M17 3l1.5 6" fill="none" stroke="var(--ed-facet,#fff)" stroke-width=".9" opacity=".55"/></symbol>
+  <symbol id="ed-i-gem" viewBox="0 0 24 24"><path d="M7 3h10l5 6-10 12L2 9z"/><path d="M2 9h20M7 3l5 18M17 3l-5 18M7 3l-1.5 6M17 3l1.5 6" fill="none" style="stroke:var(--ed-facet,#fff)" stroke-width=".9" opacity=".55"/></symbol>
   <symbol id="ed-i-crack" viewBox="0 0 24 24"><path d="M11 1l-2 6 4 3-5 5 3 3-3 5h2l4-5-3-3 5-5-4-3 2-6z"/></symbol>
   <symbol id="ed-i-timber" viewBox="0 0 24 24"><rect x="2" y="3" width="4" height="18" rx="1"/><rect x="18" y="3" width="4" height="18" rx="1"/><rect x="1" y="2" width="22" height="4" rx="1"/><path d="M6 17 18 7" stroke="currentColor" stroke-width="2.5"/></symbol>
   <symbol id="ed-i-lantern" viewBox="0 0 24 24"><path d="M9 2h6v2H9z"/><path d="M7 5h10l-1 2H8z"/><path d="M8 8h8v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z" opacity=".35"/><path d="M12 10c1.6 2 2 3.2 2 4.3a2 2 0 0 1-4 0c0-1.1.4-2.3 2-4.3z"/><path d="M8 21h8v1H8z"/></symbol>
