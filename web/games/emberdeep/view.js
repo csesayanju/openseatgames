@@ -1,6 +1,6 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxem38h6';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxen4qsg';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#ed-i-${g}"/></svg>`;

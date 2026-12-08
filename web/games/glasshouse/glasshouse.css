@@ -173,7 +173,7 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
   .deck .tn{font-size:10px}
   .deck .dc{font-size:13px;margin-left:auto}
   .deck .dc::after{content:" left · tap for a blind cutting";font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted)}
-  .deck:disabled .dc::after{content:" left"}
+  .deck:disabled .dc::after,.deck.off .dc::after{content:" left · tap to read"}
   .tok{width:36px;height:36px;font-size:17px}
   .tokl{display:none}
   .actrow{margin-top:8px}
@@ -184,3 +184,19 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
   .overlay{align-items:end;padding:0}
   .sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
+
+/* field guide: naturalists, plants and trays open a short story when tapped */
+.gh .lab-tip{text-transform:none;letter-spacing:0;font-weight:500}
+.gh button.nat{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;transition:border-color .12s,transform .12s}
+.gh button.nat:hover{border-color:var(--accent);transform:translateY(-1px)}
+.gh .deck.off{cursor:help}
+.gh .sheet .lore{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--leaf,#3F8A55);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.gh .sheet .lore p{color:var(--ink);font-size:13.5px;line-height:1.5}
+.gh .sheet .lore .hab{display:flex;gap:6px;align-items:flex-start;color:var(--muted);font-size:12.5px}
+.gh .sheet .lore .hab .ico{width:14px;height:14px;margin-top:2px;color:var(--leaf,#3F8A55)}
+.gh .sheet .lore .reqs{display:flex;gap:6px;flex-wrap:wrap}
+.gh .sheet .story{color:var(--ink);font-size:14px;line-height:1.55;font-style:italic}
+.gh .sheet .nat-big{display:flex;gap:12px;align-items:center}
+.gh .sheet .nat-big .nat-pic{width:64px;height:64px}
+.gh .sheet .nat-big .nat-ep{margin-top:2px}
+@media (max-width:520px){.gh .lab-tip{display:block;margin-top:2px}}
