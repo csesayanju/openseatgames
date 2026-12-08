@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://csesayanju.github.io/openseatgames/</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://csesayanju.github.io/openseatgames/glasshouse/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://csesayanju.github.io/openseatgames/tidemark/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://csesayanju.github.io/openseatgames/fogbound/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://csesayanju.github.io/openseatgames/emberdeep/</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://csesayanju.github.io/openseatgames/kitefall/</loc><lastmod>2026-12-08</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://csesayanju.github.io/openseatgames/</loc><lastmod>2026-12-08</lastmod><image:image><image:loc>https://csesayanju.github.io/openseatgames/og-image.png</image:loc></image:image></url>
+  <url><loc>https://csesayanju.github.io/openseatgames/glasshouse/</loc><lastmod>2026-12-08</lastmod><image:image><image:loc>https://csesayanju.github.io/openseatgames/glasshouse/og-glasshouse.png</image:loc></image:image></url>
+  <url><loc>https://csesayanju.github.io/openseatgames/tidemark/</loc><lastmod>2026-12-08</lastmod><image:image><image:loc>https://csesayanju.github.io/openseatgames/tidemark/og-tidemark.png</image:loc></image:image></url>
+  <url><loc>https://csesayanju.github.io/openseatgames/fogbound/</loc><lastmod>2026-12-08</lastmod><image:image><image:loc>https://csesayanju.github.io/openseatgames/fogbound/og-fogbound.png</image:loc></image:image></url>
+  <url><loc>https://csesayanju.github.io/openseatgames/emberdeep/</loc><lastmod>2026-12-08</lastmod><image:image><image:loc>https://csesayanju.github.io/openseatgames/emberdeep/og-emberdeep.png</image:loc></image:image></url>
+  <url><loc>https://csesayanju.github.io/openseatgames/kitefall/</loc><lastmod>2026-12-08</lastmod><image:image><image:loc>https://csesayanju.github.io/openseatgames/kitefall/og-kitefall.png</image:loc></image:image></url>
 </urlset>
