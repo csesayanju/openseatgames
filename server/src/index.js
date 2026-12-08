@@ -4,6 +4,8 @@
 //   Lobby — a single directory of tables that are waiting for players.
 import { DurableObject } from 'cloudflare:workers';
 import { GAMES } from './games.js';
+import { Stats, parseUA, DID_RE } from './stats.js';
+export { Stats };
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const BOT_NAMES = ['Thistle', 'Bramble', 'Juniper', 'Sorrel', 'Fennel', 'Tansy', 'Clover', 'Yarrow', 'Rowan'];
@@ -32,6 +34,13 @@ function json(data, status, origin) {
   return new Response(JSON.stringify(data), { status: status || 200, headers: h });
 }
 
+const statsStub = env => env.STATS.get(env.STATS.idFromName('main'));
+async function sameKey(a, b) {
+  const e = new TextEncoder(), x = e.encode(a), y = e.encode(b);
+  if (x.byteLength !== y.byteLength) return false;
+  return crypto.subtle.timingSafeEqual(x, y);
+}
+
 /* ---------------- worker entry ---------------- */
 export default {
   async fetch(req, env) {
@@ -42,11 +51,32 @@ export default {
       if (!origin) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: {
         'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' } });
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' } });
     }
     if (url.pathname === '/api/health') return json({ ok: true, games: Object.keys(GAMES) }, 200, origin);
     if (!origin) return json({ error: 'This server only accepts requests from the Open Seat Games website.' }, 403, null);
 
+    // POST /api/hit — anonymous page visit (see stats.js for exactly what is kept)
+    if (url.pathname === '/api/hit' && req.method === 'POST') {
+      let b = {};
+      try { b = await req.json(); } catch { /* empty */ }
+      const ua = parseUA(req.headers.get('User-Agent'), !!b.touch);
+      if (!ua || !DID_RE.test(b.did || '')) return json({ ok: false }, 202, origin);
+      const cf = req.cf || {};
+      let ref = '';
+      try { if (b.ref) { const h = new URL(b.ref).hostname; ref = h.endsWith('github.io') && b.ref.includes('/openseatgames') ? '' : h; } } catch { /* not a URL */ }
+      await statsStub(env).fetch('https://stats/hit', { method: 'POST', body: JSON.stringify({
+        did: b.did, page: String(b.page || '/').slice(0, 40), ref, screen: b.screen, lang: b.lang, tz: b.tz, ...ua,
+        country: cf.country || '', region: cf.region || '', city: cf.city || '' }) });
+      return json({ ok: true }, 200, origin);
+    }
+    // GET /api/admin/stats — usage report for the admin page (needs the ADMIN_KEY secret)
+    if (url.pathname === '/api/admin/stats' && req.method === 'GET') {
+      if (!env.ADMIN_KEY) return json({ error: 'The ADMIN_KEY secret is not set on the server yet.' }, 503, origin);
+      if (!(await sameKey(req.headers.get('Authorization') || '', 'Bearer ' + env.ADMIN_KEY))) return json({ error: 'Wrong admin key.' }, 401, origin);
+      const r = await statsStub(env).fetch('https://stats/report');
+      return json(await r.json(), 200, origin);
+    }
     // GET /api/games — catalog
     if (url.pathname === '/api/games' && req.method === 'GET') {
       return json({ games: Object.values(GAMES).map(g => g.meta) }, 200, origin);
@@ -96,6 +126,16 @@ export class Room extends DurableObject {
     await this.ctx.storage.put('room', this.room);
   }
   lobby() { return this.env.LOBBY.get(this.env.LOBBY.idFromName('main')); }
+  /** Best-effort report to the stats store; never blocks or breaks the game. */
+  async stat(path, body) { try { await statsStub(this.env).fetch('https://stats/' + path, { method: 'POST', body: JSON.stringify(body) }); } catch { /* stats are optional */ } }
+  async endSession(ws) {
+    const a = ws.deserializeAttachment() || {};
+    if (!a.sid || a.ended) return;
+    a.ended = true;
+    try { ws.serializeAttachment(a); } catch { /* closed */ }
+    const seated = !!(this.room && this.room.seats.some(s => s.pid === a.pid));
+    await this.stat('close', { sid: a.sid, seated, status: this.room ? this.room.status : 'closed' });
+  }
   game() { return GAMES[this.room.game]; }
 
   async fetch(req) {
@@ -122,7 +162,10 @@ export class Room extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     const name = cleanName(url.searchParams.get('name'));
-    server.serializeAttachment({ pid, name });
+    const did = url.searchParams.get('did') || '';
+    const sid = DID_RE.test(did) ? crypto.randomUUID() : null;
+    server.serializeAttachment({ pid, name, sid });
+    if (sid) await this.stat('open', { sid, did, game: this.room.game, code: this.room.code, seated: this.room.seats.some(s => s.pid === pid), status: this.room.status });
     const seat = this.room.seats.find(s => s.pid === pid);
     if (seat && seat.name !== name) { seat.name = name; await this.save(); await this.syncLobby(); }
     this.broadcast();
@@ -204,7 +247,7 @@ export class Room extends DurableObject {
         const mv = g.botMove(r.state, a);
         const err = g.applyMove(r.state, a, mv);
         if (err && g.pass) g.pass(r.state);
-        if (g.isOver(r.state)) r.status = 'over';
+        if (g.isOver(r.state)) { r.status = 'over'; await this.stat('game', { code: r.code, end: true }); }
         await this.save();
         this.broadcast();
         await this.scheduleBots();
@@ -212,7 +255,7 @@ export class Room extends DurableObject {
       }
     }
     if (Date.now() - r.updated >= ROOM_TTL_MS - 60e3) {
-      for (const ws of this.ctx.getWebSockets()) { try { ws.send(JSON.stringify({ t: 'closed' })); ws.close(4410, 'Table expired'); } catch {} }
+      for (const ws of this.ctx.getWebSockets()) { await this.endSession(ws); try { ws.send(JSON.stringify({ t: 'closed' })); ws.close(4410, 'Table expired'); } catch {} }
       r.status = 'closed'; await this.syncLobby();
       await this.ctx.storage.deleteAll();
       this.room = null;
@@ -279,18 +322,19 @@ export class Room extends DurableObject {
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
         r.state = g.setup(r.seats.map(s => ({ bot: s.bot })));
         r.status = 'playing';
+        await this.stat('game', { code: r.code, game: r.game, humans: r.seats.filter(s => !s.bot).length, bots: r.seats.filter(s => s.bot).length });
         changed = lobbyChanged = true; break;
       case 'move': {
         if (r.status !== 'playing' || !r.state) return fail('The game is not in play.');
         if (seatIdx < 0) return fail("You're watching this game.");
         const err = g.applyMove(r.state, seatIdx, msg.move);
         if (err) return fail(err);
-        if (g.isOver(r.state)) r.status = 'over';
+        if (g.isOver(r.state)) { r.status = 'over'; await this.stat('game', { code: r.code, end: true }); }
         changed = true; break;
       }
       case 'close':
         if (!isHost) return;
-        for (const s of this.ctx.getWebSockets()) { try { s.send(JSON.stringify({ t: 'closed' })); s.close(4410, 'Table closed'); } catch {} }
+        for (const s of this.ctx.getWebSockets()) { await this.endSession(s); try { s.send(JSON.stringify({ t: 'closed' })); s.close(4410, 'Table closed'); } catch {} }
         r.status = 'closed';
         await this.syncLobby();
         await this.ctx.storage.deleteAll();
@@ -308,10 +352,12 @@ export class Room extends DurableObject {
   async webSocketClose(ws, code) {
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye'); } catch {}
     await this.load();
+    await this.endSession(ws);
     this.broadcast();
   }
-  async webSocketError() {
+  async webSocketError(ws) {
     await this.load();
+    await this.endSession(ws);
     this.broadcast();
   }
 }

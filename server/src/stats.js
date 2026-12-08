@@ -1,0 +1,138 @@
+// Anonymous usage stats for the admin page. One Durable Object ("main") with a small SQLite database.
+//
+// What is stored, and only this: a random device id made by the website (not the player id, not a name),
+// browser / OS / device type worked out from the User-Agent, screen size, language and time zone the
+// browser reports without asking, and the rough location Cloudflare derives from the connection
+// (country, region, city). IP addresses are never stored. Raw events are deleted after RETAIN_DAYS.
+import { DurableObject } from 'cloudflare:workers';
+
+const DAY = 86400e3;
+const RETAIN_DAYS = 180;
+const LIVE_WINDOW = 6 * 3600e3;          // an open session older than this is treated as abandoned
+export const DID_RE = /^[a-z0-9]{16,40}$/;
+
+const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, n);
+
+/** Rough browser / OS / device type from a User-Agent. Returns null for crawlers. */
+export function parseUA(ua, touch) {
+  ua = String(ua || '');
+  if (/bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse/i.test(ua)) return null;
+  const browser = /Edg(A|iOS)?\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+    : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+  const os = /iPhone|iPod/.test(ua) ? 'iOS' : /iPad/.test(ua) ? 'iPadOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+    : /CrOS/.test(ua) ? 'ChromeOS' : /Mac OS X|Macintosh/.test(ua) ? (touch ? 'iPadOS' : 'macOS') : /Linux/.test(ua) ? 'Linux' : 'Other';
+  const kind = /iPad/.test(ua) || (os === 'iPadOS') || (/Android/.test(ua) && !/Mobile/.test(ua)) ? 'Tablet'
+    : /Mobi|iPhone|iPod|Android/.test(ua) ? 'Phone' : 'Computer';
+  return { browser, os, kind };
+}
+
+export class Stats extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`
+      CREATE TABLE IF NOT EXISTS devices(did TEXT PRIMARY KEY, first INTEGER, last INTEGER, browser TEXT, os TEXT, kind TEXT,
+        screen TEXT, lang TEXT, tz TEXT, country TEXT, region TEXT, city TEXT, ref TEXT,
+        visits INTEGER DEFAULT 0, sessions INTEGER DEFAULT 0, play_ms INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS hits(ts INTEGER, did TEXT, page TEXT, ref TEXT);
+      CREATE INDEX IF NOT EXISTS hits_ts ON hits(ts);
+      CREATE TABLE IF NOT EXISTS sessions(sid TEXT PRIMARY KEY, did TEXT, game TEXT, code TEXT, start INTEGER, end INTEGER, ms INTEGER, seated INTEGER, status TEXT);
+      CREATE INDEX IF NOT EXISTS sessions_start ON sessions(start);
+      CREATE TABLE IF NOT EXISTS games(code TEXT, game TEXT, start INTEGER, end INTEGER, humans INTEGER, bots INTEGER);
+      CREATE INDEX IF NOT EXISTS games_start ON games(start);`);
+  }
+  q(sql, ...args) { return this.sql.exec(sql, ...args).toArray(); }
+  one(sql, ...args) { return this.q(sql, ...args)[0] || {}; }
+
+  touchDevice(did, now) {
+    this.sql.exec('INSERT INTO devices(did, first, last) VALUES(?, ?, ?) ON CONFLICT(did) DO UPDATE SET last = excluded.last', did, now, now);
+  }
+  prune(now) {
+    if (Math.random() > 0.02) return;
+    const cut = now - RETAIN_DAYS * DAY;
+    this.sql.exec('DELETE FROM hits WHERE ts < ?', cut);
+    this.sql.exec('DELETE FROM sessions WHERE start < ?', cut);
+    this.sql.exec('DELETE FROM games WHERE start < ?', cut);
+    this.sql.exec('DELETE FROM devices WHERE last < ?', now - 400 * DAY);
+  }
+
+  async fetch(req) {
+    const url = new URL(req.url), now = Date.now();
+    const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+    switch (url.pathname) {
+      case '/hit': {
+        const d = body;
+        if (!DID_RE.test(d.did || '')) return new Response('bad', { status: 400 });
+        this.touchDevice(d.did, now);
+        this.sql.exec(`UPDATE devices SET visits = visits + 1, browser = ?, os = ?, kind = ?, screen = ?, lang = ?, tz = ?,
+            country = ?, region = ?, city = ?, ref = COALESCE(ref, NULLIF(?, '')) WHERE did = ?`,
+          d.browser, d.os, d.kind, clip(d.screen, 15), clip(d.lang, 20), clip(d.tz, 40), clip(d.country, 4), clip(d.region, 60), clip(d.city, 60), clip(d.ref, 80), d.did);
+        this.sql.exec('INSERT INTO hits(ts, did, page, ref) VALUES(?, ?, ?, ?)', now, d.did, clip(d.page, 40), clip(d.ref, 80));
+        this.prune(now);
+        return new Response('ok');
+      }
+      case '/open': {
+        if (!DID_RE.test(body.did || '')) return new Response('bad', { status: 400 });
+        this.touchDevice(body.did, now);
+        this.sql.exec('INSERT OR IGNORE INTO sessions(sid, did, game, code, start, seated, status) VALUES(?, ?, ?, ?, ?, ?, ?)',
+          clip(body.sid, 40), body.did, clip(body.game, 20), clip(body.code, 4), now, body.seated ? 1 : 0, clip(body.status, 10));
+        return new Response('ok');
+      }
+      case '/close': {
+        const s = this.one('SELECT did, start, end FROM sessions WHERE sid = ?', clip(body.sid, 40));
+        if (!s.did || s.end) return new Response('ok');
+        const ms = Math.max(0, now - s.start);
+        this.sql.exec('UPDATE sessions SET end = ?, ms = ?, seated = MAX(seated, ?), status = ? WHERE sid = ?', now, ms, body.seated ? 1 : 0, clip(body.status, 10), clip(body.sid, 40));
+        this.sql.exec('UPDATE devices SET sessions = sessions + 1, play_ms = play_ms + ?, last = MAX(last, ?) WHERE did = ?', ms, now, s.did);
+        return new Response('ok');
+      }
+      case '/game': {
+        if (body.end) this.sql.exec('UPDATE games SET end = ? WHERE code = ? AND end IS NULL', now, clip(body.code, 4));
+        else this.sql.exec('INSERT INTO games(code, game, start, humans, bots) VALUES(?, ?, ?, ?, ?)', clip(body.code, 4), clip(body.game, 20), now, body.humans | 0, body.bots | 0);
+        return new Response('ok');
+      }
+      case '/report': return Response.json(this.report(now));
+    }
+    return new Response('not found', { status: 404 });
+  }
+
+  report(now) {
+    const d1 = now - DAY, d7 = now - 7 * DAY, d30 = now - 30 * DAY, live = now - LIVE_WINDOW;
+    const active = since => this.one(`SELECT COUNT(*) n FROM (SELECT did FROM hits WHERE ts >= ? UNION SELECT did FROM sessions WHERE start >= ?)`, since, since).n;
+    const liveRows = this.q(`SELECT s.did, s.game, s.code, s.start, s.seated, d.browser, d.os, d.kind, d.country, d.city FROM sessions s LEFT JOIN devices d ON d.did = s.did
+      WHERE s.end IS NULL AND s.start >= ? ORDER BY s.start`, live);
+    const summary = {
+      devices: this.one('SELECT COUNT(*) n FROM devices').n,
+      active1: active(d1), active7: active(d7), active30: active(d30),
+      liveDevices: new Set(liveRows.map(r => r.did)).size,
+      liveTables: new Set(liveRows.map(r => r.code)).size,
+      playMs: this.one('SELECT COALESCE(SUM(play_ms), 0) n FROM devices').n,
+      playMs7: this.one('SELECT COALESCE(SUM(ms), 0) n FROM sessions WHERE end >= ?', d7).n,
+      avgSessionMs: Math.round(this.one('SELECT COALESCE(AVG(ms), 0) n FROM sessions WHERE end >= ? AND ms > 5000', d30).n),
+      games7: this.one('SELECT COUNT(*) n FROM games WHERE start >= ?', d7).n,
+      finished7: this.one('SELECT COUNT(*) n FROM games WHERE start >= ? AND end IS NOT NULL', d7).n,
+      visits7: this.one('SELECT COUNT(*) n FROM hits WHERE ts >= ?', d7).n,
+    };
+    // last 30 days, by UTC day
+    const day0 = Math.floor(now / DAY) - 29;
+    const byDay = {};
+    for (let i = 0; i < 30; i++) byDay[day0 + i] = { day: new Date((day0 + i) * DAY).toISOString().slice(0, 10), devices: 0, visits: 0, playMin: 0, games: 0 };
+    for (const r of this.q('SELECT CAST(ts / 86400000 AS INTEGER) d, COUNT(*) v, COUNT(DISTINCT did) n FROM hits WHERE ts >= ? GROUP BY d', day0 * DAY)) if (byDay[r.d]) { byDay[r.d].visits = r.v; byDay[r.d].devices = r.n; }
+    for (const r of this.q('SELECT CAST(start / 86400000 AS INTEGER) d, SUM(ms) m FROM sessions WHERE start >= ? AND ms IS NOT NULL GROUP BY d', day0 * DAY)) if (byDay[r.d]) byDay[r.d].playMin = Math.round(r.m / 6000) / 10;
+    for (const r of this.q('SELECT CAST(start / 86400000 AS INTEGER) d, COUNT(*) n FROM games WHERE start >= ? GROUP BY d', day0 * DAY)) if (byDay[r.d]) byDay[r.d].games = r.n;
+    const breakdown = col => this.q(`SELECT COALESCE(NULLIF(${col}, ''), 'Unknown') k, COUNT(*) n FROM devices WHERE last >= ? GROUP BY k ORDER BY n DESC LIMIT 12`, d30);
+    const byGame = this.q(`SELECT g.game, COUNT(*) games, SUM(g.end IS NOT NULL) finished, SUM(g.humans) humans, SUM(g.bots) bots,
+        (SELECT COALESCE(SUM(ms), 0) FROM sessions s WHERE s.game = g.game AND s.start >= ?) ms,
+        (SELECT COUNT(DISTINCT did) FROM sessions s WHERE s.game = g.game AND s.start >= ?) devices
+      FROM games g WHERE g.start >= ? GROUP BY g.game ORDER BY games DESC`, d30, d30, d30);
+    return {
+      now, summary, daily: Object.values(byDay), byGame, live: liveRows,
+      browsers: breakdown('browser'), os: breakdown('os'), kinds: breakdown('kind'), countries: breakdown('country'),
+      pages: this.q('SELECT page k, COUNT(*) n FROM hits WHERE ts >= ? GROUP BY page ORDER BY n DESC LIMIT 12', d30),
+      referrers: this.q(`SELECT ref k, COUNT(*) n FROM hits WHERE ts >= ? AND ref != '' GROUP BY ref ORDER BY n DESC LIMIT 12`, d30),
+      devices: this.q('SELECT * FROM devices ORDER BY last DESC LIMIT 200'),
+      sessions: this.q(`SELECT s.did, s.game, s.code, s.start, s.end, s.ms, s.seated, s.status, d.browser, d.os, d.kind, d.country, d.city
+        FROM sessions s LEFT JOIN devices d ON d.did = s.did ORDER BY s.start DESC LIMIT 200`),
+    };
+  }
+}

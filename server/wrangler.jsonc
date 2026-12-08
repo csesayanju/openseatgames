@@ -6,11 +6,13 @@
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "Room" },
-      { "name": "LOBBY", "class_name": "Lobby" }
+      { "name": "LOBBY", "class_name": "Lobby" },
+      { "name": "STATS", "class_name": "Stats" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["Room", "Lobby"] }
+    { "tag": "v1", "new_sqlite_classes": ["Room", "Lobby"] },
+    { "tag": "v2", "new_sqlite_classes": ["Stats"] }
   ],
   "vars": {
     // Websites allowed to use this server, comma separated. Localhost is always allowed for development.
