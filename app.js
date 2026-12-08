@@ -2,6 +2,7 @@
 import * as glasshouse from './games/glasshouse/engine.js';
 import * as tidemark from './games/tidemark/engine.js';
 import * as fogbound from './games/fogbound/engine.js';
+import { play, isMuted, setMuted } from './sfx.js';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
@@ -14,9 +15,9 @@ function loadGame(id) {
 }
 
 const GAMES = {
-  glasshouse: { meta: glasshouse.meta, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => loadGame('glasshouse') },
-  tidemark: { meta: tidemark.meta, art: 'linear-gradient(135deg,#2E5E86,#C2502A 60%,#E0A23A)', load: () => loadGame('tidemark') },
-  fogbound: { meta: fogbound.meta, art: 'linear-gradient(135deg,#0F2230,#1F6F8B 60%,#A9C4D6)', load: () => loadGame('fogbound') },
+  glasshouse: { meta: glasshouse.meta, engine: glasshouse, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => loadGame('glasshouse') },
+  tidemark: { meta: tidemark.meta, engine: tidemark, art: 'linear-gradient(135deg,#2E5E86,#C2502A 60%,#E0A23A)', load: () => loadGame('tidemark') },
+  fogbound: { meta: fogbound.meta, engine: fogbound, art: 'linear-gradient(135deg,#0F2230,#1F6F8B 60%,#A9C4D6)', load: () => loadGame('fogbound') },
 };
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -58,6 +59,20 @@ function launchTour() {
   pendingTour = true; location.hash = ''; // back to the home page, where the tour points at things
 }
 let pendingTour = false;
+
+/* ================= sound ================= */
+const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on
+  ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  : '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+function drawSoundButton() {
+  const b = $('pf-sound'); if (!b) return;
+  const on = !isMuted();
+  b.innerHTML = SPEAKER(on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (tap to mute)' : 'Sound off (tap to turn on)';
+}
+if ($('pf-sound')) {
+  drawSoundButton();
+  $('pf-sound').addEventListener('click', () => { setMuted(!isMuted()); drawSoundButton(); play('tap'); });
+}
 /** The header button reads "How to play" during a game and "Tour" everywhere else. */
 function setTourButton(game) {
   const b = $('pf-tour'); if (!b) return;
@@ -176,7 +191,9 @@ function roomView(code) {
   const roomEl = $('pf-room');
   document.title = `Table ${code} · Open Seat Games`;
   let ws = null, alive = true, snap = null, retry = 0, retryTimer = null, pingTimer = null;
-  let gameView = null, gameEl = null, mode = null, confirmClose = false;
+  let gameView = null, gameMod = null, gameEl = null, mode = null, confirmClose = false;
+  // sound bookkeeping: newest log entry heard, and what the last snapshot looked like
+  let lastSeq = null, wasMyTurn = false, wasOver = false, lastStatus = null;
   let autosit = sessionStorage.getItem('osg-autosit') === code;
   sessionStorage.removeItem('osg-autosit');
 
@@ -193,7 +210,7 @@ function roomView(code) {
       if (ev.data === 'pong') return;
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'state') onState(m);
-      else if (m.t === 'error') { toast(m.msg); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
+      else if (m.t === 'error') { play('error'); toast(m.msg); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'missing') { alive = false; showMissing(); }
       else if (m.t === 'closed') { alive = false; toast(`Table ${code} was closed.`); location.hash = ''; }
     };
@@ -220,7 +237,7 @@ function roomView(code) {
     const g = GAMES[m.room.game];
     $('pf-gname').textContent = g ? g.meta.name : m.room.game;
     if (autosit && m.room.status === 'lobby' && m.room.you < 0 && m.room.seats.length < m.room.max && myName()) { autosit = false; send({ t: 'sit' }); }
-    if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; renderLobby(); return; }
+    if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; lastStatus = m.room.status; renderLobby(); return; }
     if (mode !== 'game') {
       mode = 'game';
       roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>You're watching this game.</p><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div>`;
@@ -228,11 +245,14 @@ function roomView(code) {
         const b = e.target.closest('button[data-hint]'); if (!b || !snap || !snap.hints) return;
         const h = snap.hints[+b.dataset.hint]; if (!h) return;
         $('pf-hints').querySelectorAll('button').forEach(x => { x.disabled = true; });
+        play('hint');
         send({ t: 'move', move: h.move });
       });
       gameEl = $('pf-game');
+      gameEl.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && !b.disabled) play('tap'); });
       const mod = await g.load();
       if (!alive || mode !== 'game') return;
+      gameMod = mod;
       gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast });
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
@@ -241,6 +261,33 @@ function roomView(code) {
     const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
     renderHints();
     if (gameView) gameView.update(snap);
+    sounds(m);
+  }
+  /** Play sounds for what changed since the last snapshot: new log entries, your turn, the end. */
+  function sounds(m) {
+    const v = m.view, eng = GAMES[m.room.game] && GAMES[m.room.game].engine;
+    if (!v || !eng || !gameMod) return;
+    const log = v.log || [], top = (log[0] && log[0].seq) || 0;
+    let myTurn = false; try { myTurn = m.room.you >= 0 && eng.actor(v) === m.room.you; } catch { /* view without a turn */ }
+    const over = !!m.ranking, started = lastStatus !== null && lastStatus !== 'playing' && m.room.status === 'playing';
+    lastStatus = m.room.status;
+    if (lastSeq === null || top < lastSeq || started) { // first look at this game, or a rematch restarted the log
+      lastSeq = top; wasMyTurn = myTurn; wasOver = over;
+      if (started) { play('start'); if (myTurn) setTimeout(() => play('turn'), 700); }
+      return;
+    }
+    let at = 0;
+    log.filter(e => e.seq > lastSeq).reverse().slice(-3).forEach(e => {
+      const s = gameMod.sfx ? gameMod.sfx(e) : null;
+      if (s) { setTimeout(() => play(s[0], s[1]), at); at += 280; }
+    });
+    lastSeq = Math.max(lastSeq, top);
+    if (over && !wasOver) {
+      const me = m.ranking.find(r => r.seat === m.room.you);
+      const won = me ? (me.won !== undefined ? me.won : me.points === m.ranking[0].points) : true;
+      setTimeout(() => play(m.room.you < 0 ? 'bell' : won ? 'win' : 'lose'), at + 250);
+    } else if (myTurn && !wasMyTurn) setTimeout(() => play('turn'), at + 120);
+    wasMyTurn = myTurn; wasOver = over;
   }
   function renderHints() {
     const el = $('pf-hints'); if (!el) return;
@@ -259,7 +306,7 @@ function roomView(code) {
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;
   }
-  function teardownGame() { setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function renderLobby() {
     const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;

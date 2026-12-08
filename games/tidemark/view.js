@@ -221,3 +221,17 @@ export function mount(el, ctx) {
   };
 }
 
+
+/** Sound for a new market log entry (see web/sfx.js): [name, arg] or null. */
+export function sfx(e) {
+  switch (e.k) {
+    case 'take': return ['buy'];
+    case 'sell': return ['sell', e.n];
+    case 'fill': return ['register'];
+    case 'work': return ['work'];
+    case 'drift': return ['drift'];
+    case 'news': return ['news'];
+    case 'last': return ['bell'];
+  }
+  return null;
+}

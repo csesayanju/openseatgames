@@ -225,3 +225,14 @@ export function mount(el, ctx) {
   };
 }
 
+
+/** Sound for a new ship's log entry (see web/sfx.js): [name, arg] or null. */
+export function sfx(e) {
+  switch (e.k) {
+    case 'sail': return ['oars', !!e.fast];
+    case 'patrol': return [e.heard && e.heard.length ? 'heard' : 'patrol'];
+    case 'drop': return ['cargo'];
+    case 'end': return e.r === 'caught' ? ['caught'] : e.r === 'dawn' ? ['dawn'] : null;
+  }
+  return null;
+}
