@@ -2,15 +2,26 @@
 // play(name) plays one effect; sounds stay silent until the player has touched the page
 // (browsers require that) and while they're muted. The mute choice is kept on this device.
 
-const KEY = 'osg-sound';
+const KEY = 'osg-sound', VOL_KEY = 'osg-volume';
 let ctx = null, master = null;
 let muted = (() => { try { return localStorage.getItem(KEY) === 'off'; } catch { return false; } })();
+let volume = (() => { try { const v = parseInt(localStorage.getItem(VOL_KEY), 10); return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 70; } catch { return 70; } })();
+// 0–100 on the slider; squared so the low end of the slider is finely graded, as ears expect
+const level = () => (muted ? 0 : (volume / 100) ** 2);
+function applyLevel() { if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.02); }
 
 export const isMuted = () => muted;
 export function setMuted(m) {
   muted = !!m;
   try { localStorage.setItem(KEY, muted ? 'off' : 'on'); } catch { /* private mode */ }
-  if (master) master.gain.value = muted ? 0 : 0.5;
+  applyLevel();
+}
+/** Volume, 0–100. */
+export const getVolume = () => volume;
+export function setVolume(v) {
+  volume = Math.max(0, Math.min(100, Math.round(+v || 0)));
+  try { localStorage.setItem(VOL_KEY, String(volume)); } catch { /* private mode */ }
+  applyLevel();
 }
 
 /** Create the audio context on the first touch or key press (browsers block audio before that). */
@@ -19,7 +30,7 @@ function unlock() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
-    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = level(); master.connect(ctx.destination);
   }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
 }
@@ -54,6 +65,7 @@ const coin = (at = 0, vol = 0.18) => { tone(1318, { at, dur: 0.08, type: 'square
 const SOUNDS = {
   // shared
   tap: () => tone(880, { dur: 0.05, type: 'triangle', vol: 0.12 }),
+  coin1: () => coin(0, 0.18),
   turn: () => notes([659, 880], { step: 0.11, dur: 0.35, vol: 0.22 }),
   error: () => { tone(160, { dur: 0.12, type: 'square', vol: 0.12 }); tone(120, { at: 0.13, dur: 0.18, type: 'square', vol: 0.12 }); },
   start: () => notes([523, 659, 784, 1047], { step: 0.08, dur: 0.3, type: 'triangle', vol: 0.2 }),
@@ -86,7 +98,7 @@ const SOUNDS = {
 /** Play a named sound (silently ignored before the first touch, when muted, or for unknown names). */
 export function play(name, arg) {
   if (window.__osgSfxLog) window.__osgSfxLog.push(name); // test hook: lets an automated check see which sounds fired
-  if (muted || !ctx || ctx.state !== 'running') return;
+  if (muted || !volume || !ctx || ctx.state !== 'running') return;
   const f = SOUNDS[name]; if (!f) return;
   try { f(arg); } catch { /* audio is a nicety */ }
 }
