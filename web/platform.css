@@ -206,3 +206,5 @@ button,input{font:inherit;color:inherit}
   .pf-tour-card.has-art{width:100%}
   .pf-tour-art.ht-art{min-height:0;padding:8px;gap:8px;zoom:.8}
 }
+.pf-iconbtn{padding:5px 8px;display:inline-grid;place-items:center;line-height:0}
+.pf-iconbtn[aria-pressed="false"]{color:var(--pf-muted)}

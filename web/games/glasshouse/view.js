@@ -222,3 +222,16 @@ export function mount(el, ctx) {
   };
 }
 
+
+/** Sound for a new journal entry (see web/sfx.js): [name, arg] or null. */
+export function sfx(e) {
+  switch (e.k) {
+    case 'take': return ['collect', (e.els || []).length];
+    case 'buy': return ['bloom'];
+    case 'res': case 'resDeck': return ['cutting'];
+    case 'nat': return ['naturalist'];
+    case 'ret': return ['giveback'];
+    case 'win': return ['bell'];
+  }
+  return null;
+}

@@ -112,7 +112,8 @@ export function view(s, seat) {
 }
 
 /* ---------- moves ---------- */
-function glog(s, e) { s.log.unshift(e); s.log = s.log.slice(0, 40); }
+// Each entry gets a running number (seq) so the website can tell which entries are new (for sounds).
+function glog(s, e) { s.logSeq = (s.logSeq || 0) + 1; e.seq = s.logSeq; s.log.unshift(e); s.log = s.log.slice(0, 40); }
 function end(s, winner, reason) { s.over = true; s.winner = winner; s.reason = reason; glog(s, { k: 'end', w: winner, r: reason, at: s.smuggler.at }); }
 
 function startSmugglerTurn(s) {
