@@ -1,6 +1,8 @@
-// Site tour: a short guided walk through the home page. Opens by itself the first time a device
-// visits the home page; the "Tour" button in the header replays it. Each step can spotlight a part
-// of the page; steps whose target is missing are shown as a centred card.
+// Site tours: short guided walks through the home page and through each game's board. Each opens
+// by itself the first time a device sees that page; the "Tour" button in the header replays the one
+// for the page you're on. A step can spotlight a part of the page (sel, optionally widened to the
+// nearest `up` ancestor); a step without a target is a centred card, and an `optional` step whose
+// target isn't on screen is left out.
 
 const STEPS = [
   { title: 'Welcome to Open Seat Games', text: 'Free board games to play with friends, each on your own phone or computer. No accounts and nothing to download. This quick tour shows you around.' },
@@ -13,13 +15,27 @@ const STEPS = [
 ];
 const DONE_KEY = 'osg-tour-done';
 
-export function tourSeen() { try { return localStorage.getItem(DONE_KEY) === '1'; } catch { return true; } }
-function markSeen() { try { localStorage.setItem(DONE_KEY, '1'); } catch { /* private mode */ } }
+/** Has this device finished or skipped the tour stored under `key`? */
+export function tourSeen(key = DONE_KEY) { try { return localStorage.getItem(key) === '1'; } catch { return true; } }
+function markSeen(key) { try { localStorage.setItem(key, '1'); } catch { /* private mode */ } }
+
+/** Steps for a game board, shared start and end around the game's own steps. */
+export function gameSteps(name, steps) {
+  return [
+    { title: `How ${name} works here`, text: `A quick look around the ${name} table. Everything updates live for every player, and the board tells you when it's your turn.` },
+    ...steps,
+    { sel: '#pf-hints', optional: true, title: 'Suggested moves', text: 'This table has suggested moves on. On your turn, the 3 best moves show up here. Tap Play to make one, or ignore them and play your own way.' },
+    { sel: '#pf-game details', optional: true, title: 'Full rules', text: 'Open this any time for the complete rules.' },
+    { sel: '#pf-tour', title: "You're ready", text: 'Good luck! Tap Tour up here to see this again.' },
+  ];
+}
 
 let active = null;
 
-export function startTour() {
+export function startTour({ steps = STEPS, key = DONE_KEY } = {}) {
   if (active) return;
+  const STEPS_ALL = steps;
+  steps = STEPS_ALL.filter(st => !st.optional || findTarget(st));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const opener = document.activeElement;
   const root = document.createElement('div');
@@ -28,23 +44,16 @@ export function startTour() {
     <div class="pf-tour-card" role="dialog" aria-modal="true" aria-labelledby="pf-tour-t" aria-describedby="pf-tour-x" tabindex="-1">
       <div class="pf-tour-head"><span class="pf-tour-n" id="pf-tour-n"></span><button type="button" class="pf-tour-skip" data-t="skip">Skip tour</button></div>
       <h2 id="pf-tour-t"></h2><p id="pf-tour-x"></p>
-      <div class="pf-tour-foot"><div class="pf-tour-dots" aria-hidden="true">${STEPS.map(() => '<i></i>').join('')}</div>
+      <div class="pf-tour-foot"><div class="pf-tour-dots" aria-hidden="true">${steps.map(() => '<i></i>').join('')}</div>
         <button type="button" class="pf-btn" data-t="back">Back</button><button type="button" class="pf-btn primary" data-t="next">Next</button></div>
     </div>`;
   document.body.appendChild(root);
   const hole = root.querySelector('.pf-tour-hole'), card = root.querySelector('.pf-tour-card');
   let i = 0, target = null, raf = 0;
 
-  function targetFor(step) {
-    if (!step.sel) return null;
-    let el = document.querySelector(step.sel);
-    if (el && step.up) el = el.closest(step.up) || el;
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return r.width || r.height ? el : null;
-  }
+  const targetFor = findTarget;
   function place() {
-    const step = STEPS[i], vw = innerWidth, vh = innerHeight, narrow = vw < 600;
+    const step = steps[i], vw = innerWidth, vh = innerHeight, narrow = vw < 600;
     if (!target) {
       hole.hidden = true; card.classList.remove('pf-tour-sheet');
       card.style.left = Math.max(12, (vw - card.offsetWidth) / 2) + 'px';
@@ -66,15 +75,15 @@ export function startTour() {
   const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
 
   function show(n) {
-    i = Math.max(0, Math.min(STEPS.length - 1, n));
-    const step = STEPS[i];
-    root.querySelector('#pf-tour-n').textContent = `${i + 1} of ${STEPS.length}`;
+    i = Math.max(0, Math.min(steps.length - 1, n));
+    const step = steps[i];
+    root.querySelector('#pf-tour-n').textContent = `${i + 1} of ${steps.length}`;
     root.querySelector('#pf-tour-t').textContent = step.title;
     root.querySelector('#pf-tour-x').textContent = step.text;
     root.querySelectorAll('.pf-tour-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     root.querySelector('[data-t=back]').hidden = i === 0;
-    root.querySelector('[data-t=next]').textContent = i === STEPS.length - 1 ? 'Done' : i === 0 ? 'Show me around' : 'Next';
-    root.querySelector('[data-t=skip]').hidden = i === STEPS.length - 1;
+    root.querySelector('[data-t=next]').textContent = i === steps.length - 1 ? 'Done' : i === 0 ? 'Show me around' : 'Next';
+    root.querySelector('[data-t=skip]').hidden = i === steps.length - 1;
     target = targetFor(step);
     if (target) {
       const r = target.getBoundingClientRect(), narrow = innerWidth < 600;
@@ -89,7 +98,7 @@ export function startTour() {
     card.focus({ preventScroll: true });
   }
   function close() {
-    markSeen();
+    markSeen(key);
     removeEventListener('resize', queue); removeEventListener('scroll', queue, true);
     document.removeEventListener('keydown', onKey, true);
     cancelAnimationFrame(raf); clearInterval(tick);
@@ -98,7 +107,7 @@ export function startTour() {
   }
   function onKey(e) {
     if (e.key === 'Escape') { e.preventDefault(); close(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); if (i < STEPS.length - 1) show(i + 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); if (i < steps.length - 1) show(i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
     else if (e.key === 'Tab') { // keep focus inside the card
       const f = [...card.querySelectorAll('button:not([hidden])')];
@@ -112,13 +121,22 @@ export function startTour() {
     const b = e.target.closest('button[data-t]'); if (!b) return;
     if (b.dataset.t === 'skip') close();
     else if (b.dataset.t === 'back') show(i - 1);
-    else if (i === STEPS.length - 1) close(); else show(i + 1);
+    else if (i === steps.length - 1) close(); else show(i + 1);
   });
   addEventListener('resize', queue); addEventListener('scroll', queue, true);
   document.addEventListener('keydown', onKey, true);
   // the page may re-render (e.g. the open-tables list refreshes): find the target again if it was replaced
-  const tick = setInterval(() => { if (target && !document.contains(target)) { target = targetFor(STEPS[i]); queue(); } }, 500);
+  const tick = setInterval(() => { if (target && !document.contains(target)) { target = targetFor(steps[i]); queue(); } }, 500);
   active = { close };
   show(0);
 }
 export function closeTour() { if (active) active.close(); }
+
+function findTarget(step) {
+  if (!step.sel) return null;
+  let el = document.querySelector(step.sel);
+  if (el && step.up) el = el.closest(step.up) || el;
+  if (!el || el.closest('[hidden]')) return null;
+  const r = el.getBoundingClientRect();
+  return r.width || r.height ? el : null;
+}
