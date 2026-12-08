@@ -224,3 +224,11 @@ export function mount(el, ctx) {
     destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
   };
 }
+
+/** Board tour steps (see tour.js). */
+export const tour = [
+  { sel: '#pf-game [data-r="status"]', up: '.fb-pane', title: 'Your role', text: 'You are either the smuggler, hidden in the fog, or part of the harbour patrol. This panel says which, whose turn it is, and holds your move controls.' },
+  { sel: '#pf-game .fb-mapwrap', title: 'The map', text: 'Islands linked by sea lanes. Tap a highlighted island to move there. The shaded fog shows where the smuggler could be, worked out from what everyone has seen and heard.' },
+  { sel: '#pf-game [data-r="night"]', up: '.fb-pane', title: 'The night', text: 'Cargo landed and nights left. The smuggler wins by landing enough cargo at open harbours. The patrol wins by landing on their island, or by holding them off until dawn.' },
+  { sel: '#pf-game [data-r="log"]', up: '.fb-pane', title: "Ship's log", text: 'What happened each night, including where oars were heard near a patrol boat.' },
+];

@@ -220,3 +220,12 @@ export function mount(el, ctx) {
     destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('gh'); },
   };
 }
+
+/** Board tour steps (see tour.js). */
+export const tour = [
+  { sel: '#pf-game [data-r="supply"]', title: 'Supply and your turn', text: "The top line says whose turn it is. To collect, tap 3 different elements (or one element twice), then tap Collect." },
+  { sel: '#pf-game .p-market', title: 'The nursery', text: 'Plants for sale in three trays, the richest at the top. Tap a plant to grow it (outlined ones you can afford) or take a cutting to grow later. Tap a tray to take a blind cutting.' },
+  { sel: '#pf-game .p-nats', title: 'Visiting naturalists', text: 'Each one comes to the first grower whose plants match their interests, for 3 bloom. It happens automatically.' },
+  { sel: '#pf-game .p-players', title: 'Growers', text: 'Everyone’s bloom, plants, elements and cuttings. Each plant you own is a free element of its colour from then on. First to 15 bloom ends the game.' },
+  { sel: '#pf-game .p-log', title: 'Garden journal', text: 'Every move, newest first, so you can see what others just did.' },
+];

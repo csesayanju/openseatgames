@@ -54,6 +54,7 @@ const tourMod = () => import('./tour.js');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
+  if (current && current.tour && current.tour()) return; // a game is on screen: tour its board
   pendingTour = true; location.hash = ''; // back to the home page, where the tour points at things
 }
 let pendingTour = false;
@@ -169,7 +170,7 @@ function roomView(code) {
   const roomEl = $('pf-room');
   document.title = `Table ${code} · Open Seat Games`;
   let ws = null, alive = true, snap = null, retry = 0, retryTimer = null, pingTimer = null;
-  let gameView = null, gameEl = null, mode = null, confirmClose = false;
+  let gameView = null, gameMod = null, gameEl = null, mode = null, confirmClose = false;
   let autosit = sessionStorage.getItem('osg-autosit') === code;
   sessionStorage.removeItem('osg-autosit');
 
@@ -227,6 +228,9 @@ function roomView(code) {
       const mod = await g.load();
       if (!alive || mode !== 'game') return;
       gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast });
+      gameMod = mod;
+      // First time this device sees this game's board: walk through it once the board has drawn.
+      if (mod.tour) tourMod().then(t => { if (!t.tourSeen(`osg-tour-${m.room.game}`)) setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600); }).catch(() => {});
     }
     const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
     renderHints();
@@ -239,7 +243,14 @@ function roomView(code) {
     el.hidden = false;
     el.innerHTML = `<h2>Suggested moves</h2><ol>${h.map((x, i) => `<li><span>${esc(x.text)}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">Play</button></li>`).join('')}</ol>`;
   }
-  function teardownGame() { if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function gameTour() {
+    if (mode !== 'game' || !gameMod || !gameMod.tour || !snap) return false;
+    const id = snap.room.game, name = (GAMES[id] && GAMES[id].meta.name) || id;
+    tourMod().then(t => t.startTour({ steps: t.gameSteps(name, gameMod.tour), key: `osg-tour-${id}` }))
+      .catch(() => toast("Couldn't load the tour. Check your connection."));
+    return true;
+  }
+  function teardownGame() { gameMod = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function renderLobby() {
     const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;
@@ -305,8 +316,10 @@ function roomView(code) {
   connect();
   return {
     kind: 'room',
+    tour: gameTour,
     destroy() {
       alive = false; clearTimeout(retryTimer); clearInterval(pingTimer);
+      tourMod().then(t => t.closeTour()).catch(() => {});
       try { ws && ws.close(1000); } catch {}
       teardownGame(); main.removeEventListener('click', onClick);
     },
