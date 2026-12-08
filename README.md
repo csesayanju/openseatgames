@@ -10,6 +10,8 @@ Games so far:
 - **Tidemark**: market trading for 2–4 players, with bots. Every sale sinks that good's price and lifts the others.
 - **Fogbound**: hidden movement for 2–5 players, with bots. One smuggler in the fog against the harbour patrol.
 
+New visitors get a short **site tour** (7 slides, numbered, with Skip) the first time they open the home page on a device. The **Tour** button in the header, or "Take the site tour" in the footer, replays it. The tour lives in `web/tour.js`.
+
 Any table can turn on **suggested moves** (a tick box when you start a table, or the host's switch in the lobby). Each player then sees the 3 best moves the bot would consider on their turn, with a Play button. Suggestions only use what that player can see.
 
 ## How it fits together
