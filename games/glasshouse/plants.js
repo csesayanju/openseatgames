@@ -3,8 +3,8 @@
 // leaves (--leaf). Also simple portraits of the visiting naturalists.
 // Everything is drawn here as SVG, so there are no image files to download.
 
-const LEAF = 'style="fill:var(--leaf)"', STEM = 'fill="none" style="stroke:var(--leaf)" stroke-linecap="round"';
-const BLOOM = 'fill="currentColor"', HEART = 'style="fill:var(--honey)"', WOOD = 'style="fill:var(--trunk)"';
+const LEAF = 'style="fill:var(--leaf,#3F8A55)"', STEM = 'fill="none" style="stroke:var(--leaf,#3F8A55)" stroke-linecap="round"';
+const BLOOM = 'fill="currentColor"', HEART = 'style="fill:var(--honey,#C99312)"', WOOD = 'style="fill:var(--trunk,#7A5232)"';
 const petals = (cx, cy, n, len, w, off = 0, attr = BLOOM) => Array.from({ length: n }, (_, i) =>
   `<ellipse cx="${cx}" cy="${cy - len}" rx="${w}" ry="${len}" transform="rotate(${off + (360 / n) * i} ${cx} ${cy})" ${attr}/>`).join('');
 const leaf = (x, y, dx, dy, bulge = 0.45) => { // a leaf from (x,y) to (x+dx,y+dy)
@@ -26,13 +26,13 @@ const SHAPES = {
     ${[[14, 18], [28, 10], [34, 24], [20, 24], [24, 6], [38, 17]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" ${BLOOM}/>`).join('')}`,
   conifer: `<rect x="22" y="44" width="4" height="12" ${WOOD}/><path d="M24 2l9 14h-5l10 13h-6l11 16H5l11-16h-6l10-13h-5z" ${LEAF}/>${[[18, 33], [30, 26], [22, 20], [32, 39]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.4" ${BLOOM}/>`).join('')}`,
   fern: `${[-38, -12, 14, 38].map(a => `<g transform="rotate(${a} 24 56)"><path d="M24 56C24 40 24 22 25 8" ${STEM} stroke-width="1.6"/>${Array.from({ length: 7 }, (_, i) => { const y = 48 - i * 6, s = 6 - i * 0.7; return `<ellipse cx="${24 - s}" cy="${y}" rx="${s}" ry="1.7" ${LEAF}/><ellipse cx="${24 + s}" cy="${y}" rx="${s}" ry="1.7" ${LEAF}/>`; }).join('')}</g>`).join('')}
-    <path d="M24 56c0-8 0-14 2-18a3.5 3.5 0 1 0-3.5-3" ${STEM} stroke-width="2" style="stroke:currentColor"/>`,
+    <path d="M24 56c0-8 0-14 2-18a3.5 3.5 0 1 0-3.5-3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>`,
   lily: `<path d="M4 50c0-5 9-8 20-8s20 3 20 8-9 6-20 6-20-1-20-6z" ${LEAF}/><path d="M24 50l-3-8h6z" style="fill:var(--pane,#fff)"/>
     ${[-62, -31, 0, 31, 62].map(a => `<ellipse cx="24" cy="33" rx="3.6" ry="10" transform="rotate(${a} 24 43)" ${BLOOM}/>`).join('')}${[-45, 0, 45].map(a => `<ellipse cx="24" cy="36" rx="2.6" ry="7" transform="rotate(${a} 24 43)" ${BLOOM} opacity=".75"/>`).join('')}<circle cx="24" cy="41" r="2.4" ${HEART}/>`,
   grass: `${[[6, -16], [12, -6], [18, -12], [24, 0], [30, 10], [36, 6], [42, 16]].map(([x, b]) => `<path d="M24 56Q${x} 34 ${x + b * 0.4} ${10 + Math.abs(b) * 0.8}" ${STEM} stroke-width="1.8"/><ellipse cx="${x + b * 0.4}" cy="${8 + Math.abs(b) * 0.8}" rx="1.8" ry="4.5" transform="rotate(${b} ${x + b * 0.4} ${8 + Math.abs(b) * 0.8})" ${BLOOM}/>`).join('')}`,
   bamboo: `${[[13, 8], [24, 2], [35, 12]].map(([x, y]) => `<rect x="${x - 2.5}" y="${y}" width="5" height="${56 - y}" rx="2" ${LEAF}/>${[0, 1, 2, 3, 4].filter(k => y + 10 + k * 11 < 54).map(k => `<rect x="${x - 3}" y="${y + 10 + k * 11}" width="6" height="2" rx="1" ${BLOOM}/>`).join('')}`).join('')}
     ${leaf(13, 14, -11, -4)}${leaf(24, 9, 12, -5)}${leaf(35, 20, 11, -2)}${leaf(24, 22, -11, 3)}`,
-  root: `<path d="M2 30h44" style="stroke:var(--trunk)" stroke-width="1.5" stroke-dasharray="2 3"/>${leaf(24, 28, -12, -18, 0.3)}${leaf(24, 28, 0, -24, 0.25)}${leaf(24, 28, 12, -18, 0.3)}
+  root: `<path d="M2 30h44" style="stroke:var(--trunk,#7A5232)" stroke-width="1.5" stroke-dasharray="2 3"/>${leaf(24, 28, -12, -18, 0.3)}${leaf(24, 28, 0, -24, 0.25)}${leaf(24, 28, 12, -18, 0.3)}
     <path d="M24 28c-8 0-10 7-8 13 1.5 4.5 5 8 7 14 1-6 6-9 8-14 2-6 0-13-7-13z" ${BLOOM}/><path d="M23.5 55l.5 1" ${STEM}/>`,
   spike: `<path d="M24 56V8" ${STEM} stroke-width="2"/>${leaf(24, 56, -9, -22, 0.22)}${leaf(24, 56, 9, -20, 0.22)}
     ${Array.from({ length: 8 }, (_, i) => `<ellipse cx="${24 + (i % 2 ? 3.5 : -3.5)}" cy="${8 + i * 4}" rx="${2.4 + i * 0.25}" ry="2.2" ${BLOOM}/>`).join('')}<ellipse cx="24" cy="6" rx="2" ry="3" ${BLOOM}/>`,
@@ -77,7 +77,7 @@ export const plantKind = name => BY_NAME[name] || 'daisy';
 export const PLANT_SPRITES = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${Object.entries(SHAPES)
   .map(([k, s]) => `<symbol id="gh-p-${k}" viewBox="0 0 48 56">${s}</symbol>`).join('')}</svg>`;
 /** A plant drawing; its blooms take the CSS `color` of the element around it. */
-export const plantSVG = (name, cls = 'plant') => `<svg class="${cls}" aria-hidden="true" viewBox="0 0 48 56"><use href="#gh-p-${plantKind(name)}"/></svg>`;
+export const plantSVG = (name, cls = 'plant') => `<svg class="${cls}" aria-hidden="true" width="48" height="56" viewBox="0 0 48 56"><use href="#gh-p-${plantKind(name)}"/></svg>`;
 
 /* ---------- naturalist portraits ---------- */
 const SKIN = ['#8D5524', '#F1C27D', '#E0AC69', '#C68642', '#FFDBAC', '#A0673A', '#D9A066', '#F5CBA7', '#B77B4B', '#EAC086'];
@@ -96,20 +96,20 @@ function hatHTML(style, hair) {
   }
 }
 const PROP = {
-  fern: `<path d="M33 38c0-6 1-11 3-15" stroke="var(--leaf)" stroke-width="1.4" fill="none"/>${[0, 1, 2, 3].map(i => `<ellipse cx="${33.5 + i * .5 - 2}" cy="${35 - i * 3.5}" rx="2" ry=".9" fill="var(--leaf)"/><ellipse cx="${34.5 + i * .5 + 1.5}" cy="${35 - i * 3.5}" rx="2" ry=".9" fill="var(--leaf)"/>`).join('')}`,
+  fern: `<path d="M33 38c0-6 1-11 3-15" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.4" fill="none"/>${[0, 1, 2, 3].map(i => `<ellipse cx="${33.5 + i * .5 - 2}" cy="${35 - i * 3.5}" rx="2" ry=".9" style="fill:var(--leaf,#3F8A55)"/><ellipse cx="${34.5 + i * .5 + 1.5}" cy="${35 - i * 3.5}" rx="2" ry=".9" style="fill:var(--leaf,#3F8A55)"/>`).join('')}`,
   seed: '<rect x="30" y="29" width="8" height="10" rx="1.5" fill="#D9C59A"/><path d="M30 32h8" stroke="#A8834A"/><circle cx="34" cy="35.5" r="1.4" fill="#86532F"/>',
-  flower: `<path d="M34 39v-9" stroke="var(--leaf)" stroke-width="1.3"/>${petals(34, 28, 5, 2.2, 1.5, 0, 'fill="#6E8FD8"')}<circle cx="34" cy="28" r="1.2" fill="#F2C04A"/>`,
-  orchid: `<path d="M33 39c0-4 1-7 3-9" stroke="var(--leaf)" stroke-width="1.3" fill="none"/>${petals(36, 28, 3, 2.6, 1.4, 0, 'fill="#E8D8F0"')}<circle cx="36" cy="28.5" r="1.1" fill="#C2412D"/>`,
-  moss: '<ellipse cx="34" cy="36" rx="5" ry="3" fill="var(--leaf)"/><path d="M30 33l1.5-2 1.5 2 1.5-2.5 1.5 2.5 1.5-2" stroke="var(--leaf)" stroke-width="1" fill="none"/>',
-  root: '<path d="M34 28c-3 0-4 3-3 6s2 4 3 7c1-3 2-4 3-7s0-6-3-6z" fill="#D9A066"/><path d="M33 28l-2-4M35 28l2-4" stroke="var(--leaf)" stroke-width="1.3"/>',
-  crocus: `<path d="M34 39v-7" stroke="var(--leaf)" stroke-width="1.3"/><path d="M31 26c0 5 1.5 6.5 3 6.5s3-1.5 3-6.5l-1.5 1.5-1.5-2.5-1.5 2.5z" fill="#8E5BC2"/><path d="M34 31v-3" stroke="#D9441C" stroke-width="1"/>`,
+  flower: `<path d="M34 39v-9" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.3"/>${petals(34, 28, 5, 2.2, 1.5, 0, 'fill="#6E8FD8"')}<circle cx="34" cy="28" r="1.2" fill="#F2C04A"/>`,
+  orchid: `<path d="M33 39c0-4 1-7 3-9" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.3" fill="none"/>${petals(36, 28, 3, 2.6, 1.4, 0, 'fill="#E8D8F0"')}<circle cx="36" cy="28.5" r="1.1" fill="#C2412D"/>`,
+  moss: '<ellipse cx="34" cy="36" rx="5" ry="3" style="fill:var(--leaf,#3F8A55)"/><path d="M30 33l1.5-2 1.5 2 1.5-2.5 1.5 2.5 1.5-2" style="stroke:var(--leaf,#3F8A55)" stroke-width="1" fill="none"/>',
+  root: '<path d="M34 28c-3 0-4 3-3 6s2 4 3 7c1-3 2-4 3-7s0-6-3-6z" fill="#D9A066"/><path d="M33 28l-2-4M35 28l2-4" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.3"/>',
+  crocus: `<path d="M34 39v-7" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.3"/><path d="M31 26c0 5 1.5 6.5 3 6.5s3-1.5 3-6.5l-1.5 1.5-1.5-2.5-1.5 2.5z" fill="#8E5BC2"/><path d="M34 31v-3" stroke="#D9441C" stroke-width="1"/>`,
   book: '<rect x="29" y="29" width="10" height="9" rx="1" fill="#2E6B48"/><path d="M34 29v9" stroke="#1E4A31"/><path d="M31 32l2 1M35 32l2 1" stroke="#9CC3A8" stroke-width=".8"/>',
   moon: '<path d="M36 26a5 5 0 1 0 3.2 8.6A4.3 4.3 0 0 1 36 26z" fill="#E8D8A0"/>',
 };
 /** A portrait of naturalist n (index into the engine's NATS). */
 export function natPortrait(n) {
   const [style, prop] = LOOK[n % LOOK.length], skin = SKIN[n % SKIN.length], hair = HAIR[n % HAIR.length];
-  return `<svg class="nat-pic" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" style="fill:color-mix(in srgb,var(--leaf) 18%,var(--panel))"/>
+  return `<svg class="nat-pic" width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" style="fill:color-mix(in srgb,var(--leaf,#3F8A55) 18%,var(--panel,#fff))"/>
     <path d="M6 40c1-8 7-12 14-12s13 4 14 12z" fill="${['#5B7F67', '#8A6A3B', '#4A6FA5', '#7A4E8C', '#6B8F3C', '#A8543A', '#3F7F7A', '#5E5A8F', '#7F6A3B', '#3A4D7A'][n % 10]}"/>
     <rect x="17" y="24" width="6" height="5" fill="${skin}"/><circle cx="20" cy="18" r="7.5" fill="${skin}"/>
     <circle cx="17.3" cy="18.6" r=".9" fill="#2B1B12"/><circle cx="22.7" cy="18.6" r=".9" fill="#2B1B12"/><path d="M18 22.2q2 1.4 4 0" stroke="#7A3E22" stroke-width=".9" fill="none" stroke-linecap="round"/>

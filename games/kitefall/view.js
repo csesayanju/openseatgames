@@ -1,13 +1,13 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js';
+import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxem38h6';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#kf-i-${g}"/></svg>`;
 
 /** Icon sprite; also used by the How to play pictures. */
 export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
-  <symbol id="kf-i-kite" viewBox="0 0 24 32"><path d="M12 1 22 11 12 22 2 11z"/><path d="M12 1v21M2 11h20" stroke="var(--kf-spar,#fff)" stroke-width="1.2" opacity=".7"/><path d="M12 22c-2 3 2 4 0 7s2 3 1 3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 25l-2 1 2 1zM14 28l2 1-2 1z"/></symbol>
+  <symbol id="kf-i-kite" viewBox="0 0 24 32"><path d="M12 1 22 11 12 22 2 11z"/><path d="M12 1v21M2 11h20" style="stroke:var(--kf-spar,#fff)" stroke-width="1.2" opacity=".7"/><path d="M12 22c-2 3 2 4 0 7s2 3 1 3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 25l-2 1 2 1zM14 28l2 1-2 1z"/></symbol>
   <symbol id="kf-i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="kf-i-trick" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z" opacity=".35"/><path d="M3 5h10l4 4v12H3z"/></symbol>
 </svg>`;

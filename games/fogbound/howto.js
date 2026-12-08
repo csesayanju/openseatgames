@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Fogbound (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each picture is a small made-up
 // stretch of sea drawn with the board's colours.
-import { SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js';
+import { SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxem38h6';
 
 const BOAT_COLORS = ['#E4572E', '#2E86AB', '#D9A21B', '#8E5BC2'];
 // A little archipelago: 9 islands, 3 of them harbours.
@@ -17,10 +17,10 @@ function boat(x, y, color, smug) {
 function map(o = {}) {
   const fog = new Set(o.fog || []), used = new Set(o.used || []);
   let s = `<svg class="ht-map" viewBox="0 0 435 200" xmlns="http://www.w3.org/2000/svg">`;
-  s += `<rect x="0" y="0" width="435" height="200" rx="10" fill="var(--sea)"/>`;
-  LANES.forEach(([a, b]) => { s += `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="var(--lane)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>`; });
+  s += `<rect x="0" y="0" width="435" height="200" rx="10" style="fill:var(--sea)"/>`;
+  LANES.forEach(([a, b]) => { s += `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" style="stroke:var(--lane)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>`; });
   P.forEach(([x, y], i) => {
-    if (fog.has(i)) s += `<circle cx="${x}" cy="${y}" r="24" fill="var(--mist)" opacity=".55"/>`;
+    if (fog.has(i)) s += `<circle cx="${x}" cy="${y}" r="24" style="fill:var(--mist)" opacity=".55"/>`;
     const h = HARB.includes(i);
     s += `<circle cx="${x}" cy="${y}" r="13" fill="${h ? (used.has(i) ? 'var(--gold)' : 'var(--panel)') : 'var(--isle)'}" stroke="${h ? 'var(--gold)' : 'var(--isle-line)'}" stroke-width="${h ? 3 : 2}"/>`;
     if (h) s += `<path d="M${x} ${y - 7}v13M${x - 5} ${y + 2}q5 6 10 0M${x - 4} ${y - 3}h8" stroke="${used.has(i) ? 'var(--panel)' : 'var(--gold)'}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -29,10 +29,10 @@ function map(o = {}) {
     const [x1, y1] = P[a], [x2, y2] = P[b], d = Math.hypot(x2 - x1, y2 - y1), k = (d - 18) / d;
     s += `<line x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * k}" y2="${y1 + (y2 - y1) * k}" stroke="${c}" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round" marker-end="url(#ht-ah)" style="color:${c}"/>`;
   });
-  if (o.heard !== undefined) s += `<circle cx="${P[o.heard][0]}" cy="${P[o.heard][1]}" r="22" fill="none" stroke="var(--danger)" stroke-width="3" stroke-dasharray="4 4"/>`;
+  if (o.heard !== undefined) s += `<circle cx="${P[o.heard][0]}" cy="${P[o.heard][1]}" r="22" fill="none" style="stroke:var(--danger)" stroke-width="3" stroke-dasharray="4 4"/>`;
   (o.boats || []).forEach((n, i) => { s += boat(P[n][0], P[n][1], BOAT_COLORS[i % BOAT_COLORS.length]); });
   if (o.smug !== undefined) s += boat(P[o.smug][0], P[o.smug][1], '', true);
-  Object.entries(o.labels || {}).forEach(([n, t]) => { s += `<text x="${P[n][0]}" y="${P[n][1] + 32}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--sea)" stroke-width="4">${t}</text>`; });
+  Object.entries(o.labels || {}).forEach(([n, t]) => { s += `<text x="${P[n][0]}" y="${P[n][1] + 32}" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink);stroke:var(--sea)" paint-order="stroke" stroke-width="4">${t}</text>`; });
   s += `<defs><marker id="ht-ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs></svg>`;
   return s;
 }

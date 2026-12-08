@@ -1,6 +1,6 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxem38h6';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#tm-i-${g}"/></svg>`;
@@ -10,9 +10,9 @@ export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hi
   <symbol id="tm-i-rice" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><ellipse cx="8" cy="8.2" rx="1.6" ry="1"/><ellipse cx="12" cy="7" rx="1.6" ry="1"/><ellipse cx="16" cy="8.2" rx="1.6" ry="1"/><ellipse cx="10" cy="9.6" rx="1.4" ry=".8"/><ellipse cx="14" cy="9.6" rx="1.4" ry=".8"/></symbol>
   <symbol id="tm-i-mango" viewBox="0 0 24 24"><path d="M13 6c5 0 8 4.2 7 9-1 4.6-6 7.4-10.6 5.6C5 19 3.4 14.6 5.4 10.6 7 7.6 9.8 6 13 6z"/><path d="M12.6 6.2C12 4 10.4 2.8 8.4 2.6c.4 2 1.8 3.4 4.2 3.6z"/></symbol>
   <symbol id="tm-i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3-4.6 8.4-6.4 13-4.2 1.6.8 2.8 2 3.6 3.2l3-2.4v6.8l-3-2.4c-.8 1.2-2 2.4-3.6 3.2-4.6 2.2-10-.4-13-4.2zm5.3-1.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" fill-rule="evenodd"/></symbol>
-  <symbol id="tm-i-tea" viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z"/><path d="M4 20 15 9" stroke="var(--tm-leafvein,#fff)" stroke-width="1.4" fill="none"/></symbol>
+  <symbol id="tm-i-tea" viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z"/><path d="M4 20 15 9" style="stroke:var(--tm-leafvein,#fff)" stroke-width="1.4" fill="none"/></symbol>
   <symbol id="tm-i-silk" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="3" rx="1"/><rect x="6" y="18" width="12" height="3" rx="1"/><path d="M8 6h8v12H8z" opacity=".85"/><path d="M16 9c3 0 4 2 4 5s-1 6-3 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-  <symbol id="tm-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="var(--tm-coinline,#fff)" stroke-width="1.4"/></symbol>
+  <symbol id="tm-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2" fill="none" style="stroke:var(--tm-coinline,#fff)" stroke-width="1.4"/></symbol>
 </svg>`;
 
 const RULES = `<details class="rules"><summary>How to play Tidemark</summary><ul>

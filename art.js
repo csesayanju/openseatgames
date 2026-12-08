@@ -7,7 +7,7 @@ const rib = 'stroke="rgb(255 255 255 / .55)" stroke-width="1.1" fill="none"';
 
 export const ART = {
   // A Victorian glasshouse full of plants, the sun overhead.
-  glasshouse: `<svg class="pf-art" viewBox="0 0 230 100" aria-hidden="true">
+  glasshouse: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
     <g transform="translate(36 22)"><circle r="10" fill="#FFD86B"/>${Array.from({ length: 8 }, (_, i) => `<path d="M0 -14v-5" stroke="#FFD86B" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i * 45})"/>`).join('')}</g>
     <!-- plants inside, drawn first so the glass sits over them -->
     <g>
