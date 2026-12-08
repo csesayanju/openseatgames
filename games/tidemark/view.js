@@ -1,6 +1,8 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxen4qsg';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxepn27t';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxepn27t';
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#tm-i-${g}"/></svg>`;
@@ -29,9 +31,9 @@ export function mount(el, ctx) {
   el.classList.add('tm');
   el.innerHTML = `${ICONS}<div class="tm-board">
     <div class="tm-left">
-      <section class="tm-pane"><h2 class="tm-label">Pier prices</h2><div data-r="prices"></div><div data-r="news"></div></section>
+      <section class="tm-pane"><h2 class="tm-label">Pier prices<span class="lore-tip"> · tap a good for its story</span></h2><div data-r="prices"></div><div data-r="news"></div></section>
       <section class="tm-pane"><h2 class="tm-label" data-r="riverlabel">The river</h2><div class="tm-river" data-r="river"></div><div data-r="riveract"></div></section>
-      <section class="tm-pane"><h2 class="tm-label">Orders</h2><div class="tm-orders" data-r="orders"></div></section>
+      <section class="tm-pane"><h2 class="tm-label">Orders<span class="lore-tip"> · tap one to see who's buying</span></h2><div class="tm-orders" data-r="orders"></div></section>
       ${RULES}
     </div>
     <div class="tm-right">
@@ -77,7 +79,7 @@ export function mount(el, ctx) {
     const nextUp = idleOrder[0];
 
     $('prices').innerHTML = `<div class="tm-prices">${GOODS.map(g => `<div class="tm-prow g-${g}">
-        <span class="tm-pg">${ico(g)}<span>${GN[g]}</span></span>
+        <button type="button" class="tm-pg lore-btn" data-lore="${g}" aria-label="${GN[g]}: read its story">${ico(g)}<span>${GN[g]}</span></button>
         <span class="tm-track" aria-hidden="true">${Array.from({ length: MAX_PRICE }, (_, i) => `<i class="${i < v.prices[g] ? 'on' : ''}"></i>`).join('')}</span>
         <span class="tm-price" aria-label="${GN[g]} sells for ${v.prices[g]}">${v.prices[g]}</span>
         ${g === nextUp && !v.over ? '<span class="tm-next" title="Unsold the longest, so it rises first after the next sale">rises next</span>' : '<span class="tm-next ph"></span>'}
@@ -107,7 +109,7 @@ export function mount(el, ctx) {
 
     $('orders').innerHTML = v.orders.map(id => {
       const o = ORDERS[id], can = act && p && canFill(p, o);
-      return `<button type="button" class="tm-order ${can ? 'can' : ''}" data-order="${id}" ${act ? '' : 'disabled'} aria-label="${esc(o.name)}, pays ${o.value} coins">
+      return `<button type="button" class="tm-order ${can ? 'can' : ''}" data-order="${id}" aria-label="${esc(o.name)}, pays ${o.value} coins">
         <span class="tm-oname">${esc(o.name)}</span><span class="tm-oneed">${needHTML(o.need)}</span><span class="tm-oval">${coin(o.value)}</span></button>`;
     }).join('') + `<p class="tm-hint" style="margin:0">${v.orderDeckCount} more orders to come.${act ? ' Outlined orders are ones you can fill now.' : ''}</p>`;
 
@@ -166,9 +168,22 @@ export function mount(el, ctx) {
       const miss = GOODS.filter(g => o.need[g] && (!p || p.hand[g] < o.need[g])).map(g => `${o.need[g] - (p ? p.hand[g] : 0)} ${GN1[g]}`);
       const worth = GOODS.reduce((a, g) => a + (o.need[g] || 0) * v.prices[g], 0);
       body = `<h2>${esc(o.name)}</h2><div class="tm-oneed big">${needHTML(o.need)}</div>
+        <p class="lore-story">${esc(ORDER_LORE[o.name] || '')}</p>
         <p>Pays <b>${o.value} coins</b>. Selling the same goods at today's prices would bring about ${worth}, and orders don't move prices.</p>
         ${can ? '' : `<p class="tm-miss">You still need ${esc(miss.join(', '))}.</p>`}
         <div class="tm-actrow"><button type="button" class="tm-btn primary" data-s="fill" ${can ? '' : 'disabled'}>Fill order</button><button type="button" class="tm-btn" data-s="close">Cancel</button></div>`;
+    } else if (sheet.kind === 'good') {
+      const g = sheet.g, [from, fact] = GOOD_LORE[g];
+      body = `<div class="lore-head"><span class="tm-pg g-${g}" style="font-size:22px">${ico(g)}</span><h2>${GN[g]}</h2></div>
+        <div class="lore-box"><span class="lore-where">${PIN}<span>From ${esc(from.charAt(0).toLowerCase() + from.slice(1))}</span></span><p>${esc(fact)}</p></div>
+        <p class="lore-rule">Sells at the pier for ${v.prices[g]} coin${v.prices[g] === 1 ? '' : 's'} right now.</p>
+        <div class="tm-actrow"><button type="button" class="tm-btn" data-s="close">Close</button></div>`;
+    } else if (sheet.kind === 'olore') {
+      const o = ORDERS[sheet.id];
+      body = `<h2>${esc(o.name)}</h2><div class="tm-oneed big">${needHTML(o.need)}</div>
+        <p class="lore-story">${esc(ORDER_LORE[o.name] || '')}</p>
+        <p class="lore-rule">Pays ${o.value} coins to whoever brings these goods${p && !v.over ? (canFill(p, o) ? '. You could fill it on your turn.' : '.') : '.'}</p>
+        <div class="tm-actrow"><button type="button" class="tm-btn" data-s="close">Close</button></div>`;
     } else if (sheet.kind === 'results' && snap.ranking) {
       body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Final coins after ${v.round} rounds, including ${LEFTOVER} coin for each unsold good.</p>
         <div class="tm-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} coins · ${r.orders} order${r.orders === 1 ? "" : "s"}</span></div>`).join('')}</div>
@@ -193,7 +208,8 @@ export function mount(el, ctx) {
       render(); return;
     }
     if (d.sell && canAct()) { sheet = { kind: 'sell', g: d.sell, n: me().hand[d.sell] }; renderSheet(); return; }
-    if (d.order && canAct()) { sheet = { kind: 'order', id: d.order }; renderSheet(); return; }
+    if (d.order) { sheet = canAct() ? { kind: 'order', id: d.order } : { kind: 'olore', id: d.order }; renderSheet(); return; }
+    if (d.lore) { sheet = { kind: 'good', g: d.lore }; renderSheet(); return; }
     if (d.s) {
       if (d.s === 'backdrop' && e.target !== t) return;
       if (d.s === 'backdrop' || d.s === 'close') { sheet = null; renderSheet(); }
@@ -212,7 +228,7 @@ export function mount(el, ctx) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
       snap = s; busy = false;
-      if (changed && sheet && sheet.kind !== 'results') sheet = null;
+      if (changed && sheet && (sheet.kind === 'sell' || sheet.kind === 'order')) sheet = null;
       if (changed) sel = [];
       render();
     },

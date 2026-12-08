@@ -1,6 +1,7 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxen4qsg';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxepn27t';
+import { CARD_LORE } from './lore.js?v=mxepn27t';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#ed-i-${g}"/></svg>`;
@@ -50,7 +51,7 @@ export function mount(el, ctx) {
       <section class="ed-pane"><h2 class="ed-label">Mine log</h2><ol class="ed-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
-  let snap = null, busy = false, results = false, drawn = '';
+  let snap = null, busy = false, results = false, drawn = '', lore = null;
 
   const V = () => snap.view, R = () => snap.room;
   const nameOf = i => (R().seats[i] ? R().seats[i].name : `Miner ${i + 1}`);
@@ -89,7 +90,7 @@ export function mount(el, ctx) {
     $('tunnellabel').textContent = v.over ? 'The tunnel' : `${digger === you ? 'Your' : `${nameOf(digger)}'s`} dig · ${v.cart.length} card${v.cart.length === 1 ? '' : 's'}`;
     // only cards flipped since the last draw slide in
     const prev = drawn.split(','), key = (i) => `${v.turn}.${v.round}.${i}.${v.cart[i]}`;
-    const cards = v.cart.map((id, i) => `<div class="ed-slot ${prev.includes(key(i)) ? '' : 'in'} ${i + 1 >= DEEP ? 'deepzone' : ''}">${cardHTML(id, { deep: i + 1 >= DEEP && cardOf(id).kind === 'gem' })}<span class="ed-depth">${i + 1}</span></div>`).join('');
+    const cards = v.cart.map((id, i) => `<div data-card="${id}" class="ed-slot ${prev.includes(key(i)) ? '' : 'in'} ${i + 1 >= DEEP ? 'deepzone' : ''}">${cardHTML(id, { deep: i + 1 >= DEEP && cardOf(id).kind === 'gem' })}<span class="ed-depth">${i + 1}</span></div>`).join('');
     drawn = v.cart.map((_, i) => key(i)).join(',');
     const next = !v.over ? `<div class="ed-slot next ${v.cart.length + 1 >= DEEP ? 'deepzone' : ''}">${v.peek ? cardHTML(v.peek, { ghost: true }) : `<span class="ed-card back">${v.peeked ? ico('lantern') : '?'}</span>`}
       <span class="ed-depth">${v.peek ? 'next' : v.peeked ? 'peeked' : 'next'}</span></div>` : '';
@@ -106,10 +107,10 @@ export function mount(el, ctx) {
         <p class="ed-hint">${odds.known ? (odds.p ? '<b class="ed-bad">Your lantern shows the next card caves the tunnel in.</b> Haul out!' : '<b>Your lantern shows the next card is safe.</b>') : `Next card: <b>${Math.round(odds.p * 100)}%</b> chance of a cave-in.`}</p>` : '';
 
     // what's left in the cave
-    $('cavelabel').textContent = `Left in the cave · ${v.deckCount} card${v.deckCount === 1 ? '' : 's'}`;
+    $('cavelabel').innerHTML = `Left in the cave · ${v.deckCount} card${v.deckCount === 1 ? '' : 's'}<span class="lore-tip"> · tap a card for its story</span>`;
     $('cave').innerHTML = `<div class="ed-cave">${CAVE.map(([k, val]) => {
         const id = k[0] + val, n = v.left[id] || 0;
-        return `<div class="ed-left1 ${n ? '' : 'none'}">${cardHTML(id, { size: 'sm' })}<span>×${n}</span></div>`;
+        return `<button type="button" class="ed-left1 lore-btn ${n ? '' : 'none'}" data-card="${id}">${cardHTML(id, { size: 'sm' })}<span>×${n}</span></button>`;
       }).join('')}</div>
       ${odds && !odds.known ? `<p class="ed-hint" style="margin-top:8px">Odds for ${digger === you ? 'you' : esc(nameOf(digger))} on the next card: <b>${Math.round(odds.p * 100)}%</b> cave-in, about +${odds.gain.toFixed(1)} gems.</p>` : ''}`;
 
@@ -124,7 +125,7 @@ export function mount(el, ctx) {
     else { status = `${nameOf(digger)} is digging`; hint = you < 0 ? 'You are watching this game.' : (room.seats[digger] && !room.seats[digger].connected ? 'They seem to be offline. The game waits for them to come back.' : 'Watch their cart, and hope for a cave-in.'); }
     $('status').innerHTML = `<h2 class="ed-label">${v.over ? 'Mine closed' : v.lastRound ? 'Last round' : `Round ${v.round}`}</h2>
       <p class="ed-status">${esc(status)}</p><p class="ed-hint">${esc(hint)}</p>
-      ${p && !v.over ? `<div class="ed-purse"><span>You've banked</span><b>${p.banked}</b><span class="ed-lamps" aria-label="${p.lanterns} lanterns left">${Array.from({ length: LANTERNS }, (_, i) => `<span class="${i < p.lanterns ? '' : 'out'}">${ico('lantern')}</span>`).join('')}</span></div>` : ''}
+      ${p && !v.over ? `<div class="ed-purse"><span>You've banked</span><b>${p.banked}</b><span data-card="lantern" class="ed-lamps" aria-label="${p.lanterns} lanterns left">${Array.from({ length: LANTERNS }, (_, i) => `<span class="${i < p.lanterns ? '' : 'out'}">${ico('lantern')}</span>`).join('')}</span></div>` : ''}
       ${v.over ? `<div class="ed-actrow"><button type="button" class="ed-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="ed-btn primary" data-a="rematch">Rematch</button>' : ''}</div>` : ''}`;
 
     $('players').innerHTML = v.players.map((q, qi) => {
@@ -141,6 +142,15 @@ export function mount(el, ctx) {
 
   function renderResults() {
     const root = $('overlay');
+    if (lore) {
+      const key = lore[0] === 'c' ? 'crack' : lore[0] === 't' ? 'timber' : lore, [title, story, rule] = CARD_LORE[key];
+      const pic = lore === 'lantern' ? `<span class="ed-card back">${ico('lantern')}</span>` : cardHTML(lore);
+      root.innerHTML = `<div class="ed-overlay" data-s="backdrop"><div class="ed-sheet" role="dialog" aria-modal="true">
+        <div class="lore-head">${pic}<h2>${lore === 'c1' ? 'Crack' : esc(title)}</h2></div>
+        <div class="lore-box"><p>${esc(story)}</p></div><p class="lore-rule">${esc(rule)}</p>
+        <div class="ed-actrow"><button type="button" class="ed-btn" data-s="close">Close</button></div></div></div>`;
+      return;
+    }
     if (!results || !snap || !snap.ranking) { root.innerHTML = ''; return; }
     const v = V();
     root.innerHTML = `<div class="ed-overlay" data-s="backdrop"><div class="ed-sheet" role="dialog" aria-modal="true">
@@ -150,17 +160,18 @@ export function mount(el, ctx) {
   }
 
   function onClick(e) {
-    const t = e.target.closest('button,[data-s]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest('button,[data-s],[data-card]'); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
+    if (d.card) { lore = d.card; renderResults(); return; }
     if (d.a === 'dig' || d.a === 'haul' || d.a === 'peek') { if (canAct()) send({ k: d.a }); return; }
     if (d.a === 'results') { results = true; renderResults(); return; }
     if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.s) {
       if (d.s === 'backdrop' && e.target !== t) return;
-      results = false; renderResults();
+      results = false; lore = null; renderResults();
     }
   }
-  function onKey(e) { if (e.key === 'Escape' && results) { results = false; renderResults(); } }
+  function onKey(e) { if (e.key === 'Escape' && (results || lore)) { results = false; lore = null; renderResults(); } }
   el.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
 
