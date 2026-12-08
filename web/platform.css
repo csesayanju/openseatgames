@@ -220,4 +220,5 @@ button,input{font:inherit;color:inherit}
 .pf-vol input{flex:1;min-width:90px;accent-color:var(--pf-accent);height:24px;cursor:pointer}
 .pf-vol input:disabled{opacity:.4;cursor:not-allowed}
 .pf-vol output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
-.pf-card .pf-sfxrow{margin-top:6px}
+.pf-sound2{display:flex;flex-direction:column;gap:12px}
+.pf-card .pf-sound2{margin-top:6px}

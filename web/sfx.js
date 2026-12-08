@@ -10,6 +10,8 @@ let volume = (() => { try { const v = parseInt(localStorage.getItem(VOL_KEY), 10
 const level = () => (muted ? 0 : (volume / 100) ** 2);
 function applyLevel() { if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.02); }
 
+/** The shared audio context (null until the first touch or key press). Used by music.js. */
+export const audioCtx = () => ctx;
 export const isMuted = () => muted;
 export function setMuted(m) {
   muted = !!m;

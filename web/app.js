@@ -3,6 +3,7 @@ import * as glasshouse from './games/glasshouse/engine.js';
 import * as tidemark from './games/tidemark/engine.js';
 import * as fogbound from './games/fogbound/engine.js';
 import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
@@ -66,35 +67,41 @@ const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidd
   : '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
 function drawSoundButton() {
   const b = $('pf-sound'); if (!b) return;
-  const on = !isMuted();
+  const on = !isMuted() || isMusicOn();
   b.innerHTML = `${SPEAKER(on)}<span class="pf-sndtxt">${on ? 'Sound on' : 'Muted'}</span>`;
-  b.removeAttribute('aria-pressed'); b.title = 'Sound settings';
+  b.removeAttribute('aria-pressed'); b.title = 'Sound and music settings';
 }
-/** Turn sound effects on or off, and update every control that shows it. */
-function setSound(on) {
-  setMuted(!on); drawSoundButton();
-  document.querySelectorAll('input[data-sfx]').forEach(x => { x.checked = on; });
-  document.querySelectorAll('input[data-vol]').forEach(x => { x.disabled = !on; });
-  if (on) play('tap');
+// Two channels, each with an on/off tick box and a volume slider: sound effects and music.
+const CH = {
+  sfx: { label: 'Sound effects', on: () => !isMuted(), setOn: on => setMuted(!on), vol: getVolume, setVol: setVolume, sample: () => play('coin1') },
+  music: { label: 'Music', on: isMusicOn, setOn: setMusicOn, vol: getMusicVolume, setVol: setMusicVolume, sample: previewMusic },
+};
+/** Turn a channel on or off, and update every control that shows it. */
+function setChannel(k, on) {
+  CH[k].setOn(on); drawSoundButton();
+  document.querySelectorAll(`input[data-on="${k}"]`).forEach(x => { x.checked = on; });
+  document.querySelectorAll(`input[data-vol="${k}"]`).forEach(x => { x.disabled = !on; });
+  if (on) CH[k].sample();
 }
 let volPreview = 0;
-/** Set the volume from a slider, update the others, and play a short sample so you can hear the level. */
-function setVol(v) {
-  setVolume(v);
-  document.querySelectorAll('input[data-vol]').forEach(x => { x.value = getVolume(); x.setAttribute('aria-valuetext', `${getVolume()} percent`); });
-  document.querySelectorAll('[data-volout]').forEach(x => { x.textContent = `${getVolume()}%`; });
-  clearTimeout(volPreview); volPreview = setTimeout(() => play('coin1'), 120);
+/** Set a channel's volume from a slider, update the others, and play a short sample so you can hear the level. */
+function setVol(k, v) {
+  const c = CH[k]; c.setVol(v);
+  document.querySelectorAll(`input[data-vol="${k}"]`).forEach(x => { x.value = c.vol(); x.setAttribute('aria-valuetext', `${c.vol()} percent`); });
+  document.querySelectorAll(`[data-volout="${k}"]`).forEach(x => { x.textContent = `${c.vol()}%`; });
+  clearTimeout(volPreview); volPreview = setTimeout(c.sample, 120);
 }
-const volSlider = () => `<label class="pf-vol"><span>Volume</span><input type="range" min="0" max="100" step="5" data-vol value="${getVolume()}"
-  aria-valuetext="${getVolume()} percent" ${isMuted() ? 'disabled' : ''}><output data-volout>${getVolume()}%</output></label>`;
-/** Sound effects tick box plus volume slider, for the home card and the lobby. */
-const soundCheck = () => `<div class="pf-sfxrow"><label class="pf-check"><input type="checkbox" data-sfx ${isMuted() ? '' : 'checked'}> Sound effects</label>${volSlider()}</div>`;
+const channelRow = k => { const c = CH[k]; return `<div class="pf-sfxrow"><label class="pf-check"><input type="checkbox" data-on="${k}" ${c.on() ? 'checked' : ''}> ${c.label}</label>
+  <label class="pf-vol"><span>Volume</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${c.vol()}" aria-label="${c.label} volume"
+  aria-valuetext="${c.vol()} percent" ${c.on() ? '' : 'disabled'}><output data-volout="${k}">${c.vol()}%</output></label></div>`; };
+/** Sound effects and music, each with a tick box and volume slider: for the home card, the lobby and the header panel. */
+const soundCheck = () => `<div class="pf-sound2">${channelRow('sfx')}${channelRow('music')}</div>`;
 if ($('pf-sound')) {
   drawSoundButton();
-  // the header button opens a small panel: sound on/off and volume, reachable during a game too
+  // the header button opens a small panel: sound effects and music, each on/off with a volume, reachable during a game too
   const btn = $('pf-sound'), pop = document.createElement('div');
   pop.className = 'pf-soundpop'; pop.id = 'pf-soundpop'; pop.hidden = true;
-  pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Sound settings');
+  pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Sound and music settings');
   btn.after(pop); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pf-soundpop');
   const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', () => {
@@ -105,8 +112,8 @@ if ($('pf-sound')) {
   document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { close(); btn.focus(); } });
 }
-document.addEventListener('change', e => { if (e.target.matches && e.target.matches('input[data-sfx]')) setSound(e.target.checked); });
-document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[data-vol]')) setVol(e.target.value); });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.on; if (CH[k] && e.target.type === 'checkbox') setChannel(k, e.target.checked); });
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.vol; if (CH[k]) setVol(k, e.target.value); });
 /** The header button reads "How to play" during a game and "Tour" everywhere else. */
 function setTourButton(game) {
   const b = $('pf-tour'); if (!b) return;
@@ -288,6 +295,7 @@ function roomView(code) {
       const mod = await g.load();
       if (!alive || mode !== 'game') return;
       gameMod = mod;
+      startMusic(m.room.game);
       gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast });
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
@@ -341,7 +349,7 @@ function roomView(code) {
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;
   }
-  function teardownGame() { gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function renderLobby() {
     const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;
