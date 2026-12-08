@@ -2,11 +2,12 @@
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
 import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js';
+import { plantSVG } from './plants.js';
 
 const ico = k => `<svg class="ht-ico"><use href="#gh-i-${k}"/></svg>`;
 const tok = (k, n, sm) => `<span class="ht-tok${sm ? ' sm' : ''}" style="--c:var(--${k})">${ico(k)}${n ? `<b>${n}</b>` : ''}</span>`;
 const card = (el, pts, cost, name, extra = '') => `<div class="ht-card ${extra}" style="--c:var(--${el})"><span class="pts">${pts || ''}</span><span class="gem">${tok(el, 0, true)}</span>
-  <span class="nm">${name}</span><span class="cost">${Object.entries(cost).map(([k, n]) => tok(k, n, true)).join('')}</span></div>`;
+  <span class="nm">${name}</span><span class="cost">${Object.entries(cost).map(([k, n]) => tok(k, n, true)).join('')}</span>${name ? plantSVG(name, 'plant ht-plant') : ''}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;
 
 export const slides = [

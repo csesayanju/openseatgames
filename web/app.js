@@ -5,6 +5,7 @@ import * as fogbound from './games/fogbound/engine.js';
 import * as emberdeep from './games/emberdeep/engine.js';
 import * as kitefall from './games/kitefall/engine.js';
 import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js';
+import { ART } from './art.js';
 import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js';
 
 /** Load a game's stylesheet once, then its board module. */
@@ -134,7 +135,7 @@ function homeView() {
   const main = $('main');
   const gameCards = Object.entries(GAMES).map(([id, g]) => `
     <article class="pf-game">
-      <div class="pf-game-art" style="background:${g.art}"><b>${esc(g.meta.name)}</b></div>
+      <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${esc(g.meta.name)}</b></div>
       <div class="pf-game-body">
         <div class="pf-box"><span>${g.meta.minPlayers}–${g.meta.maxPlayers} players</span><span>${esc(g.meta.time)}</span>${g.meta.bots ? '<span>Bots</span>' : ''}</div>
         <p>${esc(g.meta.blurb)}</p>
