@@ -22,7 +22,12 @@ function markSeen(key) { try { localStorage.setItem(key, '1'); } catch { /* priv
 
 let active = null;
 
-export function startTour({ steps = STEPS, key = DONE_KEY } = {}) {
+/**
+ * Start a tour. Steps are { title, text, sel?, up?, pad?, optional?, art? }. `art` is an HTML picture
+ * shown in the card (drawn inside `artClass`, e.g. a game's root class so its colours apply), and
+ * `html: true` lets `text` carry simple markup. `kicker` labels the card ("How to play Tidemark").
+ */
+export function startTour({ steps = STEPS, key = DONE_KEY, artClass = '', kicker = '', firstLabel = 'Show me around', lastLabel = 'Done' } = {}) {
   if (active) return;
   const STEPS_ALL = steps;
   steps = STEPS_ALL.filter(st => !st.optional || findTarget(st));
@@ -32,7 +37,8 @@ export function startTour({ steps = STEPS, key = DONE_KEY } = {}) {
   root.className = 'pf-tour';
   root.innerHTML = `<div class="pf-tour-hole" aria-hidden="true"></div>
     <div class="pf-tour-card" role="dialog" aria-modal="true" aria-labelledby="pf-tour-t" aria-describedby="pf-tour-x" tabindex="-1">
-      <div class="pf-tour-head"><span class="pf-tour-n" id="pf-tour-n"></span><button type="button" class="pf-tour-skip" data-t="skip">Skip tour</button></div>
+      <div class="pf-tour-head">${kicker ? `<span class="pf-tour-k">${kicker}</span>` : ''}<span class="pf-tour-n" id="pf-tour-n"></span><button type="button" class="pf-tour-skip" data-t="skip">${kicker ? 'Skip' : 'Skip tour'}</button></div>
+      <div class="pf-tour-art ht-art ${artClass}" aria-hidden="true" hidden></div>
       <h2 id="pf-tour-t"></h2><p id="pf-tour-x"></p>
       <div class="pf-tour-foot"><div class="pf-tour-dots" aria-hidden="true">${steps.map(() => '<i></i>').join('')}</div>
         <button type="button" class="pf-btn" data-t="back">Back</button><button type="button" class="pf-btn primary" data-t="next">Next</button></div>
@@ -42,10 +48,19 @@ export function startTour({ steps = STEPS, key = DONE_KEY } = {}) {
   let i = 0, target = null, raf = 0;
 
   const targetFor = findTarget;
+  const artEl = root.querySelector('.pf-tour-art');
+  /** Shrink a picture that is wider than the card so nothing gets cut off. */
+  function fitArt() {
+    if (artEl.hidden) return;
+    artEl.style.zoom = '';
+    const z0 = parseFloat(getComputedStyle(artEl).zoom) || 1;
+    const inner = Math.max(...[...artEl.children].map(c => c.scrollWidth)), room = artEl.clientWidth - 16;
+    if (inner > room) artEl.style.zoom = String(Math.max(.55, z0 * room / inner));
+  }
   function place() {
     const step = steps[i], vw = innerWidth, vh = innerHeight, narrow = vw < 600;
     if (!target) {
-      hole.hidden = true; card.classList.remove('pf-tour-sheet');
+      hole.hidden = true; card.classList.remove('pf-tour-sheet'); card.style.width = ''; fitArt();
       card.style.left = Math.max(12, (vw - card.offsetWidth) / 2) + 'px';
       card.style.top = Math.max(12, (vh - card.offsetHeight) / 2) + 'px';
       return;
@@ -53,13 +68,25 @@ export function startTour({ steps = STEPS, key = DONE_KEY } = {}) {
     const r = target.getBoundingClientRect(), p = step.pad || 6;
     hole.hidden = false;
     Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
-    if (narrow) { card.classList.add('pf-tour-sheet'); card.style.left = ''; card.style.top = ''; return; }
+    if (narrow) { card.classList.add('pf-tour-sheet'); card.style.left = ''; card.style.top = ''; card.style.width = ''; fitArt(); return; }
     card.classList.remove('pf-tour-sheet');
-    const cw = card.offsetWidth, ch = card.offsetHeight, gap = 14;
-    let top = r.bottom + p + gap;
-    if (top + ch > vh - 12) top = r.top - p - gap - ch;          // no room below: go above
-    if (top < 12) top = Math.min(vh - ch - 12, Math.max(12, r.top + 12)); // tall target: overlap its top
-    const left = Math.min(vw - cw - 12, Math.max(12, r.left + r.width / 2 - cw / 2));
+    card.style.width = ''; fitArt();
+    let cw = card.offsetWidth, ch = card.offsetHeight;
+    const gap = 16, m = 12, MIN_W = 290;
+    const clampTop = t => Math.min(vh - ch - m, Math.max(64, t));
+    const spaceR = vw - m - (r.right + p + gap), spaceL = r.left - p - gap - m;
+    // narrow the card (down to MIN_W) if that lets it sit beside the target instead of on top of it
+    const fit = space => { if (space < cw) { card.style.width = space + 'px'; fitArt(); cw = card.offsetWidth; ch = card.offsetHeight; } return ch <= vh - 64 - m; };
+    let left, top;
+    if (spaceR >= MIN_W && fit(spaceR)) { left = r.right + p + gap; top = clampTop(r.top); }              // beside, on the right
+    else if (spaceL >= MIN_W && fit(spaceL)) { left = r.left - p - gap - cw; top = clampTop(r.top); }     // beside, on the left
+    else {
+      card.style.width = ''; fitArt(); cw = card.offsetWidth; ch = card.offsetHeight;
+      left = Math.min(vw - cw - m, Math.max(m, r.left + r.width / 2 - cw / 2));
+      if (r.bottom + p + gap + ch <= vh - m) top = r.bottom + p + gap;                                     // below
+      else if (r.top - p - gap - ch >= 64) top = r.top - p - gap - ch;                                      // above
+      else { left = vw - cw - m; top = vh - ch - m; }                                                       // big target: tuck into the corner
+    }
     card.style.left = left + 'px'; card.style.top = top + 'px';
   }
   const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
@@ -69,10 +96,14 @@ export function startTour({ steps = STEPS, key = DONE_KEY } = {}) {
     const step = steps[i];
     root.querySelector('#pf-tour-n').textContent = `${i + 1} of ${steps.length}`;
     root.querySelector('#pf-tour-t').textContent = step.title;
-    root.querySelector('#pf-tour-x').textContent = step.text;
+    root.querySelector('#pf-tour-x')[step.html ? 'innerHTML' : 'textContent'] = step.text; // html only for text written with the site
+    const art = artEl;
+    art.hidden = !step.art; art.innerHTML = step.art || '';
+    card.classList.toggle('has-art', !!step.art);
+    if (step.art) { art.classList.remove('ht-in'); void art.offsetWidth; art.classList.add('ht-in'); }
     root.querySelectorAll('.pf-tour-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     root.querySelector('[data-t=back]').hidden = i === 0;
-    root.querySelector('[data-t=next]').textContent = i === steps.length - 1 ? 'Done' : i === 0 ? 'Show me around' : 'Next';
+    root.querySelector('[data-t=next]').textContent = i === steps.length - 1 ? lastLabel : i === 0 ? firstLabel : 'Next';
     root.querySelector('[data-t=skip]').hidden = i === steps.length - 1;
     target = targetFor(step);
     if (target) {

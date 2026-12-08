@@ -236,7 +236,7 @@ function roomView(code) {
       gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast });
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
-      import('./howto.js').then(h => { if (!h.howtoSeen(`osg-howto-${m.room.game}`)) setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600); }).catch(() => {});
+      tourMod().then(t => { if (!t.tourSeen(`osg-howto-${m.room.game}`)) setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600); }).catch(() => {});
     }
     const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
     renderHints();
@@ -253,12 +253,13 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, name = (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([import('./howto.js'), import(`./games/${id}/howto.js`)])
-      .then(([h, g]) => h.openHowTo({ name, slides: g.slides, rootClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb' }[id] || '', key: `osg-howto-${id}` }))
+    Promise.all([tourMod(), import(`./games/${id}/howto.js`)])
+      .then(([t, g]) => t.startTour({ steps: g.slides.map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
+        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb' }[id] || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;
   }
-  function teardownGame() { setTourButton(false); import('./howto.js').then(h => h.closeHowTo()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function renderLobby() {
     const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;

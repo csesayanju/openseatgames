@@ -1,4 +1,4 @@
-// Illustrated How to play slides for Fogbound (see web/howto.js). Each picture is a small made-up
+// Illustrated How to play slides for Fogbound (shown by tour.js next to the part of the board each one is about). Each picture is a small made-up
 // stretch of sea drawn with the board's colours.
 import { SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js';
 
@@ -38,36 +38,43 @@ function map(o = {}) {
 
 export const slides = [
   {
+    sel: '#pf-game [data-r="status"]', up: '.fb-pane',
     title: 'One smuggler, one patrol',
     text: 'One player is the <b>Smuggler</b>, hidden in the fog. Everyone else shares the <b>Harbour Patrol</b>’s four boats. The Smuggler wants to land cargo; the Patrol wants to catch them.',
     art: map({ smug: 2, boats: [5, 6, 8, 4], labels: { 2: 'Smuggler' } }),
   },
   {
+    sel: '#pf-game .fb-mapwrap',
     title: 'Islands, lanes and harbours',
     text: 'Islands are joined by sea lanes (the dotted lines). Islands with an <b>anchor</b> are harbours, where cargo can be landed.',
     art: map({ labels: { 0: 'Harbour', 4: 'Harbour', 6: 'Harbour' } }),
   },
   {
+    sel: '#pf-game .fb-mapwrap',
     title: 'The Smuggler sails in secret',
     text: `Each turn the Smuggler sails up to <b>${SAIL} lanes</b>, never through a patrol boat. ${FAST_SAILS === 2 ? 'Twice' : FAST_SAILS + ' times'} a game they can make a <b>fast sail</b> of ${SAIL + 1} lanes. Only the Smuggler sees where they are.`,
     art: map({ smug: 7, boats: [6], arrows: [[7, 3, 'var(--smug)'], [3, 4, 'var(--smug)']], labels: { 7: 'from', 4: '2 lanes' } }),
   },
   {
+    sel: '#pf-game [data-r="night"]', up: '.fb-pane',
     title: `Land cargo ${DROPS_TO_WIN} times to win`,
     text: `Sail into an open harbour to land cargo there. Land at <b>${DROPS_TO_WIN} different harbours</b> and the Smuggler wins. But landing shows everyone where you are.`,
     art: `${map({ smug: 4, used: [0, 4], boats: [7], labels: { 0: 'landed', 4: 'landed' } })}<div class="ht-row" style="gap:6px">${Array.from({ length: DROPS_TO_WIN }, (_, i) => `<span class="ht-badge" style="--c:var(--gold);${i < 2 ? 'background:var(--gold);color:#fff' : ''}">${i + 1}</span>`).join('')}</div>`,
   },
   {
+    sel: '#pf-game .fb-mapwrap',
     title: 'The Patrol closes in',
     text: 'On the Patrol’s turn, move each of your boats <b>one lane</b>, or leave it in place. Sail onto the Smuggler’s island to <b>catch</b> them. If the Smuggler has nowhere to go, they’re trapped.',
     art: map({ smug: 7, boats: [6, 8, 3], arrows: [[6, 7, BOAT_COLORS[0]]], labels: { 7: 'Caught!' } }),
   },
   {
+    sel: '#pf-game .fb-mapwrap',
     title: 'Fog and listening',
     text: 'The <b>pale fog</b> marks every island where the Smuggler could be. After a patrol boat moves, it <b>hears oars</b> if the Smuggler is one lane away, and the fog shrinks.',
     art: map({ boats: [6], fog: [2, 7, 5], heard: 6, labels: { 6: 'Oars heard!' } }),
   },
   {
+    sel: '#pf-game [data-r="night"]', up: '.fb-pane',
     title: 'Race to dawn',
     text: `The night lasts <b>${NIGHT_LENGTH} Smuggler moves</b>. If dawn breaks before the cargo is landed, the Patrol wins.`,
     art: `<div class="ht-row" style="gap:3px;max-width:360px">${Array.from({ length: NIGHT_LENGTH }, (_, i) => `<span style="width:14px;height:22px;border-radius:4px;background:${i < 12 ? 'var(--accent)' : 'var(--line)'}"></span>`).join('')}</div>
