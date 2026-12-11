@@ -129,3 +129,22 @@
 }
 .kf-hcard.look:hover{transform:none}
 .kf-play[data-kite]{cursor:pointer}
+
+/* Desi Tadka look (Patang Baazi): a January sky over old-city rooftops, marigold and indigo. Same board. */
+.kf.desi{
+  --bg:#FBF0DD; --pane:#FFF7EA; --panel:#FFFDF8; --ink:#2A1A10; --muted:#7A5E48; --line:#EBD5B5; --accent:#C2410C; --accent-ink:#FFFFFF;
+  --r:#C81E4A; --b:#2B4FB8; --y:#E8770E; --g:#178A4C; --gold:#E0A100; --sky1:#FFD8A0; --sky2:#FFF4E2;
+  --display:"Georgia", "Bricolage Grotesque", serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kf.desi{
+  --bg:#1A120D; --pane:#231812; --panel:#2C1F17; --ink:#F7E9D7; --muted:#C2A58A; --line:#47331F; --accent:#FB923C; --accent-ink:#1A0E05;
+  --r:#F2557D; --b:#7D9BF5; --y:#FFA046; --g:#47C483; --gold:#F5C542; --sky1:#3A2416; --sky2:#231812}}
+:root[data-theme="dark"] .kf.desi{
+  --bg:#1A120D; --pane:#231812; --panel:#2C1F17; --ink:#F7E9D7; --muted:#C2A58A; --line:#47331F; --accent:#FB923C; --accent-ink:#1A0E05;
+  --r:#F2557D; --b:#7D9BF5; --y:#FFA046; --g:#47C483; --gold:#F5C542; --sky1:#3A2416; --sky2:#231812}
+.kf.desi .kf-sky{position:relative;isolation:isolate;
+  background:linear-gradient(180deg,var(--sky1),var(--sky2) 78%)}
+.kf.desi .kf-sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;z-index:-1;pointer-events:none;opacity:.22;background:var(--ink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V24h18v-8h14v8h10V12h4V6h4v6h4v34h6V20h22v-6h4l6-6 6 6h4v6h10V30h12V16h20v14h8V4h3V0h2v4h3v42h4V22c0-5 6-9 11-9s11 4 11 9v24h6V26h18v-6h12v26z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V24h18v-8h14v8h10V12h4V6h4v6h4v34h6V20h22v-6h4l6-6 6 6h4v6h10V30h12V16h20v14h8V4h3V0h2v4h3v42h4V22c0-5 6-9 11-9s11 4 11 9v24h6V26h18v-6h12v26z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.kf.desi .kf-card.back{background:repeating-linear-gradient(45deg,#C2410C 0 6px,#E8770E 6px 12px)}
+.kf.desi .kf-card .ico{width:28px;height:38px}

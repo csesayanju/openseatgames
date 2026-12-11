@@ -15,6 +15,7 @@ export const meta = {
   minPlayers: 2,
   maxPlayers: 4,
   bots: true,
+  skins: ['desi'], // other looks for the same rules (see view.js)
   blurb: 'A trick-taking card game at a kite festival. Bid in secret how many tricks you\'ll win, ride the gust, and hit your bid exactly.',
   time: '15–25 min',
 };

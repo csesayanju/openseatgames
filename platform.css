@@ -282,3 +282,11 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 #pf-static-games h3{margin:0 0 4px;font-family:"Fraunces",Georgia,serif;font-size:22px}
 #pf-static-games h3 a{color:inherit;text-decoration:none}
 #pf-static-games p{margin:4px 0 0;font-size:14px;color:var(--pf-muted)}
+.pf-look{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.pf-look-l{font-weight:700;margin-right:2px}
+.pf-look .pf-chip{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;border-radius:12px;padding:6px 12px}
+.pf-look .pf-chip small{font-weight:500;font-size:12px;opacity:.8}
+.pf-desi{margin:-4px 0 10px;font-size:13px;color:var(--pf-muted)}
+.pf-desi b{color:#C2410C}
+:root[data-theme="dark"] .pf-desi b{color:#FB923C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pf-desi b{color:#FB923C}}

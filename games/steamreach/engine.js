@@ -14,6 +14,7 @@ export const meta = {
   minPlayers: 2,
   maxPlayers: 4,
   bots: true,
+  skins: ['desi'], // other looks for the same rules (see view.js)
   blurb: 'Lay track across the hills, haul goods to the cities that want them, and earn every time anyone rides your rails. Borrow with shares, but every share costs you at the end.',
   time: '30–45 min',
 };
