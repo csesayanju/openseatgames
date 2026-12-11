@@ -1,7 +1,7 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxjc4i8i';
-import { CLUB_LORE, KITE_LORE } from './lore.js?v=mxjc4i8i';
+import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxjevcdv';
+import { CLUB_LORE, KITE_LORE } from './lore.js?v=mxjevcdv';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#kf-i-${g}"/></svg>`;
