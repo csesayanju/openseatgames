@@ -8,11 +8,10 @@
 const STEPS = [
   { title: 'Welcome to Open Seat Games', text: 'Free board games to play with friends, each on your own phone or computer. No accounts and nothing to download. This quick tour shows you around.' },
   { sel: '#pf-name', pad: 8, title: 'Pick a name', text: 'This is how other players see you at the table. It stays on this device for next time.' },
-  { sel: '.pf-games .pf-game', pad: 6, title: 'Start a table', text: 'Choose a game and tap Start a table. You get a 4-letter code to send to friends. Not enough people? Add bots to fill the empty seats. "How to play" explains the rules.' },
+  { sel: '.pf-games .pf-game', pad: 6, title: 'Start a table', text: 'Choose a game and tap Start a table. You get a 4-letter code to send to friends. Not enough people? Add bots to fill the empty seats. New to the game? Turn on suggested moves in the lobby. "How to play" explains the rules.' },
   { sel: '#pf-code', pad: 8, title: 'Join a friend', text: 'Got a code from a friend? Type it here and tap Join, or just open the invite link they sent you.' },
-  { sel: '#pf-hints0', up: '.pf-check', pad: 8, title: 'Suggested moves', text: 'New to a game? Tick this before starting a table, and on your turn you get the 3 best moves with a Play button. The host can also switch it in the lobby.' },
-  { sel: '#pf-open', up: '.pf-card', pad: 6, title: 'Open tables', text: 'Tables waiting for players show up here. Tap Join to take a seat.' },
-  { sel: '#pf-tour', pad: 6, title: "That's it", text: 'Have fun! You can replay this tour anytime with the Tour button up here.' },
+  { sel: '#pf-tables:not([hidden])', pad: 6, optional: true, title: 'Waiting for players', text: 'Tables with a free seat show up here. Tap Join to sit down.' },
+  { sel: '#pf-tour', pad: 6, title: "That's it", text: 'Have fun! Replay this tour anytime with the Tour button, and set sound and music with the speaker button.' },
 ];
 const DONE_KEY = 'osg-tour-done';
 

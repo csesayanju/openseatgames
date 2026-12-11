@@ -1,8 +1,8 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
-  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxjf9mo4';
-import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxjf9mo4';
+  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxjfye51';
+import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxjfye51';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#F76707', '#1098AD', '#74B816', '#D6336C'];
@@ -22,13 +22,14 @@ const RULES = `<details class="rules"><summary>How to play Steamreach</summary><
 
 export function mount(el, ctx) {
   el.classList.add('sr');
+  const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
   el.innerHTML = `<div class="sr-board">
     <div class="sr-left"><section class="sr-pane sr-mapwrap"><div data-r="map"></div></section>${RULES}</div>
     <div class="sr-right">
       <section class="sr-pane" data-r="status"></section>
       <section class="sr-pane"><h2 class="sr-label">Railway companies</h2><div data-r="players"></div></section>
-      <section class="sr-pane"><h2 class="sr-label">Goods<span class="lore-tip"> · tap a cube for its story</span></h2><div data-r="goods"></div></section>
-      <section class="sr-pane"><h2 class="sr-label">The Reach Railway Times</h2><ol class="sr-log" data-r="log"></ol></section>
+      <details class="sr-pane sr-fold" ${fold}><summary><h2 class="sr-label">Goods<span class="lore-tip"> · tap a cube for its story</span></h2></summary><div data-r="goods"></div></details>
+      <details class="sr-pane sr-fold" ${fold}><summary><h2 class="sr-label">The Reach Railway Times</h2></summary><ol class="sr-log" data-r="log"></ol></details>
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
   let snap = null, busy = false, sheet = null, pick = null; // pick: {node, color} cube chosen for hauling

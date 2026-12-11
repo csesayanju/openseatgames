@@ -1,8 +1,8 @@
 // Ironvale board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
-  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxjf9mo4';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxjf9mo4';
+  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxjfye51';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxjfye51';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#D9480F', '#1C7ED6', '#2F9E44', '#AE3EC9'];
@@ -39,14 +39,15 @@ const RULES = `<details class="rules"><summary>How to play Ironvale</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('iv');
+  const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
   el.innerHTML = `${ICONS}<div class="iv-board">
     <div class="iv-left"><section class="iv-pane iv-mapwrap"><div data-r="map"></div></section>${RULES}</div>
     <div class="iv-right">
       <section class="iv-pane" data-r="status"></section>
       <section class="iv-pane"><h2 class="iv-label">Your industries<span class="lore-tip"> · tap one for its story</span></h2><div data-r="stacks"></div></section>
-      <section class="iv-pane"><h2 class="iv-label">Markets and ports</h2><div data-r="markets"></div></section>
+      <details class="iv-pane iv-fold" ${fold}><summary><h2 class="iv-label">Markets and ports</h2></summary><div data-r="markets"></div></details>
       <section class="iv-pane"><h2 class="iv-label">Industrialists</h2><div data-r="players"></div></section>
-      <section class="iv-pane"><h2 class="iv-label">The Vale gazette</h2><ol class="iv-log" data-r="log"></ol></section>
+      <details class="iv-pane iv-fold" ${fold}><summary><h2 class="iv-label">The Vale gazette</h2></summary><ol class="iv-log" data-r="log"></ol></details>
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
   let snap = null, busy = false, sheet = null, mode = null, btype = null;
