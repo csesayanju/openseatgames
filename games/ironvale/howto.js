@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Ironvale (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are small made-up stretches of the Vale.
-import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxjfye51';
-import { ICONS, PCOL } from './view.js?v=mxjfye51';
+import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxjg34z5';
+import { ICONS, PCOL } from './view.js?v=mxjg34z5';
 
 /** Inline copy of an icon from the board's sprite, so each picture stands on its own. */
 const glyph = name => (ICONS.match(new RegExp(`id="iv-i-${name}" viewBox="0 0 24 24">([\\s\\S]*?)</symbol>`)) || [, ''])[1];
