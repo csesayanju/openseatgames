@@ -16,7 +16,7 @@ export const meta = {
   minPlayers: 2,
   maxPlayers: 5,
   bots: true,
-  blurb: 'One player is a smuggler hidden in the fog; everyone else crews the harbour patrol. Land 3 cargoes before dawn, or catch the smuggler first.',
+  blurb: 'One player is a smuggler hidden in the fog; everyone else crews the harbour patrol. Land 4 cargoes before dawn, or catch the smuggler first.',
   time: '15–25 min',
 };
 

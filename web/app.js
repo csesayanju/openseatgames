@@ -1,24 +1,24 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxjevcdv';
-import * as tidemark from './games/tidemark/engine.js?v=mxjevcdv';
-import * as fogbound from './games/fogbound/engine.js?v=mxjevcdv';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxjevcdv';
-import * as kitefall from './games/kitefall/engine.js?v=mxjevcdv';
-import * as ironvale from './games/ironvale/engine.js?v=mxjevcdv';
-import * as steamreach from './games/steamreach/engine.js?v=mxjevcdv';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxjevcdv';
-import { ART } from './art.js?v=mxjevcdv';
-import { trackVisit, deviceId } from './stats.js?v=mxjevcdv';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxjevcdv';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxjf9mo4';
+import * as tidemark from './games/tidemark/engine.js?v=mxjf9mo4';
+import * as fogbound from './games/fogbound/engine.js?v=mxjf9mo4';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxjf9mo4';
+import * as kitefall from './games/kitefall/engine.js?v=mxjf9mo4';
+import * as ironvale from './games/ironvale/engine.js?v=mxjf9mo4';
+import * as steamreach from './games/steamreach/engine.js?v=mxjf9mo4';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxjf9mo4';
+import { ART } from './art.js?v=mxjf9mo4';
+import { trackVisit, deviceId } from './stats.js?v=mxjf9mo4';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxjf9mo4';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxjevcdv`;
+  const href = `games/${id}/${id}.css?v=mxjf9mo4`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxjevcdv`);
+  return import(`./games/${id}/view.js?v=mxjf9mo4`);
 }
 
 const GAMES = {
@@ -44,7 +44,7 @@ const FIND = {
 const LEVELS = ['Easy', 'Medium', 'Hard'];
 const TIMES = [['quick', 'Under 30 min', m => m <= 25], ['mid', '30–45 min', m => m > 25 && m <= 45], ['long', 'Over 45 min', m => m > 45]];
 const THEMES = [...new Set(Object.values(FIND).flatMap(f => f.themes))];
-const finder = { q: '', themes: [], level: '', time: '', players: '' };
+const finder = { q: '', theme: '', level: '', time: '', players: '' };
 const maxMinutes = g => Math.max(...(g.meta.time.match(/\d+/g) || ['0']).map(Number));
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -80,7 +80,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxjevcdv');
+const tourMod = () => import('./tour.js?v=mxjf9mo4');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -154,27 +154,25 @@ if (!API) {
 } else route();
 
 /* ================= game finder (search and filters on the home page) ================= */
-function chipGroup(key, label, opts, multi) {
-  return `<div class="pf-fgroup" role="group" aria-label="${label}"><span class="pf-flabel">${label}</span><div class="pf-chips">
-    ${multi ? '' : `<button type="button" class="pf-chip" data-f="${key}" data-v="" aria-pressed="true">Any</button>`}
-    ${opts.map(([v, t]) => `<button type="button" class="pf-chip" data-f="${key}" data-v="${esc(v)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`;
-}
+function filters() { return [
+  ['players', 'Players', [2, 3, 4, 5].map(n => [String(n), `${n} players`])],
+  ['time', 'Time', TIMES.map(([v, t]) => [v, t])],
+  ['level', 'Level', LEVELS.map(l => [l, l])],
+  ['theme', 'Theme', THEMES.map(t => [t, t])],
+]; }
 function finderHTML() {
   return `<div class="pf-finder">
     <div class="pf-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-      <input class="pf-input" id="pf-q" type="search" autocomplete="off" placeholder="Search games: trains, cards, islands…" aria-label="Search games"></div>
-    ${chipGroup('themes', 'Theme', THEMES.map(t => [t, t]), true)}
-    ${chipGroup('level', 'Level', LEVELS.map(l => [l, l]))}
-    ${chipGroup('time', 'Time', TIMES.map(([v, t]) => [v, t]))}
-    ${chipGroup('players', 'Players', [2, 3, 4, 5].map(n => [String(n), n === 5 ? '5' : String(n)]))}
-    <div class="pf-fstatus"><span id="pf-fcount" aria-live="polite"></span><button type="button" class="pf-link pf-fclear" id="pf-fclear" hidden>Clear filters</button></div>
+      <input class="pf-input" id="pf-q" type="search" autocomplete="off" placeholder="Search games" aria-label="Search games"><button type="button" class="pf-fclear" id="pf-fclear" hidden>Clear all</button></div>
+    <div class="pf-filters">${filters().map(([k, label, opts]) => `<label class="pf-sel"><span class="pf-vh">${label}</span><select data-f="${k}" aria-label="${label}">
+      <option value="">${label}</option>${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`).join('')}</div>
   </div>`;
 }
 function gameMatches(id) {
-  const g = GAMES[id], f = FIND[id], m = maxMinutes(g);
-  if (finder.themes.length && !finder.themes.some(t => f.themes.includes(t))) return false;
+  const g = GAMES[id], f = FIND[id];
+  if (finder.theme && !f.themes.includes(finder.theme)) return false;
   if (finder.level && f.level !== finder.level) return false;
-  if (finder.time && !TIMES.find(([v]) => v === finder.time)[2](m)) return false;
+  if (finder.time && !TIMES.find(([v]) => v === finder.time)[2](maxMinutes(g))) return false;
   if (finder.players && (+finder.players < g.meta.minPlayers || +finder.players > g.meta.maxPlayers)) return false;
   const q = finder.q.trim().toLowerCase();
   if (q) {
@@ -184,34 +182,26 @@ function gameMatches(id) {
   return true;
 }
 function applyFinder() {
-  const ids = Object.keys(GAMES), shown = ids.filter(gameMatches), active = !!(finder.q.trim() || finder.themes.length || finder.level || finder.time || finder.players);
+  const ids = Object.keys(GAMES), shown = ids.filter(gameMatches), active = !!(finder.q.trim() || finder.theme || finder.level || finder.time || finder.players);
   document.querySelectorAll('#pf-games [data-game]').forEach(a => { a.hidden = !shown.includes(a.dataset.game); });
-  const soon = document.querySelector('#pf-games .pf-soon'); if (soon) soon.hidden = active;
-  let empty = $('pf-fempty');
-  if (!shown.length && !empty) { $('pf-games').insertAdjacentHTML('beforeend', '<div class="pf-game pf-soon" id="pf-fempty"><p>No games match. Try fewer filters, or <button type="button" class="pf-link" data-fclear>clear them all</button>.</p></div>'); }
+  const soon = document.querySelector('#pf-games .pf-soon:not(#pf-fempty)'); if (soon) soon.hidden = active;
+  const empty = $('pf-fempty');
+  if (!shown.length && !empty) $('pf-games').insertAdjacentHTML('beforeend', '<div class="pf-game pf-soon" id="pf-fempty"><p>No games match. <button type="button" class="pf-link pf-fclear" data-fclear>Clear filters</button></p></div>');
   else if (shown.length && empty) empty.remove();
-  $('pf-fcount').textContent = active ? `${shown.length} of ${ids.length} games` : `${ids.length} games`;
+  $('pf-games-h').textContent = active ? `Games · ${shown.length} of ${ids.length}` : 'Games';
   $('pf-fclear').hidden = !active;
-  document.querySelectorAll('.pf-finder .pf-chip').forEach(c => {
-    const k = c.dataset.f, v = c.dataset.v;
-    c.setAttribute('aria-pressed', String(k === 'themes' ? finder.themes.includes(v) : finder[k] === v));
-  });
+  document.querySelectorAll('.pf-filters select').forEach(sel => { sel.value = finder[sel.dataset.f]; sel.classList.toggle('on', !!sel.value); });
   try { sessionStorage.setItem('osg-finder', JSON.stringify(finder)); } catch { /* private mode */ }
 }
 function wireFinder() {
   try { Object.assign(finder, JSON.parse(sessionStorage.getItem('osg-finder') || '{}')); } catch { /* ignore */ }
-  const q = $('pf-q'); q.value = finder.q;
+  if (finder.theme && !THEMES.includes(finder.theme)) finder.theme = '';
+  const q = $('pf-q'); q.value = finder.q || '';
   q.addEventListener('input', () => { finder.q = q.value; applyFinder(); });
-  const clear = () => { Object.assign(finder, { q: '', themes: [], level: '', time: '', players: '' }); q.value = ''; applyFinder(); };
+  const clear = () => { Object.assign(finder, { q: '', theme: '', level: '', time: '', players: '' }); q.value = ''; applyFinder(); };
   $('pf-fclear').addEventListener('click', clear);
   $('pf-games').addEventListener('click', e => { if (e.target.closest('[data-fclear]')) clear(); });
-  document.querySelector('.pf-finder').addEventListener('click', e => {
-    const c = e.target.closest('.pf-chip'); if (!c) return;
-    const k = c.dataset.f, v = c.dataset.v;
-    if (k === 'themes') finder.themes = finder.themes.includes(v) ? finder.themes.filter(t => t !== v) : [...finder.themes, v];
-    else finder[k] = finder[k] === v ? '' : v;
-    applyFinder();
-  });
+  document.querySelectorAll('.pf-filters select').forEach(sel => sel.addEventListener('change', () => { finder[sel.dataset.f] = sel.value; applyFinder(); }));
   applyFinder();
 }
 
@@ -222,8 +212,7 @@ function homeView() {
     <article class="pf-game" data-game="${id}">
       <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${esc(g.meta.name)}</b></div>
       <div class="pf-game-body">
-        <div class="pf-box"><span>${g.meta.minPlayers}–${g.meta.maxPlayers} players</span><span>${esc(g.meta.time)}</span>${g.meta.bots ? '<span>Bots</span>' : ''}</div>
-        <div class="pf-tags"><span class="pf-lvl l${LEVELS.indexOf(FIND[id].level)}">${FIND[id].level}</span><span>${esc(FIND[id].style)}</span>${FIND[id].themes.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        <p class="pf-meta">${g.meta.minPlayers}–${g.meta.maxPlayers} players · ${esc(g.meta.time)} · <span class="pf-lvl l${LEVELS.indexOf(FIND[id].level)}">${FIND[id].level}</span></p>
         <p>${esc(g.meta.blurb)}</p>
         <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">Start a table</button><a class="pf-link" href="${id}/">How to play</a></div>
       </div>
@@ -436,7 +425,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, name = (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxjevcdv`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxjf9mo4`)])
       .then(([t, g]) => t.startTour({ steps: g.slides.map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' }[id] || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
