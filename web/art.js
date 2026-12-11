@@ -90,4 +90,23 @@ export const ART = {
       <path d="M${x} ${y + 21 * s}L160 80" stroke="rgb(255 255 255 / .5)" stroke-width=".7"/>`).join('')}
     <circle cx="160" cy="74" r="3" fill="#2B1B12"/><path d="M160 77v8M156 81h8M160 85l-3 6M160 85l3 6" stroke="#2B1B12" stroke-width="2" stroke-linecap="round"/>
   </svg>`,
+  ironvale: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <circle cx="186" cy="26" r="13" fill="#FFD27A" opacity=".85"/>
+    ${[[96, 12], [130, 22], [158, 30]].map(([x, h]) => `<path d="M${x + 3} ${30 - h / 3}q-8-8 2-14t-4-14" stroke="rgb(255 255 255 / .55)" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}
+    <path d="M92 70V28h10v42zM126 70V36h9v34zM155 70V42h8v28z" fill="#2B1C16"/>
+    <path d="M70 70V52l14 8v-8l14 8v-8l14 8V44h40v26z" fill="#3B2A22"/>
+    ${[78, 92, 106, 120, 134, 146].map(x => `<rect x="${x}" y="62" width="5" height="5" rx="1" fill="#FFB547"/>`).join('')}
+    <path d="M0 100V78h230v22z" fill="#2E5D7A"/><path d="M0 82q20-3 40 0t40 0 40 0 40 0 40 0 30 0" stroke="#7FB3D5" stroke-width="1.5" fill="none" opacity=".7"/>
+    <path d="M10 78q30-30 60 0" stroke="#8B5A3C" stroke-width="7" fill="none"/><path d="M4 78h72" stroke="#8B5A3C" stroke-width="4"/>
+    <path d="M150 88h44l-6 8h-34z" fill="#5A3A28"/><rect x="158" y="80" width="10" height="8" fill="#2B1C16"/><rect x="172" y="80" width="10" height="8" fill="#2B1C16"/>
+  </svg>`,
+  steamreach: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M0 64q40-36 90-14t80-8 60 6v52H0z" fill="#2F6F5E" opacity=".75"/><path d="M0 80q60-22 120-6t110-4v30H0z" fill="#1F3A2E"/>
+    <path d="M10 88h214" stroke="#C9A227" stroke-width="2.5"/>${Array.from({ length: 22 }, (_, i) => `<path d="M${14 + i * 10} 85v6" stroke="#8B6B3A" stroke-width="2.5"/>`).join('')}
+    <path d="M70 46q-6-10 6-14 4-12 18-6 12-6 18 4 12 2 8 12" fill="rgb(255 255 255 / .75)"/><path d="M110 30q2-10 14-8 8-8 18 0 10 0 8 9" fill="rgb(255 255 255 / .5)"/>
+    <g fill="#16241C"><rect x="88" y="58" width="44" height="22" rx="3"/><rect x="124" y="48" width="22" height="32" rx="2"/><rect x="94" y="46" width="8" height="14"/><path d="M86 80h8l-8 6z"/></g>
+    <rect x="128" y="53" width="14" height="10" rx="1" fill="#FFD27A"/><circle cx="86" cy="68" r="3" fill="#FFD27A"/>
+    ${[100, 116, 134].map(x => `<circle cx="${x}" cy="82" r="6" fill="#C9A227"/><circle cx="${x}" cy="82" r="2" fill="#16241C"/>`).join('')}
+    ${[[150, '#C8432B'], [176, '#2F6FD0'], [202, '#E0A800']].map(([x, c]) => `<rect x="${x}" y="64" width="22" height="16" rx="2" fill="#16241C"/><rect x="${x + 4}" y="58" width="8" height="7" rx="1" fill="${c}"/><rect x="${x + 12}" y="59" width="7" height="6" rx="1" fill="${c}" opacity=".85"/><circle cx="${x + 5}" cy="82" r="3.5" fill="#C9A227"/><circle cx="${x + 17}" cy="82" r="3.5" fill="#C9A227"/>`).join('')}
+  </svg>`,
 };

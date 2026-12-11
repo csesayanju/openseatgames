@@ -65,6 +65,8 @@ node tests/tidemark.test.mjs
 node tests/fogbound.test.mjs
 node tests/emberdeep.test.mjs
 node tests/kitefall.test.mjs
+node tests/ironvale.test.mjs
+node tests/steamreach.test.mjs
 node tests/server.test.mjs
 ```
 

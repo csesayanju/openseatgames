@@ -1,0 +1,281 @@
+// Steamreach board for the Open Seat Games website. Draws the map and sends moves;
+// the server decides what is legal.
+import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
+  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxjc4i8i';
+import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxjc4i8i';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const PCOL = ['#F76707', '#1098AD', '#74B816', '#D6336C'];
+export const GCOL = { r: '#C8432B', b: '#2F6FD0', y: '#E0A800', p: '#8E4FC2', k: '#2B2B2B' };
+const cube = (c, cls = '') => `<span class="sr-cube ${cls}" style="--g:${GCOL[c]}" title="${GOOD[c]}"></span>`;
+const loco = (n, col = 'currentColor') => `<svg class="sr-loco" viewBox="0 0 32 20" aria-hidden="true" style="fill:${col}"><path d="M3 4h9v6h3V6h4v4h6l4 4v3H3z"/><path d="M5 1h4v3H5z"/><circle cx="8" cy="17.5" r="2.5" style="fill:var(--pane)"/><circle cx="17" cy="17.5" r="2.5" style="fill:var(--pane)"/><circle cx="25" cy="17.5" r="2.5" style="fill:var(--pane)"/></svg>${n !== undefined ? `<b>${n}</b>` : ''}`;
+const PHASE = { build: 'Building', move1: 'First haul', move2: 'Second haul' };
+const ownedBy = (s, a, b) => { const e = EDGES.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a)); const l = linkOn(s, e); return l ? l.owner : null; };
+
+const RULES = `<details class="rules"><summary>How to play Steamreach</summary><ul>
+  <li>Each round has three phases: <b>building</b>, then <b>two hauls</b>. The player with the lowest income goes first.</li>
+  <li><b>Building</b>: lay up to ${BUILDS} links of track. Track must start at a city or join your own track. Hills cost more (£2, £3 or £4). Short of cash? Issue a <b>share</b> for £${SHARE_CASH}.</li>
+  <li><b>Hauling</b>: move one goods cube along any built track (anyone's) to a city of its colour, up to as many links as your locomotive allows. It stops at the first city of its colour. Every link used raises its owner's income by 1.</li>
+  <li>Instead of hauling, you can <b>upgrade your locomotive</b> to haul one link further.</li>
+  <li>End of round: collect income, then pay £1 per share and £1 per locomotive size. If you can't pay, your income drops. High incomes shrink a little each round. New goods appear in the cities.</li>
+  <li>At the end: income ×${INCOME_POINTS}, plus 1 per link you built, minus ${SHARE_POINTS} per share.</li></ul></details>`;
+
+export function mount(el, ctx) {
+  el.classList.add('sr');
+  el.innerHTML = `<div class="sr-board">
+    <div class="sr-left"><section class="sr-pane sr-mapwrap"><div data-r="map"></div></section>${RULES}</div>
+    <div class="sr-right">
+      <section class="sr-pane" data-r="status"></section>
+      <section class="sr-pane"><h2 class="sr-label">Railway companies</h2><div data-r="players"></div></section>
+      <section class="sr-pane"><h2 class="sr-label">Goods<span class="lore-tip"> · tap a cube for its story</span></h2><div data-r="goods"></div></section>
+      <section class="sr-pane"><h2 class="sr-label">The Reach Railway Times</h2><ol class="sr-log" data-r="log"></ol></section>
+    </div></div><div data-r="overlay"></div>`;
+  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  let snap = null, busy = false, sheet = null, pick = null; // pick: {node, color} cube chosen for hauling
+
+  const V = () => snap.view, R = () => snap.room;
+  const nameOf = i => (R().seats[i] ? R().seats[i].name : `Player ${i + 1}`);
+  const you = () => R().you;
+  const canAct = () => { const v = V(); return v && !v.over && v.order[v.oi] === you() && !busy; };
+  const pc = i => PCOL[i % PCOL.length];
+  const send = move => { busy = true; sheet = null; pick = null; ctx.send(move); render(); };
+  const moving = () => V().phase !== 'build';
+  const myDeliveries = () => { const v = V(), me = you(); return me >= 0 ? deliveries(v, me, v.players[me].loco).sort((a, b) => b.own - a.own || a.others - b.others) : []; };
+
+  function logText(e) {
+    const n = e.p !== undefined ? `<b>${esc(nameOf(e.p))}</b>` : '';
+    const town = i => esc(NODES[i].name);
+    switch (e.k) {
+      case 'start': return `The Reach opens for railways. ${n} builds first.`;
+      case 'link': return `${n} laid track from ${town(EDGES[e.e][0])} to ${town(EDGES[e.e][1])} for £${e.cost}.`;
+      case 'share': return `${n} issued a share (${e.n} now).`;
+      case 'nobuild': return `${n} built nothing this round.`;
+      case 'deliver': { const pay = Object.entries(e.pay).map(([s, k]) => `${esc(nameOf(+s))} +${k}`).join(', '); return `${n} hauled ${GOOD[e.color]} from ${town(e.from)} to ${town(e.to)} (${e.n} link${e.n === 1 ? '' : 's'}: ${pay} income).`; }
+      case 'upgrade': return `${n} upgraded to a ${e.loco}-link locomotive.`;
+      case 'pass': return `${n} passed.`;
+      case 'short': return `${n} couldn't pay their bills and lost ${e.n} income.`;
+      case 'round': return `Round ${e.r}. ${e.got.length} new goods arrived. ${esc(nameOf(e.first))} has the lowest income, so builds first.`;
+      case 'end': return 'The last train has run. Final scores are in.';
+    }
+    return '';
+  }
+
+  /* ---------- map ---------- */
+  function mapSVG() {
+    const v = V(), me = you(), act = canAct();
+    const portrait = el.clientWidth > 0 && el.clientWidth < 620;
+    const P = i => (portrait ? [NODES[i].y + 20, NODES[i].x + 20] : [NODES[i].x + 20, NODES[i].y + 20]);
+    const edges = new Set(), path = [], dests = new Set();
+    if (act && !moving()) linkOptions(v, me).forEach(o => edges.add(o.e));
+    if (act && moving() && pick) myDeliveries().filter(d => d.node === pick.node && d.color === pick.color).forEach(d => dests.add(d.path[d.path.length - 1]));
+    if (sheet && sheet.kind === 'haul' && sheet.d) path.push(...sheet.d.path);
+    const onPath = new Set(path.slice(1).map((n, i) => `${Math.min(n, path[i])}-${Math.max(n, path[i])}`));
+    let s = `<svg viewBox="${portrait ? '0 -16 640 1016' : '0 -6 1000 646'}" class="sr-map" role="group" aria-label="Map of the Reach">`;
+    EDGES.forEach(([a, b, cost], e) => {
+      const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const hot = onPath.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
+      if (l) s += `<line class="sr-track" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/><line class="sr-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      else s += `<line class="sr-route c${cost} ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      if (hot) s += `<line class="sr-hot" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      if (!l) s += `<g class="sr-cost c${cost}" transform="translate(${mx} ${my})"><circle r="10"/><text y="4">${cost}</text></g>`;
+      if (t) s += `<line class="sr-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Lay track from ${esc(NODES[a].name)} to ${esc(NODES[b].name)} for £${cost}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    });
+    NODES.forEach((N, n) => {
+      const [x, y] = P(n), dest = dests.has(n);
+      if (!N.c) {
+        s += `<g class="sr-town" data-town="${n}" role="button" tabindex="0" aria-label="${esc(N.name)}, a town"><circle cx="${x}" cy="${y}" r="9"/><text class="sr-name small" x="${x}" y="${y + 25}">${esc(N.name)}</text></g>`;
+        return;
+      }
+      const cubes = v.cubes[n] || [];
+      s += `<g class="sr-city ${dest ? 'dest' : ''}" data-town="${n}" role="button" tabindex="0" aria-label="${esc(N.name)}, a ${CN[N.c].toLowerCase()} city that takes ${GOOD[N.c]}${cubes.length ? `, holding ${cubes.map(c => GOOD[c]).join(', ')}` : ''}">
+        ${dest ? `<circle class="sr-ring" cx="${x}" cy="${y}" r="27"/>` : ''}<rect x="${x - 18}" y="${y - 18}" width="36" height="36" rx="9" style="fill:${GCOL[N.c]}"/>
+        <rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="3" class="sr-want"/>
+        <text class="sr-name" x="${x}" y="${y - 26}">${esc(N.name)}</text></g>`;
+      cubes.forEach((c, i) => {
+        const left = x > (portrait ? 560 : 860), cx = left ? x - 40 - (i % 3) * 17 : x + 26 + (i % 3) * 17, cy = y - 14 + Math.floor(i / 3) * 17, sel = pick && pick.node === n && pick.color === c;
+        const can = act && moving() && myDeliveries().some(d => d.node === n && d.color === c);
+        s += `<rect class="sr-gcube ${sel ? 'sel' : ''} ${can ? 'can' : ''}" data-cube="${n}:${c}" role="button" tabindex="0" aria-label="${GOOD[c]} in ${esc(N.name)}" x="${cx}" y="${cy}" width="14" height="14" rx="2.5" style="fill:${GCOL[c]}"/>`;
+      });
+    });
+    return s + '</svg>';
+  }
+
+  /* ---------- panels ---------- */
+  function render() {
+    if (!snap || !snap.view) return;
+    const v = V(), room = R(), me = you(), act = canAct(), p = me >= 0 ? v.players[me] : null;
+    if (!act || !moving()) pick = null;
+    $('map').innerHTML = mapSVG();
+    const turnSeat = v.order[v.oi];
+    let status, hint, controls = '';
+    if (v.over) {
+      const w = snap.ranking ? snap.ranking[0].seat : 0;
+      status = w === me ? 'Your railway rules the Reach' : `${nameOf(w)}'s railway rules the Reach`;
+      hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
+      controls = `<div class="sr-actrow"><button type="button" class="sr-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="sr-btn primary" data-a="rematch">Rematch</button>' : ''}</div>`;
+    } else if (busy) { status = 'Sending…'; hint = 'One moment.'; }
+    else if (act && !moving()) {
+      const n = linkOptions(v, me).length;
+      status = `Your turn to build · ${BUILDS - p.built} link${BUILDS - p.built === 1 ? '' : 's'} left`;
+      hint = n ? 'Tap a glowing route to lay track. The number on a route is its cost.' : p.money < 2 ? `You need cash. Issue a share for £${SHARE_CASH}, or finish.` : 'No route you can afford. Issue a share, or finish building.';
+      controls = `<div class="sr-actrow"><button type="button" class="sr-btn" data-a="share" ${p.shares >= MAX_SHARES ? 'disabled' : ''}>Issue a share (+£${SHARE_CASH})</button>
+        <button type="button" class="sr-btn primary" data-a="done">${p.built ? 'Finish building' : 'Build nothing'}</button></div>`;
+    } else if (act) {
+      const ds = myDeliveries();
+      status = `Your turn · ${v.phase === 'move1' ? 'first' : 'second'} haul`;
+      hint = pick ? 'Tap a ringed city to send the cube there, or pick another cube.' : ds.length ? 'Tap a glowing cube on the map to haul it, or choose below.' : 'No cube can reach a city of its colour on built track. Upgrade your locomotive or pass.';
+      controls = `<div class="sr-actrow">${ds.length ? `<button type="button" class="sr-btn primary" data-a="best">Best haul: +${ds[0].own} income</button>` : ''}
+        <button type="button" class="sr-btn" data-a="upgrade" ${p.loco >= MAX_LOCO ? 'disabled' : ''}>Upgrade locomotive to ${Math.min(MAX_LOCO, p.loco + 1)}</button>
+        <button type="button" class="sr-btn" data-a="pass">Pass</button></div>`;
+    } else if (room.seats[turnSeat] && room.seats[turnSeat].bot) { status = `${nameOf(turnSeat)} is planning a route…`; hint = `${PHASE[v.phase]} phase.`; }
+    else { status = `${nameOf(turnSeat)}'s turn`; hint = me < 0 ? 'You are watching this game.' : (room.seats[turnSeat] && !room.seats[turnSeat].connected ? 'They seem to be offline. The game waits for them to come back.' : 'Their move appears as soon as they make it.'); }
+    const phases = ['build', 'move1', 'move2'].map(ph => `<span class="${v.phase === ph && !v.over ? 'on' : ''}">${PHASE[ph]}</span>`).join('');
+    $('status').innerHTML = `<h2 class="sr-label"><button type="button" class="lore-btn" data-a="story">Round ${v.round} of ${v.rounds}</button></h2><div class="sr-phases">${phases}</div>
+      <p class="sr-status">${esc(status)}</p><p class="sr-hint">${esc(hint)}</p>
+      ${p ? `<div class="sr-purse"><span>£<b>${p.money}</b></span><span>income <b>${p.income >= 0 ? '+' : ''}${p.income}</b></span>
+        <button type="button" class="lore-btn" data-a="shares">shares <b>${p.shares}</b></button><button type="button" class="lore-btn sr-lo" data-a="loco">${loco(p.loco)}</button>
+        <span title="Bills at the end of the round">bills <b>£${p.shares + p.loco}</b></span></div>` : ''}${controls}`;
+
+    $('players').innerHTML = v.order.map((qi, pos) => {
+      const q = v.players[qi], seat = room.seats[qi] || {}, cur = qi === turnSeat && !v.over;
+      return `<div class="sr-pl ${cur ? 'cur' : ''}" style="--pc:${pc(qi)}"><div class="sr-plh"><span class="sr-dot"></span><span class="sr-pln">${esc(nameOf(qi))}</span>${qi === me ? '<span class="sr-tag">You</span>' : ''}${seat.bot ? '<span class="sr-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="sr-tag">Offline</span>' : ''}
+        <span class="sr-plp" title="Score if the game ended now">${finalScore(q)}</span></div>
+        <div class="sr-plf"><span>#${pos + 1}</span><span>£${q.money}</span><span>income ${q.income >= 0 ? '+' : ''}${q.income}</span><span>${q.shares} share${q.shares === 1 ? '' : 's'}</span><span class="sr-lo">${loco(q.loco)}</span><span>${q.links} link${q.links === 1 ? '' : 's'}</span></div></div>`;
+    }).join('');
+
+    $('goods').innerHTML = `<div class="sr-goods">${COLORS.map(c => `<button type="button" class="sr-good lore-btn" data-good="${c}">${cube(c)}<span><b>${GOOD_LORE[c][0]}</b><small>to ${CN[c].toLowerCase()} cities · ${v.bag[c]} still to come</small></span></button>`).join('')}</div>`;
+    $('log').innerHTML = v.log.slice(0, 16).map(e => `<li>${logText(e)}</li>`).join('');
+    renderSheet();
+  }
+
+  function haulText(d) {
+    const v = V(), stops = d.path.map(n => esc(NODES[n].name)).join(' → ');
+    const pays = {}; for (let i = 1; i < d.path.length; i++) { const o = ownedBy(v, d.path[i - 1], d.path[i]); pays[o] = (pays[o] || 0) + 1; }
+    return { stops, pays: Object.entries(pays).map(([s, k]) => `${+s === you() ? 'you' : esc(nameOf(+s))} +${k}`).join(', ') };
+  }
+
+  function renderSheet() {
+    const root = $('overlay');
+    if (!sheet || !snap || !snap.view) { root.innerHTML = ''; return; }
+    const v = V(), me = you();
+    const close = '<button type="button" class="sr-btn" data-s="close">Close</button>';
+    let body = '';
+    if (sheet.kind === 'link') {
+      const c = checkLink(v, me, sheet.e), [a, b] = EDGES[sheet.e];
+      if (!canAct() || !c.ok) { sheet = null; root.innerHTML = ''; return; }
+      body = `<h2>${esc(NODES[a].name)} – ${esc(NODES[b].name)}</h2><p>Lay this track for <b>£${c.cost}</b>. You'll have £${v.players[me].money - c.cost} left.</p>
+        <p class="sr-hint">Whenever anyone hauls goods over it, your income rises by 1. It also scores 1 point at the end.</p>
+        <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="link">Lay track for £${c.cost}</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
+    } else if (sheet.kind === 'haul') {
+      const list = sheet.list;
+      if (!canAct() || !list.length) { sheet = null; root.innerHTML = ''; return; }
+      if (!sheet.d) sheet.d = list[0];
+      body = `<h2>Haul ${GOOD[sheet.d.color]}</h2><div class="sr-hauls">${list.map((d, i) => { const h = haulText(d); return `<label class="sr-check"><input type="radio" name="sr-h" data-h="${i}" ${d === sheet.d ? 'checked' : ''}>
+          ${cube(d.color)}<span>${h.stops}<small>${d.path.length - 1} link${d.path.length === 2 ? '' : 's'} · income: ${h.pays}</small></span><b class="sr-own">+${d.own}</b></label>`; }).join('')}</div>
+        <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="haul">Haul it (+${sheet.d.own} income for you)</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
+    } else if (sheet.kind === 'share') {
+      const p = v.players[me];
+      body = `<h2>Issue a share</h2><p>Get <b>£${SHARE_CASH}</b> now. From now on you pay £1 more every round, and the share costs you ${SHARE_POINTS} points at the end.</p><p class="sr-hint">You have ${p.shares} share${p.shares === 1 ? '' : 's'}.</p>
+        <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="share">Issue for £${SHARE_CASH}</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
+    } else if (sheet.kind === 'upgrade') {
+      const p = v.players[me];
+      body = `<h2>Upgrade your locomotive</h2><p class="lore-story">${esc(LOCO_LORE)}</p><p>Haul up to <b>${p.loco + 1} links</b> per delivery. Your bills rise by £1 a round. This uses your haul.</p>
+        <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="upgrade">Upgrade to ${p.loco + 1}</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
+    } else if (sheet.kind === 'town') {
+      const N = NODES[sheet.n], cubes = v.cubes[sheet.n] || [];
+      body = `<h2>${esc(N.name)}</h2><div class="lore-box"><p>${esc(NODE_LORE[sheet.n] || '')}</p></div>
+        <p class="lore-rule">${N.c ? `A ${CN[N.c].toLowerCase()} city: it takes deliveries of ${GOOD[N.c]}. ${cubes.length ? `Waiting here: ${cubes.map(c => cube(c)).join(' ')}` : 'No goods waiting here.'} Holds up to ${CITY_CAP}.` : 'A town: track can pass through, but it takes no deliveries, and new track can only start here if it joins your own.'}</p>
+        <div class="sr-actrow">${close}</div>`;
+    } else if (sheet.kind === 'good') {
+      const [name, story, fact] = GOOD_LORE[sheet.c];
+      body = `<div class="lore-head">${cube(sheet.c, 'lg')}<h2>${name}</h2></div><p class="lore-story">${esc(story)}</p><div class="lore-box"><p>${esc(fact)}</p></div>
+        <p class="lore-rule">Deliver to a ${CN[sheet.c].toLowerCase()} city: ${NODES.filter(N => N.c === sheet.c).map(N => esc(N.name)).join(' or ')}.</p><div class="sr-actrow">${close}</div>`;
+    } else if (sheet.kind === 'story') {
+      body = `<h2>Steamreach</h2><p class="lore-story">${esc(PROLOGUE)}</p><div class="sr-actrow">${close}</div>`;
+    } else if (sheet.kind === 'shares') {
+      body = `<h2>Shares</h2><p class="lore-story">${esc(SHARE_LORE)}</p><p class="lore-rule">Each share gave £${SHARE_CASH}, costs £1 every round, and −${SHARE_POINTS} points at the end. Everyone starts with ${START_SHARES}.</p><div class="sr-actrow">${close}</div>`;
+    } else if (sheet.kind === 'loco') {
+      body = `<h2>Locomotives</h2><p class="lore-story">${esc(LOCO_LORE)}</p><p class="lore-rule">A locomotive of size N hauls goods up to N links. Each size costs £1 a round. The biggest is ${MAX_LOCO}.</p><div class="sr-actrow">${close}</div>`;
+    } else if (sheet.kind === 'results' && snap.ranking) {
+      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p class="sr-hint">Income ×${INCOME_POINTS} + links built − ${SHARE_POINTS} per share.</p>
+        <div class="sr-results">${snap.ranking.map(r => { const q = v.players[r.seat]; return `<div><span>${esc(nameOf(r.seat))}</span><span>${q.income}×${INCOME_POINTS} + ${q.links} − ${q.shares}×${SHARE_POINTS} = <b>${r.points}</b></span></div>`; }).join('')}</div>
+        <div class="sr-actrow">${close}</div>`;
+    } else { root.innerHTML = ''; return; }
+    root.innerHTML = `<div class="sr-overlay" data-s="backdrop"><div class="sr-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  }
+
+  function onClick(e) {
+    const t = e.target.closest('button,[data-s],[data-edge],[data-town],[data-cube],input[data-h]'); if (!t || !el.contains(t) || !snap) return;
+    const d = t.dataset;
+    if (d.h !== undefined) { sheet.d = sheet.list[+d.h]; renderSheet(); $('map').innerHTML = mapSVG(); return; }
+    if (d.s) {
+      if (d.s === 'backdrop' && e.target !== t) return;
+      if (d.s === 'backdrop' || d.s === 'close') { sheet = null; renderSheet(); $('map').innerHTML = mapSVG(); return; }
+      if (d.s === 'link') send({ k: 'link', e: sheet.e });
+      else if (d.s === 'haul') send({ k: 'deliver', node: sheet.d.node, color: sheet.d.color, path: sheet.d.path });
+      else if (d.s === 'share') send({ k: 'share' });
+      else if (d.s === 'upgrade') send({ k: 'upgrade' });
+      return;
+    }
+    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
+    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
+    if (['story', 'shares', 'loco'].includes(d.a)) { sheet = { kind: d.a }; renderSheet(); return; }
+    if (d.good) { sheet = { kind: 'good', c: d.good }; renderSheet(); return; }
+    const act = canAct();
+    if (d.edge !== undefined && act) { sheet = { kind: 'link', e: +d.edge }; renderSheet(); return; }
+    if (d.cube) {
+      const [node, color] = [+d.cube.split(':')[0], d.cube.split(':')[1]];
+      if (act && moving() && myDeliveries().some(x => x.node === node && x.color === color)) { pick = pick && pick.node === node && pick.color === color ? null : { node, color }; render(); return; }
+      sheet = { kind: 'good', c: color }; renderSheet(); return;
+    }
+    if (d.town !== undefined) {
+      const n = +d.town;
+      if (act && moving() && pick) {
+        const list = myDeliveries().filter(x => x.node === pick.node && x.color === pick.color && x.path[x.path.length - 1] === n);
+        if (list.length) { sheet = { kind: 'haul', list, d: list[0] }; renderSheet(); $('map').innerHTML = mapSVG(); return; }
+      }
+      sheet = { kind: 'town', n }; renderSheet(); return;
+    }
+    if (!act) return;
+    if (d.a === 'share') { sheet = { kind: 'share' }; renderSheet(); return; }
+    if (d.a === 'done') { send({ k: 'done' }); return; }
+    if (d.a === 'best') { const list = myDeliveries().slice(0, 6); sheet = { kind: 'haul', list, d: list[0] }; renderSheet(); $('map').innerHTML = mapSVG(); return; }
+    if (d.a === 'upgrade') { sheet = { kind: 'upgrade' }; renderSheet(); return; }
+    if (d.a === 'pass') { send({ k: 'pass' }); return; }
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { if (sheet) { sheet = null; renderSheet(); } else if (pick) { pick = null; render(); } return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-edge],[data-town],[data-cube]') && el.contains(e.target)) { e.preventDefault(); onClick(e); }
+  }
+  let lastPortrait = null;
+  function onResize() { const p = el.clientWidth < 620; if (p !== lastPortrait) { lastPortrait = p; render(); } }
+  el.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('resize', onResize);
+
+  return {
+    update(s) {
+      const k = x => (x && x.view ? JSON.stringify([x.view.oi, x.view.round, x.view.phase, x.view.log[0] && x.view.log[0].seq]) : '');
+      const changed = k(s) !== k(snap);
+      snap = s; busy = false;
+      if (changed && sheet && ['link', 'haul', 'share', 'upgrade'].includes(sheet.kind)) sheet = null;
+      if (changed) pick = null;
+      render();
+    },
+    error() { busy = false; render(); },
+    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('sr'); },
+  };
+}
+
+/** Sound for a new Railway Times entry (see web/sfx.js): [name, arg] or null. */
+export function sfx(e) {
+  switch (e.k) {
+    case 'link': return ['rail'];
+    case 'share': return ['buy'];
+    case 'deliver': return ['chug', e.n];
+    case 'upgrade': return ['steam'];
+    case 'round': return ['whistle'];
+    case 'short': return ['error'];
+  }
+  return null;
+}
