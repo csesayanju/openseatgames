@@ -1,35 +1,45 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
-  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxjghc8b';
-import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxjghc8b';
+  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxji26ke';
+import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxji26ke';
+import { DESI } from './desi.js?v=mxji26ke';
+
+/** Every player-facing word a look can change. Desi Tadka (Rail Gaadi) lives in desi.js; map, rules and numbers never change. */
+const CLASSIC = { title: 'Steamreach', cur: '£', companies: 'Railway companies', log: 'The Reach Railway Times', goods: 'Goods', cn: CN, good: GOOD,
+  land: 'the Reach', opens: 'The Reach opens for railways.', nodes: NODES, prologue: PROLOGUE, goodLore: GOOD_LORE, locoLore: LOCO_LORE, shareLore: SHARE_LORE, townLore: NODE_LORE };
+const DESI_S = { ...DESI, land: 'India', opens: 'The line is open: chhuk chhuk!', nodes: NODES.map((N, i) => ({ ...N, name: DESI.towns[i] })), townLore: DESI.townLore };
+export const skinOf = skin => (skin === 'desi' ? DESI_S : CLASSIC);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#F76707', '#1098AD', '#74B816', '#D6336C'];
 export const GCOL = { r: '#C8432B', b: '#2F6FD0', y: '#E0A800', p: '#8E4FC2', k: '#2B2B2B' };
-const cube = (c, cls = '') => `<span class="sr-cube ${cls}" style="--g:${GCOL[c]}" title="${GOOD[c]}"></span>`;
+const cubeOf = (c, cls = '', good = GOOD) => `<span class="sr-cube ${cls}" style="--g:${GCOL[c]}" title="${good[c]}"></span>`;
 const loco = (n, col = 'currentColor') => `<svg class="sr-loco" viewBox="0 0 32 20" aria-hidden="true" style="fill:${col}"><path d="M3 4h9v6h3V6h4v4h6l4 4v3H3z"/><path d="M5 1h4v3H5z"/><circle cx="8" cy="17.5" r="2.5" style="fill:var(--pane)"/><circle cx="17" cy="17.5" r="2.5" style="fill:var(--pane)"/><circle cx="25" cy="17.5" r="2.5" style="fill:var(--pane)"/></svg>${n !== undefined ? `<b>${n}</b>` : ''}`;
 const PHASE = { build: 'Building', move1: 'First haul', move2: 'Second haul' };
 const ownedBy = (s, a, b) => { const e = EDGES.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a)); const l = linkOn(s, e); return l ? l.owner : null; };
 
-const RULES = `<details class="rules"><summary>How to play Steamreach</summary><ul>
+const rules = S => `<details class="rules"><summary>How to play ${S.title}</summary><ul>
   <li>Each round has three phases: <b>building</b>, then <b>two hauls</b>. The player with the lowest income goes first.</li>
-  <li><b>Building</b>: lay up to ${BUILDS} links of track. Track must start at a city or join your own track. Hills cost more (£2, £3 or £4). Short of cash? Issue a <b>share</b> for £${SHARE_CASH}.</li>
+  <li><b>Building</b>: lay up to ${BUILDS} links of track. Track must start at a city or join your own track. Hills cost more (${S.cur}2, ${S.cur}3 or ${S.cur}4). Short of cash? Issue a <b>share</b> for ${S.cur}${SHARE_CASH}.</li>
   <li><b>Hauling</b>: move one goods cube along any built track (anyone's) to a city of its colour, up to as many links as your locomotive allows. It stops at the first city of its colour. Every link used raises its owner's income by 1.</li>
   <li>Instead of hauling, you can <b>upgrade your locomotive</b> to haul one link further.</li>
-  <li>End of round: collect income, then pay £1 per share and £1 per locomotive size. If you can't pay, your income drops. High incomes shrink a little each round. New goods appear in the cities.</li>
+  <li>End of round: collect income, then pay ${S.cur}1 per share and ${S.cur}1 per locomotive size. If you can't pay, your income drops. High incomes shrink a little each round. New goods appear in the cities.</li>
   <li>At the end: income ×${INCOME_POINTS}, plus 1 per link you built, minus ${SHARE_POINTS} per share.</li></ul></details>`;
 
 export function mount(el, ctx) {
   el.classList.add('sr');
+  const S = skinOf(ctx.skin); if (S !== CLASSIC) el.classList.add('desi');
+  const NODES = S.nodes, GOOD = S.good, CN = S.cn, GOOD_LORE = S.goodLore, NODE_LORE = S.townLore, LOCO_LORE = S.locoLore, SHARE_LORE = S.shareLore, PROLOGUE = S.prologue;
+  const cube = (c, cls = '') => cubeOf(c, cls, GOOD);
   const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
   el.innerHTML = `<div class="sr-board">
-    <div class="sr-left"><section class="sr-pane sr-mapwrap"><div data-r="map"></div></section>${RULES}</div>
+    <div class="sr-left"><section class="sr-pane sr-mapwrap"><div data-r="map"></div></section>${rules(S)}</div>
     <div class="sr-right">
       <section class="sr-pane" data-r="status"></section>
-      <section class="sr-pane"><h2 class="sr-label">Railway companies</h2><div data-r="players"></div></section>
-      <details class="sr-pane sr-fold" ${fold}><summary><h2 class="sr-label">Goods<span class="lore-tip"> · tap a cube for its story</span></h2></summary><div data-r="goods"></div></details>
-      <details class="sr-pane sr-fold" ${fold}><summary><h2 class="sr-label">The Reach Railway Times</h2></summary><ol class="sr-log" data-r="log"></ol></details>
+      <section class="sr-pane"><h2 class="sr-label">${S.companies}</h2><div data-r="players"></div></section>
+      <details class="sr-pane sr-fold" ${fold}><summary><h2 class="sr-label">${S.goods}<span class="lore-tip"> · tap a cube for its story</span></h2></summary><div data-r="goods"></div></details>
+      <details class="sr-pane sr-fold" ${fold}><summary><h2 class="sr-label">${S.log}</h2></summary><ol class="sr-log" data-r="log"></ol></details>
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
   let snap = null, busy = false, sheet = null, pick = null; // pick: {node, color} cube chosen for hauling
@@ -47,8 +57,8 @@ export function mount(el, ctx) {
     const n = e.p !== undefined ? `<b>${esc(nameOf(e.p))}</b>` : '';
     const town = i => esc(NODES[i].name);
     switch (e.k) {
-      case 'start': return `The Reach opens for railways. ${n} builds first.`;
-      case 'link': return `${n} laid track from ${town(EDGES[e.e][0])} to ${town(EDGES[e.e][1])} for £${e.cost}.`;
+      case 'start': return `${S.opens} ${n} builds first.`;
+      case 'link': return `${n} laid track from ${town(EDGES[e.e][0])} to ${town(EDGES[e.e][1])} for ${S.cur}${e.cost}.`;
       case 'share': return `${n} issued a share (${e.n} now).`;
       case 'nobuild': return `${n} built nothing this round.`;
       case 'deliver': { const pay = Object.entries(e.pay).map(([s, k]) => `${esc(nameOf(+s))} +${k}`).join(', '); return `${n} hauled ${GOOD[e.color]} from ${town(e.from)} to ${town(e.to)} (${e.n} link${e.n === 1 ? '' : 's'}: ${pay} income).`; }
@@ -71,7 +81,7 @@ export function mount(el, ctx) {
     if (act && moving() && pick) myDeliveries().filter(d => d.node === pick.node && d.color === pick.color).forEach(d => dests.add(d.path[d.path.length - 1]));
     if (sheet && sheet.kind === 'haul' && sheet.d) path.push(...sheet.d.path);
     const onPath = new Set(path.slice(1).map((n, i) => `${Math.min(n, path[i])}-${Math.max(n, path[i])}`));
-    let s = `<svg viewBox="${portrait ? '0 -16 640 1016' : '0 -6 1000 646'}" class="sr-map" role="group" aria-label="Map of the Reach">`;
+    let s = `<svg viewBox="${portrait ? '0 -16 640 1016' : '0 -6 1000 646'}" class="sr-map" role="group" aria-label="Map of ${S.land}">`;
     EDGES.forEach(([a, b, cost], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       const hot = onPath.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
@@ -79,7 +89,7 @@ export function mount(el, ctx) {
       else s += `<line class="sr-route c${cost} ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (hot) s += `<line class="sr-hot" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (!l) s += `<g class="sr-cost c${cost}" transform="translate(${mx} ${my})"><circle r="10"/><text y="4">${cost}</text></g>`;
-      if (t) s += `<line class="sr-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Lay track from ${esc(NODES[a].name)} to ${esc(NODES[b].name)} for £${cost}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      if (t) s += `<line class="sr-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Lay track from ${esc(NODES[a].name)} to ${esc(NODES[b].name)} for ${S.cur}${cost}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
     });
     NODES.forEach((N, n) => {
       const [x, y] = P(n), dest = dests.has(n);
@@ -111,15 +121,15 @@ export function mount(el, ctx) {
     let status, hint, controls = '';
     if (v.over) {
       const w = snap.ranking ? snap.ranking[0].seat : 0;
-      status = w === me ? 'Your railway rules the Reach' : `${nameOf(w)}'s railway rules the Reach`;
+      status = w === me ? `Your railway rules ${S.land}` : `${nameOf(w)}'s railway rules ${S.land}`;
       hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
       controls = `<div class="sr-actrow"><button type="button" class="sr-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="sr-btn primary" data-a="rematch">Rematch</button>' : ''}</div>`;
     } else if (busy) { status = 'Sending…'; hint = 'One moment.'; }
     else if (act && !moving()) {
       const n = linkOptions(v, me).length;
       status = `Your turn to build · ${BUILDS - p.built} link${BUILDS - p.built === 1 ? '' : 's'} left`;
-      hint = n ? 'Tap a glowing route to lay track. The number on a route is its cost.' : p.money < 2 ? `You need cash. Issue a share for £${SHARE_CASH}, or finish.` : 'No route you can afford. Issue a share, or finish building.';
-      controls = `<div class="sr-actrow"><button type="button" class="sr-btn" data-a="share" ${p.shares >= MAX_SHARES ? 'disabled' : ''}>Issue a share (+£${SHARE_CASH})</button>
+      hint = n ? 'Tap a glowing route to lay track. The number on a route is its cost.' : p.money < 2 ? `You need cash. Issue a share for ${S.cur}${SHARE_CASH}, or finish.` : 'No route you can afford. Issue a share, or finish building.';
+      controls = `<div class="sr-actrow"><button type="button" class="sr-btn" data-a="share" ${p.shares >= MAX_SHARES ? 'disabled' : ''}>Issue a share (+${S.cur}${SHARE_CASH})</button>
         <button type="button" class="sr-btn primary" data-a="done">${p.built ? 'Finish building' : 'Build nothing'}</button></div>`;
     } else if (act) {
       const ds = myDeliveries();
@@ -133,15 +143,15 @@ export function mount(el, ctx) {
     const phases = ['build', 'move1', 'move2'].map(ph => `<span class="${v.phase === ph && !v.over ? 'on' : ''}">${PHASE[ph]}</span>`).join('');
     $('status').innerHTML = `<h2 class="sr-label"><button type="button" class="lore-btn" data-a="story">Round ${v.round} of ${v.rounds}</button></h2><div class="sr-phases">${phases}</div>
       <p class="sr-status">${esc(status)}</p><p class="sr-hint">${esc(hint)}</p>
-      ${p ? `<div class="sr-purse"><span>£<b>${p.money}</b></span><span>income <b>${p.income >= 0 ? '+' : ''}${p.income}</b></span>
+      ${p ? `<div class="sr-purse"><span>${S.cur}<b>${p.money}</b></span><span>income <b>${p.income >= 0 ? '+' : ''}${p.income}</b></span>
         <button type="button" class="lore-btn" data-a="shares">shares <b>${p.shares}</b></button><button type="button" class="lore-btn sr-lo" data-a="loco">${loco(p.loco)}</button>
-        <span title="Bills at the end of the round">bills <b>£${p.shares + p.loco}</b></span></div>` : ''}${controls}`;
+        <span title="Bills at the end of the round">bills <b>${S.cur}${p.shares + p.loco}</b></span></div>` : ''}${controls}`;
 
     $('players').innerHTML = v.order.map((qi, pos) => {
       const q = v.players[qi], seat = room.seats[qi] || {}, cur = qi === turnSeat && !v.over;
       return `<div class="sr-pl ${cur ? 'cur' : ''}" style="--pc:${pc(qi)}"><div class="sr-plh"><span class="sr-dot"></span><span class="sr-pln">${esc(nameOf(qi))}</span>${qi === me ? '<span class="sr-tag">You</span>' : ''}${seat.bot ? '<span class="sr-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="sr-tag">Offline</span>' : ''}
         <span class="sr-plp" title="Score if the game ended now">${finalScore(q)}</span></div>
-        <div class="sr-plf"><span>#${pos + 1}</span><span>£${q.money}</span><span>income ${q.income >= 0 ? '+' : ''}${q.income}</span><span>${q.shares} share${q.shares === 1 ? '' : 's'}</span><span class="sr-lo">${loco(q.loco)}</span><span>${q.links} link${q.links === 1 ? '' : 's'}</span></div></div>`;
+        <div class="sr-plf"><span>#${pos + 1}</span><span>${S.cur}${q.money}</span><span>income ${q.income >= 0 ? '+' : ''}${q.income}</span><span>${q.shares} share${q.shares === 1 ? '' : 's'}</span><span class="sr-lo">${loco(q.loco)}</span><span>${q.links} link${q.links === 1 ? '' : 's'}</span></div></div>`;
     }).join('');
 
     $('goods').innerHTML = `<div class="sr-goods">${COLORS.map(c => `<button type="button" class="sr-good lore-btn" data-good="${c}">${cube(c)}<span><b>${GOOD_LORE[c][0]}</b><small>to ${CN[c].toLowerCase()} cities · ${v.bag[c]} still to come</small></span></button>`).join('')}</div>`;
@@ -164,9 +174,9 @@ export function mount(el, ctx) {
     if (sheet.kind === 'link') {
       const c = checkLink(v, me, sheet.e), [a, b] = EDGES[sheet.e];
       if (!canAct() || !c.ok) { sheet = null; root.innerHTML = ''; return; }
-      body = `<h2>${esc(NODES[a].name)} – ${esc(NODES[b].name)}</h2><p>Lay this track for <b>£${c.cost}</b>. You'll have £${v.players[me].money - c.cost} left.</p>
+      body = `<h2>${esc(NODES[a].name)} – ${esc(NODES[b].name)}</h2><p>Lay this track for <b>${S.cur}${c.cost}</b>. You'll have ${S.cur}${v.players[me].money - c.cost} left.</p>
         <p class="sr-hint">Whenever anyone hauls goods over it, your income rises by 1. It also scores 1 point at the end.</p>
-        <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="link">Lay track for £${c.cost}</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
+        <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="link">Lay track for ${S.cur}${c.cost}</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
     } else if (sheet.kind === 'haul') {
       const list = sheet.list;
       if (!canAct() || !list.length) { sheet = null; root.innerHTML = ''; return; }
@@ -176,11 +186,11 @@ export function mount(el, ctx) {
         <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="haul">Haul it (+${sheet.d.own} income for you)</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
     } else if (sheet.kind === 'share') {
       const p = v.players[me];
-      body = `<h2>Issue a share</h2><p>Get <b>£${SHARE_CASH}</b> now. From now on you pay £1 more every round, and the share costs you ${SHARE_POINTS} points at the end.</p><p class="sr-hint">You have ${p.shares} share${p.shares === 1 ? '' : 's'}.</p>
-        <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="share">Issue for £${SHARE_CASH}</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
+      body = `<h2>Issue a share</h2><p>Get <b>${S.cur}${SHARE_CASH}</b> now. From now on you pay ${S.cur}1 more every round, and the share costs you ${SHARE_POINTS} points at the end.</p><p class="sr-hint">You have ${p.shares} share${p.shares === 1 ? '' : 's'}.</p>
+        <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="share">Issue for ${S.cur}${SHARE_CASH}</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
     } else if (sheet.kind === 'upgrade') {
       const p = v.players[me];
-      body = `<h2>Upgrade your locomotive</h2><p class="lore-story">${esc(LOCO_LORE)}</p><p>Haul up to <b>${p.loco + 1} links</b> per delivery. Your bills rise by £1 a round. This uses your haul.</p>
+      body = `<h2>Upgrade your locomotive</h2><p class="lore-story">${esc(LOCO_LORE)}</p><p>Haul up to <b>${p.loco + 1} links</b> per delivery. Your bills rise by ${S.cur}1 a round. This uses your haul.</p>
         <div class="sr-actrow"><button type="button" class="sr-btn primary" data-s="upgrade">Upgrade to ${p.loco + 1}</button><button type="button" class="sr-btn" data-s="close">Cancel</button></div>`;
     } else if (sheet.kind === 'town') {
       const N = NODES[sheet.n], cubes = v.cubes[sheet.n] || [];
@@ -192,11 +202,11 @@ export function mount(el, ctx) {
       body = `<div class="lore-head">${cube(sheet.c, 'lg')}<h2>${name}</h2></div><p class="lore-story">${esc(story)}</p><div class="lore-box"><p>${esc(fact)}</p></div>
         <p class="lore-rule">Deliver to a ${CN[sheet.c].toLowerCase()} city: ${NODES.filter(N => N.c === sheet.c).map(N => esc(N.name)).join(' or ')}.</p><div class="sr-actrow">${close}</div>`;
     } else if (sheet.kind === 'story') {
-      body = `<h2>Steamreach</h2><p class="lore-story">${esc(PROLOGUE)}</p><div class="sr-actrow">${close}</div>`;
+      body = `<h2>${esc(S.title)}</h2><p class="lore-story">${esc(PROLOGUE)}</p><div class="sr-actrow">${close}</div>`;
     } else if (sheet.kind === 'shares') {
-      body = `<h2>Shares</h2><p class="lore-story">${esc(SHARE_LORE)}</p><p class="lore-rule">Each share gave £${SHARE_CASH}, costs £1 every round, and −${SHARE_POINTS} points at the end. Everyone starts with ${START_SHARES}.</p><div class="sr-actrow">${close}</div>`;
+      body = `<h2>Shares</h2><p class="lore-story">${esc(SHARE_LORE)}</p><p class="lore-rule">Each share gave ${S.cur}${SHARE_CASH}, costs ${S.cur}1 every round, and −${SHARE_POINTS} points at the end. Everyone starts with ${START_SHARES}.</p><div class="sr-actrow">${close}</div>`;
     } else if (sheet.kind === 'loco') {
-      body = `<h2>Locomotives</h2><p class="lore-story">${esc(LOCO_LORE)}</p><p class="lore-rule">A locomotive of size N hauls goods up to N links. Each size costs £1 a round. The biggest is ${MAX_LOCO}.</p><div class="sr-actrow">${close}</div>`;
+      body = `<h2>Locomotives</h2><p class="lore-story">${esc(LOCO_LORE)}</p><p class="lore-rule">A locomotive of size N hauls goods up to N links. Each size costs ${S.cur}1 a round. The biggest is ${MAX_LOCO}.</p><div class="sr-actrow">${close}</div>`;
     } else if (sheet.kind === 'results' && snap.ranking) {
       body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p class="sr-hint">Income ×${INCOME_POINTS} + links built − ${SHARE_POINTS} per share.</p>
         <div class="sr-results">${snap.ranking.map(r => { const q = v.players[r.seat]; return `<div><span>${esc(nameOf(r.seat))}</span><span>${q.income}×${INCOME_POINTS} + ${q.links} − ${q.shares}×${SHARE_POINTS} = <b>${r.points}</b></span></div>`; }).join('')}</div>
@@ -264,7 +274,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('sr'); },
+    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('sr', 'desi'); },
   };
 }
 

@@ -133,3 +133,20 @@
 }
 .ed-slot[data-card],.ed-lamps[data-card]{cursor:pointer}
 button.ed-left1{color:var(--ink)}
+
+/* Desi Tadka look (Golconda): Deccan granite, river sand and Nizami gold, a fort on the skyline. Same board. */
+.ed.desi{
+  --bg:#F3EBDD; --pane:#FBF5EA; --panel:#FFFDF8; --ink:#231A14; --muted:#77664F; --line:#E2D2B6; --accent:#9A3412; --accent-ink:#FFFFFF;
+  --q1:#7F8CA6; --q2:#C99A06; --q3:#0F8A55; --q4:#2343A8; --q5:#2B9BBE; --stone:#7A6C5C; --wood:#9C6B30; --gold:#C89211; --danger:#B42318;
+  --rock:#4A3A28; --display:"Georgia", "Bricolage Grotesque", serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ed.desi{
+  --bg:#14100C; --pane:#1D1712; --panel:#271F18; --ink:#F4EADB; --muted:#BBA88E; --line:#3E3124; --accent:#F59E5B; --accent-ink:#1A0C04;
+  --q1:#AFBAD2; --q2:#F2C53D; --q3:#3DCB8A; --q4:#7E9BF2; --q5:#6FD3F0; --stone:#A39684; --wood:#CF9A5C; --gold:#F2C14E; --danger:#F27461; --rock:#0B0806}}
+:root[data-theme="dark"] .ed.desi{
+  --bg:#14100C; --pane:#1D1712; --panel:#271F18; --ink:#F4EADB; --muted:#BBA88E; --line:#3E3124; --accent:#F59E5B; --accent-ink:#1A0C04;
+  --q1:#AFBAD2; --q2:#F2C53D; --q3:#3DCB8A; --q4:#7E9BF2; --q5:#6FD3F0; --stone:#A39684; --wood:#CF9A5C; --gold:#F2C14E; --danger:#F27461; --rock:#0B0806}
+.ed.desi .ed-mine{position:relative;isolation:isolate}
+.ed.desi .ed-mine::before{content:"";position:absolute;right:10px;top:8px;width:150px;height:44px;z-index:-1;pointer-events:none;opacity:.14;background:var(--ink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 44'%3E%3Cpath d='M0 44V30l10-6 8 3 10-8 10 5V16h4v-5l3-3 3 3v5h4v12h10V18h3l4-6 4 6h3v10h8V8h3V3l4-3 4 3v5h3v20h10V20l6-4 6 4v10h10l10 6 10-4v12z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 44'%3E%3Cpath d='M0 44V30l10-6 8 3 10-8 10 5V16h4v-5l3-3 3 3v5h4v12h10V18h3l4-6 4 6h3v10h8V8h3V3l4-3 4 3v5h3v20h10V20l6-4 6 4v10h10l10 6 10-4v12z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ed.desi .ed-card.back{background:repeating-linear-gradient(135deg,var(--panel) 0 8px,color-mix(in srgb,var(--gold) 14%,var(--panel)) 8px 16px)}

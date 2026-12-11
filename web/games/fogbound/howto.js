@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Fogbound (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each picture is a small made-up
 // stretch of sea drawn with the board's colours.
-import { SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxjghc8b';
+import { SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxji26ke';
 
 const BOAT_COLORS = ['#E4572E', '#2E86AB', '#D9A21B', '#8E5BC2'];
 // A little archipelago: 9 islands, 3 of them harbours.

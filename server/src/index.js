@@ -7,6 +7,9 @@ import { GAMES } from './games.js';
 import { Stats, parseUA, DID_RE } from './stats.js';
 export { Stats };
 
+/** A table's look: '' (classic) or one of the game's skins, such as 'desi'. */
+const skinFor = (game, skin) => (GAMES[game] && (GAMES[game].meta.skins || []).includes(skin) ? skin : '');
+
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const BOT_NAMES = ['Thistle', 'Bramble', 'Juniper', 'Sorrel', 'Fennel', 'Tansy', 'Clover', 'Yarrow', 'Rowan'];
 const BOT_DELAY_MS = 900;
@@ -94,7 +97,7 @@ export default {
       for (let i = 0; i < 8; i++) {
         const code = Array.from({ length: 4 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
         const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints }) });
+        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '' }) });
         if (r.status === 201) return json({ code }, 201, origin);
       }
       return json({ error: 'Could not find a free table code. Try again.' }, 503, origin);
@@ -143,8 +146,8 @@ export class Room extends DurableObject {
     await this.load();
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
-      const { code, game, listed, hints } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
+      const { code, game, listed, hints, skin } = await req.json();
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -196,7 +199,7 @@ export class Room extends DurableObject {
     return {
       t: 'state',
       room: {
-        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints,
+        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '',
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host })),
         you, isHost: pid === host,
@@ -222,7 +225,7 @@ export class Room extends DurableObject {
         const hostSeat = r.seats.find(s => s.pid === r.host);
         await this.lobby().fetch('https://lobby/upsert', { method: 'POST', body: JSON.stringify({
           code: r.code, game: r.game, seats: r.seats.length, max: this.game().meta.maxPlayers,
-          hostName: hostSeat ? hostSeat.name : '', hints: !!r.hints, updated: Date.now() }) });
+          hostName: hostSeat ? hostSeat.name : '', hints: !!r.hints, skin: r.skin || '', updated: Date.now() }) });
       } else if (r) {
         await this.lobby().fetch('https://lobby/remove', { method: 'POST', body: JSON.stringify({ code: r.code }) });
       }
@@ -314,6 +317,9 @@ export class Room extends DurableObject {
       case 'hints':
         if (!isHost) return;
         r.hints = !!msg.on; changed = true; break;
+      case 'skin': // look and story only (e.g. 'desi'); the rules never change
+        if (!isHost || r.status !== 'lobby') return;
+        r.skin = skinFor(r.game, msg.skin); changed = lobbyChanged = true; break;
       case 'start':
       case 'rematch':
         if (!isHost) return;

@@ -118,5 +118,24 @@ await ghost.open().catch(() => {});
 await sleep(400);
 check(!ghost.last, 'closed table can no longer be joined');
 for (const c of [alice, bob2, ghost]) { try { c.ws.close(); } catch {} }
+
+// Desi Tadka: a per-table look. Only games that list it accept it; only the host can change it, in the lobby.
+const sk = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'kitefall', skin: 'desi' }) })).body.code;
+const host = client(sk, 'Host'); await host.open(); host.send({ t: 'sit' });
+await host.until(s => s.room.isHost);
+check(host.last.room.skin === 'desi', 'table created with the Desi Tadka look');
+const guest = client(sk, 'Guest'); await guest.open(); guest.send({ t: 'sit' });
+await guest.until(s => s.room.you === 1);
+guest.send({ t: 'skin', skin: '' }); await sleep(300);
+check(host.last.room.skin === 'desi', 'only the host can change the look');
+host.send({ t: 'skin', skin: 'bogus' }); await host.until(s => s.room.skin === '');
+check(true, 'unknown looks fall back to classic');
+host.send({ t: 'skin', skin: 'desi' }); await guest.until(s => s.room.skin === 'desi');
+check(true, 'everyone at the table sees the new look');
+const gh = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', skin: 'desi' }) })).body.code;
+const g1 = client(gh, 'Gh'); await g1.open(); await g1.until(s => s.room.code === gh);
+check(g1.last.room.skin === '', 'games without a Desi look stay classic');
+host.send({ t: 'close' }); g1.send({ t: 'sit' }); await sleep(200); g1.send({ t: 'close' });
+for (const c of [host, guest, g1]) { try { c.ws.close(); } catch {} }
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);

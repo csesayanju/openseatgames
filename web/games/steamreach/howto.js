@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Steamreach (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are a made-up stretch of the Reach.
-import { BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxjghc8b';
-import { PCOL, GCOL } from './view.js?v=mxjghc8b';
+import { BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxji26ke';
+import { PCOL, GCOL } from './view.js?v=mxji26ke';
 
 // A little line: 5 places in a row, a few above.
 const P = [[40, 95], [130, 60], [225, 95], [320, 60], [400, 95]];
@@ -72,3 +72,10 @@ export const slides = [
     art: `<div class="ht-row">${badge(`income ×${INCOME_POINTS}`, 'var(--gold,#B8860B)', 'big')}<span class="ht-op">+</span>${badge('links')}<span class="ht-op">−</span>${badge(`shares ×${SHARE_POINTS}`, 'var(--danger,#C2412D)')}</div>`,
   },
 ];
+
+/** The slides in a table's look ('' classic, 'desi' Rail Gaadi): only money and goods words change. */
+export function skinned(skin) {
+  if (skin !== 'desi') return slides;
+  const swap = t => (typeof t === 'string' ? t.replace(/£/g, '₹').replace(/grain/g, 'jute') : t);
+  return slides.map(sl => Object.fromEntries(Object.entries(sl).map(([k, v]) => [k, k === 'title' || k === 'text' || k === 'art' ? swap(v) : v])));
+}

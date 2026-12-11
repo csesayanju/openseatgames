@@ -3,7 +3,7 @@
 // Fogbound a slow, misty night at sea, Emberdeep a dripping mine, Kitefall a breezy hillside. Every loop follows a fixed chord progression, and the
 // tune on top is improvised from the chord's scale, so it never repeats exactly.
 // The music has its own on/off and volume, separate from the sound effects, kept on this device.
-import { audioCtx } from './sfx.js?v=mxjghc8b';
+import { audioCtx } from './sfx.js?v=mxji26ke';
 
 const KEY = 'osg-music', VOL_KEY = 'osg-music-volume';
 let off = (() => { try { return localStorage.getItem(KEY) === 'off'; } catch { return false; } })();
@@ -190,6 +190,26 @@ const THEMES = {
       if (s === 0) pad(chord.slice(1, 4), t, beat * 8, 0.008, 1600);
       if (s === 7 && chance(0.35)) { voice(chord[4] + 12, t, { dur: beat * 1.5, type: 'sawtooth', vol: 0.012, attack: 0.05, cutoff: 1800 }); voice(chord[4] + 15, t, { dur: beat * 1.5, type: 'sawtooth', vol: 0.01, attack: 0.05, cutoff: 1800 }); }
       if (s % 2 === 0 && chance(0.5)) voice(walk(this.scale), t, { dur: beat * 1.2, type: 'sine', vol: 0.035, attack: 0.03 });
+    },
+  },
+  // Desi Tadka (any game's Indian look): a tanpura drone on D (Pa Sa Sa Sa), a soft tabla theka in
+  // eight beats, and a bansuri-like line wandering raag Bhoopali (Sa Re Ga Pa Dha, no Ma or Ni).
+  desi: {
+    bpm: 84, bar: 16,
+    chords: [[38], [38], [38], [38]], // the drone never changes; Sa is D
+    scale: [62, 64, 66, 69, 71, 74, 76, 78, 81], // D E F# A B, up an octave
+    play({ s, t, beat }) {
+      const tan = [45, 50, 50, 38]; // Pa, Sa, Sa, low Sa
+      if (s % 4 === 0) voice(tan[(s / 4) % 4], t, { dur: beat * 6, type: 'sawtooth', vol: 0.016, attack: 0.02, cutoff: 900 });
+      if (s % 4 === 0) voice(tan[(s / 4) % 4] + 12, t, { dur: beat * 5, type: 'sine', vol: 0.012, attack: 0.03 });
+      const dha = s === 0 || s === 6 || s === 8 || s === 14, na = s % 2 === 1 || s === 4 || s === 12;
+      if (dha) voice(38, t, { dur: 0.35, type: 'sine', vol: 0.09, attack: 0.004 }); // bayan, the low drum
+      if (dha || na) voice(dha ? 74 : 81, t, { dur: 0.12, type: 'triangle', vol: na && !dha ? 0.03 : 0.025, attack: 0.002 }); // dayan ring
+      if (s % 2 === 0 && chance(0.6)) {
+        const m = walk(this.scale, 1);
+        voice(m, t, { dur: beat * (chance(0.3) ? 3 : 1.6), type: 'sine', vol: 0.04, attack: 0.07 });
+        voice(m + 12, t, { dur: beat * 1.2, type: 'sine', vol: 0.006, attack: 0.09 }); // breath
+      }
     },
   },
 };

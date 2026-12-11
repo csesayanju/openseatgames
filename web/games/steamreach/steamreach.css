@@ -128,3 +128,15 @@
   .sr-mapwrap{order:-1}
   .sr details.rules{display:none}
 }
+
+/* Desi Tadka look (Rail Gaadi): sun-baked plains, railway maroon and brass. Same map and board. */
+.sr.desi{
+  --bg:#F5ECDD; --pane:#FCF6EC; --panel:#FFFDF8; --ink:#2A1C14; --muted:#7A6450; --line:#E6D3B8; --accent:#8B1E2D; --accent-ink:#FFFFFF;
+  --land:#F2E2C4; --land2:#E8D3AE; --route:#B79D7A; --hill:#A0662E; --river:#3D8DB8; --town:#FFFFFF; --gold:#B7791F; --danger:#B42318;
+  --display:"Georgia", "Fraunces", serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sr.desi{
+  --bg:#15100C; --pane:#1E1712; --panel:#281F18; --ink:#F3E8D8; --muted:#BCA68D; --line:#3E3022; --accent:#F07386; --accent-ink:#1A0508;
+  --land:#2A2018; --land2:#211912; --route:#7E6A52; --hill:#D79A5C; --river:#6DB6E0; --town:#2E241B; --gold:#EDB85A; --danger:#F27461}}
+:root[data-theme="dark"] .sr.desi{
+  --bg:#15100C; --pane:#1E1712; --panel:#281F18; --ink:#F3E8D8; --muted:#BCA68D; --line:#3E3022; --accent:#F07386; --accent-ink:#1A0508;
+  --land:#2A2018; --land2:#211912; --route:#7E6A52; --hill:#D79A5C; --river:#6DB6E0; --town:#2E241B; --gold:#EDB85A; --danger:#F27461}

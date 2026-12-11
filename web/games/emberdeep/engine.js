@@ -15,6 +15,7 @@ export const meta = {
   minPlayers: 2,
   maxPlayers: 5,
   bots: true,
+  skins: ['desi'], // other looks for the same rules (see view.js)
   blurb: 'Dig deeper for brighter gems, but four cracks and the tunnel caves in. Haul out in time, peek with your lantern, and bank 60 first.',
   time: '10–20 min',
 };
