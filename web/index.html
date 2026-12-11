@@ -30,10 +30,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="platform.css?v=mxjg34z5">
-<link rel="preload" as="style" href="games/glasshouse/glasshouse.css?v=mxjg34z5" onload="this.onload=null;this.rel='stylesheet'">
-<script src="config.js?v=mxjg34z5" defer></script>
-<script type="module" src="app.js?v=mxjg34z5"></script>
+<link rel="stylesheet" href="platform.css?v=mxjghc8b">
+<link rel="preload" as="style" href="games/glasshouse/glasshouse.css?v=mxjghc8b" onload="this.onload=null;this.rel='stylesheet'">
+<script src="config.js?v=mxjghc8b" defer></script>
+<script type="module" src="app.js?v=mxjghc8b"></script>
 </head>
 <body>
 <header class="pf-top">
@@ -51,9 +51,20 @@
     <div class="pf-card">
       <div class="pf-field"><label for="pf-name">Your name at the table</label>
         <input class="pf-input" id="pf-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Priya"></div>
-      <div class="pf-field"><label for="pf-code">Joining a friend? Enter their code</label>
+      <div class="pf-field"><label for="pf-code">Got a code from a friend?</label>
         <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Table code"><button class="pf-btn" type="button">Join</button></div></div>
     </div>
+  </section>
+  <section id="pf-static-games" aria-labelledby="pf-static-games-h"><h2 id="pf-static-games-h">Games</h2>
+    <ul>
+      <li><h3><a href="glasshouse/">Glasshouse</a></h3><p>2–4 players · 30–45 min · Medium</p><p>Gather sun, rain, soil, wind and moonlight. Grow plants that make the next ones cheaper, and win over visiting naturalists.</p></li>
+      <li><h3><a href="tidemark/">Tidemark</a></h3><p>2–4 players · 15–25 min · Easy</p><p>Buy low off the river boats, sell high at the pier. Every sale sinks that price, and the market news moves it again. Trade rice, mangoes, fish, tea and silk.</p></li>
+      <li><h3><a href="fogbound/">Fogbound</a></h3><p>2–5 players · 15–25 min · Medium</p><p>One player is a smuggler hidden in the fog; everyone else crews the harbour patrol. Land 4 cargoes before dawn, or catch the smuggler first.</p></li>
+      <li><h3><a href="emberdeep/">Emberdeep</a></h3><p>2–5 players · 10–20 min · Easy</p><p>Dig deeper for brighter gems, but four cracks and the tunnel caves in. Haul out in time, peek with your lantern, and bank 60 first.</p></li>
+      <li><h3><a href="kitefall/">Kitefall</a></h3><p>2–4 players · 15–25 min · Easy</p><p>A trick-taking card game at a kite festival. Bid in secret how many tricks you'll win, ride the gust, and hit your bid exactly.</p></li>
+      <li><h3><a href="ironvale/">Ironvale</a></h3><p>2–4 players · 40–60 min · Hard</p><p>Build mills, mines and ironworks across a river valley, link the towns by canal and then rail, and sell to the ports. Spend wisely: the market and the turn order both remember.</p></li>
+      <li><h3><a href="steamreach/">Steamreach</a></h3><p>2–4 players · 30–45 min · Hard</p><p>Lay track across the hills, haul goods to the cities that want them, and earn every time anyone rides your rails. Borrow with shares, but every share costs you at the end.</p></li>
+    </ul>
   </section>
   <script>if (/^#[A-Za-z]{4}$/.test(location.hash)) document.getElementById('main').innerHTML = '<p class="pf-note">Setting the table…</p>';</script>
 </main>

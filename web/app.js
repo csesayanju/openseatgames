@@ -1,24 +1,24 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxjg34z5';
-import * as tidemark from './games/tidemark/engine.js?v=mxjg34z5';
-import * as fogbound from './games/fogbound/engine.js?v=mxjg34z5';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxjg34z5';
-import * as kitefall from './games/kitefall/engine.js?v=mxjg34z5';
-import * as ironvale from './games/ironvale/engine.js?v=mxjg34z5';
-import * as steamreach from './games/steamreach/engine.js?v=mxjg34z5';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxjg34z5';
-import { ART } from './art.js?v=mxjg34z5';
-import { trackVisit, deviceId } from './stats.js?v=mxjg34z5';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxjg34z5';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxjghc8b';
+import * as tidemark from './games/tidemark/engine.js?v=mxjghc8b';
+import * as fogbound from './games/fogbound/engine.js?v=mxjghc8b';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxjghc8b';
+import * as kitefall from './games/kitefall/engine.js?v=mxjghc8b';
+import * as ironvale from './games/ironvale/engine.js?v=mxjghc8b';
+import * as steamreach from './games/steamreach/engine.js?v=mxjghc8b';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxjghc8b';
+import { ART } from './art.js?v=mxjghc8b';
+import { trackVisit, deviceId } from './stats.js?v=mxjghc8b';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxjghc8b';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxjg34z5`;
+  const href = `games/${id}/${id}.css?v=mxjghc8b`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxjg34z5`);
+  return import(`./games/${id}/view.js?v=mxjghc8b`);
 }
 
 const GAMES = {
@@ -79,7 +79,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxjg34z5');
+const tourMod = () => import('./tour.js?v=mxjghc8b');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -415,7 +415,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, name = (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxjg34z5`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxjghc8b`)])
       .then(([t, g]) => t.startTour({ steps: g.slides.map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' }[id] || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
