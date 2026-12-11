@@ -1,7 +1,9 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxji26ke';
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxji26ke';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxjjdf2a';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxjjdf2a';
+import { BANGLA } from './bangla.js?v=mxjjdf2a';
+import { reword } from '../reword.js?v=mxjjdf2a';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,6 +31,7 @@ const RULES = `<details class="rules"><summary>How to play Tidemark</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('tm');
+  const unword = ctx.skin === 'bangla' ? (el.classList.add('bangla'), reword(el, BANGLA)) : null; // the Bangla look: same board, Bengali words
   el.innerHTML = `${ICONS}<div class="tm-board">
     <div class="tm-left">
       <section class="tm-pane"><h2 class="tm-label">Pier prices<span class="lore-tip"> · tap a good for its story</span></h2><div data-r="prices"></div><div data-r="news"></div></section>
@@ -233,7 +236,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('tm'); },
+    destroy() { if (unword) unword(); el.classList.remove('bangla'); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('tm'); },
   };
 }
 

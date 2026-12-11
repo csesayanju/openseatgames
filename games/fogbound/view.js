@@ -1,7 +1,9 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxji26ke';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxji26ke';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxjjdf2a';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxjjdf2a';
+import { BANGLA } from './bangla.js?v=mxjjdf2a';
+import { reword } from '../reword.js?v=mxjjdf2a';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,6 +19,7 @@ const RULES = `<details class="rules"><summary>How to play Fogbound</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('fb');
+  const unword = ctx.skin === 'bangla' ? (el.classList.add('bangla'), reword(el, BANGLA)) : null; // the Bangla look: same board, Bengali words
   el.innerHTML = `<div class="fb-board">
     <div class="fb-left"><section class="fb-pane fb-mapwrap"><div data-r="map"></div></section>${RULES}</div>
     <div class="fb-right">
@@ -242,7 +245,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
+    destroy() { if (unword) unword(); el.classList.remove('bangla'); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
   };
 }
 

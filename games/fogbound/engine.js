@@ -18,6 +18,7 @@ export const meta = {
   bots: true,
   blurb: 'One player is a smuggler hidden in the fog; everyone else crews the harbour patrol. Land 4 cargoes before dawn, or catch the smuggler first.',
   time: '15–25 min',
+  skins: ['bangla'], // other looks for the same rules (see bangla.js)
 };
 
 export const NODES = [[98, 83], [254, 78], [364, 84], [480, 81], [635, 93], [739, 71], [871, 94], [176, 182], [323, 222], [438, 207], [544, 181], [695, 183], [810, 191], [97, 339], [233, 330], [364, 331], [494, 314], [654, 346], [778, 333], [882, 312], [155, 427], [312, 442], [448, 441], [586, 461], [668, 433], [847, 445], [78, 574], [246, 558], [343, 561], [520, 579], [608, 557], [739, 549], [907, 554]];

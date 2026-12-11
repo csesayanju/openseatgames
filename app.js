@@ -1,24 +1,24 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxji26ke';
-import * as tidemark from './games/tidemark/engine.js?v=mxji26ke';
-import * as fogbound from './games/fogbound/engine.js?v=mxji26ke';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxji26ke';
-import * as kitefall from './games/kitefall/engine.js?v=mxji26ke';
-import * as ironvale from './games/ironvale/engine.js?v=mxji26ke';
-import * as steamreach from './games/steamreach/engine.js?v=mxji26ke';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxji26ke';
-import { ART } from './art.js?v=mxji26ke';
-import { trackVisit, deviceId } from './stats.js?v=mxji26ke';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxji26ke';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxjjdf2a';
+import * as tidemark from './games/tidemark/engine.js?v=mxjjdf2a';
+import * as fogbound from './games/fogbound/engine.js?v=mxjjdf2a';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxjjdf2a';
+import * as kitefall from './games/kitefall/engine.js?v=mxjjdf2a';
+import * as ironvale from './games/ironvale/engine.js?v=mxjjdf2a';
+import * as steamreach from './games/steamreach/engine.js?v=mxjjdf2a';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxjjdf2a';
+import { ART } from './art.js?v=mxjjdf2a';
+import { trackVisit, deviceId } from './stats.js?v=mxjjdf2a';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxjjdf2a';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxji26ke`;
+  const href = `games/${id}/${id}.css?v=mxjjdf2a`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxji26ke`);
+  return import(`./games/${id}/view.js?v=mxjjdf2a`);
 }
 
 const GAMES = {
@@ -43,9 +43,13 @@ const FIND = {
 };
 let wantPlayers = ''; // the home page's players picker
 const LEVELS = ['Easy', 'Medium', 'Hard'];
-/** Desi Tadka: an Indian look and story for the same rules, picked per table by the host. */
-const DESI = { kitefall: 'Patang Baazi', emberdeep: 'Golconda', steamreach: 'Rail Gaadi' };
-const lookName = (game, skin) => (skin === 'desi' && DESI[game] ? DESI[game] : '');
+/** Looks: the same rules with another story, colours and music, picked per table by the host. */
+const LOOKS = {
+  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patang Baazi', emberdeep: 'Golconda', steamreach: 'Rail Gaadi' } },
+  bangla: { label: 'Bangla', what: 'a Bengali', games: { tidemark: 'Nodir Haat (নদীর হাট)', fogbound: 'Sundarban (সুন্দরবন)' } },
+};
+const lookName = (game, skin) => (LOOKS[skin] && LOOKS[skin].games[game]) || '';
+const looksOf = game => Object.keys(LOOKS).filter(k => LOOKS[k].games[game]);
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : ((window.OSG_CONFIG && window.OSG_CONFIG.api) || '').replace(/\/$/, '');
@@ -82,7 +86,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxji26ke');
+const tourMod = () => import('./tour.js?v=mxjjdf2a');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -208,7 +212,7 @@ function homeView() {
       <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${esc(g.meta.name)}</b></div>
       <div class="pf-game-body">
         <p class="pf-meta">${g.meta.minPlayers}–${g.meta.maxPlayers} players · ${esc(g.meta.time)} · <span class="pf-lvl l${LEVELS.indexOf(FIND[id].level)}">${FIND[id].level}</span></p>
-        <p>${esc(g.meta.blurb)}</p>${DESI[id] ? `<p class="pf-desi" title="Same rules, an Indian story, colours and music. Pick it in the lobby.">Also in Desi Tadka: <b>${DESI[id]}</b></p>` : ''}
+        <p>${esc(g.meta.blurb)}</p>${looksOf(id).map(k => `<p class="pf-desi" title="Same rules, ${LOOKS[k].what} story, colours and music. Pick it in the lobby.">Also in ${LOOKS[k].label}: <b>${LOOKS[k].games[id]}</b></p>`).join('')}
         <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">Start a table</button><a class="pf-link" href="${id}/">How to play</a></div>
       </div>
     </article>`).join('');
@@ -284,7 +288,7 @@ function homeView() {
       const rooms = (b.rooms || []).filter(t => t.seats > 0 && t.seats < t.max).slice(0, 3);
       $('pf-tables').hidden = !rooms.length; $('pf-cols').classList.toggle('solo', !rooms.length);
       $('pf-open').innerHTML = rooms.length ? rooms.map(t => `<div class="pf-trow"><span class="c">${esc(t.code)}</span>
-          <span class="m"><b>${esc(t.hostName || 'Someone')}</b> · ${esc((GAMES[t.game] && GAMES[t.game].meta.name) || t.game)} · ${t.seats}/${t.max} seated${lookName(t.game, t.skin) ? ' · Desi Tadka' : ''}${t.hints ? ' · suggested moves on' : ''}</span>
+          <span class="m"><b>${esc(t.hostName || 'Someone')}</b> · ${esc((GAMES[t.game] && GAMES[t.game].meta.name) || t.game)} · ${t.seats}/${t.max} seated${lookName(t.game, t.skin) ? ` · ${LOOKS[t.skin].label}` : ''}${t.hints ? ' · suggested moves on' : ''}</span>
           <button class="pf-btn" type="button" data-join="${esc(t.code)}">Join</button></div>`).join('')
         : '';
     } catch {
@@ -370,7 +374,7 @@ function roomView(code) {
       const mod = await g.load();
       if (!alive || mode !== 'game') return;
       gameMod = mod;
-      startMusic(m.room.skin === 'desi' ? 'desi' : m.room.game);
+      startMusic(lookName(m.room.game, m.room.skin) ? m.room.skin : m.room.game);
       gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast, skin: m.room.skin || '' });
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
@@ -418,7 +422,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxji26ke`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxjjdf2a`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' }[id] + (skin ? ' ' + skin : '') || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
@@ -427,10 +431,11 @@ function roomView(code) {
   function teardownGame() { stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function skinPicker(r, g) {
-    if (!g || !(g.meta.skins || []).includes('desi')) return '';
+    const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
+    if (!ks.length) return '';
     const opt = (v, label, sub) => `<button type="button" class="pf-chip" data-skin="${v}" aria-pressed="${(r.skin || '') === v}">${label}<small>${sub}</small></button>`;
-    return `<div class="pf-look" role="group" aria-label="Look"><span class="pf-look-l">Look</span>${opt('', 'Classic', g.meta.name)}${opt('desi', 'Desi Tadka', DESI[r.game])}</div>
-      <p class="pf-note">${r.skin === 'desi' ? `Same rules, Indian story, colours and music: ${DESI[r.game]}.` : 'Desi Tadka gives the same game an Indian story, colours and music.'}</p>`;
+    return `<div class="pf-look" role="group" aria-label="Look"><span class="pf-look-l">Look</span>${opt('', 'Classic', g.meta.name)}${ks.map(k => opt(k, LOOKS[k].label, LOOKS[k].games[r.game])).join('')}</div>
+      <p class="pf-note">${lookName(r.game, r.skin) ? `Same rules, ${LOOKS[r.skin].what} story, colours and music: ${lookName(r.game, r.skin)}.` : `${ks.map(k => LOOKS[k].label).join(' or ')} gives the same game ${LOOKS[ks[0]].what} story, colours and music.`}</p>`;
   }
 
   function renderLobby() {
@@ -451,7 +456,7 @@ function roomView(code) {
             <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">Close table</button><button class="pf-btn" type="button" data-act="closeno">Keep it open</button></div></div>`
           : `<div class="pf-row"><button class="pf-btn danger" type="button" data-act="close">Close table</button></div>`}`;
     } else if (seated) {
-      actions = `<p style="margin:0;font-weight:600">You're seated. Waiting for the host to start.</p><p class="pf-note">Suggested moves are ${r.hints ? 'on' : 'off'} at this table.${lookName(r.game, r.skin) ? ` Look: Desi Tadka (${lookName(r.game, r.skin)}).` : ''}</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">Leave seat</button></div>`;
+      actions = `<p style="margin:0;font-weight:600">You're seated. Waiting for the host to start.</p><p class="pf-note">Suggested moves are ${r.hints ? 'on' : 'off'} at this table.${lookName(r.game, r.skin) ? ` Look: ${LOOKS[r.skin].label} (${lookName(r.game, r.skin)}).` : ''}</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">Leave seat</button></div>`;
     } else {
       actions = `<div class="pf-field"><label for="pf-name2">Your name</label><input class="pf-input" id="pf-name2" maxlength="20" placeholder="e.g. Priya" value="${esc(myName())}"></div>
         <div class="pf-row"><button class="pf-btn primary" type="button" data-act="sit" ${n < r.max ? '' : 'disabled'}>Take a seat</button></div>

@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Kitefall (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's own kite cards.
-import { HANDS, EXACT_BASE, PER_TRICK, MISS, roundPoints } from './engine.js?v=mxji26ke';
-import { cardHTML, skinOf } from './view.js?v=mxji26ke';
+import { HANDS, EXACT_BASE, PER_TRICK, MISS, roundPoints } from './engine.js?v=mxjjdf2a';
+import { cardHTML, skinOf } from './view.js?v=mxjjdf2a';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;

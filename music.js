@@ -3,7 +3,7 @@
 // Fogbound a slow, misty night at sea, Emberdeep a dripping mine, Kitefall a breezy hillside. Every loop follows a fixed chord progression, and the
 // tune on top is improvised from the chord's scale, so it never repeats exactly.
 // The music has its own on/off and volume, separate from the sound effects, kept on this device.
-import { audioCtx } from './sfx.js?v=mxji26ke';
+import { audioCtx } from './sfx.js?v=mxjjdf2a';
 
 const KEY = 'osg-music', VOL_KEY = 'osg-music-volume';
 let off = (() => { try { return localStorage.getItem(KEY) === 'off'; } catch { return false; } })();
@@ -209,6 +209,25 @@ const THEMES = {
         const m = walk(this.scale, 1);
         voice(m, t, { dur: beat * (chance(0.3) ? 3 : 1.6), type: 'sine', vol: 0.04, attack: 0.07 });
         voice(m + 12, t, { dur: beat * 1.2, type: 'sine', vol: 0.006, attack: 0.09 }); // breath
+      }
+    },
+  },
+  // Bangla (Bengali look): a slow bhatiyali, the boatman's song of the river. An ektara plucks Sa,
+  // a khol drum keeps a lilting six-beat dadra, and a flute line drifts in a minor mode on C.
+  bangla: {
+    bpm: 72, bar: 12,
+    chords: [[36], [36], [34], [36]], // Sa, Sa, komal Ni below, Sa
+    scale: [60, 62, 63, 65, 67, 68, 70, 72, 74, 75], // C D Eb F G Ab Bb C...: a Bhairavi-like colour
+    play({ chord, s, t, beat }) {
+      if (s % 2 === 0) voice(72, t, { dur: 0.35, type: 'triangle', vol: s % 6 === 0 ? 0.03 : 0.018, attack: 0.003 }); // ektara
+      if (s === 0 || s === 6) voice(chord[0], t, { dur: beat * 5, type: 'sine', vol: 0.06, attack: 0.05 }); // drone
+      if (s === 0 || s === 6) voice(chord[0] + 7, t, { dur: beat * 4, type: 'sawtooth', vol: 0.008, attack: 0.1, cutoff: 700 });
+      if (s === 0 || s === 6) voice(41, t, { dur: 0.3, type: 'sine', vol: 0.08, attack: 0.004 }); // khol, low head
+      if (s === 3 || s === 9 || s === 10) voice(79, t, { dur: 0.09, type: 'triangle', vol: 0.022, attack: 0.002 }); // khol, high head
+      if ((s === 0 || s === 4 || s === 6 || s === 9) && chance(0.65)) {
+        const m = walk(this.scale, 1);
+        voice(m, t, { dur: beat * (s % 6 === 0 ? 3.5 : 2), type: 'sine', vol: 0.042, attack: 0.12, release: 0.4 });
+        voice(m + 12, t, { dur: beat * 1.5, type: 'sine', vol: 0.005, attack: 0.15 });
       }
     },
   },
