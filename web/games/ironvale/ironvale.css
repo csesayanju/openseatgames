@@ -152,3 +152,19 @@
   .iv-overlay{align-items:end;padding:0}
   .iv-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
+
+/* folding side panels */
+.iv-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.iv-fold>summary::-webkit-details-marker{display:none}
+.iv-fold>summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 10px 0;transition:transform .15s}
+.iv-fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:4px}
+.iv-fold:not([open]) .iv-label{margin:0}
+.iv-fold:not([open])>summary::after{margin-bottom:0}
+/* phones and tablets: the turn box comes first, then the map; the rules live in How to play */
+@media (max-width:980px){
+  .iv-board{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .iv-left,.iv-right{display:contents}
+  .iv-board [data-r="status"]{order:-2}
+  .iv-mapwrap{order:-1}
+  .iv details.rules{display:none}
+}
