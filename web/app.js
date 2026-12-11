@@ -1,24 +1,24 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxjfye51';
-import * as tidemark from './games/tidemark/engine.js?v=mxjfye51';
-import * as fogbound from './games/fogbound/engine.js?v=mxjfye51';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxjfye51';
-import * as kitefall from './games/kitefall/engine.js?v=mxjfye51';
-import * as ironvale from './games/ironvale/engine.js?v=mxjfye51';
-import * as steamreach from './games/steamreach/engine.js?v=mxjfye51';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxjfye51';
-import { ART } from './art.js?v=mxjfye51';
-import { trackVisit, deviceId } from './stats.js?v=mxjfye51';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxjfye51';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxjg34z5';
+import * as tidemark from './games/tidemark/engine.js?v=mxjg34z5';
+import * as fogbound from './games/fogbound/engine.js?v=mxjg34z5';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxjg34z5';
+import * as kitefall from './games/kitefall/engine.js?v=mxjg34z5';
+import * as ironvale from './games/ironvale/engine.js?v=mxjg34z5';
+import * as steamreach from './games/steamreach/engine.js?v=mxjg34z5';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxjg34z5';
+import { ART } from './art.js?v=mxjg34z5';
+import { trackVisit, deviceId } from './stats.js?v=mxjg34z5';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxjg34z5';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxjfye51`;
+  const href = `games/${id}/${id}.css?v=mxjg34z5`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxjfye51`);
+  return import(`./games/${id}/view.js?v=mxjg34z5`);
 }
 
 const GAMES = {
@@ -57,6 +57,8 @@ function lsSet(k, v) { try { localStorage.setItem(K(k), v); } catch { /* private
 function newPid() { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); }
 let PID = lsGet('pid'); if (!/^[a-z0-9]{16,64}$/.test(PID)) { PID = newPid(); lsSet('pid', PID); }
 const myName = () => lsGet('name').trim();
+/** Phones and tablets get the system share menu for invites; computers copy the link. */
+const canShare = () => !!navigator.share && !!window.matchMedia && matchMedia('(pointer: coarse)').matches;
 
 function toast(msg) {
   const t = $('toast'); t.innerHTML = `<div>${esc(msg)}</div>`;
@@ -77,7 +79,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxjfye51');
+const tourMod = () => import('./tour.js?v=mxjg34z5');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -172,6 +174,29 @@ function wireFinder() {
   applyFinder();
 }
 
+/** A small pop-up asking for the player's name. Calls done(name) once they continue. */
+function askName(done) {
+  if ($('pf-ask')) return;
+  const box = document.createElement('div');
+  box.id = 'pf-ask'; box.className = 'pf-ask';
+  box.innerHTML = `<form class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-ask-h">
+    <h2 id="pf-ask-h">What should we call you?</h2><p>This is the name other players see at the table.</p>
+    <input class="pf-input" id="pf-ask-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Priya" required>
+    <div class="pf-row"><button class="pf-btn primary" type="submit">Continue</button><button class="pf-btn" type="button" data-ask="cancel">Cancel</button></div></form>`;
+  document.body.appendChild(box);
+  const input = $('pf-ask-name'), back = document.activeElement;
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-ask="cancel"]')) close(); });
+  box.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = input.value.trim().slice(0, 20); if (!v) { input.focus(); return; }
+    lsSet('name', v); close(); done(v);
+  });
+  setTimeout(() => input.focus(), 30);
+}
+
 /* ================= home ================= */
 function homeView() {
   const main = $('main');
@@ -206,13 +231,14 @@ function homeView() {
   nameEl.addEventListener('input', () => lsSet('name', nameEl.value.trim().slice(0, 20)));
   $('pf-code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
 
-  function needName() {
+  /** No name yet? Ask in a small pop-up, then carry on with what the player tapped. */
+  function needName(then) {
     if (myName()) return false;
-    toast('Add your name first, so others know who you are.');
-    nameEl.focus(); return true;
+    askName(v => { nameEl.value = v; then(); });
+    return true;
   }
   async function create(game) {
-    if (needName()) return;
+    if (needName(() => create(game))) return;
     try {
       const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1' }) });
       const b = await r.json();
@@ -224,7 +250,7 @@ function homeView() {
   function join(code) {
     code = (code || $('pf-code').value || '').trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(code)) { toast('Table codes are 4 letters.'); return; }
-    if (needName()) return;
+    if (needName(() => join(code))) return;
     sessionStorage.setItem('osg-autosit', code);
     location.hash = code;
   }
@@ -243,8 +269,7 @@ function homeView() {
   if (wanted && GAMES[wanted]) {
     params.delete('create');
     try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { /* ignore */ }
-    if (myName()) create(wanted);
-    else { toast(`Add your name, then tap Start a table on ${GAMES[wanted].meta.name}.`); nameEl.focus(); }
+    create(wanted); // asks for a name first if there isn't one
   }
 
   let alive = true, timer = null, fails = 0;
@@ -275,7 +300,7 @@ function homeView() {
 function roomView(code) {
   const main = $('main');
   main.innerHTML = `<div class="pf-tablebar"><span class="code">${esc(code)}</span><span class="game" id="pf-gname"></span><span class="sp"></span>
-      <button class="pf-btn" type="button" data-act="invite">Copy invite link</button><button class="pf-btn" type="button" data-act="home">All games</button></div>
+      <button class="pf-btn" type="button" data-act="invite">${canShare() ? 'Share invite' : 'Copy invite link'}</button><button class="pf-btn" type="button" data-act="home">All games</button></div>
     <div id="pf-room"><p class="pf-note">Joining table ${esc(code)}…</p></div>`;
   const roomEl = $('pf-room');
   document.title = `Table ${code} · Open Seat Games`;
@@ -390,7 +415,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, name = (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxjfye51`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxjg34z5`)])
       .then(([t, g]) => t.startTour({ steps: g.slides.map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' }[id] || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
@@ -437,7 +462,12 @@ function roomView(code) {
     if (a === 'invite') {
       const link = `${location.origin}${location.pathname}#${code}`;
       const fallback = () => toast(`Invite link: ${link}`);
-      try { navigator.clipboard.writeText(link).then(() => toast('Invite link copied.'), fallback); } catch { fallback(); }
+      const copy = () => { try { navigator.clipboard.writeText(link).then(() => toast('Invite link copied.'), fallback); } catch { fallback(); } };
+      if (canShare()) {
+        const game = snap && GAMES[snap.room.game] ? GAMES[snap.room.game].meta.name : 'a game';
+        navigator.share({ title: `Join my ${game} table`, text: `Join my ${game} table on Open Seat Games. Code: ${code}`, url: link })
+          .catch(err => { if (!err || err.name !== 'AbortError') copy(); });
+      } else copy();
       return;
     }
     if (a === 'sit') {

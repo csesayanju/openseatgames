@@ -265,3 +265,11 @@ button.lore-btn:hover{text-decoration:underline;text-underline-offset:3px}
 .lore-head{display:flex;gap:12px;align-items:center}
 .lore-head h2{margin:0}
 button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accent);background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* name pop-up */
+.pf-ask{position:fixed;inset:0;z-index:60;background:rgb(8 10 16 / .55);display:grid;place-items:center;padding:16px}
+.pf-ask-card{background:var(--pf-surface);color:var(--pf-ink);border:1px solid var(--pf-line);border-radius:16px;padding:20px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgb(0 0 0 / .35)}
+.pf-ask-card h2{margin:0;font-family:var(--pf-display);font-size:22px}
+.pf-ask-card p{margin:0;color:var(--pf-muted);font-size:14px}
+.pf-ask-card .pf-input{font-size:16px}
+@media (max-width:640px){.pf-ask{align-items:end;padding:0}.pf-ask-card{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
