@@ -3,7 +3,7 @@
 // Fogbound a slow, misty night at sea, Emberdeep a dripping mine, Kitefall a breezy hillside. Every loop follows a fixed chord progression, and the
 // tune on top is improvised from the chord's scale, so it never repeats exactly.
 // The music has its own on/off and volume, separate from the sound effects, kept on this device.
-import { audioCtx } from './sfx.js?v=mxer7kqc';
+import { audioCtx } from './sfx.js?v=mxjc4i8i';
 
 const KEY = 'osg-music', VOL_KEY = 'osg-music-volume';
 let off = (() => { try { return localStorage.getItem(KEY) === 'off'; } catch { return false; } })();
@@ -164,6 +164,32 @@ const THEMES = {
       if (s === 2 || s === 5 || s === 6) chord.slice(1).forEach((m, i) => pluck(m, t + i * 0.012, 0.018, 0.5));
       if (s === 0) pad(chord.slice(2), t, beat * 8, 0.01, 2000);
       if (s % 2 === 0 && chance(0.55)) voice(walk(this.scale), t, { dur: beat * 1.6, type: 'sine', vol: 0.035, attack: 0.05 });
+    },
+  },
+  // Ironvale: a steady works rhythm in D minor, with a far-off anvil on the off-beats.
+  ironvale: {
+    bpm: 88, bar: 8,
+    chords: [[38, 50, 53, 57, 62], [34, 50, 53, 58, 62], [36, 48, 52, 55, 60], [33, 49, 52, 57, 61]], // Dm Bb C A
+    scale: [62, 64, 65, 67, 69, 70, 72, 74],
+    play({ chord, s, t, beat }) {
+      if (s === 0 || s === 4) bass(chord[0], t, beat * 2.5, 0.09);
+      if (s === 3 || s === 7) bell(chord[4] + 12, t, 0.018, 0.6);
+      if (s === 0) pad(chord.slice(1), t, beat * 8, 0.012, 1100);
+      if (s === 2 || s === 6) chord.slice(2).forEach((m, i) => pluck(m, t + i * 0.02, 0.022, 0.7));
+      if (s % 2 === 1 && chance(0.5)) voice(walk(this.scale), t, { dur: beat * 1.8, type: 'triangle', vol: 0.03, attack: 0.04 });
+    },
+  },
+  // Steamreach: a chugging train shuffle in A major.
+  steamreach: {
+    bpm: 112, bar: 8,
+    chords: [[45, 57, 61, 64, 69], [38, 57, 62, 66, 69], [40, 56, 59, 64, 68], [45, 57, 61, 64, 69]], // A D E A
+    scale: [69, 71, 73, 76, 78, 81, 83],
+    play({ chord, s, t, beat }) {
+      bass(s % 2 ? chord[0] + 7 : chord[0], t, beat * 0.8, 0.075);
+      if (s % 2 === 1) chord.slice(2).forEach((m, i) => pluck(m, t + i * 0.008, 0.016, 0.25));
+      if (s === 0) pad(chord.slice(1, 4), t, beat * 8, 0.008, 1600);
+      if (s === 7 && chance(0.35)) { voice(chord[4] + 12, t, { dur: beat * 1.5, type: 'sawtooth', vol: 0.012, attack: 0.05, cutoff: 1800 }); voice(chord[4] + 15, t, { dur: beat * 1.5, type: 'sawtooth', vol: 0.01, attack: 0.05, cutoff: 1800 }); }
+      if (s % 2 === 0 && chance(0.5)) voice(walk(this.scale), t, { dur: beat * 1.2, type: 'sine', vol: 0.035, attack: 0.03 });
     },
   },
 };
