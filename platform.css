@@ -273,3 +273,12 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-ask-card p{margin:0;color:var(--pf-muted);font-size:14px}
 .pf-ask-card .pf-input{font-size:16px}
 @media (max-width:640px){.pf-ask{align-items:end;padding:0}.pf-ask-card{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+
+/* plain-HTML game list in index.html (for search engines and link previews; replaced once the page script runs) */
+#pf-static-games{margin-top:24px}
+#pf-static-games h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--pf-muted);margin:0 0 10px}
+#pf-static-games ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+#pf-static-games li{background:var(--pf-surface);border:1px solid var(--pf-line);border-radius:14px;padding:14px}
+#pf-static-games h3{margin:0 0 4px;font-family:"Fraunces",Georgia,serif;font-size:22px}
+#pf-static-games h3 a{color:inherit;text-decoration:none}
+#pf-static-games p{margin:4px 0 0;font-size:14px;color:var(--pf-muted)}
