@@ -135,6 +135,12 @@ check(true, 'everyone at the table sees the new look');
 const gh = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', skin: 'desi' }) })).body.code;
 const g1 = client(gh, 'Gh'); await g1.open(); await g1.until(s => s.room.code === gh);
 check(g1.last.room.skin === '', 'games without a Desi look stay classic');
+const bt = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', skin: 'bangla' }) })).body.code;
+const b1 = client(bt, 'Bt'); await b1.open(); await b1.until(s => s.room.code === bt);
+check(b1.last.room.skin === 'bangla', 'Tidemark takes the Bangla look');
+b1.send({ t: 'sit' }); await b1.until(s => s.room.isHost); b1.send({ t: 'skin', skin: 'desi' }); await b1.until(s => s.room.skin === '');
+check(true, 'a look a game does not have falls back to classic');
+b1.send({ t: 'close' }); try { b1.ws.close(); } catch {}
 host.send({ t: 'close' }); g1.send({ t: 'sit' }); await sleep(200); g1.send({ t: 'close' });
 for (const c of [host, guest, g1]) { try { c.ws.close(); } catch {} }
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');

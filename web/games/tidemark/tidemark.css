@@ -147,3 +147,15 @@
   .tm-overlay{align-items:end;padding:0}
   .tm-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Bangla look (Nodir Haat): a laal paar sada sari, white with a red border, and river-mud gold. Same board. */
+.tm.bangla{
+  --bg:#FAF4EA; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#2B1610; --muted:#7D5F50; --line:#EBD7C4; --accent:#B91C1C; --accent-ink:#FFFFFF;
+  --gold:#B8860B; --water:#2F6B7A; --tm-leafvein:#FFFBF4; --tm-coinline:#FFFBF4; --display:"Georgia", "Fraunces", serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tm.bangla{
+  --bg:#170F0D; --pane:#201614; --panel:#2A1D1A; --ink:#F6E9DF; --muted:#BFA394; --line:#43302A; --accent:#F87171; --accent-ink:#1F0707;
+  --gold:#E8B84A; --water:#6FB2C4; --tm-leafvein:#201614; --tm-coinline:#201614}}
+:root[data-theme="dark"] .tm.bangla{
+  --bg:#170F0D; --pane:#201614; --panel:#2A1D1A; --ink:#F6E9DF; --muted:#BFA394; --line:#43302A; --accent:#F87171; --accent-ink:#1F0707;
+  --gold:#E8B84A; --water:#6FB2C4; --tm-leafvein:#201614; --tm-coinline:#201614}
+.tm.bangla .tm-pane{border-top:3px solid var(--accent)}

@@ -105,3 +105,14 @@
   .fb-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
 .fb-node{cursor:pointer}
+
+/* Bangla look (Sundarban): mangrove green islands in brown tidal water, tiger-orange accents. Same map. */
+.fb.bangla{
+  --bg:#EEF0E6; --pane:#F8F9F2; --panel:#FFFFFF; --ink:#18221A; --muted:#5E6B5C; --line:#D3DACB; --accent:#C2410C; --accent-ink:#FFFFFF;
+  --sea:#D9D2BC; --sea2:#C8BF9F; --lane:#9C8F6A; --isle:#9CC48A; --isle-line:#4F7A3F; --mist:#FFFFFF; --display:"Georgia", "Fraunces", serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fb.bangla{
+  --bg:#0C120D; --pane:#121A13; --panel:#18231A; --ink:#E3ECE0; --muted:#98A896; --line:#26352A; --accent:#FB923C; --accent-ink:#1A0B03;
+  --sea:#2A2619; --sea2:#201D13; --lane:#6E6447; --isle:#3F6B35; --isle-line:#7FA86E; --mist:#B9C7AE}}
+:root[data-theme="dark"] .fb.bangla{
+  --bg:#0C120D; --pane:#121A13; --panel:#18231A; --ink:#E3ECE0; --muted:#98A896; --line:#26352A; --accent:#FB923C; --accent-ink:#1A0B03;
+  --sea:#2A2619; --sea2:#201D13; --lane:#6E6447; --isle:#3F6B35; --isle-line:#7FA86E; --mist:#B9C7AE}
