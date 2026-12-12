@@ -150,7 +150,7 @@ check(d1.last.room.seats[1].name === 'Thistle', 'bots are renamed when the look 
 d1.send({ t: 'close' }); try { d1.ws.close(); } catch {}
 b1.send({ t: 'skin', skin: 'bangla' }); await b1.until(s => s.room.skin === 'bangla');
 b1.send({ t: 'addBot' }); await b1.until(s => s.room.seats.length === 2);
-check(b1.last.room.seats[1].name === 'Sourav', 'a Bangla table gets Bengali bot names');
+check(b1.last.room.seats[1].name === 'সৌরভ', 'a Bangla table gets Bengali bot names');
 b1.send({ t: 'close' }); try { b1.ws.close(); } catch {}
 host.send({ t: 'close' }); g1.send({ t: 'sit' }); await sleep(200); g1.send({ t: 'close' });
 for (const c of [host, guest, g1]) { try { c.ws.close(); } catch {} }

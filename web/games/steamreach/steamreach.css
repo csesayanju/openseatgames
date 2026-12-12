@@ -140,3 +140,6 @@
 :root[data-theme="dark"] .sr.desi{
   --bg:#15100C; --pane:#1E1712; --panel:#281F18; --ink:#F3E8D8; --muted:#BCA68D; --line:#3E3022; --accent:#F07386; --accent-ink:#1A0508;
   --land:#2A2018; --land2:#211912; --route:#7E6A52; --hill:#D79A5C; --river:#6DB6E0; --town:#2E241B; --gold:#EDB85A; --danger:#F27461}
+/* Desi look: the game's name in Devanagari (Tiro Devanagari Hindi) at the top, with a dotted rangoli rule */
+.sr.desi .sr-left::before{content:"रेलगाड़ी";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

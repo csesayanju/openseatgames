@@ -14,8 +14,8 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 /** Bot names for each look, so a Desi or Bangla table gets Indian or Bengali bots. */
 const BOT_NAMES = {
   '': ['Thistle', 'Bramble', 'Juniper', 'Sorrel', 'Fennel', 'Tansy', 'Clover', 'Yarrow', 'Rowan'],
-  desi: ['Arjun', 'Meera', 'Kabir', 'Ananya', 'Vikram', 'Kavya', 'Ishaan', 'Diya', 'Rohan'],
-  bangla: ['Sourav', 'Mou', 'Arnab', 'Rimjhim', 'Tapas', 'Bulbuli', 'Dipankar', 'Joya', 'Ritwik'],
+  desi: ['Arjun', 'Meera', 'Kabir', 'Kavya', 'Farhan', 'Simran', 'Karthik', 'Lakshmi', 'Rohan', 'Diya'],
+  bangla: ['সৌরভ', 'মৌ', 'অর্ণব', 'রিমঝিম', 'তাপস', 'বুলবুলি', 'রফিক', 'জয়া', 'ঋত্বিক', 'শবনম', 'দীপঙ্কর'], // in Bengali script
 };
 /** A free bot name for this table's look. */
 const botName = r => { const used = r.seats.map(s => s.name); return (BOT_NAMES[r.skin || ''] || BOT_NAMES['']).find(n => !used.includes(n)) || 'Bot'; };
