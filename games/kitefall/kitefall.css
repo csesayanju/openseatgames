@@ -130,7 +130,7 @@
 .kf-hcard.look:hover{transform:none}
 .kf-play[data-kite]{cursor:pointer}
 
-/* Desi Tadka look (Patang Baazi): a January sky over old-city rooftops, marigold and indigo. Same board. */
+/* Desi Tadka look (Patangbaazi): a January sky over old-city rooftops, marigold and indigo. Same board. */
 .kf.desi{
   --bg:#FBF0DD; --pane:#FFF7EA; --panel:#FFFDF8; --ink:#2A1A10; --muted:#7A5E48; --line:#EBD5B5; --accent:#C2410C; --accent-ink:#FFFFFF;
   --r:#C81E4A; --b:#2B4FB8; --y:#E8770E; --g:#178A4C; --gold:#E0A100; --sky1:#FFD8A0; --sky2:#FFF4E2;
@@ -148,3 +148,6 @@
           mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V24h18v-8h14v8h10V12h4V6h4v6h4v34h6V20h22v-6h4l6-6 6 6h4v6h10V30h12V16h20v14h8V4h3V0h2v4h3v42h4V22c0-5 6-9 11-9s11 4 11 9v24h6V26h18v-6h12v26z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
 .kf.desi .kf-card.back{background:repeating-linear-gradient(45deg,#C2410C 0 6px,#E8770E 6px 12px)}
 .kf.desi .kf-card .ico{width:28px;height:38px}
+/* Desi look: the game's name in Devanagari (Tiro Devanagari Hindi) at the top, with a dotted rangoli rule */
+.kf.desi .kf-left::before{content:"पतंगबाज़ी";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

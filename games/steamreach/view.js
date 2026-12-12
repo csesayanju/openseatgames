@@ -1,9 +1,9 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
-  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxk73rdq';
-import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxk73rdq';
-import { DESI } from './desi.js?v=mxk73rdq';
+  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxkuuuos';
+import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxkuuuos';
+import { DESI } from './desi.js?v=mxkuuuos';
 
 /** Every player-facing word a look can change. Desi Tadka (Rail Gaadi) lives in desi.js; map, rules and numbers never change. */
 const CLASSIC = { title: 'Steamreach', cur: '£', companies: 'Railway companies', log: 'The Reach Railway Times', goods: 'Goods', cn: CN, good: GOOD,

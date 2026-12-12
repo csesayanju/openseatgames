@@ -1,24 +1,24 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxk73rdq';
-import * as tidemark from './games/tidemark/engine.js?v=mxk73rdq';
-import * as fogbound from './games/fogbound/engine.js?v=mxk73rdq';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxk73rdq';
-import * as kitefall from './games/kitefall/engine.js?v=mxk73rdq';
-import * as ironvale from './games/ironvale/engine.js?v=mxk73rdq';
-import * as steamreach from './games/steamreach/engine.js?v=mxk73rdq';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxk73rdq';
-import { ART } from './art.js?v=mxk73rdq';
-import { trackVisit, deviceId } from './stats.js?v=mxk73rdq';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxk73rdq';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxkuuuos';
+import * as tidemark from './games/tidemark/engine.js?v=mxkuuuos';
+import * as fogbound from './games/fogbound/engine.js?v=mxkuuuos';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxkuuuos';
+import * as kitefall from './games/kitefall/engine.js?v=mxkuuuos';
+import * as ironvale from './games/ironvale/engine.js?v=mxkuuuos';
+import * as steamreach from './games/steamreach/engine.js?v=mxkuuuos';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxkuuuos';
+import { ART } from './art.js?v=mxkuuuos';
+import { trackVisit, deviceId } from './stats.js?v=mxkuuuos';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxkuuuos';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxk73rdq`;
+  const href = `games/${id}/${id}.css?v=mxkuuuos`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxk73rdq`);
+  return import(`./games/${id}/view.js?v=mxkuuuos`);
 }
 
 const GAMES = {
@@ -45,10 +45,11 @@ let wantPlayers = ''; // the home page's players picker
 const LEVELS = ['Easy', 'Medium', 'Hard'];
 /** Looks: the same rules with another story, colours and music, picked per table by the host. */
 const LOOKS = {
-  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patang Baazi', emberdeep: 'Golconda', steamreach: 'Rail Gaadi' } },
-  bangla: { label: 'Bangla', what: 'a Bengali', games: { tidemark: 'Nodir Haat (নদীর হাট)', fogbound: 'Sundarban (সুন্দরবন)' } },
+  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)' } },
+  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)' } },
 };
 const lookName = (game, skin) => (LOOKS[skin] && LOOKS[skin].games[game]) || '';
+const lookText = () => { try { return localStorage.getItem('osg.lookText') || ''; } catch { return ''; } };
 const looksOf = game => Object.keys(LOOKS).filter(k => LOOKS[k].games[game]);
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -86,7 +87,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxk73rdq');
+const tourMod = () => import('./tour.js?v=mxkuuuos');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -307,7 +308,7 @@ function homeView() {
 function roomView(code) {
   const main = $('main');
   main.innerHTML = `<div class="pf-tablebar"><span class="code">${esc(code)}</span><span class="game" id="pf-gname"></span><span class="sp"></span>
-      <button class="pf-btn" type="button" data-act="invite">${canShare() ? 'Share invite' : 'Copy invite link'}</button><button class="pf-btn" type="button" data-act="home">All games</button></div>
+      <button class="pf-btn" type="button" data-act="looktext" id="pf-looktext" hidden></button><button class="pf-btn" type="button" data-act="invite">${canShare() ? 'Share invite' : 'Copy invite link'}</button><button class="pf-btn" type="button" data-act="home">All games</button></div>
     <div id="pf-room"><p class="pf-note">Joining table ${esc(code)}…</p></div>`;
   const roomEl = $('pf-room');
   document.title = `Table ${code} · Open Seat Games`;
@@ -331,7 +332,7 @@ function roomView(code) {
       if (ev.data === 'pong') return;
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'state') onState(m);
-      else if (m.t === 'error') { play('error'); toast(m.msg); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
+      else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'missing') { alive = false; showMissing(); }
       else if (m.t === 'closed') { alive = false; toast(`Table ${code} was closed.`); location.hash = ''; }
     };
@@ -357,6 +358,10 @@ function roomView(code) {
     snap = m;
     const g = GAMES[m.room.game];
     $('pf-gname').textContent = (g ? g.meta.name : m.room.game) + (lookName(m.room.game, m.room.skin) ? ` · ${lookName(m.room.game, m.room.skin)}` : '');
+    const lt = $('pf-looktext'), en = lookText() === 'en';
+    lt.hidden = m.room.skin !== 'bangla';
+    lt.textContent = en ? 'বাংলা' : 'EN';
+    lt.setAttribute('aria-label', en ? 'বোর্ড বাংলায় দেখাও (Show the board in Bengali)' : 'Show the board in English');
     if (autosit && m.room.status === 'lobby' && m.room.you < 0 && m.room.seats.length < m.room.max && myName()) { autosit = false; send({ t: 'sit' }); }
     if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; lastStatus = m.room.status; renderLobby(); return; }
     if (mode !== 'game') {
@@ -411,18 +416,20 @@ function roomView(code) {
     } else if (myTurn && !wasMyTurn) setTimeout(() => play('turn'), at + 120);
     wasMyTurn = myTurn; wasOver = over;
   }
+  /** Text the app shows for the board (errors, suggested moves), in the board's language. */
+  const say = t => (gameView && gameView.word ? gameView.word(t) : t);
   function renderHints() {
     const el = $('pf-hints'); if (!el) return;
     const h = snap.hints || [];
     if (!h.length) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    el.innerHTML = `<h2>Suggested moves</h2><ol>${h.map((x, i) => `<li><span>${esc(x.text)}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">Play</button></li>`).join('')}</ol>`;
+    el.innerHTML = `<h2>Suggested moves</h2><ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">Play</button></li>`).join('')}</ol>`;
   }
   /** In a game, the header button opens that game's illustrated How to play. */
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxk73rdq`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxkuuuos`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' }[id] + (skin ? ' ' + skin : '') || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
@@ -475,6 +482,12 @@ function roomView(code) {
     const t = e.target.closest('button'); if (!t) return;
     const a = t.dataset.act;
     if (a === 'home') { location.hash = ''; return; }
+    if (a === 'looktext') { // this player only: Bangla board in English, or back
+      try { localStorage.setItem('osg.lookText', lookText() === 'en' ? '' : 'en'); } catch {}
+      if (mode === 'game') { teardownGame(); mode = null; }
+      if (snap) onState(snap);
+      return;
+    }
     if (a === 'invite') {
       const link = `${location.origin}${location.pathname}#${code}`;
       const fallback = () => toast(`Invite link: ${link}`);

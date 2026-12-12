@@ -1,9 +1,9 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxk73rdq';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxk73rdq';
-import { BANGLA } from './bangla.js?v=mxk73rdq';
-import { reword } from '../reword.js?v=mxk73rdq';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxkuuuos';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxkuuuos';
+import { BANGLA } from './bangla.js?v=mxkuuuos';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxkuuuos';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -19,9 +19,11 @@ const RULES = `<details class="rules"><summary>How to play Fogbound</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('fb');
-  const unword = ctx.skin === 'bangla' ? (el.classList.add('bangla'), reword(el, BANGLA)) : null; // the Bangla look: same board, Bengali words
+  // the Bangla look: same board in Bengali colours; its words are Bengali unless this player chose English
+  if (ctx.skin === 'bangla') el.classList.add('bangla');
+  const bn = ctx.skin === 'bangla' && !wantsEnglish(), unword = bn ? reword(el, BANGLA) : null;
   el.innerHTML = `<div class="fb-board">
-    <div class="fb-left"><section class="fb-pane fb-mapwrap"><div data-r="map"></div></section>${RULES}</div>
+    <div class="fb-left"><section class="fb-pane fb-mapwrap"><div data-r="map"></div></section>${bn ? BANGLA.rules : RULES}</div>
     <div class="fb-right">
       <section class="fb-pane" data-r="status"></section>
       <section class="fb-pane"><h2 class="fb-label">The night<span class="lore-tip"> · tap any island for its story</span></h2><div data-r="night"></div></section>
@@ -237,6 +239,7 @@ export function mount(el, ctx) {
   window.addEventListener('resize', onResize);
 
   return {
+    word: bn ? swapper(BANGLA) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);

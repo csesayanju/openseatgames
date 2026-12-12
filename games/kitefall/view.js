@@ -1,8 +1,8 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxk73rdq';
-import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxk73rdq';
-import { DESI } from './desi.js?v=mxk73rdq';
+import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxkuuuos';
+import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxkuuuos';
+import { DESI } from './desi.js?v=mxkuuuos';
 
 /** Every player-facing word that a skin can change. Desi Tadka lives in desi.js; the rules never change. */
 const CLASSIC = { title: 'Kitefall', cn: CN, kite: 'kite', kites: 'kites', gust: 'the gust', gustTitle: 'The gust', ride: 'ride the gust', riding: 'riding the gust',
@@ -70,7 +70,7 @@ export function mount(el, ctx) {
       case 'bid': return `${n} placed a sealed bid.`;
       case 'reveal': return `Bids revealed: ${e.bids.map((b, i) => `${esc(nameOf(i))} ${b}`).join(', ')}.`;
       case 'play': return `${n} ${e.lead ? 'led' : 'played'} ${nameCard(e.c)}.`;
-      case 'trick': return `${n} ${S.took} ${nameCard(e.c)}${e.gust ? `, ${S.riding}` : ''}.${S.kaiPoChe ? ' Kai po che!' : ''}`;
+      case 'trick': return `${n} ${S.took} ${nameCard(e.c)}${e.gust ? `, ${S.riding}` : ''}.${S.cries ? ' ' + S.cries[e.c % S.cries.length] : ''}`;
       case 'score': return `Round ${e.r} scored: ${e.pts.map((p, i) => `${esc(nameOf(i))} ${p > 0 ? '+' : ''}${p}`).join(', ')}.`;
       case 'end': return S.end;
     }

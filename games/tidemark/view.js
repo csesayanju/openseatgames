@@ -1,9 +1,9 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxk73rdq';
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxk73rdq';
-import { BANGLA } from './bangla.js?v=mxk73rdq';
-import { reword } from '../reword.js?v=mxk73rdq';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxkuuuos';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxkuuuos';
+import { BANGLA } from './bangla.js?v=mxkuuuos';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxkuuuos';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,13 +31,15 @@ const RULES = `<details class="rules"><summary>How to play Tidemark</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('tm');
-  const unword = ctx.skin === 'bangla' ? (el.classList.add('bangla'), reword(el, BANGLA)) : null; // the Bangla look: same board, Bengali words
+  // the Bangla look: same board in Bengali colours; its words are Bengali unless this player chose English
+  if (ctx.skin === 'bangla') el.classList.add('bangla');
+  const bn = ctx.skin === 'bangla' && !wantsEnglish(), unword = bn ? reword(el, BANGLA) : null;
   el.innerHTML = `${ICONS}<div class="tm-board">
     <div class="tm-left">
       <section class="tm-pane"><h2 class="tm-label">Pier prices<span class="lore-tip"> · tap a good for its story</span></h2><div data-r="prices"></div><div data-r="news"></div></section>
       <section class="tm-pane"><h2 class="tm-label" data-r="riverlabel">The river</h2><div class="tm-river" data-r="river"></div><div data-r="riveract"></div></section>
       <section class="tm-pane"><h2 class="tm-label">Orders<span class="lore-tip"> · tap one to see who's buying</span></h2><div class="tm-orders" data-r="orders"></div></section>
-      ${RULES}
+      ${bn ? BANGLA.rules : RULES}
     </div>
     <div class="tm-right">
       <section class="tm-pane" data-r="status"></section>
@@ -227,6 +229,7 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
+    word: bn ? swapper(BANGLA) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
