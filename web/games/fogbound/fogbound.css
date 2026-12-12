@@ -108,11 +108,16 @@
 
 /* Bangla look (Sundarban): mangrove green islands in brown tidal water, tiger-orange accents. Same map. */
 .fb.bangla{
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
   --bg:#EEF0E6; --pane:#F8F9F2; --panel:#FFFFFF; --ink:#18221A; --muted:#5E6B5C; --line:#D3DACB; --accent:#C2410C; --accent-ink:#FFFFFF;
-  --sea:#D9D2BC; --sea2:#C8BF9F; --lane:#9C8F6A; --isle:#9CC48A; --isle-line:#4F7A3F; --mist:#FFFFFF; --display:"Georgia", "Fraunces", serif}
+  --sea:#D9D2BC; --sea2:#C8BF9F; --lane:#9C8F6A; --isle:#9CC48A; --isle-line:#4F7A3F; --mist:#FFFFFF; --display:"Fraunces", "Tiro Bangla", Georgia, serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fb.bangla{
   --bg:#0C120D; --pane:#121A13; --panel:#18231A; --ink:#E3ECE0; --muted:#98A896; --line:#26352A; --accent:#FB923C; --accent-ink:#1A0B03;
   --sea:#2A2619; --sea2:#201D13; --lane:#6E6447; --isle:#3F6B35; --isle-line:#7FA86E; --mist:#B9C7AE}}
 :root[data-theme="dark"] .fb.bangla{
   --bg:#0C120D; --pane:#121A13; --panel:#18231A; --ink:#E3ECE0; --muted:#98A896; --line:#26352A; --accent:#FB923C; --accent-ink:#1A0B03;
   --sea:#2A2619; --sea2:#201D13; --lane:#6E6447; --isle:#3F6B35; --isle-line:#7FA86E; --mist:#B9C7AE}
+/* the board's name in Bangla type */
+.fb.bangla .fb-left::before{content:"সুন্দরবন";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--isle-line) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+.fb.bangla .fb-label{font-size:12px}

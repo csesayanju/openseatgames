@@ -1,7 +1,7 @@
 // Bangla look for Fogbound: "Sundarban" (সুন্দরবন), the mangrove islands of the Bengal delta. Same map, rules and
 // numbers; only words, stories and colours change. view.js rewords the board with ../reword.js.
-import { NAMES } from './engine.js?v=mxjjdf2a';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxjjdf2a';
+import { NAMES } from './engine.js?v=mxk73rdq';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxk73rdq';
 
 // Same order as NAMES in engine.js. Ghats (harbours): 0, 3, 6, 13, 19, 26, 29, 32. Patrol camps: 9, 15, 16, 22.
 const ISLES = [
@@ -43,11 +43,12 @@ export const BANGLA = {
   title: 'Sundarban', bn: 'সুন্দরবন',
   exact: [
     ...ISLE_LORE.map((t, i) => [t, ISLES[i][1]]),
+    ['The night', 'রাত · The night'], // labels in Bengali script
     [ROLE_LORE.smuggler, 'You are a dakat, a river pirate. Your nouka runs without a lantern through the mangrove creeks, and at every ghat someone waits for what you carry. The moment you land, the whole forest patrol will know where you are.'],
     [ROLE_LORE.patrol, 'The Forest Patrol rows the creeks in pairs and listens more than it looks. In kuasha this thick, the splash of an oar carries farther than any torch, and there are tigers on the banks.'],
   ],
   words: [
-    ['Fogbound', 'Sundarban'], ['Harbour Patrol', 'Forest Patrol'], ["Ship's log", 'Forest diary'],
+    ['Fogbound', 'Sundarban'], ['Harbour Patrol', 'Forest Patrol'], ["Ship's log", 'বনের খাতা · Forest diary'],
     ['Smuggler', 'Dakat'], ['smuggler', 'dakat'],
     ['Harbours', 'Ghats'], ['harbours', 'ghats'], ['Harbour', 'Ghat'], ['harbour', 'ghat'],
     ['Boat', 'Nouka'], ['boats', 'noukas'], ['boat', 'nouka'],

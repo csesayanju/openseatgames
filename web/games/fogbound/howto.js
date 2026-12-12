@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Fogbound (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each picture is a small made-up
 // stretch of sea drawn with the board's colours.
-import { SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxjjdf2a';
+import { SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxk73rdq';
 
 const BOAT_COLORS = ['#E4572E', '#2E86AB', '#D9A21B', '#8E5BC2'];
 // A little archipelago: 9 islands, 3 of them harbours.
@@ -90,8 +90,8 @@ export const slides = [
   },
 ];
 
-import { BANGLA } from './bangla.js?v=mxjjdf2a';
-import { swapper } from '../reword.js?v=mxjjdf2a';
+import { BANGLA } from './bangla.js?v=mxk73rdq';
+import { swapper } from '../reword.js?v=mxk73rdq';
 /** The slides in a table's look: the Bangla look rewords titles and text (pictures stay the same). */
 export function skinned(skin) {
   if (skin !== 'bangla') return slides;

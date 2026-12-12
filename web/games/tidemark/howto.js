@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Tidemark (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { START_COINS, START_PRICE, DISCOUNT, DOCK_PAY, LEFTOVER, HAND, setBonus, ORDERS } from './engine.js?v=mxjjdf2a';
+import { START_COINS, START_PRICE, DISCOUNT, DOCK_PAY, LEFTOVER, HAND, setBonus, ORDERS } from './engine.js?v=mxk73rdq';
 
 const ico = g => `<svg class="ht-ico"><use href="#tm-i-${g}"/></svg>`;
 const coin = (n, lg) => `<span class="ht-coin${lg ? ' lg' : ''}">${n}</span>`;
@@ -70,8 +70,8 @@ export const slides = [
   },
 ];
 
-import { BANGLA } from './bangla.js?v=mxjjdf2a';
-import { swapper } from '../reword.js?v=mxjjdf2a';
+import { BANGLA } from './bangla.js?v=mxk73rdq';
+import { swapper } from '../reword.js?v=mxk73rdq';
 /** The slides in a table's look: the Bangla look rewords titles and text (pictures stay the same). */
 export function skinned(skin) {
   if (skin !== 'bangla') return slides;

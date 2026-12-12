@@ -2,9 +2,9 @@
 // illustrated How to play slides (games/<id>/howto.js, the same ones players see on the board),
 // each one beside the rule on this page that it pictures. Opens by itself the first time a device
 // visits one of these pages; the header Tour button replays it.
-import { startTour, tourSeen } from './tour.js?v=mxjjdf2a';
-import { ART } from './art.js?v=mxjjdf2a';
-import { trackVisit } from './stats.js?v=mxjjdf2a';
+import { startTour, tourSeen } from './tour.js?v=mxk73rdq';
+import { ART } from './art.js?v=mxk73rdq';
+import { trackVisit } from './stats.js?v=mxk73rdq';
 trackVisit('/' + (location.pathname.split('/').filter(p => p && p !== 'index.html').pop() || '') + '/');
 
 const KEY = 'osg-tour-howto-pics';
@@ -19,10 +19,10 @@ function load() {
   if (ready) return ready;
   if (!ROOT[id]) return (ready = Promise.resolve([]));
   if (!document.querySelector(`link[data-game="${id}"]`)) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxjjdf2a`; l.dataset.game = id;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxk73rdq`; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  ready = Promise.all([import(`./games/${id}/howto.js?v=mxjjdf2a`), import(`./games/${id}/view.js?v=mxjjdf2a`)]).then(([h, v]) => {
+  ready = Promise.all([import(`./games/${id}/howto.js?v=mxk73rdq`), import(`./games/${id}/view.js?v=mxk73rdq`)]).then(([h, v]) => {
     if (v.ICONS && !document.getElementById('pf-howto-icons')) {
       const d = document.createElement('div'); d.id = 'pf-howto-icons'; d.innerHTML = v.ICONS; document.body.appendChild(d);
     }

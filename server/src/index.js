@@ -11,7 +11,14 @@ export { Stats };
 const skinFor = (game, skin) => (GAMES[game] && (GAMES[game].meta.skins || []).includes(skin) ? skin : '');
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-const BOT_NAMES = ['Thistle', 'Bramble', 'Juniper', 'Sorrel', 'Fennel', 'Tansy', 'Clover', 'Yarrow', 'Rowan'];
+/** Bot names for each look, so a Desi or Bangla table gets Indian or Bengali bots. */
+const BOT_NAMES = {
+  '': ['Thistle', 'Bramble', 'Juniper', 'Sorrel', 'Fennel', 'Tansy', 'Clover', 'Yarrow', 'Rowan'],
+  desi: ['Arjun', 'Meera', 'Kabir', 'Ananya', 'Vikram', 'Kavya', 'Ishaan', 'Diya', 'Rohan'],
+  bangla: ['Sourav', 'Mou', 'Arnab', 'Rimjhim', 'Tapas', 'Bulbuli', 'Dipankar', 'Joya', 'Ritwik'],
+};
+/** A free bot name for this table's look. */
+const botName = r => { const used = r.seats.map(s => s.name); return (BOT_NAMES[r.skin || ''] || BOT_NAMES['']).find(n => !used.includes(n)) || 'Bot'; };
 const BOT_DELAY_MS = 900;
 const ROOM_TTL_MS = 48 * 3600e3;      // idle tables are removed after two days
 const LOBBY_TTL_MS = 6 * 3600e3;      // open-table listings older than this are hidden
@@ -300,8 +307,7 @@ export class Room extends DurableObject {
         if (!isHost || r.status !== 'lobby') return;
         if (!g.meta.bots) return fail("This game doesn't have bots.");
         if (r.seats.length >= g.meta.maxPlayers) return fail('This table is full.');
-        const used = r.seats.map(s => s.name);
-        r.seats.push({ pid: 'bot-' + crypto.randomUUID(), name: BOT_NAMES.find(n => !used.includes(n)) || 'Bot', bot: true });
+        r.seats.push({ pid: 'bot-' + crypto.randomUUID(), name: botName(r), bot: true });
         changed = lobbyChanged = true; break;
       }
       case 'kick': {
@@ -319,7 +325,9 @@ export class Room extends DurableObject {
         r.hints = !!msg.on; changed = true; break;
       case 'skin': // look and story only (e.g. 'desi'); the rules never change
         if (!isHost || r.status !== 'lobby') return;
-        r.skin = skinFor(r.game, msg.skin); changed = lobbyChanged = true; break;
+        r.skin = skinFor(r.game, msg.skin);
+        { const bots = r.seats.filter(x => x.bot); bots.forEach(b => { b.name = ''; }); bots.forEach(b => { b.name = botName(r); }); } // bots take names to match
+        changed = lobbyChanged = true; break;
       case 'start':
       case 'rematch':
         if (!isHost) return;

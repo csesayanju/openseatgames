@@ -140,6 +140,17 @@ const b1 = client(bt, 'Bt'); await b1.open(); await b1.until(s => s.room.code ==
 check(b1.last.room.skin === 'bangla', 'Tidemark takes the Bangla look');
 b1.send({ t: 'sit' }); await b1.until(s => s.room.isHost); b1.send({ t: 'skin', skin: 'desi' }); await b1.until(s => s.room.skin === '');
 check(true, 'a look a game does not have falls back to classic');
+// bots are named for the look, and renamed when it changes
+const dk = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'kitefall', skin: 'desi' }) })).body.code;
+const d1 = client(dk, 'Dk'); await d1.open(); d1.send({ t: 'sit' }); await d1.until(s => s.room.isHost);
+d1.send({ t: 'addBot' }); await d1.until(s => s.room.seats.length === 2);
+check(d1.last.room.seats[1].name === 'Arjun', 'a Desi table gets Indian bot names');
+d1.send({ t: 'skin', skin: '' }); await d1.until(s => s.room.skin === '');
+check(d1.last.room.seats[1].name === 'Thistle', 'bots are renamed when the look changes');
+d1.send({ t: 'close' }); try { d1.ws.close(); } catch {}
+b1.send({ t: 'skin', skin: 'bangla' }); await b1.until(s => s.room.skin === 'bangla');
+b1.send({ t: 'addBot' }); await b1.until(s => s.room.seats.length === 2);
+check(b1.last.room.seats[1].name === 'Sourav', 'a Bangla table gets Bengali bot names');
 b1.send({ t: 'close' }); try { b1.ws.close(); } catch {}
 host.send({ t: 'close' }); g1.send({ t: 'sit' }); await sleep(200); g1.send({ t: 'close' });
 for (const c of [host, guest, g1]) { try { c.ws.close(); } catch {} }
