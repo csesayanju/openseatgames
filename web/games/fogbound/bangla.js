@@ -1,8 +1,8 @@
 // Bangla look for Fogbound: "সুন্দরবন", the mangrove islands of the Bengal delta. Same map, rules and numbers;
 // the board is reworded into Bengali by ../reword.js. Content reviewed: the hidden player is a চোরাকারবারি
 // (smuggler, not a dacoit), the patrol are বনরক্ষী (forest guards), and every place is in the Sundarban.
-import { NAMES, SAIL, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxkuuuos';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxkuuuos';
+import { NAMES, SAIL, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxkw7ogm';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxkw7ogm';
 
 // Same order as NAMES in engine.js. Ghats (harbours): 0, 3, 6, 13, 19, 26, 29, 32. Patrol camps: 9, 15, 16, 22.
 const ISLES = [

@@ -1,9 +1,9 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxkuuuos';
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxkuuuos';
-import { BANGLA } from './bangla.js?v=mxkuuuos';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxkuuuos';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxkw7ogm';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxkw7ogm';
+import { BANGLA } from './bangla.js?v=mxkw7ogm';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxkw7ogm';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

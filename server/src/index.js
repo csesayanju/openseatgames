@@ -11,11 +11,11 @@ export { Stats };
 const skinFor = (game, skin) => (GAMES[game] && (GAMES[game].meta.skins || []).includes(skin) ? skin : '');
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-/** Bot names for each look, so a Desi or Bangla table gets Indian or Bengali bots. */
+/** Bot names for each look: robot names, so nobody mistakes a bot for a person, in the look's own flavour. */
 const BOT_NAMES = {
-  '': ['Thistle', 'Bramble', 'Juniper', 'Sorrel', 'Fennel', 'Tansy', 'Clover', 'Yarrow', 'Rowan'],
-  desi: ['Arjun', 'Meera', 'Kabir', 'Kavya', 'Farhan', 'Simran', 'Karthik', 'Lakshmi', 'Rohan', 'Diya'],
-  bangla: ['সৌরভ', 'মৌ', 'অর্ণব', 'রিমঝিম', 'তাপস', 'বুলবুলি', 'রফিক', 'জয়া', 'ঋত্বিক', 'শবনম', 'দীপঙ্কর'], // in Bengali script
+  '': ['Bolt', 'Gizmo', 'Sprocket', 'Widget', 'Rivet', 'Dynamo', 'Pixel', 'Servo', 'Gadget', 'Cog'],
+  desi: ['Robo Raja', 'Botu', 'Chip Chacha', 'Pixel Pandit', 'Gizmo Guru', 'Robo Rani', 'Bolt Babu', 'Yantra', 'Servo Seth', 'Pulley Pehelwan'],
+  bangla: ['যন্ত্রদাদা', 'বটু', 'কলকব্জা', 'রোবো রানি', 'চিপকাকু', 'পিক্সেলপিসি', 'বোল্টু', 'কলের মামা', 'স্ক্রুমাসি', 'ব্যাটারিবাবু'], // in Bengali script
 };
 /** A free bot name for this table's look. */
 const botName = r => { const used = r.seats.map(s => s.name); return (BOT_NAMES[r.skin || ''] || BOT_NAMES['']).find(n => !used.includes(n)) || 'Bot'; };

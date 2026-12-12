@@ -135,6 +135,9 @@ check(true, 'everyone at the table sees the new look');
 const gh = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', skin: 'desi' }) })).body.code;
 const g1 = client(gh, 'Gh'); await g1.open(); await g1.until(s => s.room.code === gh);
 check(g1.last.room.skin === '', 'games without a Desi look stay classic');
+const gb = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', skin: 'bangla' }) })).body.code;
+const g2 = client(gb, 'Gb'); await g2.open(); await g2.until(s => s.room.code === gb);
+check(g2.last.room.skin === 'bangla', 'Glasshouse takes the Bangla look');
 const bt = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', skin: 'bangla' }) })).body.code;
 const b1 = client(bt, 'Bt'); await b1.open(); await b1.until(s => s.room.code === bt);
 check(b1.last.room.skin === 'bangla', 'Tidemark takes the Bangla look');
@@ -144,13 +147,13 @@ check(true, 'a look a game does not have falls back to classic');
 const dk = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'kitefall', skin: 'desi' }) })).body.code;
 const d1 = client(dk, 'Dk'); await d1.open(); d1.send({ t: 'sit' }); await d1.until(s => s.room.isHost);
 d1.send({ t: 'addBot' }); await d1.until(s => s.room.seats.length === 2);
-check(d1.last.room.seats[1].name === 'Arjun', 'a Desi table gets Indian bot names');
+check(d1.last.room.seats[1].name === 'Robo Raja', 'a Desi table gets Desi robot names');
 d1.send({ t: 'skin', skin: '' }); await d1.until(s => s.room.skin === '');
-check(d1.last.room.seats[1].name === 'Thistle', 'bots are renamed when the look changes');
+check(d1.last.room.seats[1].name === 'Bolt', 'bots are renamed when the look changes');
 d1.send({ t: 'close' }); try { d1.ws.close(); } catch {}
 b1.send({ t: 'skin', skin: 'bangla' }); await b1.until(s => s.room.skin === 'bangla');
 b1.send({ t: 'addBot' }); await b1.until(s => s.room.seats.length === 2);
-check(b1.last.room.seats[1].name === 'সৌরভ', 'a Bangla table gets Bengali bot names');
+check(b1.last.room.seats[1].name === 'যন্ত্রদাদা', 'a Bangla table gets Bengali robot names');
 b1.send({ t: 'close' }); try { b1.ws.close(); } catch {}
 host.send({ t: 'close' }); g1.send({ t: 'sit' }); await sleep(200); g1.send({ t: 'close' });
 for (const c of [host, guest, g1]) { try { c.ws.close(); } catch {} }
