@@ -200,3 +200,21 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
 .gh .sheet .nat-big .nat-pic{width:64px;height:64px}
 .gh .sheet .nat-big .nat-ep{margin-top:2px}
 @media (max-width:520px){.gh .lab-tip{display:block;margin-top:2px}}
+
+/* Bangla look (বাগানবাড়ি): a Shantiniketan garden in red earth, sal green and shiuli orange, with alpana dots. Same board. */
+.gh.bangla{
+  --bg:#F3E9DA; --pane:#FBF4E8; --panel:#FFFDF8; --ink:#2A1A12; --muted:#7A5E4C; --line:#E0CDB6; --frame:#9A3B1F; --accent:#B4441F; --accent-ink:#FFFFFF;
+  --leaf:#3D7A3A; --trunk:#7A4A2A;
+  --display:"Tiro Bangla", "Fraunces", Georgia, serif;
+  --body:"Hind Siliguri", "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gh.bangla{
+  --bg:#1A110C; --pane:#241812; --panel:#2D1F17; --ink:#F2E6D8; --muted:#B89C86; --line:#463126; --frame:#E58A62; --accent:#E8784A; --accent-ink:#1A0F09;
+  --leaf:#74B866; --trunk:#B07A52}}
+:root[data-theme="dark"] .gh.bangla{
+  --bg:#1A110C; --pane:#241812; --panel:#2D1F17; --ink:#F2E6D8; --muted:#B89C86; --line:#463126; --frame:#E58A62; --accent:#E8784A; --accent-ink:#1A0F09;
+  --leaf:#74B866; --trunk:#B07A52}
+.gh.bangla .pane{border-top:3px solid var(--accent)}
+.gh.bangla .label{text-transform:none;letter-spacing:0;font-size:12px}
+.gh.bangla .left::before{content:"বাগানবাড়ি";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

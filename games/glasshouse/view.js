@@ -1,8 +1,10 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
-import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxkuuuos';
-import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxkuuuos';
-import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxkuuuos';
+import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxkw7ogm';
+import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxkw7ogm';
+import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxkw7ogm';
+import { BANGLA } from './bangla.js?v=mxkw7ogm';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxkw7ogm';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,11 +37,14 @@ const RULES = `<details class="rules"><summary>How to play Glasshouse</summary><
 
 export function mount(el, ctx) {
   el.classList.add('gh');
+  // the Bangla look: same board in Bengali colours; its words are Bengali unless this player chose English
+  if (ctx.skin === 'bangla') el.classList.add('bangla');
+  const bn = ctx.skin === 'bangla' && !wantsEnglish();
   el.innerHTML = `${ICONS}<div class="board">
     <div class="left">
       <section class="pane p-nats"><h2 class="label">Visiting naturalists · 3 bloom each<span class="lab-tip"> · tap one to meet them</span></h2><div class="nats" data-r="nats"></div></section>
       <section class="pane p-market"><h2 class="label">Nursery<span class="lab-tip"> · tap a plant for its story</span></h2><div data-r="market"></div></section>
-      ${RULES}
+      ${bn ? BANGLA.rules : RULES}
     </div>
     <div class="right">
       <section class="pane" id="supply-pane" data-r="supply"></section>
@@ -235,7 +240,9 @@ export function mount(el, ctx) {
   el.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
 
+  const unword = bn ? reword(el, BANGLA) : null;
   return {
+    word: bn ? swapper(BANGLA) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const prevKey = snap && snap.view ? JSON.stringify([snap.view.turn, snap.view.phase, snap.view.log.length, snap.view.log[0]]) : '';
       snap = s; busy = false;
@@ -245,7 +252,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('gh'); },
+    destroy() { if (unword) unword(); el.classList.remove('bangla'); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('gh'); },
   };
 }
 

@@ -1,8 +1,8 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxkuuuos';
-import { PROLOGUE, CARD_LORE } from './lore.js?v=mxkuuuos';
-import { DESI } from './desi.js?v=mxkuuuos';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxkw7ogm';
+import { PROLOGUE, CARD_LORE } from './lore.js?v=mxkw7ogm';
+import { DESI } from './desi.js?v=mxkw7ogm';
 
 /** Every player-facing word a look can change. Desi Tadka (Golconda) lives in desi.js; the rules never change. */
 const CLASSIC = { title: 'Emberdeep', gem: GEM_NAME, crack: 'Crack', cracks: 'Cracks', timber: 'Timber', lantern: 'Lantern',

@@ -9,6 +9,7 @@ export const meta = {
   bots: true,
   blurb: 'Gather sun, rain, soil, wind and moonlight. Grow plants that make the next ones cheaper, and win over visiting naturalists.',
   time: '30–45 min',
+  skins: ['bangla'], // other looks for the same rules (see bangla.js)
 };
 
 export const EL = ['sun', 'rain', 'soil', 'wind', 'moon'];
