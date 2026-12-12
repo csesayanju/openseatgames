@@ -1,6 +1,6 @@
 // Bangla look for Tidemark: "Nodir Haat" (নদীর হাট), a river market at dawn in Bengal. Same rules and numbers;
 // only words, stories and colours change. view.js rewords the board with ../reword.js.
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxjjdf2a';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxk73rdq';
 
 const GOOD = { // classic → [name, plural/label, where from, a true fact]
   rice: ['chaal', 'Chaal', 'The paddies of Burdwan, where fragrant Gobindobhog rice is grown.', 'Gobindobhog is a small, sweet-smelling rice from Bengal. It is the rice cooked for bhog, the offering, in many temples and at Durga Pujo.'],
@@ -51,6 +51,7 @@ export const BANGLA = {
   exact: [
     ...Object.keys(GOOD).flatMap(g => [[from(GOOD_LORE[g][0]), from(GOOD[g][2])], [GOOD_LORE[g][1], GOOD[g][3]]]),
     ...Object.keys(ORDERS).map(k => [ORDER_LORE[k], ORDERS[k][1]]),
+    ['Orders', 'ফরমাশ · Orders'], ['Traders', 'ব্যাপারী · Traders'], // labels in Bengali script
   ],
   words: [
     ['Tidemark', 'Nodir Haat'],
@@ -58,7 +59,7 @@ export const BANGLA = {
     ['Mangoes', 'Aam'], ['mangoes', 'aam'],
     ...Object.entries(ORDERS).map(([k, [b]]) => [k, b]),
     ...Object.entries(NEWS),
-    ['Pier prices', 'Ghat prices'], ['the pier', 'the ghat'], ['pier', 'ghat'], ['Market log', 'Haat khobor'], ['Market closed', 'Haat closed'],
+    ['Pier prices', 'ঘাটের দর · Ghat prices'], ['the pier', 'the ghat'], ['pier', 'ghat'], ['Market log', 'হাটের খবর · Haat khobor'], ['Market closed', 'Haat closed'],
     ['coins', 'taka'], ['coin', 'taka'],
   ],
 };

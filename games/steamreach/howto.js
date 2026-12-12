@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Steamreach (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are a made-up stretch of the Reach.
-import { BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxjjdf2a';
-import { PCOL, GCOL } from './view.js?v=mxjjdf2a';
+import { BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxk73rdq';
+import { PCOL, GCOL } from './view.js?v=mxk73rdq';
 
 // A little line: 5 places in a row, a few above.
 const P = [[40, 95], [130, 60], [225, 95], [320, 60], [400, 95]];

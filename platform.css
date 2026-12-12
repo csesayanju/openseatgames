@@ -3,8 +3,8 @@
 :root{
   --pf-bg:#EDEFF4; --pf-surface:#FFFFFF; --pf-ink:#161B26; --pf-muted:#5B6376; --pf-line:#D3D8E2;
   --pf-accent:#3B47B8; --pf-accent-ink:#FFFFFF; --pf-ok:#2F8A5B; --pf-warn:#B5651D;
-  --pf-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
-  --pf-body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --pf-display:"Bricolage Grotesque","Tiro Bangla","Segoe UI",system-ui,sans-serif;
+  --pf-body:"Instrument Sans","Hind Siliguri","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
