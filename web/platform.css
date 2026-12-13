@@ -409,3 +409,27 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-brand{white-space:nowrap}
 @media (max-width:560px){:root[data-look] .pf-brand::after{display:none}}
 @media (max-width:480px){.pf-top-in{gap:6px}.pf-brand{font-size:17px;overflow:hidden;text-overflow:ellipsis;min-width:0}.pf-top-in .pf-btn{padding:5px 8px}.pf-lookbtn{gap:0}}
+/* continue where you left off */
+.pf-continue{display:flex;flex-direction:column;gap:8px}
+.pf-contbtn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;text-align:left;min-height:48px}
+.pf-contbtn b{font-family:var(--pf-display);letter-spacing:.12em;font-size:17px}
+.pf-contbtn span{font-size:12.5px;font-weight:500;color:var(--pf-muted)}
+/* invite tools in the lobby */
+.pf-invite{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pf-wa{background:#25D366;border-color:#1FAF55;color:#08361C;text-decoration:none}
+.pf-wa:hover:not(:disabled){border-color:#08361C}
+.pf-qrbox{margin:0;display:flex;align-items:center;gap:10px}
+.pf-qr{width:112px;height:112px;border-radius:8px;border:1px solid var(--pf-line);display:block}
+.pf-qrbox figcaption{font-size:13px;color:var(--pf-muted);max-width:12ch}
+@media (pointer:coarse) and (max-width:640px){.pf-qrbox{display:none}}
+/* shared end-of-game panel */
+.pf-results{background:var(--pf-surface);border:1px solid var(--pf-line);border-top:4px solid var(--pf-accent);border-radius:14px;padding:14px 16px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
+.pf-res-k{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--pf-muted);font-weight:700}
+.pf-res-head h2{margin:2px 0 0;font-family:var(--pf-display);font-size:26px;line-height:1.15}
+.pf-podium{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;max-width:420px}
+.pf-podium li{display:flex;align-items:center;gap:10px;background:var(--pf-bg);border:1px solid var(--pf-line);border-radius:10px;padding:6px 10px}
+.pf-podium li.win{border-color:var(--pf-accent);box-shadow:inset 3px 0 0 var(--pf-accent)}
+.pf-podium .pl{font-weight:800;width:1.4em;color:var(--pf-muted)}
+.pf-podium .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.pf-pickgame{display:flex;flex-wrap:wrap;gap:6px}
+:root[data-look="bangla"] .pf-res-k{text-transform:none;letter-spacing:0}

@@ -107,9 +107,9 @@ check(Array.isArray(alice.last.ranking) && alice.last.ranking.length === 3, 'fin
 await bob2.until(s => s.room.status === 'over');
 check(true, 'every player sees the game end');
 
-alice.send({ t: 'rematch' });
-await bob2.until(s => s.room.status === 'playing' && s.view.round === 1);
-check(true, 'host rematch starts a fresh game for everyone');
+bob2.send({ t: 'rematch' });
+await alice.until(s => s.room.status === 'playing' && s.view.round === 1);
+check(true, 'any seated player can call a rematch for everyone');
 
 alice.send({ t: 'close' });
 await sleep(400);
@@ -162,5 +162,15 @@ check(b1.last.room.seats[1].name === 'যন্ত্রদাদা', 'a Bangla
 b1.send({ t: 'close' }); try { b1.ws.close(); } catch {}
 host.send({ t: 'close' }); g1.send({ t: 'sit' }); await sleep(200); g1.send({ t: 'close' });
 for (const c of [host, guest, g1]) { try { c.ws.close(); } catch {} }
+// Same friends, another game: back to the lobby with the seats kept
+const sw = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', skin: 'bangla' }) })).body.code;
+const s1 = await client(sw, 'Sam').open(); s1.send({ t: 'sit' }); await s1.until(s => s.room.isHost);
+s1.send({ t: 'addBot' }); await s1.until(s => s.room.seats.length === 2);
+s1.send({ t: 'switch', game: 'nightfeast' });
+await s1.until(s => s.room.game === 'nightfeast');
+check(s1.last.room.seats.length === 2 && s1.last.room.status === 'lobby' && s1.last.room.skin === 'bangla', 'switching games keeps the seats and the look');
+s1.send({ t: 'switch', game: 'nope' }); await sleep(300);
+check(s1.last.room.game === 'nightfeast', 'an unknown game is refused');
+s1.send({ t: 'close' }); await sleep(200);
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);

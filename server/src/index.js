@@ -328,9 +328,18 @@ export class Room extends DurableObject {
         r.skin = skinFor(r.game, msg.skin);
         { const bots = r.seats.filter(x => x.bot); bots.forEach(b => { b.name = ''; }); bots.forEach(b => { b.name = botName(r); }); } // bots take names to match
         changed = lobbyChanged = true; break;
+      case 'switch': { // same friends, another game: back to the lobby with everyone still seated
+        if (!isHost || (r.status !== 'over' && r.status !== 'lobby')) return;
+        const ng = GAMES[msg.game];
+        if (!ng) return fail('Unknown game.');
+        if (r.seats.length > ng.meta.maxPlayers) return fail(`${ng.meta.name} takes at most ${ng.meta.maxPlayers} players.`);
+        if (!ng.meta.bots && r.seats.some(x => x.bot)) return fail(`${ng.meta.name} doesn't have bots.`);
+        r.game = msg.game; r.skin = skinFor(msg.game, r.skin); r.state = null; r.status = 'lobby';
+        changed = lobbyChanged = true; break;
+      }
       case 'start':
       case 'rematch':
-        if (!isHost) return;
+        if (!isHost && !(msg.t === 'rematch' && seatIdx >= 0)) return; // anyone seated may call a rematch
         if (msg.t === 'start' && r.status !== 'lobby') return;
         if (msg.t === 'rematch' && r.status !== 'over') return;
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
