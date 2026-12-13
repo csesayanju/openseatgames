@@ -151,3 +151,32 @@
 /* Desi look: the game's name in Devanagari (Tiro Devanagari Hindi) at the top, with a dotted rangoli rule */
 .kf.desi .kf-left::before{content:"पतंगबाज़ी";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* Bangla look (ভোকাট্টা): a clear September sky over north Kolkata's flat roofs on Vishwakarma Puja, in the
+   white and red of a laal-paar sari, with alta red, turmeric and Ganga green kites. Same board. */
+.kf.bangla{
+  --bg:#FAF5EC; --pane:#FFFCF6; --panel:#FFFFFF; --ink:#2A1512; --muted:#7A5D52; --line:#ECD9C8; --accent:#B91C1C; --accent-ink:#FFFFFF;
+  --r:#C62828; --b:#1F5FAF; --y:#D99A06; --g:#2E7D4F; --gold:#D99A06; --sky1:#BFE0F4; --sky2:#FFFCF6;
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
+  --display:"Bricolage Grotesque", "Tiro Bangla", Georgia, serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kf.bangla{
+  --bg:#150E0D; --pane:#1F1614; --panel:#291D1A; --ink:#F6E9DF; --muted:#BFA394; --line:#43302A; --accent:#F87171; --accent-ink:#1F0707;
+  --r:#F0686A; --b:#6BA6F0; --y:#F2BE3A; --g:#5CC48A; --gold:#F2BE3A; --sky1:#1B2B44; --sky2:#1F1614}}
+:root[data-theme="dark"] .kf.bangla{
+  --bg:#150E0D; --pane:#1F1614; --panel:#291D1A; --ink:#F6E9DF; --muted:#BFA394; --line:#43302A; --accent:#F87171; --accent-ink:#1F0707;
+  --r:#F0686A; --b:#6BA6F0; --y:#F2BE3A; --g:#5CC48A; --gold:#F2BE3A; --sky1:#1B2B44; --sky2:#1F1614}
+.kf.bangla .kf-pane{border-top:3px solid var(--accent)}
+.kf.bangla .kf-label{font-size:12px;letter-spacing:0;text-transform:none}
+.kf.bangla .kf-sky{position:relative;isolation:isolate;background:linear-gradient(180deg,var(--sky1),var(--sky2) 80%)}
+/* flat roofs with parapets, water tanks and stair-rooms (chilekotha), the way north Kolkata looks from a roof */
+.kf.bangla .kf-sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;z-index:-1;pointer-events:none;opacity:.2;background:var(--ink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V22h26v-4h4v4h20V14h16v8h6v-6h3v-2h8v2h3v6h14V18h22v-8h12v8h8v8h10V16h4V8h2v8h4v10h18v-6h6v-5h10v5h18V10h14v10h12v26z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V22h26v-4h4v4h20V14h16v8h6v-6h3v-2h8v2h3v6h14V18h22v-8h12v8h8v8h10V16h4V8h2v8h4v10h18v-6h6v-5h10v5h18V10h14v10h12v26z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+/* card backs: a white laal-paar border with a kantha running stitch */
+.kf.bangla .kf-card.back{background:var(--panel);border:4px solid var(--accent);outline:1.5px dashed var(--accent);outline-offset:-8px}
+.kf.bangla .kf-card.back .ico{color:var(--accent);--kf-spar:var(--panel)}
+.kf.bangla .kf-card .ico{width:28px;height:38px}
+.kf.bangla .kf-card.sm .ico{width:21px;height:28px}
+/* the board's name in Bangla type (Tiro Bangla), with an alpana-style dotted rule under it */
+.kf.bangla .kf-left::before{content:"ভোকাট্টা";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

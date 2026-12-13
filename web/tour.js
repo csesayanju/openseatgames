@@ -13,6 +13,16 @@ const STEPS = [
   { sel: '#pf-tables:not([hidden])', pad: 6, optional: true, title: 'Waiting for players', text: 'Tables with a free seat show up here. Tap Join to sit down.' },
   { sel: '#pf-tour', pad: 6, title: "That's it", text: 'Have fun! Replay this tour anytime with the Tour button, and set sound and music with the speaker button.' },
 ];
+/** The same tour in Bengali, for the বাংলা look. */
+const STEPS_BN = [
+  { title: 'Open Seat Games-এ স্বাগত', text: 'বন্ধুদের সঙ্গে বিনা পয়সার বোর্ড গেম, যে যার ফোন বা কম্পিউটার থেকে। অ্যাকাউন্ট লাগে না, কিছু নামাতেও হয় না। চলো, একবার ঘুরিয়ে দেখাই।' },
+  { sel: '#pf-name', pad: 8, title: 'নাম দাও', text: 'টেবিলে সবাই তোমাকে এই নামে দেখবে। পরের বারের জন্য নামটা এই ফোন বা কম্পিউটারেই থেকে যাবে।' },
+  { sel: '.pf-games .pf-game', pad: 6, title: 'টেবিল খোলো', text: 'একটা খেলা বেছে "টেবিল খোলো" টিপলেই চার অক্ষরের একটা কোড পাবে, সেটা বন্ধুদের পাঠাও। লোক কম? খালি আসনে বট বসিয়ে দাও। খেলাটা নতুন? লবিতে দানের পরামর্শ চালু করো। নিয়ম জানতে "কীভাবে খেলবে" দেখো।' },
+  { sel: '#pf-code', pad: 8, title: 'বন্ধুর টেবিলে যাও', text: 'বন্ধু কোড পাঠিয়েছে? এখানে লিখে "যোগ দাও" টেপো, নয়তো সোজা নিমন্ত্রণের লিংকটা খোলো।' },
+  { sel: '#pf-tables:not([hidden])', pad: 6, optional: true, title: 'খেলোয়াড়ের অপেক্ষায়', text: 'যে টেবিলে আসন খালি আছে, সেগুলো এখানে দেখা যায়। "যোগ দাও" টিপে বসে পড়ো।' },
+  { sel: '#pf-tour', pad: 6, title: 'ব্যস, এইটুকুই', text: 'জমিয়ে খেলো! "ঘুরে দেখো" টিপলে এই পরিচয় আবার দেখতে পাবে, আর স্পিকারের বোতাম থেকে শব্দ আর গান ঠিক করে নিও। ওপরের "রূপ" থেকে পুরো সাইটের রং আর ভাষা বদলানো যায়।' },
+];
+const bn = () => document.documentElement.lang === 'bn';
 const DONE_KEY = 'osg-tour-done';
 
 /** Has this device finished or skipped the tour stored under `key`? */
@@ -26,8 +36,12 @@ let active = null;
  * shown in the card (drawn inside `artClass`, e.g. a game's root class so its colours apply), and
  * `html: true` lets `text` carry simple markup. `kicker` labels the card ("How to play Tidemark").
  */
-export function startTour({ steps = STEPS, key = DONE_KEY, artClass = '', kicker = '', firstLabel = 'Show me around', lastLabel = 'Done' } = {}) {
+export function startTour({ steps, key = DONE_KEY, artClass = '', kicker = '', firstLabel, lastLabel } = {}) {
   if (active) return;
+  const B = bn(); // the বাংলা look: the tour's own words in Bengali
+  steps = steps || (B ? STEPS_BN : STEPS);
+  firstLabel = firstLabel || (B ? 'ঘুরিয়ে দেখাও' : 'Show me around'); lastLabel = lastLabel || (B ? 'হয়ে গেছে' : 'Done');
+  const L = B ? { skip: 'থাক', skipTour: 'থাক, পরে দেখব', back: 'পিছনে', next: 'এগোও', of: (a, b) => `${b}-এর ${a}` } : { skip: 'Skip', skipTour: 'Skip tour', back: 'Back', next: 'Next', of: (a, b) => `${a} of ${b}` };
   const STEPS_ALL = steps;
   steps = STEPS_ALL.filter(st => !st.optional || findTarget(st));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,11 +50,11 @@ export function startTour({ steps = STEPS, key = DONE_KEY, artClass = '', kicker
   root.className = 'pf-tour';
   root.innerHTML = `<div class="pf-tour-hole" aria-hidden="true"></div>
     <div class="pf-tour-card" role="dialog" aria-modal="true" aria-labelledby="pf-tour-t" aria-describedby="pf-tour-x" tabindex="-1">
-      <div class="pf-tour-head">${kicker ? `<span class="pf-tour-k">${kicker}</span>` : ''}<span class="pf-tour-n" id="pf-tour-n"></span><button type="button" class="pf-tour-skip" data-t="skip">${kicker ? 'Skip' : 'Skip tour'}</button></div>
+      <div class="pf-tour-head">${kicker ? `<span class="pf-tour-k">${kicker}</span>` : ''}<span class="pf-tour-n" id="pf-tour-n"></span><button type="button" class="pf-tour-skip" data-t="skip">${kicker ? L.skip : L.skipTour}</button></div>
       <div class="pf-tour-art ht-art ${artClass}" aria-hidden="true" hidden></div>
       <h2 id="pf-tour-t"></h2><p id="pf-tour-x"></p>
       <div class="pf-tour-foot"><div class="pf-tour-dots" aria-hidden="true">${steps.map(() => '<i></i>').join('')}</div>
-        <button type="button" class="pf-btn" data-t="back">Back</button><button type="button" class="pf-btn primary" data-t="next">Next</button></div>
+        <button type="button" class="pf-btn" data-t="back">${L.back}</button><button type="button" class="pf-btn primary" data-t="next">${L.next}</button></div>
     </div>`;
   document.body.appendChild(root);
   const hole = root.querySelector('.pf-tour-hole'), card = root.querySelector('.pf-tour-card');
@@ -104,7 +118,7 @@ export function startTour({ steps = STEPS, key = DONE_KEY, artClass = '', kicker
   function show(n) {
     i = Math.max(0, Math.min(steps.length - 1, n));
     const step = steps[i];
-    root.querySelector('#pf-tour-n').textContent = `${i + 1} of ${steps.length}`;
+    root.querySelector('#pf-tour-n').textContent = L.of(i + 1, steps.length);
     root.querySelector('#pf-tour-t').textContent = step.title;
     root.querySelector('#pf-tour-x')[step.html ? 'innerHTML' : 'textContent'] = step.text; // html only for text written with the site
     const art = artEl;
@@ -113,7 +127,7 @@ export function startTour({ steps = STEPS, key = DONE_KEY, artClass = '', kicker
     if (step.art) { art.classList.remove('ht-in'); void art.offsetWidth; art.classList.add('ht-in'); }
     root.querySelectorAll('.pf-tour-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     root.querySelector('[data-t=back]').hidden = i === 0;
-    root.querySelector('[data-t=next]').textContent = i === steps.length - 1 ? lastLabel : i === 0 ? firstLabel : 'Next';
+    root.querySelector('[data-t=next]').textContent = i === steps.length - 1 ? lastLabel : i === 0 ? firstLabel : L.next;
     root.querySelector('[data-t=skip]').hidden = i === steps.length - 1;
     target = targetFor(step);
     reveal(reduce ? 'auto' : 'smooth');

@@ -1,0 +1,156 @@
+// The site's look ("flavour"): Classic, Desi Tadka or বাংলা. It colours and words the whole site, not just a board.
+// A player picks one for the site in the header; at a table the host's choice for that table wins.
+// Bangla text can be switched back to English per player (localStorage 'osg.lookText' = 'en').
+
+export const SITE_LOOKS = ['', 'desi', 'bangla'];
+const KEY = 'osg.look';
+const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+
+/** The look this player chose for the site ('' is Classic). */
+export const siteLook = () => (SITE_LOOKS.includes(get(KEY)) ? get(KEY) : '');
+export function setSiteLook(look) { try { localStorage.setItem(KEY, look); } catch { /* private mode */ } }
+/** Bangla text shown in English for this player. */
+export const englishText = () => get('osg.lookText') === 'en';
+
+const THEME = { '': '#3B47B8', desi: '#B0124F', bangla: '#B3261E' };
+/** Colour and word the page in a look, right now (also used by the game landing pages). */
+export function applyLook(look) {
+  const r = document.documentElement;
+  if (look) r.dataset.look = look; else delete r.dataset.look;
+  r.lang = look === 'bangla' && !englishText() ? 'bn' : 'en';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME[look] || THEME[''];
+}
+
+/* ---------- words ---------- */
+const s = n => (n === 1 ? '' : 's');
+const EN = {
+  brandSub: '',
+  lookBtn: 'Look', lookTitle: 'Site look: colours, words and music', lookHead: 'Pick a look for the whole site',
+  lookNote: 'Tables you start use this look. In a game, the host picks the look in the lobby.',
+  lookClassic: 'Classic', lookClassicSub: 'The original games',
+  lookDesiSub: 'Indian stories, colours and music', lookBanglaSub: 'বাংলায় পুরো সাইট আর খেলা',
+  h1: 'Free online board games with friends, right in your browser.',
+  hero: 'Start a table, send the 4-letter code, and everyone plays from their own phone or computer. No accounts, no downloads.',
+  nameLabel: 'Your name at the table', namePh: 'e.g. Priya', codeLabel: 'Got a code from a friend?', codePh: 'CODE', codeAria: 'Table code',
+  join: 'Join', codeBad: 'Table codes are 4 letters.', createFail: "Couldn't start a table. Check your connection and try again.",
+  howMany: 'How many players?', any: 'Any', games: 'Games', gamesFor: (n, p) => `${n} game${s(n)} for ${p} players`,
+  waiting: 'Waiting for players', players: (a, b) => `${a}–${b} players`, levels: ['Easy', 'Medium', 'Hard'],
+  start: 'Start a table', howto: 'How to play', alsoIn: 'Also in', alsoTip: (what) => `Same rules, ${what} story, colours and music. Pick it in the lobby.`,
+  someone: 'Someone', seatedOf: (n, m) => `${n}/${m} seated`, hintsOn: 'suggested moves on',
+  askH: 'What should we call you?', askP: 'This is the name other players see at the table.', cont: 'Continue', cancel: 'Cancel',
+  share: 'Share invite', copy: 'Copy invite link', allGames: 'All games', joining: c => `Joining table ${c}…`,
+  noTable: c => `There's no table with the code ${c}.`, typo: 'It may have been closed, or the code has a typo.', back: 'Back to games',
+  closed: c => `Table ${c} was closed.`, offline: "You're offline. Reconnecting…", reconnecting: 'Reconnecting…',
+  watching: "You're watching this game.", suggested: 'Suggested moves', play: 'Play',
+  tableCode: 'Table code', friends: 'Friends open this site and enter the code, or use your invite link.',
+  playersN: (n, m) => `Players · ${n}/${m}`, nWatching: n => `${n} watching`,
+  startGame: 'Start the game', addBot: 'Add a bot', needMore: (min, bots) => `You need at least ${min} players. Send the code to a friend${bots ? ' or add a bot' : ''}.`,
+  nSeated: n => `${n} players seated. Start when everyone's here.`,
+  listed: 'Show this table in the open tables list', hintsOpt: 'Suggested moves: show each player the 3 best moves on their turn',
+  closeAsk: c => `Close table ${c}? Everyone here is sent back to the games list.`, closeYes: 'Close table', keepOpen: 'Keep it open', closeTable: 'Close table',
+  seatedWait: "You're seated. Waiting for the host to start.", hintsAre: on => `Suggested moves are ${on ? 'on' : 'off'} at this table.`,
+  lookIs: (label, name) => `Look: ${label} (${name}).`, leave: 'Leave seat', yourName: 'Your name', sit: 'Take a seat', full: 'This table is full. You can watch once the game starts.',
+  addName: 'Add your name first.', openSeat: 'Open seat', you: 'You', host: 'Host', bot: 'Bot', remove: 'Remove', online: 'Online', offlineT: 'Offline',
+  look: 'Look', classic: 'Classic', lookSame: (what, name) => `Same rules, ${what} story, colours and music: ${name}.`, lookOffer: (labels, what) => `${labels} gives the same game ${what} story, colours and music.`,
+  or: ' or ', soundOn: 'Sound on', muted: 'Muted', sfx: 'Sound effects', music: 'Music', volume: 'Volume', soundTitle: 'Sound and music settings',
+  tour: 'Tour', tourAria: 'Take the site tour', howAria: 'How to play this game', copied: 'Invite link copied.', inviteIs: l => `Invite link: ${l}`,
+  joinMy: g => `Join my ${g} table`, joinMyText: (g, c) => `Join my ${g} table on Open Seat Games. Code: ${c}`, aGame: 'a game',
+  docHome: 'Open Seat Games: Free Online Board Games with Friends', docTable: c => `Table ${c} · Open Seat Games`,
+};
+
+// Desi Tadka: the same English site with a Hinglish tadka, the way friends actually talk.
+const DESI = {
+  ...EN,
+  brandSub: 'खेल अड्डा',
+  h1: 'Board games with your yaar-dost, seedha browser mein.',
+  hero: 'Table lagao, 4-letter code bhejo, aur sab apne phone ya computer se khelo. Na account, na download. Bas chai lao.',
+  nameLabel: 'Table pe aapka naam', codeLabel: 'Dost ne code bheja?', join: 'Join karo', start: 'Table lagao', howto: 'Kaise khelein',
+  howMany: 'Kitne khiladi?', any: 'Koi bhi', games: 'Khel', gamesFor: (n, p) => `${p} khiladiyon ke liye ${n} khel`,
+  waiting: 'Khiladiyon ka intezaar', levels: ['Aasaan', 'Theek-thaak', 'Mushkil'],
+  askH: 'Aapko kya bulayein?', askP: 'Table pe sab yahi naam dekhenge.', cont: 'Chalo', cancel: 'Rehne do',
+  allGames: 'Saare khel', share: 'Invite bhejo', copy: 'Invite link copy karo', watching: 'Aap yeh khel dekh rahe ho.',
+  suggested: 'Salah: achhe daav', play: 'Khelo', tableCode: 'Table code', startGame: 'Khel shuru!', addBot: 'Bot bulao',
+  seatedWait: 'Aap baith gaye. Host ke shuru karne ka intezaar.', leave: 'Seat chhodo', sit: 'Baitho', openSeat: 'Khaali seat',
+  closeTable: 'Table band karo', closeYes: 'Haan, band karo', keepOpen: 'Nahi, chalne do', back: 'Khel ki list pe chalo',
+  copied: 'Invite link copy ho gaya.', addName: 'Pehle apna naam likho.', tour: 'Ghoomo', reconnecting: 'Phir se jod rahe hain…',
+};
+
+// বাংলা: the whole site in Bengali (চলিত). Game names are the Bangla look's names where a game has one.
+const BN = {
+  ...EN,
+  brandSub: 'খেলার আড্ডা',
+  lookBtn: 'রূপ', lookTitle: 'সাইটের রূপ: রং, ভাষা আর গান', lookHead: 'পুরো সাইটের রূপ বেছে নাও',
+  lookNote: 'তুমি যে টেবিল খুলবে তা এই রূপেই খুলবে। খেলার রূপ লবিতে হোস্ট ঠিক করেন।',
+  lookClassic: 'ক্লাসিক', lookClassicSub: 'মূল খেলা, ইংরেজিতে', lookDesiSub: 'ভারতের গল্প, রং আর গান',
+  h1: 'বন্ধুদের সঙ্গে বোর্ড গেম, সোজা ব্রাউজারে, একদম বিনা পয়সায়।',
+  hero: 'একটা টেবিল খোলো, চার অক্ষরের কোডটা পাঠাও, আর সবাই যে যার ফোন বা কম্পিউটার থেকে খেলো। অ্যাকাউন্ট লাগে না, কিছু নামাতেও হয় না।',
+  nameLabel: 'টেবিলে তোমার নাম', namePh: 'যেমন, মৌ', codeLabel: 'বন্ধু কোড পাঠিয়েছে?', codePh: 'কোড', codeAria: 'টেবিলের কোড',
+  join: 'যোগ দাও', codeBad: 'টেবিলের কোড চার অক্ষরের হয়।', createFail: 'টেবিল খোলা গেল না। নেট-সংযোগ দেখে আবার চেষ্টা করো।',
+  howMany: 'কজন খেলবে?', any: 'যতজন', games: 'খেলা', gamesFor: (n, p) => `${p} জনের ${n}টি খেলা`,
+  waiting: 'খেলোয়াড়ের অপেক্ষায়', players: (a, b) => `${a}–${b} জন`, levels: ['সহজ', 'মাঝারি', 'কঠিন'],
+  start: 'টেবিল খোলো', howto: 'কীভাবে খেলবে', alsoIn: 'আরও আছে', alsoTip: () => 'নিয়ম একই, গল্প, রং আর গান অন্য। লবিতে বেছে নাও।',
+  someone: 'কেউ একজন', seatedOf: (n, m) => `${m} জনের মধ্যে ${n} জন বসেছে`, hintsOn: 'দানের পরামর্শ চালু',
+  askH: 'তোমাকে কী নামে ডাকব?', askP: 'টেবিলে সবাই এই নামটাই দেখবে।', cont: 'এগোও', cancel: 'থাক',
+  share: 'নিমন্ত্রণ পাঠাও', copy: 'নিমন্ত্রণের লিংক কপি করো', allGames: 'সব খেলা', joining: c => `${c} টেবিলে ঢুকছি…`,
+  noTable: c => `${c} কোডে কোনো টেবিল নেই।`, typo: 'হয়তো টেবিলটা বন্ধ হয়ে গেছে, নয়তো কোডে বানান ভুল।', back: 'খেলার তালিকায় ফেরো',
+  closed: c => `${c} টেবিলটা বন্ধ হয়ে গেল।`, offline: 'নেট-সংযোগ নেই। আবার জোড়া লাগাচ্ছি…', reconnecting: 'আবার জোড়া লাগাচ্ছি…',
+  watching: 'তুমি খেলাটা দেখছ।', suggested: 'দানের পরামর্শ', play: 'এটাই খেলো',
+  tableCode: 'টেবিলের কোড', friends: 'বন্ধুরা এই সাইটে এসে কোডটা দিলেই হবে, নয়তো নিমন্ত্রণের লিংকটা পাঠাও।',
+  playersN: (n, m) => `খেলোয়াড় · ${n}/${m}`, nWatching: n => `${n} জন দেখছে`,
+  startGame: 'খেলা শুরু করো', addBot: 'বট যোগ করো', needMore: (min, bots) => `অন্তত ${min} জন খেলোয়াড় লাগবে। কোডটা বন্ধুকে পাঠাও${bots ? ', নয়তো একটা বট যোগ করো' : ''}।`,
+  nSeated: n => `${n} জন বসে গেছে। সবাই এলে শুরু করো।`,
+  listed: 'খোলা টেবিলের তালিকায় এই টেবিলটা দেখাও', hintsOpt: 'দানের পরামর্শ: প্রত্যেকের দানে সেরা ৩টি দান দেখাও',
+  closeAsk: c => `${c} টেবিলটা বন্ধ করবে? যারা আছে সবাই খেলার তালিকায় ফিরে যাবে।`, closeYes: 'হ্যাঁ, বন্ধ করো', keepOpen: 'না, থাক', closeTable: 'টেবিল বন্ধ করো',
+  seatedWait: 'তুমি বসে গেছ। হোস্ট শুরু করার অপেক্ষা।', hintsAre: on => `এই টেবিলে দানের পরামর্শ ${on ? 'চালু' : 'বন্ধ'}।`,
+  lookIs: (label, name) => `রূপ: ${label} (${name})।`, leave: 'আসন ছাড়ো', yourName: 'তোমার নাম', sit: 'আসনে বসো', full: 'টেবিল ভর্তি। খেলা শুরু হলে দেখতে পারবে।',
+  addName: 'আগে তোমার নামটা লেখো।', openSeat: 'খালি আসন', you: 'তুমি', host: 'হোস্ট', bot: 'বট', remove: 'সরাও', online: 'অনলাইন', offlineT: 'অফলাইন',
+  look: 'রূপ', classic: 'ক্লাসিক', lookSame: (what, name) => `নিয়ম একই, শুধু গল্প, রং আর গান অন্য: ${name}।`, lookOffer: labels => `${labels} বাছলে একই খেলা অন্য গল্পে, অন্য রঙে, অন্য গানে।`,
+  or: ' বা ', soundOn: 'শব্দ চালু', muted: 'শব্দ বন্ধ', sfx: 'খেলার শব্দ', music: 'গান', volume: 'আওয়াজ', soundTitle: 'শব্দ আর গানের সেটিং',
+  tour: 'ঘুরে দেখো', tourAria: 'সাইটটা ঘুরে দেখো', howAria: 'এই খেলা কীভাবে খেলবে', copied: 'নিমন্ত্রণের লিংক কপি হয়েছে।', inviteIs: l => `নিমন্ত্রণের লিংক: ${l}`,
+  joinMy: g => `আমার ${g} টেবিলে এসো`, joinMyText: (g, c) => `Open Seat Games-এ আমার ${g} টেবিলে এসো। কোড: ${c}`, aGame: 'খেলা',
+  docHome: 'Open Seat Games: বন্ধুদের সঙ্গে অনলাইন বোর্ড গেম', docTable: c => `টেবিল ${c} · Open Seat Games`,
+};
+
+const WORDS = { '': EN, desi: DESI, bangla: BN };
+/** The app's words for a look (Bangla falls back to English when this player asked for English). */
+export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);
+
+/* ---------- the header picker ---------- */
+const SWATCH = { '': ['#3B47B8', '#EDEFF4'], desi: ['#B0124F', '#F59F00'], bangla: ['#B3261E', '#FBF6EE'] };
+/**
+ * Put the look picker in the header (before the Tour button). onPick(look) runs when the player picks one;
+ * current() says which look is on screen; onText() runs when the Bangla-in-English box changes.
+ */
+export function mountLookPicker({ onPick, current, onText }) {
+  const top = document.querySelector('.pf-top-in'); if (!top || document.getElementById('pf-look')) return null;
+  const wrap = document.createElement('span'); wrap.className = 'pf-soundwrap pf-lookwrap';
+  wrap.innerHTML = `<button class="pf-btn pf-iconbtn pf-lookbtn" id="pf-look" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="pf-lookpop"></button>
+    <div class="pf-soundpop pf-lookpop" id="pf-lookpop" role="dialog" hidden></div>`;
+  const before = document.getElementById('pf-tour') || top.querySelector('.pf-soundwrap');
+  if (before) top.insertBefore(wrap, before); else top.appendChild(wrap);
+  const btn = wrap.querySelector('#pf-look'), pop = wrap.querySelector('#pf-lookpop');
+  const draw = () => {
+    const look = current(), W = wordsFor(look);
+    btn.innerHTML = `<i class="pf-swatch" style="--a:${SWATCH[look][0]};--b:${SWATCH[look][1]}"></i><span class="pf-sndtxt">${look === 'desi' ? 'Desi' : look === 'bangla' ? 'বাংলা' : W.lookBtn}</span>`;
+    btn.title = W.lookTitle; btn.setAttribute('aria-label', W.lookTitle);
+    pop.setAttribute('aria-label', W.lookHead);
+    const opt = (k, name, sub) => `<button type="button" class="pf-lookopt" data-look="${k}" aria-pressed="${look === k}">
+      <i class="pf-swatch" style="--a:${SWATCH[k][0]};--b:${SWATCH[k][1]}"></i><span><b>${name}</b><small>${sub}</small></span></button>`;
+    pop.innerHTML = `<p class="pf-lookhead">${W.lookHead}</p>
+      ${opt('', W.lookClassic, W.lookClassicSub)}${opt('desi', 'Desi Tadka <span lang="hi">देसी तड़का</span>', W.lookDesiSub)}${opt('bangla', '<span lang="bn">বাংলা</span> (Bangla)', W.lookBanglaSub)}
+      ${look === 'bangla' ? `<label class="pf-check"><input type="checkbox" data-looktext ${englishText() ? 'checked' : ''}> Show the text in English</label>` : ''}
+      <p class="pf-note">${W.lookNote}</p>`;
+  };
+  const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', () => { if (!pop.hidden) { close(); return; } draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); const p = pop.querySelector('[aria-pressed="true"]'); if (p) p.focus(); });
+  pop.addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b) return; close(); onPick(b.dataset.look); draw(); btn.focus(); });
+  pop.addEventListener('change', e => {
+    if (!e.target.matches('[data-looktext]')) return;
+    try { localStorage.setItem('osg.lookText', e.target.checked ? 'en' : ''); } catch {}
+    if (onText) onText(); draw();
+  });
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && !wrap.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { close(); btn.focus(); } });
+  draw();
+  return { draw };
+}

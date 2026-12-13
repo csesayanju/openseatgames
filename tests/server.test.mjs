@@ -132,12 +132,17 @@ host.send({ t: 'skin', skin: 'bogus' }); await host.until(s => s.room.skin === '
 check(true, 'unknown looks fall back to classic');
 host.send({ t: 'skin', skin: 'desi' }); await guest.until(s => s.room.skin === 'desi');
 check(true, 'everyone at the table sees the new look');
-const gh = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'kitefall', skin: 'bangla' }) })).body.code;
+const gh = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'kitefall', skin: 'martian' }) })).body.code;
 const g1 = client(gh, 'Gh'); await g1.open(); await g1.until(s => s.room.code === gh);
-check(g1.last.room.skin === '', 'games without a Bangla look stay classic');
+check(g1.last.room.skin === '', 'an unknown look falls back to classic');
 const gb = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', skin: 'bangla' }) })).body.code;
 const g2 = client(gb, 'Gb'); await g2.open(); await g2.until(s => s.room.code === gb);
 check(g2.last.room.skin === 'bangla', 'Glasshouse takes the Bangla look');
+for (const game of ['kitefall', 'emberdeep', 'steamreach', 'ironvale']) {
+  const c = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game, skin: 'bangla' }) })).body.code;
+  const w = client(c, 'Bn'); await w.open(); await w.until(s => s.room.code === c);
+  check(w.last.room.skin === 'bangla', `${game} takes the Bangla look`); try { w.ws.close(); } catch {}
+}
 const bt = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', skin: 'bangla' }) })).body.code;
 const b1 = client(bt, 'Bt'); await b1.open(); await b1.until(s => s.room.code === bt);
 check(b1.last.room.skin === 'bangla', 'Tidemark takes the Bangla look');

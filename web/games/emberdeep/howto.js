@@ -1,14 +1,70 @@
 // Illustrated How to play slides for Emberdeep (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's own cards and colours.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxlegyp4';
-import { cardHTML as baseCard, meterHTML, skinOf } from './view.js?v=mxlegyp4';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxli4pvh';
+import { cardHTML as baseCard, meterHTML, skinOf } from './view.js?v=mxli4pvh';
+import { BANGLA } from './bangla.js?v=mxli4pvh';
+import { swapper, wantsEnglish } from '../reword.js?v=mxli4pvh';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;
 const cap = t => t[0].toUpperCase() + t.slice(1);
 
-/** The slides in a table's look ('' classic, 'desi' Golconda): same rules, that look's words. */
+/** The slides in a table's look ('' classic, 'desi' Golconda, 'bangla' Raniganj): same rules, that look's words. */
 export function skinned(skin) {
+  if (skin !== 'bangla') return build(skin);
+  if (wantsEnglish()) return build('');
+  // Bangla: Bengali titles and texts, and the pictures' captions and labels reworded
+  const sw = swapper({ ...BANGLA, exact: [...BANGLA.exact, ...Object.entries(CAPS_BN)] });
+  const bn = html => html.replace(/>([^<>]+)</g, (m, t) => `>${sw(t)}<`).replace(/aria-label="([^"]*)"/g, (m, t) => `aria-label="${sw(t)}"`);
+  return build('bangla').map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? bn(sl.art) : sl.art }));
+}
+
+// The Bangla look's slides, written in Bengali, in the same order as build()'s.
+const SLIDES_BN = [
+  {
+    title: `${GOAL} ধন জমাও`,
+    text: `সবাই একই খাদে খোঁড়ে। ধন ওপরে তুলে আনলে তবেই জমা হয়। প্রথম যে <b>${GOAL}</b> জমাবে, সেই দফা শেষ হলেই খেলা শেষ, আর যার ধন সবচেয়ে বেশি, সে-ই জেতে।`,
+  },
+  {
+    title: 'এক এক করে তাস খোঁড়ো',
+    text: `নিজের দানে খাদ থেকে একটা একটা করে তাস ওলটাও। <b>ধন</b> যায় তোমার ঝুড়িতে, দাম 1 থেকে 5। <b>ফাটল</b> সুড়ঙ্গকে দুর্বল করে। <b>শালের খুঁটি</b> সুড়ঙ্গ ঠেকায়, ${TIMBER}টি ফাটল সারিয়ে দেয়।`,
+  },
+  {
+    title: `${CAVE_IN}টি ফাটল মানেই ধস`,
+    text: `এক দানে যত ফাটল ওঠে, সব যোগ হয়। <b>${CAVE_IN}</b>টি হলেই সুড়ঙ্গ ধসে পড়ে: এই দানে ঝুড়িতে যা উঠেছিল, সব যায়।`,
+  },
+  {
+    title: 'সময় থাকতে ঝুড়ি তোলো',
+    text: 'প্রথম তাসের পর যখন খুশি <b>ঝুড়ি তুলতে</b> পারো: ঝুড়ির ধন জমা হয়, আর পরের জন খুঁড়তে নামে। লোভ করবে, না সাবধানে খেলবে? খেলাটা এই নিয়েই।',
+  },
+  {
+    title: 'লণ্ঠনে উঁকি দাও',
+    text: `গোটা খেলায় ${LANTERNS} বার লণ্ঠন জ্বেলে পরের তাসটা ঠিক করার <b>আগেই</b> দেখে নিতে পারো। সেটা শুধু তুমিই দেখবে। ঝুড়ি যখন বাঁচানোর মতো ভারী, তখনকার জন্য রেখে দাও।`,
+  },
+  {
+    title: 'গভীর স্তর',
+    text: `সাহস করে নামো: এক দানের <b>${DEEP} নম্বর তাস</b> থেকে প্রতিটি ধনের দাম <b>${DEEP_BONUS} বেশি</b>।`,
+  },
+  {
+    title: 'খাদের হিসেব রাখো',
+    text: 'খাদের তাস না ফুরোনো পর্যন্ত আর ঘাঁটা হয় না, তাই কী কী বাকি, সবাই ঠিকঠাক দেখতে পায়। পরের তাসে ধসের ভয় কতটা, বোর্ড নিজেই হিসেব করে দেয়।',
+  },
+];
+
+// Captions inside the Bangla slides' pictures (as build('bangla') writes them) → Bengali.
+const CAPS_BN = {
+  [`34 banked + 10 in the ${BANGLA.cart}, racing to ${GOAL}`]: `34 জমা + 10 ঝুড়িতে, লক্ষ্য ${GOAL}`,
+  'Gem': 'ধন', 'Cracks': 'ফাটল',
+  [`${BANGLA.caveIn} ${BANGLA.cart} lost`]: `${BANGLA.caveIn} ঝুড়ি গেল`,
+  [`${LANTERNS - 1} left`]: `${LANTERNS - 1}টি বাকি`,
+  [`Next card: a ${BANGLA.caveIns[0]}!`]: 'পরের তাসেই ধস!',
+  'Bank it safely': 'নিরাপদে জমা করো',
+  [`Cards ${DEEP} and 6 glow: 3 + ${DEEP_BONUS} and 4 + ${DEEP_BONUS}`]: `${DEEP} আর 6 নম্বর তাস জ্বলজ্বল করছে: 3 + ${DEEP_BONUS} আর 4 + ${DEEP_BONUS}`,
+  '2 cracks so far': 'এ পর্যন্ত 2টি ফাটল',
+  [`Next card: 12% ${BANGLA.caveIns[0]}`]: 'পরের তাসে 12% ধসের ভয়',
+};
+
+function build(skin) {
   const S = skinOf(skin), cave = S.cave, cart = S.cart, ci = S.caveIns[0], pit = S === skinOf('') ? 'tunnel' : 'pit';
   const cardHTML = (id, o = {}) => baseCard(id, { ...o, S });
   const cards = (ids, o = {}) => ids.map((id, i) => cardHTML(id, { size: 'sm', deep: o.deepFrom && i + 1 >= o.deepFrom && id[0] === 'g' })).join('');

@@ -143,3 +143,22 @@
 /* Desi look: the game's name in Devanagari (Tiro Devanagari Hindi) at the top, with a dotted rangoli rule */
 .sr.desi .sr-left::before{content:"रेलगाड़ी";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* Bangla look (কু ঝিক ঝিক): a red-bordered white laal-paar sari over the river plains, with Bishnupur terracotta
+   hills and the green of the paddy and tea. Same map and board. */
+.sr.bangla{
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
+  --bg:#FAF4EA; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#2B1610; --muted:#7D5F50; --line:#EBD7C4; --accent:#B91C1C; --accent-ink:#FFFFFF;
+  --land:#EEF0DC; --land2:#E2E6C6; --route:#A89880; --hill:#B4532A; --river:#2F6B7A; --town:#FFFFFF; --gold:#B8860B; --danger:#B42318;
+  --display:"Fraunces", "Tiro Bangla", Georgia, serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sr.bangla{
+  --bg:#170F0D; --pane:#201614; --panel:#2A1D1A; --ink:#F6E9DF; --muted:#BFA394; --line:#43302A; --accent:#F87171; --accent-ink:#1F0707;
+  --land:#1F2219; --land2:#191B13; --route:#6F6354; --hill:#E0845A; --river:#6FB2C4; --town:#2A1D1A; --gold:#E8B84A; --danger:#F27461}}
+:root[data-theme="dark"] .sr.bangla{
+  --bg:#170F0D; --pane:#201614; --panel:#2A1D1A; --ink:#F6E9DF; --muted:#BFA394; --line:#43302A; --accent:#F87171; --accent-ink:#1F0707;
+  --land:#1F2219; --land2:#191B13; --route:#6F6354; --hill:#E0845A; --river:#6FB2C4; --town:#2A1D1A; --gold:#E8B84A; --danger:#F27461}
+.sr.bangla .sr-pane{border-top:3px solid var(--accent)}
+.sr.bangla .sr-label,.sr.bangla .sr-label .lore-btn{letter-spacing:0;font-size:12px}
+/* the board's name in Bangla type, with an alpana-style dotted rule under it */
+.sr.bangla .sr-left::before{content:"কু ঝিক ঝিক";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

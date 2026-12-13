@@ -1,18 +1,20 @@
 // Illustrated How to play slides for Kitefall (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's own kite cards.
-import { HANDS, EXACT_BASE, PER_TRICK, MISS, roundPoints } from './engine.js?v=mxlegyp4';
-import { cardHTML, skinOf } from './view.js?v=mxlegyp4';
+import { HANDS, EXACT_BASE, PER_TRICK, MISS, roundPoints } from './engine.js?v=mxli4pvh';
+import { cardHTML, skinOf } from './view.js?v=mxli4pvh';
+import { BANGLA } from './bangla.js?v=mxli4pvh';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;
 const cap = t => t[0].toUpperCase() + t.slice(1);
 
-/** The slides in a table's look ('' classic, 'desi' Patangbaazi): same rules, that look's words. */
+/** The slides in a table's look ('' classic, 'desi' Patangbaazi, 'bangla' ভোকাট্টা): same rules, that look's words.
+    A player who switched a Bangla board to English gets the classic slides (skinOf handles that). */
 export function skinned(skin) {
   const S = skinOf(skin), N = S.cn;
   const c = (id, o) => cardHTML(id, { size: 'sm', S, ...o });
   const gustName = cap(S.gust.replace(/^the /, ''));
-  return [
+  const out = [
     {
       page: '#how + p',
       sel: '#pf-game [data-r="hand"]', up: '.kf-pane',
@@ -63,5 +65,53 @@ export function skinned(skin) {
       art: row(HANDS.map((n, i) => col(`<span class="ht-badge${i === HANDS.length - 1 ? ' big' : ''}">${n}</span>`, `Round ${i + 1}`)).join(''), 10),
     },
   ];
+  if (S !== BANGLA) return out;
+  // the Bangla look: Bengali slides, and the captions inside the pictures (drawn above with the Bengali colour names)
+  const caps = CAPS_BN(N, gustName);
+  const capBn = h => h.replace(/>([^<>]+)</g, (m, t) => (caps[t.trim()] ? `>${caps[t.trim()]}<` : m));
+  return out.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: capBn(sl.art) }));
 }
+
+const listBn = a => `${a.slice(0, -1).join(', ')} আর ${a[a.length - 1]}`;
+// The Bangla look's slides, written in Bengali, in the same order as above.
+const SLIDES_BN = [
+  {
+    title: 'চার রঙের ঘুড়ি',
+    text: `মোট 40টি ঘুড়ির তাস: <b>লাল, নীল, হলুদ আর সবুজ</b>, প্রতিটি রঙে 1 থেকে 10। পাঁচ দফায় হাতে আসবে যথাক্রমে ${listBn(HANDS)}টি তাস।`,
+  },
+  {
+    title: 'হাওয়ার রং',
+    text: 'প্রতি দফায় একটা তাস উল্টে দেখানো হয়, সেটাই <b>হাওয়ার রং</b>। ওই রঙের ঘুড়ি হাওয়ার জোর পায়: অন্য যে-কোনো রংকে হারায়, এমনকি 10-কেও।',
+  },
+  {
+    title: 'গোপনে ডাক',
+    text: 'হাত দেখে ডাক দাও, কটা প্যাঁচ জিতবে, শূন্য থেকে শুরু। সবার ডাক না হওয়া পর্যন্ত ডাক থাকে <b>গোপন</b>, তারপর সবারটা একসঙ্গে খোলা হয়।',
+  },
+  {
+    title: 'রং মেলাও',
+    text: 'প্যাঁচের প্রথম তাস রং ঠিক করে দেয়। সেই রঙের তাস হাতে থাকলে সেটাই <b>দিতে হবে</b>। না থাকলে যা খুশি দাও, হাওয়ার রঙের ঘুড়িও।',
+  },
+  {
+    title: 'প্যাঁচ জেতা',
+    text: '<b>হাওয়ার রঙের</b> সবচেয়ে বড় ঘুড়ি প্যাঁচ জেতে। তেমন ঘুড়ি না থাকলে জেতে <b>প্রথম তাসের রঙের</b> সবচেয়ে বড় ঘুড়ি। যে জেতে, পরের প্যাঁচ সে-ই শুরু করে।',
+  },
+  {
+    title: 'যত ডাক, ঠিক তত জিত',
+    text: `যত ডেকেছ ঠিক ততগুলো প্যাঁচ জিতলে পাবে <b>${EXACT_BASE} + প্রতি ডাকা প্যাঁচে ${PER_TRICK}</b> পয়েন্ট। বেশি হোক বা কম, ডাক না মিললে যতগুলোর হেরফের, প্রতিটায় <b>${MISS} পয়েন্ট কাটা</b>।`,
+  },
+  {
+    title: 'পাঁচ দফা, বাড়ন্ত হাত',
+    text: 'প্রতি দফায় একটা করে তাস বেশি আসে, তাস বাঁটার পালা ঘোরে, হাওয়ার রংও বদলায়। পাঁচ দফা শেষে যার পয়েন্ট সবচেয়ে বেশি, সে-ই এবারের বিশ্বকর্মা পুজোর সেরা ঘুড়িবাজ।',
+  },
+];
+/** Captions inside the pictures, as drawn with the Bangla colour names → Bengali. */
+const CAPS_BN = (N, gust) => ({
+  'beats': 'হারায়',
+  [`${N.g} 2 beats ${N.r} 10`]: `${N.g} 2 হারায় ${N.r} 10-কে`,
+  'Ana: sealed': 'রুমি: গোপন', 'Bo: sealed': 'বাপি: গোপন', 'You: 2': 'তুমি: 2', 'Ana 1': 'রুমি 1', 'Bo 0': 'বাপি 0', 'You 2': 'তুমি 2',
+  [`Led: ${N.b}`]: `প্রথম তাস: ${N.b}`, [`You must play ${N.b}`]: `${N.b}ই দিতে হবে`, [`or, with no ${N.b}`]: `${N.b} না থাকলে`,
+  'Play anything': 'যা খুশি দাও', 'Led': 'প্রথম তাস', 'Off colour': 'অন্য রং', [`${gust} wins!`]: 'হাওয়ার রং জিতল!',
+  ...Object.fromEntries([[2, 2], [0, 0], [3, 1]].map(([b, w]) => [`Bid ${b}, won ${w}`, `ডাক ${b}, জিত ${w}`])),
+  ...Object.fromEntries(HANDS.map((n, i) => [`Round ${i + 1}`, `দফা ${i + 1}`])),
+});
 export const slides = skinned('');

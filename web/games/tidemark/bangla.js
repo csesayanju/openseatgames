@@ -1,8 +1,8 @@
 // Bangla look for Tidemark: "নদীর হাট", a river market at dawn in Bengal. Same rules and numbers; the board
 // is reworded into Bengali by ../reword.js (whole texts, then sentence patterns, then words). Content
 // reviewed for natural চলিত Bengali: দান = a turn, দফা = a round, never চাল for a move.
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxlegyp4';
-import { START_COINS, DOCK_PAY, DISCOUNT, HAND, LEFTOVER } from './engine.js?v=mxlegyp4';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxli4pvh';
+import { START_COINS, DOCK_PAY, DISCOUNT, HAND, LEFTOVER } from './engine.js?v=mxli4pvh';
 
 const GOOD = { // classic → [name, where from (replaces "From …"), a true fact]
   rice: ['চাল', 'বর্ধমানের ধানখেত থেকে, যেখানে সুগন্ধি গোবিন্দভোগ ফলে।', 'গোবিন্দভোগ ছোট দানার, মিষ্টি গন্ধের চাল। বাংলার বহু মন্দিরে, আর দুর্গাপুজোর ভোগের খিচুড়িতে এই চালই রান্না হয়।'],

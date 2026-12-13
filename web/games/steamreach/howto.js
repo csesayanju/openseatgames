@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Steamreach (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are a made-up stretch of the Reach.
-import { BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxlegyp4';
-import { PCOL, GCOL } from './view.js?v=mxlegyp4';
+import { BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxli4pvh';
+import { PCOL, GCOL } from './view.js?v=mxli4pvh';
 
 // A little line: 5 places in a row, a few above.
 const P = [[40, 95], [130, 60], [225, 95], [320, 60], [400, 95]];
@@ -73,8 +73,51 @@ export const slides = [
   },
 ];
 
-/** The slides in a table's look ('' classic, 'desi' Rail Gaadi): only money and goods words change. */
+import { wantsEnglish } from '../reword.js?v=mxli4pvh';
+
+// The Bangla look's slides (কু ঝিক ঝিক), written in Bengali, in the same order as `slides`. Grain becomes পাট (jute).
+const SLIDES_BN = [
+  {
+    title: 'আগে লাইন, তারপর দুটো খেপ',
+    text: 'প্রতি দফায় তিনটে পালা: সবাই আগে <b>লাইন পাতে</b>, তারপর সবাই দেয় <b>প্রথম খেপ</b> আর <b>দ্বিতীয় খেপ</b>। যে কোম্পানির আয় সবচেয়ে কম, সে-ই প্রথম দান দেয়।',
+  },
+  {
+    title: 'লাইন পাতো',
+    text: `এক দফায় বড়জোর <b>${BUILDS}টি লাইন</b>। লাইন শুরু করতে হবে কোনো শহর থেকে, নয়তো নিজের লাইনের সঙ্গে জুড়ে। খোলা মাঠে খরচ ৳2, পাহাড়ে ৳3, নদী পেরোতে বা লম্বা চড়াইয়ে ৳4।`,
+  },
+  {
+    title: 'শেয়ার বেচে লাইনের টাকা',
+    text: `টাকায় টান? ৳${SHARE_CASH}-এর বদলে একটা <b>শেয়ার</b> ছাড়ো। প্রতিটা শেয়ারের জন্য প্রতি দফায় ৳1 খরচ, আর খেলা শেষে <b>−${SHARE_POINTS} পয়েন্ট</b>, তাই বুঝেশুনে।`,
+  },
+  {
+    title: 'মাল যাবে নিজের রঙের শহরে',
+    text: 'একটা মাল ছোঁও, তারপর গোল দাগ দেওয়া শহর। মাল যায় <b>যে-কারও পাতা লাইন</b> ধরে, নিজের রঙের শহরে, আর পথে সেই রঙের প্রথম শহরেই থেমে যায়। যে লাইন দিয়ে গেল, তার মালিকের <b>আয় +1</b>।',
+  },
+  {
+    title: 'বড় ইঞ্জিন',
+    text: `ইঞ্জিনের মাপ যত, এক খেপে মাল তত লাইন যায়। খেপের বদলে ইঞ্জিন <b>বড় করতে</b> পারো (বড়জোর ${MAX_LOCO})। প্রতিটা মাপের জন্য প্রতি দফায় ৳1 খরচ।`,
+  },
+  {
+    title: 'শেষ হিসেব',
+    text: `প্রতি দফার শেষে আয় তোলো, তারপর প্রতি শেয়ারে ৳1 আর ইঞ্জিনের প্রতি মাপে ৳1 খরচ মেটাও। শেষ দফার পর পয়েন্ট: <b>আয় ×${INCOME_POINTS}</b>, সঙ্গে নিজের পাতা প্রতি লাইনে 1, আর প্রতি শেয়ারে −${SHARE_POINTS}।`,
+  },
+];
+
+const CAPS_BN = { // captions inside the slide pictures
+  'Build': 'লাইন পাতা', 'Haul': 'খেপ',
+  [`Share +£${SHARE_CASH}`]: `শেয়ার +৳${SHARE_CASH}`, '−£1 every round': 'প্রতি দফায় −৳1', [`−${SHARE_POINTS} points at the end`]: `খেলা শেষে −${SHARE_POINTS} পয়েন্ট`,
+  'grain here': 'পাট এখানে', 'grain city': 'পাটের শহর', 'You +1 income': 'তুমি: আয় +1', 'Rival +1 income': 'প্রতিপক্ষ: আয় +1',
+  'grain': 'পাট', '4 links away': '4টি লাইন দূরে',
+  [`income ×${INCOME_POINTS}`]: `আয় ×${INCOME_POINTS}`, 'links': 'লাইন', [`shares ×${SHARE_POINTS}`]: `শেয়ার ×${SHARE_POINTS}`,
+};
+
+/** The slides in a table's look ('' classic, 'desi' Rail Gaadi, 'bangla' কু ঝিক ঝিক). */
 export function skinned(skin) {
+  if (skin === 'bangla') {
+    if (wantsEnglish()) return slides;
+    const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m)).replace(/£/g, '৳');
+    return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? capBn(sl.art) : sl.art }));
+  }
   if (skin !== 'desi') return slides;
   const swap = t => (typeof t === 'string' ? t.replace(/£/g, '₹').replace(/grain/g, 'jute') : t);
   return slides.map(sl => Object.fromEntries(Object.entries(sl).map(([k, v]) => [k, k === 'title' || k === 'text' || k === 'art' ? swap(v) : v])));
