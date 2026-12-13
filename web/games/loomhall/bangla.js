@@ -1,8 +1,8 @@
 // Bangla look for Loomhall: "তাঁতঘর", a loom house in Bishnupur where Baluchari, jamdani, Shantipur tant and
 // nakshi kantha are all spoken of. Same rules and numbers; the board is reworded into Bengali by ../reword.js
 // (whole texts, then sentence patterns, then words). চলিত Bengali: দান = a turn, দফা = a round.
-import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxlzdm6s';
-import { PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT, SPACES } from './engine.js?v=mxlzdm6s';
+import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxm01uc5';
+import { PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT, SPACES } from './engine.js?v=mxm01uc5';
 
 const COLOUR = { // classic → [name, where from, a true fact]
   indigo: ['নীল', 'নদিয়া আর যশোরের পুরোনো নীলকুঠি থেকে, যেখানে একদিন চাষিরা নীল বুনতে অস্বীকার করেছিলেন।', '১৮৫৯-৬০ সালে বাংলার চাষিরা জোর করে নীল চাষ করানোর বিরুদ্ধে রুখে দাঁড়ান। এই নীল বিদ্রোহ নিয়েই দীনবন্ধু মিত্র লেখেন \'নীল দর্পণ\' নাটক (১৮৬০)।'],

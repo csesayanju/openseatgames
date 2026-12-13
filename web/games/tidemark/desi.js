@@ -1,7 +1,7 @@
 // Desi Tadka look for Tidemark: "Kochi Bazaar", the tidal backwater market of Kochi, where boats from all over
 // India tie up at the jetties of Mattancherry. Same rules and numbers; ../reword.js re-themes the English board
 // (stories, names and a few labels). Every story is true; prices are shown in rupees.
-import { PROLOGUE, GOOD_LORE, ORDER_LORE } from './lore.js?v=mxlzdm6s';
+import { PROLOGUE, GOOD_LORE, ORDER_LORE } from './lore.js?v=mxm01uc5';
 
 const GOOD = { // classic → [name in sentences, name on labels, where from, a true fact]
   rice: ['Matta', 'Matta', 'The paddy fields of Palakkad, the rice bowl of Kerala.', 'Palakkadan Matta is a red-brown rice with a GI tag. Kerala eats it par-boiled, with fish curry, morning, noon and night.'],

@@ -1,10 +1,10 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxlzdm6s';
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxlzdm6s';
-import { BANGLA } from './bangla.js?v=mxlzdm6s';
-import { DESI } from './desi.js?v=mxlzdm6s';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlzdm6s';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxm01uc5';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxm01uc5';
+import { BANGLA } from './bangla.js?v=mxm01uc5';
+import { DESI } from './desi.js?v=mxm01uc5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm01uc5';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -123,7 +123,7 @@ export function mount(el, ctx) {
     if (v.over) {
       const w = snap.ranking ? snap.ranking[0].seat : 0;
       status = w === you ? 'You made the most coins' : `${nameOf(w)} made the most coins`;
-      hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
+      hint = ''; // the shared results panel above the board has the scores and the rematch
     } else if (busy) { status = 'Sending your move…'; hint = 'One moment.'; }
     else if (mine()) { status = 'Your turn'; hint = 'Buy from the river, tap a good in your hand to sell it, tap an order to fill it, or work the docks.'; }
     else if (room.seats[v.turn] && room.seats[v.turn].bot) { status = `${nameOf(v.turn)} is haggling…`; hint = v.lastRound ? 'Last round.' : `Round ${v.round}.`; }
@@ -135,7 +135,7 @@ export function mount(el, ctx) {
       }).join('')}</div>` : '';
     $('status').innerHTML = `<h2 class="tm-label">${v.lastRound && !v.over ? 'Last round' : v.over ? 'Market closed' : `Round ${v.round}`}</h2>
       <p class="tm-status">${esc(status)}</p><p class="tm-hint">${esc(hint)}</p>${hand}
-      ${v.over ? `<div class="tm-actrow"><button type="button" class="tm-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="tm-btn primary" data-a="rematch">Rematch</button>' : ''}</div>` : ''}`;
+      `;
 
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, cur = qi === v.turn && !v.over;

@@ -1,10 +1,10 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxlzdm6s';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxlzdm6s';
-import { BANGLA } from './bangla.js?v=mxlzdm6s';
-import { DESI } from './desi.js?v=mxlzdm6s';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlzdm6s';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxm01uc5';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxm01uc5';
+import { BANGLA } from './bangla.js?v=mxm01uc5';
+import { DESI } from './desi.js?v=mxm01uc5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm01uc5';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -132,7 +132,7 @@ export function mount(el, ctx) {
       const smWon = v.winner === 'smuggler';
       status = role ? ((role === 'smuggler') === smWon ? 'You win' : 'You lose') : (smWon ? 'The smuggler wins' : 'The patrol wins');
       hint = (smWon ? `${smName} landed ${DROPS_TO_WIN} cargoes.` : v.reason === 'caught' ? `The patrol caught ${smName}.` : v.reason === 'trapped' ? `${smName} was trapped.` : `Dawn broke before ${smName} landed ${DROPS_TO_WIN} cargoes.`) + ' The dotted line shows the smuggler\'s route.';
-      controls = `<div class="fb-actrow"><button type="button" class="fb-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="fb-btn primary" data-a="rematch">Rematch</button>' : ''}</div>`;
+      controls = ''; // the shared results panel has the scores and the rematch
     } else if (busy) { status = 'Sending your move…'; hint = 'One moment.'; }
     else if (mine() && v.phase === 'smuggler') {
       status = 'Your move, smuggler';

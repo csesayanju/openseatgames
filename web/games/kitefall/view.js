@@ -1,10 +1,10 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxlzdm6s';
-import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxlzdm6s';
-import { DESI } from './desi.js?v=mxlzdm6s';
-import { BANGLA, BANGLA_RW } from './bangla.js?v=mxlzdm6s';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlzdm6s';
+import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxm01uc5';
+import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxm01uc5';
+import { DESI } from './desi.js?v=mxm01uc5';
+import { BANGLA, BANGLA_RW } from './bangla.js?v=mxm01uc5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm01uc5';
 
 /** Every player-facing word that a skin can change. Desi Tadka lives in desi.js, Bangla in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Kitefall', cn: CN, kite: 'kite', kites: 'kites', gust: 'the gust', gustTitle: 'The gust', ride: 'ride the gust', riding: 'riding the gust',
@@ -132,14 +132,14 @@ export function mount(el, ctx) {
     if (v.over) {
       const w = snap.ranking ? snap.ranking[0].seat : 0;
       status = w === you ? S.youWon : `${nameOf(w)} ${S.won}`;
-      hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
+      hint = ''; // the shared results panel above the board has the scores and the rematch
     } else if (busy) { status = 'Sending…'; hint = 'One moment.'; }
     else if (mine()) { status = v.phase === 'bid' ? 'Your bid' : v.trick.length ? 'Your play' : 'Your lead'; hint = v.phase === 'bid' ? `Pick the number of ${S.tricks} you expect to win. Nobody sees it until all bids are in.` : me.bid - me.won > 0 ? `You need ${me.bid - me.won} more ${me.bid - me.won === 1 ? S.trick : S.tricks}.` : me.bid === me.won ? `You have your bid. Try not to win any more ${S.tricks}.` : `You're ${me.won - me.bid} over your bid.`; }
     else if (room.seats[v.turn] && room.seats[v.turn].bot) { status = `${nameOf(v.turn)} is ${v.phase === 'bid' ? 'bidding' : 'choosing a card'}…`; hint = `Round ${v.round} of ${HANDS.length}.`; }
     else { status = `${nameOf(v.turn)}'s ${v.phase === 'bid' ? 'bid' : 'turn'}`; hint = you < 0 ? 'You are watching this game.' : (room.seats[v.turn] && !room.seats[v.turn].connected ? 'They seem to be offline. The game waits for them to come back.' : 'Their move appears as soon as they make it.'); }
     $('status').innerHTML = `<h2 class="kf-label">${v.over ? S.over : `<button type="button" class="lore-btn" data-a="story">Round ${v.round} of ${HANDS.length}</button>`}</h2>
       <p class="kf-status">${esc(status)}</p><p class="kf-hint">${esc(hint)}</p>
-      ${v.over ? `<div class="kf-actrow"><button type="button" class="kf-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="kf-btn primary" data-a="rematch">Rematch</button>' : ''}</div>` : ''}`;
+      `;
 
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, cur = qi === v.turn && !v.over;

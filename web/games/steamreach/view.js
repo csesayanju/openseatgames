@@ -1,11 +1,11 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
-  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxlzdm6s';
-import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxlzdm6s';
-import { DESI } from './desi.js?v=mxlzdm6s';
-import { BANGLA, BANGLA_RW } from './bangla.js?v=mxlzdm6s';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlzdm6s';
+  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxm01uc5';
+import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxm01uc5';
+import { DESI } from './desi.js?v=mxm01uc5';
+import { BANGLA, BANGLA_RW } from './bangla.js?v=mxm01uc5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm01uc5';
 
 /** Every player-facing word a look can change. Desi Tadka (Rail Gaadi) lives in desi.js, Bangla (কু ঝিক ঝিক) in bangla.js; map, rules and numbers never change. */
 const CLASSIC = { title: 'Steamreach', cur: '£', companies: 'Railway companies', log: 'The Reach Railway Times', goods: 'Goods', cn: CN, good: GOOD,
@@ -127,8 +127,8 @@ export function mount(el, ctx) {
     if (v.over) {
       const w = snap.ranking ? snap.ranking[0].seat : 0;
       status = w === me ? `Your railway rules ${S.land}` : `${nameOf(w)}'s railway rules ${S.land}`;
-      hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
-      controls = `<div class="sr-actrow"><button type="button" class="sr-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="sr-btn primary" data-a="rematch">Rematch</button>' : ''}</div>`;
+      hint = ''; // the shared results panel above the board has the scores and the rematch
+      controls = ''; // the shared results panel has the scores and the rematch
     } else if (busy) { status = 'Sending…'; hint = 'One moment.'; }
     else if (act && !moving()) {
       const n = linkOptions(v, me).length;
