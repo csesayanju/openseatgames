@@ -2,17 +2,17 @@
    games mount below the table bar and bring their own scoped styles. */
 :root{
   --pf-bg:#EDEFF4; --pf-surface:#FFFFFF; --pf-ink:#161B26; --pf-muted:#5B6376; --pf-line:#D3D8E2;
-  --pf-accent:#3B47B8; --pf-accent-ink:#FFFFFF; --pf-ok:#2F8A5B; --pf-warn:#B5651D;
+  --pf-accent:#3B47B8; --pf-accent-ink:#FFFFFF; --pf-ok:#2F8A5B; --pf-warn:#9A4F10;
   --pf-display:"Bricolage Grotesque","Tiro Bangla","Tiro Devanagari Hindi","Segoe UI",system-ui,sans-serif;
   --pf-body:"Instrument Sans","Hind Siliguri","Tiro Devanagari Hindi","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --pf-bg:#0F131B; --pf-surface:#171C27; --pf-ink:#E6E9F0; --pf-muted:#97A0B3; --pf-line:#2A3140;
-  --pf-accent:#8E99FF; --pf-accent-ink:#0F131B; --pf-ok:#5CC28C; --pf-warn:#E39A55; color-scheme:dark}}
+  --pf-accent:#8E99FF; --pf-accent-ink:#0F131B; --pf-ok:#5CC28C; --pf-warn:#E39A55; --pf-warn-ink:#0F131B; color-scheme:dark}}
 :root[data-theme="dark"]{
   --pf-bg:#0F131B; --pf-surface:#171C27; --pf-ink:#E6E9F0; --pf-muted:#97A0B3; --pf-line:#2A3140;
-  --pf-accent:#8E99FF; --pf-accent-ink:#0F131B; --pf-ok:#5CC28C; --pf-warn:#E39A55; color-scheme:dark}
+  --pf-accent:#8E99FF; --pf-accent-ink:#0F131B; --pf-ok:#5CC28C; --pf-warn:#E39A55; --pf-warn-ink:#0F131B; color-scheme:dark}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -27,7 +27,7 @@ button,input{font:inherit;color:inherit}
 .pf-top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;height:52px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .pf-brand{font-family:var(--pf-display);font-weight:800;font-size:20px;letter-spacing:-.01em;color:var(--pf-ink);text-decoration:none}
-.pf-conn{margin-left:auto;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--pf-warn);color:#fff}
+.pf-conn{margin-left:auto;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--pf-warn);color:var(--pf-warn-ink,#fff)}
 .pf-main{max-width:1240px;margin:0 auto;padding-block:20px 40px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
 
@@ -318,10 +318,10 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
   --pf-gold:#F59F00; --pf-gold2:#E8590C; --pf-leaf:#2E7D32; color-scheme:light}
 @media (prefers-color-scheme: dark){:root[data-look="desi"]:not([data-theme="light"]){
   --pf-bg:#1B0F09; --pf-surface:#26160D; --pf-ink:#F8E9D2; --pf-muted:#CDA57F; --pf-line:#4C2F1C;
-  --pf-accent:#FF7EB0; --pf-accent-ink:#1B0F09; --pf-ok:#7ED38A; --pf-warn:#FF9F5A; color-scheme:dark}}
+  --pf-accent:#FF7EB0; --pf-accent-ink:#1B0F09; --pf-ok:#7ED38A; --pf-warn:#FF9F5A; --pf-warn-ink:#1B0F09; color-scheme:dark}}
 :root[data-look="desi"][data-theme="dark"]{
   --pf-bg:#1B0F09; --pf-surface:#26160D; --pf-ink:#F8E9D2; --pf-muted:#CDA57F; --pf-line:#4C2F1C;
-  --pf-accent:#FF7EB0; --pf-accent-ink:#1B0F09; --pf-ok:#7ED38A; --pf-warn:#FF9F5A; color-scheme:dark}
+  --pf-accent:#FF7EB0; --pf-accent-ink:#1B0F09; --pf-ok:#7ED38A; --pf-warn:#FF9F5A; --pf-warn-ink:#1B0F09; color-scheme:dark}
 /* rangoli: a dot grid with a little four-petal flower in every other cell */
 :root[data-look="desi"] body{background-image:
   radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--pf-gold) 38%,transparent) 1.6px,transparent 2.2px),
@@ -352,7 +352,7 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 :root[data-look="desi"] .pf-bigcode,:root[data-look="desi"] .pf-tablebar .code{color:var(--pf-accent)}
 :root[data-look="desi"] .pf-seat{border-left:4px solid var(--pf-gold)}
 :root[data-look="desi"] .pf-seat.open{border-left-style:dashed}
-:root[data-look="desi"] #toast div{background:linear-gradient(135deg,var(--pf-accent),var(--pf-gold2));color:#fff}
+:root[data-look="desi"] #toast div{background:var(--pf-accent);color:var(--pf-accent-ink);border-bottom:3px solid var(--pf-gold,#F59F00)}
 :root[data-look="desi"] .pf-foot{border-top:3px solid var(--pf-gold)}
 
 /* ---------- বাংলা: laal-paar white sari, alpona, terracotta and sindoor ---------- */
@@ -364,11 +364,11 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
   --pf-paar:#B3261E; --pf-zari:#C99312; --pf-alpona:color-mix(in srgb,#B3261E 16%,transparent); color-scheme:light}
 @media (prefers-color-scheme: dark){:root[data-look="bangla"]:not([data-theme="light"]){
   --pf-bg:#1A0E0B; --pf-surface:#251410; --pf-ink:#F6E7DD; --pf-muted:#C99F8E; --pf-line:#4A2A21;
-  --pf-accent:#FF6F61; --pf-accent-ink:#1A0E0B; --pf-ok:#73C996; --pf-warn:#F0A04B;
+  --pf-accent:#FF6F61; --pf-accent-ink:#1A0E0B; --pf-ok:#73C996; --pf-warn:#F0A04B; --pf-warn-ink:#1A0E0B;
   --pf-paar:#D8433A; --pf-zari:#E3B341; --pf-alpona:color-mix(in srgb,#F6E7DD 9%,transparent); color-scheme:dark}}
 :root[data-look="bangla"][data-theme="dark"]{
   --pf-bg:#1A0E0B; --pf-surface:#251410; --pf-ink:#F6E7DD; --pf-muted:#C99F8E; --pf-line:#4A2A21;
-  --pf-accent:#FF6F61; --pf-accent-ink:#1A0E0B; --pf-ok:#73C996; --pf-warn:#F0A04B;
+  --pf-accent:#FF6F61; --pf-accent-ink:#1A0E0B; --pf-ok:#73C996; --pf-warn:#F0A04B; --pf-warn-ink:#1A0E0B;
   --pf-paar:#D8433A; --pf-zari:#E3B341; --pf-alpona:color-mix(in srgb,#F6E7DD 9%,transparent); color-scheme:dark}
 /* alpona: rice-paste rings and a lotus dot, drawn in the floor's colour */
 :root[data-look="bangla"] body{background-image:
@@ -396,7 +396,7 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 :root[data-look="bangla"] .pf-bigcode,:root[data-look="bangla"] .pf-tablebar .code{color:var(--pf-paar)}
 :root[data-look="bangla"] .pf-seat{border-left:4px solid var(--pf-paar)}
 :root[data-look="bangla"] .pf-seat.open{border-left-style:dashed}
-:root[data-look="bangla"] #toast div{background:var(--pf-paar);color:#fff;border-bottom:3px solid var(--pf-zari)}
+:root[data-look="bangla"] #toast div{background:color-mix(in srgb,var(--pf-paar) 82%,#000);color:#fff;border-bottom:3px solid var(--pf-zari)}
 :root[data-look="bangla"] .pf-foot{border-top:5px solid var(--pf-paar);box-shadow:inset 0 2px 0 var(--pf-zari)}
 :root[data-look="bangla"] .pf-meta,:root[data-look="bangla"] .pf-game-body p{font-size:14.5px}
 @media (prefers-reduced-motion: no-preference){:root[data-look] body{transition:background-color .3s ease}}
@@ -479,3 +479,16 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-botchip[aria-checked="true"] small{color:inherit}
 .pf-ask-card{box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto}
 @media (max-width:480px){.pf-ask:has(.pf-botchips){place-items:end stretch;padding:0}.pf-ask:has(.pf-botchips) .pf-ask-card{border-radius:16px 16px 0 0;width:100%;padding-bottom:max(20px,env(safe-area-inset-bottom))}}
+/* touch screens: every control at least 44px tall */
+@media (pointer:coarse){
+  .pf-btn,.pf-chip,.pf-input{min-height:44px}
+  .pf-hints .pf-btn{min-height:44px;padding-top:8px;padding-bottom:8px}
+  .pf-linkbtn{min-height:44px;padding:8px 6px;display:inline-flex;align-items:center}
+  .pf-check{min-height:44px;display:flex;align-items:center;gap:8px}
+  .pf-check input{width:20px;height:20px}
+  .pf-link{display:inline-flex;align-items:center;min-height:44px}
+}
+/* reduced motion: no animations or transitions anywhere, the boards included */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

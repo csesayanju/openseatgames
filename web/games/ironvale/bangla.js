@@ -3,8 +3,8 @@
 // Indian Railway, and the ports of Kidderpore, Diamond Harbour and Narayanganj. Same map, rules and numbers; the
 // board is reworded into Bengali by ../reword.js (whole texts, then sentence patterns, then words). The map is a
 // game map, not a geographic one. Money is shown in rupees (₹). দান = a turn, দফা = a round, never চাল for a move.
-import { NODES, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxm0p9uf';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxm0p9uf';
+import { NODES, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxm8iuex';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxm8iuex';
 
 // Same order as NODES in engine.js: 15 towns (matched loosely to their industry slots), then the ports
 // (15 west, 16 north, 17 the busy river-mouth port).

@@ -1,11 +1,11 @@
 // Loomhall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
 import { COLOURS, MOTIFS, CN, MN, SIZE, CELLS, SPACES, ROWS, COLS, LINES, PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT,
-  colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=mxm0p9uf';
-import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxm0p9uf';
-import { BANGLA } from './bangla.js?v=mxm0p9uf';
-import { DESI } from './desi.js?v=mxm0p9uf';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm0p9uf';
+  colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=mxm8iuex';
+import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxm8iuex';
+import { BANGLA } from './bangla.js?v=mxm8iuex';
+import { DESI } from './desi.js?v=mxm8iuex';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm8iuex';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,7 +49,7 @@ export function mount(el, ctx) {
       ${(LOOK && LOOK.rules) || RULES}
     </div>
     <div class="lh-right">
-      <section class="lh-pane" data-r="status" aria-live="polite"></section>
+      <section class="lh-pane" data-r="status"></section>
       <section class="lh-pane"><h2 class="lh-label">Weavers</h2><div data-r="players"></div></section>
       <section class="lh-pane"><h2 class="lh-label">Hall log</h2><ol class="lh-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
