@@ -59,7 +59,7 @@ button,input{font:inherit;color:inherit}
 .pf-pick>span{font-size:13px;font-weight:600;color:var(--pf-muted);margin-right:4px}
 .pf-chip{border:1px solid var(--pf-line);background:var(--pf-surface);color:var(--pf-ink);border-radius:999px;min-width:42px;min-height:38px;padding:6px 10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pf-chip:hover{border-color:var(--pf-accent)}
-.pf-chip[aria-pressed="true"]{background:var(--pf-accent);border-color:var(--pf-accent);color:var(--pf-accent-ink)}
+.pf-chip[aria-pressed="true"],.pf-chip[aria-checked="true"]{background:var(--pf-accent);border-color:var(--pf-accent);color:var(--pf-accent-ink)}
 .pf-meta{margin:0 0 -4px;word-spacing:1px;font-size:13px;color:var(--pf-muted);font-weight:600}
 .pf-lvl::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;background:currentColor}
 .pf-lvl.l0{color:#2F8A5B} .pf-lvl.l1{color:#C27A1E} .pf-lvl.l2{color:#C2414F}
@@ -472,3 +472,10 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-float .n{font-size:12px;font-weight:700;background:var(--pf-surface);color:var(--pf-ink);border:1px solid var(--pf-line);border-radius:999px;padding:1px 8px;margin-top:2px}
 @keyframes pf-rise{0%{transform:translateY(20px) scale(.6);opacity:0}15%{transform:translateY(0) scale(1.1);opacity:1}100%{transform:translateY(-38vh) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pf-float{animation:none;opacity:1}.pf-lookbtn.pf-pulse{animation:none}}
+/* Play vs bots: how many bots */
+.pf-botchips{display:flex;flex-wrap:wrap;gap:8px}
+.pf-botchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 12px;text-align:left}
+.pf-botchip small{font-size:12px;font-weight:600;color:var(--pf-muted)}
+.pf-botchip[aria-checked="true"] small{color:inherit}
+.pf-ask-card{box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto}
+@media (max-width:480px){.pf-ask:has(.pf-botchips){place-items:end stretch;padding:0}.pf-ask:has(.pf-botchips) .pf-ask-card{border-radius:16px 16px 0 0;width:100%;padding-bottom:max(20px,env(safe-area-inset-bottom))}}

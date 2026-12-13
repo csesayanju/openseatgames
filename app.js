@@ -1,29 +1,29 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxm0ca01';
-import * as tidemark from './games/tidemark/engine.js?v=mxm0ca01';
-import * as fogbound from './games/fogbound/engine.js?v=mxm0ca01';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxm0ca01';
-import * as kitefall from './games/kitefall/engine.js?v=mxm0ca01';
-import * as ironvale from './games/ironvale/engine.js?v=mxm0ca01';
-import * as nightfeast from './games/nightfeast/engine.js?v=mxm0ca01';
-import * as loomhall from './games/loomhall/engine.js?v=mxm0ca01';
-import * as footlight from './games/footlight/engine.js?v=mxm0ca01';
-import * as steamreach from './games/steamreach/engine.js?v=mxm0ca01';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm0ca01';
-import { ART } from './art.js?v=mxm0ca01';
-import { trackVisit, deviceId } from './stats.js?v=mxm0ca01';
-import { qrSVG } from './qr.js?v=mxm0ca01';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxm0ca01';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm0ca01';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxm0p9uf';
+import * as tidemark from './games/tidemark/engine.js?v=mxm0p9uf';
+import * as fogbound from './games/fogbound/engine.js?v=mxm0p9uf';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxm0p9uf';
+import * as kitefall from './games/kitefall/engine.js?v=mxm0p9uf';
+import * as ironvale from './games/ironvale/engine.js?v=mxm0p9uf';
+import * as nightfeast from './games/nightfeast/engine.js?v=mxm0p9uf';
+import * as loomhall from './games/loomhall/engine.js?v=mxm0p9uf';
+import * as footlight from './games/footlight/engine.js?v=mxm0p9uf';
+import * as steamreach from './games/steamreach/engine.js?v=mxm0p9uf';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm0p9uf';
+import { ART } from './art.js?v=mxm0p9uf';
+import { trackVisit, deviceId } from './stats.js?v=mxm0p9uf';
+import { qrSVG } from './qr.js?v=mxm0p9uf';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxm0p9uf';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm0p9uf';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxm0ca01`;
+  const href = `games/${id}/${id}.css?v=mxm0p9uf`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxm0ca01`);
+  return import(`./games/${id}/view.js?v=mxm0p9uf`);
 }
 
 const GAMES = {
@@ -64,6 +64,9 @@ const LOOKS = {
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
+/** Play vs bots: how many bots suit each game best (long economic games play best head to head; Fogbound wants a full patrol). */
+const BEST_BOTS = { ironvale: 1, steamreach: 1, footlight: 1, fogbound: 3 };
+const bestBots = id => { const m = GAMES[id].meta; return Math.min(m.maxPlayers - 1, Math.max(m.minPlayers - 1, BEST_BOTS[id] || 2)); };
 /** Quick reactions at the table (the server knows only their number). */
 const REACT = ['😂', '😮', '👏', '😤', '🔥'];
 /** Bengali card blurbs for the home page in the বাংলা look. */
@@ -155,7 +158,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxm0ca01');
+const tourMod = () => import('./tour.js?v=mxm0p9uf');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -266,6 +269,44 @@ function wireFinder() {
   applyFinder();
 }
 
+/** Play vs bots: pick how many bots (one already chosen), then Play. Calls done(bots). */
+function askBots(id, done) {
+  if ($('pf-ask')) return;
+  const g = GAMES[id], m = g.meta, best = bestBots(id), lo = Math.max(1, m.minPlayers - 1), hi = m.maxPlayers - 1;
+  // start from the players filter if it fits this game, else the last pick for this game, else the best number
+  const fromFilter = wantPlayers && +wantPlayers - 1 >= lo && +wantPlayers - 1 <= hi ? +wantPlayers - 1 : 0;
+  const last = +lsGet('bots-' + id);
+  let pick = fromFilter || (last >= lo && last <= hi ? last : best);
+  const name = (lookName(id, pageLook) || m.name).replace(/ \(.*\)$/, ''), time = bnOn() ? TIME_BN(m.time) : m.time;
+  const box = document.createElement('div');
+  box.id = 'pf-ask'; box.className = 'pf-ask';
+  const chips = () => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).map(b => `<button type="button" class="pf-chip pf-botchip" role="radio" aria-checked="${b === pick}" data-bots="${b}" tabindex="${b === pick ? 0 : -1}">
+      <b>${W.botsOpt(b, b + 1)}</b>${b === best ? `<small>★ ${W.recommended}</small>` : ''}</button>`).join('');
+  box.innerHTML = `<form class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-ask-h">
+    <h2 id="pf-ask-h">${esc(W.botsH(name))}</h2>
+    <div class="pf-botchips" role="radiogroup" aria-label="${W.botsQ}"><span class="pf-note" style="width:100%">${W.botsQ}</span>${chips()}</div>
+    <p class="pf-note" style="margin:0">${W.aboutTime(esc(time))}</p>
+    <div class="pf-row"><button class="pf-btn primary" type="submit">${W.play}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div></form>`;
+  document.body.appendChild(box);
+  const back = document.activeElement, group = box.querySelector('.pf-botchips');
+  const redraw = focus => { group.querySelectorAll('[data-bots]').forEach(c => { const on = +c.dataset.bots === pick; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; if (on && focus) c.focus(); }); };
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
+  const onKey = e => {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Tab') { // keep focus inside the dialog
+      const f = [...box.querySelectorAll('button:not([tabindex="-1"])')], i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+    if (group.contains(document.activeElement) && /^Arrow/.test(e.key)) { e.preventDefault(); pick = Math.min(hi, Math.max(lo, pick + (/Right|Down/.test(e.key) ? 1 : -1))); redraw(true); }
+  };
+  document.addEventListener('keydown', onKey);
+  box.addEventListener('click', e => {
+    if (e.target === box || e.target.closest('[data-ask="cancel"]')) { close(); return; }
+    const c = e.target.closest('[data-bots]'); if (c) { pick = +c.dataset.bots; redraw(true); }
+  });
+  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); lsSet('bots-' + id, String(pick)); close(); done(pick); });
+  setTimeout(() => { const c = group.querySelector('[aria-checked="true"]'); if (c) c.focus(); }, 30);
+}
 /** A small pop-up asking for the player's name. Calls done(name) once they continue. */
 function askName(done, prefill = '') {
   if ($('pf-ask')) return;
@@ -347,7 +388,7 @@ function homeView() {
       const b = await r.json();
       if (!r.ok) throw new Error(b.error || 'failed');
       sessionStorage.setItem('osg-autosit', b.code);
-      if (quick) sessionStorage.setItem('osg-quick', b.code);
+      if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); }
       location.hash = b.code;
     } catch { toast(W.createFail); }
   }
@@ -361,7 +402,7 @@ function homeView() {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.create) create(t.dataset.create);
-    else if (t.dataset.quick) create(t.dataset.quick, true);
+    else if (t.dataset.quick) askBots(t.dataset.quick, n => create(t.dataset.quick, n));
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join);
@@ -418,7 +459,8 @@ function roomView(code) {
   let lastSeq = null, wasMyTurn = false, wasOver = false, lastStatus = null;
   let autosit = sessionStorage.getItem('osg-autosit') === code;
   sessionStorage.removeItem('osg-autosit');
-  let quick = sessionStorage.getItem('osg-quick') === code, quickSent = -1; // Play vs bots: fill the seats with bots and start
+  let quick = sessionStorage.getItem('osg-quick') === code, quickSent = -1; // Play vs bots: add the chosen number of bots and start
+  const quickBots = +sessionStorage.getItem('osg-quickn') || 2; sessionStorage.removeItem('osg-quickn');
   sessionStorage.removeItem('osg-quick');
   let shownResults = '', pickOpen = false, settingsOpen = false;
 
@@ -485,7 +527,7 @@ function roomView(code) {
     if (autosit && m.room.status === 'lobby' && m.room.you < 0 && m.room.seats.length < m.room.max && myName()) { autosit = false; send({ t: 'sit' }); }
     if (m.room.you >= 0) rememberTable({ code, game: m.room.game, skin: m.room.skin || '', status: m.room.status });
     if (quick && m.room.status === 'lobby' && m.room.isHost) {
-      const n = m.room.seats.length, target = Math.max(m.room.min, Math.min(3, m.room.max));
+      const n = m.room.seats.length, target = Math.max(m.room.min, Math.min(1 + quickBots, m.room.max));
       if (n < target && quickSent !== n) { quickSent = n; send({ t: 'addBot' }); }
       else if (n >= target) { quick = false; send({ t: 'start' }); }
     }
@@ -604,7 +646,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm0ca01`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm0p9uf`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
