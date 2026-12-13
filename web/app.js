@@ -1,25 +1,28 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxli4pvh';
-import * as tidemark from './games/tidemark/engine.js?v=mxli4pvh';
-import * as fogbound from './games/fogbound/engine.js?v=mxli4pvh';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxli4pvh';
-import * as kitefall from './games/kitefall/engine.js?v=mxli4pvh';
-import * as ironvale from './games/ironvale/engine.js?v=mxli4pvh';
-import * as steamreach from './games/steamreach/engine.js?v=mxli4pvh';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxli4pvh';
-import { ART } from './art.js?v=mxli4pvh';
-import { trackVisit, deviceId } from './stats.js?v=mxli4pvh';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker } from './looks.js?v=mxli4pvh';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxli4pvh';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxlyq7lr';
+import * as tidemark from './games/tidemark/engine.js?v=mxlyq7lr';
+import * as fogbound from './games/fogbound/engine.js?v=mxlyq7lr';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxlyq7lr';
+import * as kitefall from './games/kitefall/engine.js?v=mxlyq7lr';
+import * as ironvale from './games/ironvale/engine.js?v=mxlyq7lr';
+import * as nightfeast from './games/nightfeast/engine.js?v=mxlyq7lr';
+import * as loomhall from './games/loomhall/engine.js?v=mxlyq7lr';
+import * as footlight from './games/footlight/engine.js?v=mxlyq7lr';
+import * as steamreach from './games/steamreach/engine.js?v=mxlyq7lr';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxlyq7lr';
+import { ART } from './art.js?v=mxlyq7lr';
+import { trackVisit, deviceId } from './stats.js?v=mxlyq7lr';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker } from './looks.js?v=mxlyq7lr';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxlyq7lr';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxli4pvh`;
+  const href = `games/${id}/${id}.css?v=mxlyq7lr`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxli4pvh`);
+  return import(`./games/${id}/view.js?v=mxlyq7lr`);
 }
 
 const GAMES = {
@@ -30,6 +33,9 @@ const GAMES = {
   kitefall: { meta: kitefall.meta, engine: kitefall, art: 'linear-gradient(135deg,#4655D4,#2D7FD3 50%,#F2C04A)', load: () => loadGame('kitefall') },
   ironvale: { meta: ironvale.meta, engine: ironvale, art: 'linear-gradient(135deg,#3B2A22,#A8432A 55%,#D9A441)', load: () => loadGame('ironvale') },
   steamreach: { meta: steamreach.meta, engine: steamreach, art: 'linear-gradient(135deg,#1F3A2E,#2F6F5E 50%,#C9A227)', load: () => loadGame('steamreach') },
+  nightfeast: { meta: nightfeast.meta, engine: nightfeast, art: 'linear-gradient(135deg,#2B2350,#B8432A 58%,#F0A936)', load: () => loadGame('nightfeast') },
+  loomhall: { meta: loomhall.meta, engine: loomhall, art: 'linear-gradient(135deg,#2F4A8A,#7A2E4F 55%,#E0A021)', load: () => loadGame('loomhall') },
+  footlight: { meta: footlight.meta, engine: footlight, art: 'linear-gradient(135deg,#3A1020,#A3242F 55%,#E0A23A)', load: () => loadGame('footlight') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -41,13 +47,16 @@ const FIND = {
   kitefall: { themes: ['Festival', 'Cards'], style: 'Trick-taking', level: 'Easy', words: 'kites tricks bidding wind card game patang uttarayan india desi' },
   ironvale: { themes: ['Industry & trains', 'Trading', 'History'], style: 'Network building', level: 'Hard', words: 'industrial revolution canals railways coal iron factories mills economic strategy' },
   steamreach: { themes: ['Industry & trains', 'Trading', 'History'], style: 'Pick up and deliver', level: 'Hard', words: 'railway train track locomotive freight goods shares economic strategy rail gaadi india desi' },
+  nightfeast: { themes: ['Food', 'Cards'], style: 'Set collection', level: 'Easy', words: 'food street food night market dishes feast cards collect kolkata fuchka chaat india desi' },
+  loomhall: { themes: ['Crafts', 'Puzzle'], style: 'Tile drafting', level: 'Medium', words: 'weaving loom textiles tiles pattern colours motifs drafting silk sari banarasi india desi' },
+  footlight: { themes: ['Festival', 'Cards', 'History'], style: 'Deck building', level: 'Hard', words: 'theatre theater drama actors touring company stage plays wagon circuit deck building victorian jatra nautanki parsi theatre india desi bangla' },
 };
 let wantPlayers = ''; // the home page's players picker
 const LEVELS = ['Easy', 'Medium', 'Hard'];
 /** Looks: the same rules with another story, colours and music, picked per table by the host. */
 const LOOKS = {
-  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)' } },
-  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)' } },
+  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)' } },
+  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)' } },
 };
 /** Bengali card blurbs for the home page in the বাংলা look. */
 const BLURB_BN = {
@@ -58,6 +67,9 @@ const BLURB_BN = {
   kitefall: 'ঘুড়ির মেলায় তাসের খেলা। গোপনে বলে দাও কটা দান জিতবে, হাওয়ার রং বুঝে খেলো, আর ঠিক ততগুলোই জেতো।',
   ironvale: 'নদীর উপত্যকা জুড়ে কল, খনি আর লোহার কারখানা গড়ো। খাল আর পরে রেলে শহর জোড়ো, বন্দরে মাল বেচো। বাজার আর দানের ক্রম, দুটোই সব মনে রাখে।',
   steamreach: 'পাহাড় পেরিয়ে রেললাইন পাতো, যে শহর যে মাল চায় সেখানে পৌঁছে দাও, আর তোমার লাইনে কেউ চড়লেই আয়। শেয়ার বেচে ধার নাও, কিন্তু শেষে প্রতিটা শেয়ারের দাম দিতে হবে।',
+  nightfeast: 'লণ্ঠন-জ্বলা রাতের বাজারে হাত ভরে খাবার তোলো, তারপর থালা সাজাও: এক রান্নার ভোজ, নয়তো পাঁচ রকমের চাখনা। সস্তার দোকান ধরো, শখ মেটাও, আর ঠান্ডা খাবার হাতে নিয়ে বসে থেকো না।',
+  loomhall: 'চাকা ঘিরে মাকু চালাও, যেখানে থামে সেখানকার সুতো তুলে নিজের ৪×৪ কাপড়ে বোনো। এক রঙের সারি, চার নকশার সারি আর তাঁতঘরের নকশায় পয়েন্ট।',
+  footlight: 'দল গড়ো তাসে তাসে: অভিনেতা, বাজিয়ে, নর্তকী। গাড়ি নিয়ে শহরে শহরে ঘোরো, আর অন্য দলের আগে ঠিক শহরে ঠিক পালা নামাও।',
 };
 const TIME_BN = t => t.replace(/min/, 'মিনিট');
 /** The look on screen: the player's site look, or at a table the table's own. W holds the app's words in that look. */
@@ -109,7 +121,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxli4pvh');
+const tourMod = () => import('./tour.js?v=mxlyq7lr');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -192,7 +204,7 @@ if (!API) {
 
 /* ================= players picker (the one filter on the home page) ================= */
 function finderHTML() {
-  return `<div class="pf-pick" role="group" aria-label="Show games for how many players"><span>${W.howMany}</span>
+  return `<div class="pf-pick" role="group" aria-label="${W.howMany}"><span>${W.howMany}</span>
     ${['', '2', '3', '4', '5'].map(n => `<button type="button" class="pf-chip" data-n="${n}" aria-pressed="${wantPlayers === n}">${n || W.any}</button>`).join('')}</div>`;
 }
 function applyFinder() {
@@ -463,9 +475,9 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxli4pvh`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxlyq7lr`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
-        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
+        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;

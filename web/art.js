@@ -109,4 +109,60 @@ export const ART = {
     ${[100, 116, 134].map(x => `<circle cx="${x}" cy="82" r="6" fill="#C9A227"/><circle cx="${x}" cy="82" r="2" fill="#16241C"/>`).join('')}
     ${[[150, '#C8432B'], [176, '#2F6FD0'], [202, '#E0A800']].map(([x, c]) => `<rect x="${x}" y="64" width="22" height="16" rx="2" fill="#16241C"/><rect x="${x + 4}" y="58" width="8" height="7" rx="1" fill="${c}"/><rect x="${x + 12}" y="59" width="7" height="6" rx="1" fill="${c}" opacity=".85"/><circle cx="${x + 5}" cy="82" r="3.5" fill="#C9A227"/><circle cx="${x + 17}" cy="82" r="3.5" fill="#C9A227"/>`).join('')}
   </svg>`,
+  // A string of paper lanterns over two night-market stalls, a wok steaming and a skewer on the grill.
+  nightfeast: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    ${[[96, 8], [140, 5], [222, 34], [118, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff" opacity=".8"/>`).join('')}
+    <path d="M70 14Q145 40 230 16" stroke="rgb(255 255 255 / .7)" stroke-width="1.2" fill="none"/>
+    ${[[84, 20, '#FF7A59'], [104, 26, '#FFC24A'], [124, 30, '#FF7A59'], [144, 31, '#FFC24A'], [164, 30, '#FF7A59'], [184, 27, '#FFC24A'], [204, 22, '#FF7A59']].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><path d="M0 0v3" stroke="rgb(255 255 255 / .7)" stroke-width="1"/><ellipse cx="0" cy="10" rx="6" ry="7.5" fill="${c}"/><ellipse cx="0" cy="10" rx="9" ry="10" fill="${c}" opacity=".22"/><path d="M-3.5 3.5h7M-3.5 16.5h7" stroke="#5A2A1A" stroke-width="1.4" stroke-linecap="round"/></g>`).join('')}
+    <path d="M86 58h62l-6-12H92z" fill="rgb(255 255 255 / .92)"/><path d="M92 46l-2.5 12M104 46l-1 12M117 46v12M130 46l1 12M142 46l2.5 12" stroke="#E0533A" stroke-width="3"/>
+    <rect x="90" y="58" width="54" height="40" fill="rgb(255 255 255 / .14)" stroke="rgb(255 255 255 / .75)" stroke-width="1.4"/><path d="M90 74h54" stroke="rgb(255 255 255 / .75)" stroke-width="1.4"/>
+    <path d="M100 66q8 6 16 0z" fill="#3A2A2A"/><path d="M104 62q-3-5 1-9M110 61q3-5-1-10" stroke="rgb(255 255 255 / .7)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    ${[[124, 64, '#FFC24A'], [131, 64, '#FF7A59'], [138, 64, '#9BE07A']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('')}
+    <path d="M158 58h60l-5-10h-50z" fill="#FFC24A"/><path d="M163 48v10M176 48v10M189 48v10M202 48v10" stroke="#B8432A" stroke-width="3"/>
+    <rect x="161" y="58" width="54" height="40" fill="rgb(255 255 255 / .14)" stroke="rgb(255 255 255 / .75)" stroke-width="1.4"/>
+    <path d="M166 70h44" stroke="#3A2A2A" stroke-width="3" stroke-linecap="round"/>${[171, 180, 189, 198].map(x => `<rect x="${x - 3}" y="66" width="6" height="8" rx="2" fill="#E0533A"/>`).join('')}
+    <path d="M170 66q-2-6 2-11M186 65q2-6-2-11M200 66q-2-6 2-10" stroke="rgb(255 255 255 / .6)" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path d="M166 84h44M166 92h44" stroke="rgb(255 255 255 / .45)" stroke-width="1.2"/>
+  </svg>`,
+  // A thread wheel beside a loom with a half-woven cloth.
+  loomhall: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <!-- the thread wheel, two tiles on each of eight spaces -->
+    <g transform="translate(70 54)">
+      <circle r="30" fill="rgb(255 255 255 / .1)" stroke="rgb(255 255 255 / .75)" stroke-width="1.6"/>
+      <circle r="9" fill="rgb(255 255 255 / .18)" stroke="rgb(255 255 255 / .7)" stroke-width="1.2"/>
+      <path d="M0-9V-30M6.4-6.4 21.2-21.2M9 0H30M6.4 6.4 21.2 21.2M0 9V30M-6.4 6.4-21.2 21.2M-9 0H-30M-6.4-6.4-21.2-21.2" stroke="rgb(255 255 255 / .35)" stroke-width="1"/>
+      <g fill="#F4C34B"><rect x="-4" y="-27" width="6" height="6" rx="1"/><rect x="15" y="-19" width="6" height="6" rx="1" fill="#F2EBDD"/><rect x="21" y="-3" width="6" height="6" rx="1" fill="#E8665E"/><rect x="15" y="13" width="6" height="6" rx="1" fill="#8FB8F0"/></g>
+      <g><rect x="-3" y="21" width="6" height="6" rx="1" fill="#93C97A"/><rect x="-21" y="13" width="6" height="6" rx="1" fill="#F4C34B"/><rect x="-27" y="-3" width="6" height="6" rx="1" fill="#F2EBDD"/><rect x="-21" y="-19" width="6" height="6" rx="1" fill="#E8665E"/></g>
+      <path d="M-2-36c3-2 6-2 9 0-3 2-6 2-9 0z" fill="#FFF" opacity=".9"/>
+    </g>
+    <!-- the loom with a half-woven 4×4 cloth -->
+    <path d="M132 18v80M222 18v80M128 20h98M128 92h98" stroke="rgb(255 255 255 / .85)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M142 22v20M152 22v20M162 22v20M172 22v20M182 22v20M192 22v20M202 22v20M212 22v20" stroke="rgb(255 255 255 / .45)" stroke-width="1"/>
+    <rect x="140" y="42" width="74" height="46" rx="2" fill="rgb(255 255 255 / .12)" stroke="rgb(255 255 255 / .6)" stroke-width="1"/>
+    <g>
+      <rect x="143" y="45" width="16" height="9" rx="1.5" fill="#8FB8F0"/><rect x="161" y="45" width="16" height="9" rx="1.5" fill="#8FB8F0"/><rect x="179" y="45" width="16" height="9" rx="1.5" fill="#8FB8F0"/><rect x="197" y="45" width="15" height="9" rx="1.5" fill="#8FB8F0"/>
+      <rect x="143" y="56" width="16" height="9" rx="1.5" fill="#E8665E"/><rect x="161" y="56" width="16" height="9" rx="1.5" fill="#F4C34B"/><rect x="179" y="56" width="16" height="9" rx="1.5" fill="#93C97A"/><rect x="197" y="56" width="15" height="9" rx="1.5" fill="#F2EBDD"/>
+      <rect x="143" y="67" width="16" height="9" rx="1.5" fill="#F4C34B"/><rect x="161" y="67" width="16" height="9" rx="1.5" fill="#F2EBDD"/>
+    </g>
+    <g fill="#FFF" opacity=".85"><path d="M151 47.5l1.6 2-1.6 2-1.6-2z"/><circle cx="169" cy="49.5" r="1.6"/><path d="M184 49.5q1.5-2 3 0t3 0" stroke="#FFF" stroke-width="1" fill="none"/><path d="M204.5 47.5c1.6 1 1.6 3 0 4-1.6-1-1.6-3 0-4z"/></g>
+    <path d="M140 80h74" stroke="rgb(255 255 255 / .35)" stroke-width="1" stroke-dasharray="2 2"/>
+    <path d="M150 78c6-3 12-3 18 0-6 3-12 3-18 0z" fill="#FFF"/><path d="M168 78h22" stroke="#F4C34B" stroke-width="1.2"/>
+  </svg>`,
+  footlight: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <!-- a travelling stage: proscenium arch, drawn curtains, a spotlight and a row of footlights -->
+    <path d="M70 18h150v76H70z" fill="rgb(255 255 255 / .1)" stroke="rgb(255 255 255 / .8)" stroke-width="1.6"/>
+    <path d="M70 18q75-14 150 0" fill="none" stroke="rgb(255 255 255 / .8)" stroke-width="1.6"/>
+    <path d="M145 30l-30 58h60z" fill="rgb(255 240 200 / .22)"/>
+    <path d="M70 18h34c-4 18 2 40 10 60l-44 4z" fill="rgb(255 255 255 / .82)"/><path d="M220 18h-34c4 18-2 40-10 60l44 4z" fill="rgb(255 255 255 / .82)"/>
+    <path d="M80 26q4 24 14 48M92 22q2 26 12 52M210 26q-4 24-14 48M198 22q-2 26-12 52" stroke="#A3242F" stroke-width="1.2" fill="none" opacity=".45"/>
+    <circle cx="104" cy="80" r="2.6" fill="#A3242F"/><circle cx="186" cy="80" r="2.6" fill="#A3242F"/>
+    <path d="M131 58c4-6 4-12 0-16 6 0 10 4 10 9-2 0-3 2-3 4 4 0 6 4 6 8h-14z" fill="#FFFFFF"/><circle cx="141" cy="40" r="4" fill="#FFFFFF"/>
+    <path d="M150 64c2-7 6-10 10-10s7 4 8 10z" fill="rgb(255 255 255 / .9)"/><circle cx="159" cy="48" r="4" fill="rgb(255 255 255 / .9)"/>
+    <path d="M66 90h158" stroke="rgb(255 255 255 / .85)" stroke-width="3"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<ellipse cx="${82 + i * 16}" cy="87" rx="4" ry="2.4" fill="#FFE08A"/>`).join('')}
+    <!-- the company wagon waiting in the wings -->
+    <g transform="translate(8 60)"><path d="M0 4q0-4 4-4h40q4 0 4 4v18H0z" fill="rgb(255 255 255 / .85)"/><path d="M6 6h14v10H6z" fill="#A3242F" opacity=".7"/><path d="M26 6h16v10H26z" fill="#E0A23A" opacity=".8"/>
+      <circle cx="10" cy="26" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/><circle cx="38" cy="26" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/></g>
+    <g fill="#FFE08A"><path d="m34 18 2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5z"/><path d="m52 34 1.4 3 3.2.3-2.4 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.2 3.2-.3z" opacity=".8"/></g>
+  </svg>`,
 };

@@ -1,0 +1,178 @@
+/* Footlight board styles, scoped to .fl. A touring company's year: the circuit of towns and the market on the
+   left; this turn's talent, your hand, the troupes and the playbill on the right. Stacks on phones. */
+.fl{
+  --bg:#F6EFE4; --pane:#FCF7EF; --panel:#FFFFFF; --ink:#2A1716; --muted:#7A5F58; --line:#E6D5C6; --accent:#A3242F; --accent-ink:#FFFFFF;
+  --drama:#B3263A; --music:#2D64A8; --dance:#9A3C9E; --coin:#B8860B; --help:#3E7A52; --copy:#6B5A9E; --gold:#C99312;
+  --s0:#C0392B; --s1:#2471A3; --s2:#1E8449; --s3:#B9770E;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --fl-cut:#FCF7EF;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fl{
+  --bg:#150E12; --pane:#1E151B; --panel:#281C24; --ink:#F4E8E2; --muted:#B39C9A; --line:#3E2D37; --accent:#F0707A; --accent-ink:#22080C;
+  --drama:#F07080; --music:#6FA6E8; --dance:#D883DC; --coin:#E6B53E; --help:#74BE8C; --copy:#A99BE0; --gold:#E6B53E;
+  --s0:#F1776A; --s1:#68AEE0; --s2:#5FC98A; --s3:#F0B74A; --fl-cut:#1E151B; color-scheme:dark}}
+:root[data-theme="dark"] .fl{
+  --bg:#150E12; --pane:#1E151B; --panel:#281C24; --ink:#F4E8E2; --muted:#B39C9A; --line:#3E2D37; --accent:#F0707A; --accent-ink:#22080C;
+  --drama:#F07080; --music:#6FA6E8; --dance:#D883DC; --coin:#E6B53E; --help:#74BE8C; --copy:#A99BE0; --gold:#E6B53E;
+  --s0:#F1776A; --s1:#68AEE0; --s2:#5FC98A; --s3:#F0B74A; --fl-cut:#1E151B; color-scheme:dark}
+
+.fl{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.fl *{box-sizing:border-box}
+.fl button{font:inherit;color:inherit}
+.fl :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fl .ico{width:1em;height:1em;flex:none;fill:currentColor}
+.fl .t-drama{--g:var(--drama)} .fl .t-music{--g:var(--music)} .fl .t-dance{--g:var(--dance)} .fl .t-coin{--g:var(--coin)}
+.fl .c-drama{--g:var(--drama)} .fl .c-music{--g:var(--music)} .fl .c-dance{--g:var(--dance)} .fl .c-coin{--g:var(--coin)} .fl .c-help{--g:var(--help)} .fl .c-copy{--g:var(--copy)}
+.fl .s0{--w:var(--s0)} .fl .s1{--w:var(--s1)} .fl .s2{--w:var(--s2)} .fl .s3{--w:var(--s3)}
+
+.fl-board{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.fl-left,.fl-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.fl-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.fl-pane[hidden]{display:none}
+.fl-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px}
+.fl-hint{color:var(--muted);font-size:13px;margin:0}
+.fl-status{font-family:var(--display);font-size:22px;font-weight:700;margin:0 0 2px;line-height:1.15}
+.fl-btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;min-height:36px}
+.fl-btn:hover:not(:disabled){border-color:var(--accent)}
+.fl-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fl-btn:disabled{opacity:.45;cursor:not-allowed}
+.fl-actrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.fl-coin,.fl-fame{display:inline-flex;align-items:center;gap:3px;font-weight:700}
+.fl-coin .ico{color:var(--coin)} .fl-fame .ico{color:var(--gold)}
+.fl-chip{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:13px;padding:1px 7px 1px 5px;border-radius:999px;background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g)}
+.fl-tagx{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+
+/* the circuit: eight towns round a ring */
+.fl-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:8px;padding:10px;border-radius:12px;
+  background:radial-gradient(circle at 50% 50%,transparent 30%,color-mix(in srgb,var(--accent) 7%,transparent) 31%,color-mix(in srgb,var(--accent) 7%,transparent) 60%,transparent 61%),
+  linear-gradient(180deg,color-mix(in srgb,var(--gold) 8%,transparent),transparent)}
+.fl-town{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:9px 10px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-width:0}
+.fl-town:hover{border-color:var(--accent)}
+.fl-town.mine{box-shadow:inset 0 0 0 2px var(--accent)}
+.fl-town.can{background:color-mix(in srgb,var(--gold) 14%,var(--panel))}
+.fl-town.can::after{content:"★";position:absolute;right:8px;top:6px;color:var(--gold);font-size:14px}
+.fl-tname{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.fl-play{font-family:var(--display);font-weight:700;font-size:14.5px;line-height:1.15;overflow-wrap:anywhere}
+.fl-need{display:flex;flex-wrap:wrap;gap:3px}
+.fl-need.big .fl-chip{font-size:15px;padding:3px 10px 3px 7px}
+.fl-need.big .fl-fame{font-size:16px;margin-left:6px}
+.fl-trow{display:flex;align-items:center;gap:6px;font-size:13px}
+.fl-rw{display:inline-flex;color:var(--help);font-size:15px}
+.fl-fade{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.fl-wags{display:flex;gap:2px;min-height:18px}
+.fl-wag{display:inline-flex;color:var(--w);font-size:18px}
+.fl-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:6px}
+.fl-mround{font-family:var(--display);font-size:20px;font-weight:700}
+
+/* cards */
+.fl-market,.fl-hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.fl-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:9px 9px 8px;border-radius:10px;cursor:pointer;min-height:96px;
+  border:1px solid color-mix(in srgb,var(--g) 40%,var(--line));border-top:5px solid var(--g);background:var(--panel)}
+.fl-card:hover{border-color:var(--g)}
+.fl-card[data-afford]{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent)}
+.fl-card[data-idle]{cursor:default}
+.fl-cname{font-family:var(--display);font-weight:700;font-size:14px;line-height:1.15;padding-right:28px}
+.fl-cost{position:absolute;right:7px;top:7px;font-size:13px}
+.fl-ctal{display:flex;flex-wrap:wrap;gap:3px}
+.fl-cab{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.fl-cab .ico{color:var(--g)}
+.fl-big{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;font-size:24px;color:var(--g,var(--accent));background:color-mix(in srgb,var(--g,var(--accent)) 14%,transparent)}
+
+/* this turn */
+.fl-pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.fl-pv{display:flex;flex-direction:column;align-items:center;padding:7px 2px 5px;border-radius:10px;background:color-mix(in srgb,var(--g) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--g) 30%,var(--line))}
+.fl-pv .ico{color:var(--g);font-size:20px}
+.fl-pv b{font-size:20px;line-height:1.1;font-family:var(--display)}
+.fl-pv small{font-size:10.5px;color:var(--muted);font-weight:600}
+.fl-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.fl-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.fl-tag .ico{color:var(--accent)}
+.fl-stageline{margin-top:8px}
+
+/* troupes */
+.fl-pl{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel);margin-bottom:8px}
+.fl-pl:last-child{margin-bottom:0}
+.fl-pl.cur{border-color:var(--w);box-shadow:inset 3px 0 0 var(--w)}
+.fl-plh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fl-pln{font-weight:700}
+.fl-plf{margin-left:auto;display:inline-flex;align-items:baseline;gap:1px}
+.fl-plf .fl-fame{font-size:18px}
+.fl-plf small{color:var(--muted);font-size:11px}
+.fl-bar{height:5px;border-radius:3px;background:color-mix(in srgb,var(--w) 15%,transparent);margin:6px 0 4px;overflow:hidden}
+.fl-bar i{display:block;height:100%;background:var(--w);border-radius:3px}
+.fl-plm{display:flex;gap:4px 12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+
+.fl-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;max-height:240px;overflow:auto}
+.fl-log li{color:var(--muted)}
+.fl-log li:first-child{color:var(--ink)}
+.fl-log b{color:var(--ink);font-weight:600}
+.fl details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fl details.rules summary{cursor:pointer;font-weight:700}
+.fl details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;max-width:72ch}
+
+/* sheet */
+.fl-overlay{position:fixed;inset:0;background:rgb(20 8 10 / .55);display:grid;place-items:center;z-index:20;padding:16px}
+.fl-sheet{background:var(--pane);color:var(--ink);border-radius:14px;border:1px solid var(--line);padding:18px;width:min(460px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgb(0 0 0 / .3)}
+.fl-sheet:focus{outline:none}
+.fl-sheet h2{font-family:var(--display);margin:0;font-size:22px;line-height:1.15}
+.fl-sheet h3{font-family:var(--display);margin:0 0 6px;font-size:18px}
+.fl-sheet p{margin:0}
+.fl-sheet .fl-actrow{margin-top:0}
+.fl-sheet .lore-head{display:flex;align-items:center;gap:10px}
+.fl-sheetplay{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.fl-miss{color:var(--accent);font-weight:600}
+.fl-results{display:flex;flex-direction:column;gap:6px}
+.fl-results div{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fl-results div:first-child{border-color:var(--gold);font-weight:700}
+
+@media (max-width:900px){.fl-board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){
+  .fl-pane{padding:11px}
+  .fl-map{gap:5px;padding:6px}
+  .fl-town{padding:7px 6px 6px;gap:3px}
+  .fl-tname{font-size:9.5px;letter-spacing:.03em}
+  .fl-play{font-size:12.5px}
+  .fl-chip{font-size:12px;padding:0 5px 0 4px}
+  .fl-mround{font-size:16px}
+  .fl-mid .fl-hint{font-size:11.5px}
+  .fl-market,.fl-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .fl-card{padding:7px 6px 6px;min-height:88px}
+  .fl-cname{font-size:12.5px;padding-right:0}
+  .fl-cost{position:static}
+  .fl-overlay{align-items:end;padding:0}
+  .fl-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:360px){.fl-market,.fl-hand{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Bangla look (Jatra Dol): a Chitpur jatra company, in sindoor red and marigold on white. Same board. */
+.fl.bangla{
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", Georgia, serif;
+  --bg:#FBF3E8; --pane:#FFFAF2; --panel:#FFFFFF; --ink:#2B1410; --muted:#80594C; --line:#EED6C2; --accent:#C1121F; --accent-ink:#FFFFFF;
+  --gold:#D98E04; --coin:#B07A08; --fl-cut:#FFFAF2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fl.bangla{
+  --bg:#180E0C; --pane:#221513; --panel:#2C1C19; --ink:#F7E8DE; --muted:#C2A293; --line:#47302A; --accent:#FF7A6E; --accent-ink:#250706;
+  --gold:#F5B335; --coin:#EDBA4A; --fl-cut:#221513}}
+:root[data-theme="dark"] .fl.bangla{
+  --bg:#180E0C; --pane:#221513; --panel:#2C1C19; --ink:#F7E8DE; --muted:#C2A293; --line:#47302A; --accent:#FF7A6E; --accent-ink:#250706;
+  --gold:#F5B335; --coin:#EDBA4A; --fl-cut:#221513}
+.fl.bangla .fl-pane{border-top:3px solid var(--accent)}
+.fl.bangla .fl-left::before{content:"যাত্রাদল";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+.fl.bangla .fl-label{font-size:12px;letter-spacing:.02em}
+.fl.bangla .fl-tname{letter-spacing:0;font-size:11.5px}
+
+/* Desi look (Natak Company): a Parsi theatre company on tour, in peacock blue and zari gold. Same board. */
+.fl.desi{
+  --bg:#F2EEE6; --pane:#FBF8F1; --panel:#FFFFFF; --ink:#1A1D2B; --muted:#5E6276; --line:#DCD6C8; --accent:#0F6E7A; --accent-ink:#FFFFFF;
+  --gold:#B8860B; --fl-cut:#FBF8F1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fl.desi{
+  --bg:#0D1418; --pane:#142026; --panel:#1B2A31; --ink:#EAF2F2; --muted:#9DB0B4; --line:#2B3E45; --accent:#4FC3CF; --accent-ink:#06191C;
+  --gold:#E6B53E; --fl-cut:#142026}}
+:root[data-theme="dark"] .fl.desi{
+  --bg:#0D1418; --pane:#142026; --panel:#1B2A31; --ink:#EAF2F2; --muted:#9DB0B4; --line:#2B3E45; --accent:#4FC3CF; --accent-ink:#06191C;
+  --gold:#E6B53E; --fl-cut:#142026}
+.fl.desi .fl-pane{border-top:3px solid var(--gold)}
+.fl.desi .fl-left::before{content:"नाटक कंपनी";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+@media (prefers-reduced-motion: reduce){.fl *{transition:none!important;animation:none!important}}

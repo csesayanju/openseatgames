@@ -1,0 +1,168 @@
+/* Nightfeast board styles, scoped to .nf. A lantern-lit night market: the market row and the cravings on
+   the left, your dishes, the diners and the log on the right. Stacks on phones. */
+.nf{
+  --bg:#F6EFE4; --pane:#FCF7EF; --panel:#FFFFFF; --ink:#26180F; --muted:#79604E; --line:#E6D6C2; --accent:#C9531F; --accent-ink:#FFFFFF;
+  --sweet:#C23A78; --spicy:#C7301C; --savoury:#A3640C; --sour:#5B8A12; --drink:#1F7896; --gold:#C98A0E; --night:#2B2350;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --nf-line:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nf{
+  --bg:#110E1C; --pane:#191526; --panel:#221D32; --ink:#F3EADF; --muted:#ADA0B8; --line:#352E48; --accent:#FF8A4C; --accent-ink:#1E0C03;
+  --sweet:#F07AB0; --spicy:#FF6E57; --savoury:#E3A445; --sour:#A3D452; --drink:#5BC0E0; --gold:#F2BC4A; --night:#8C80D8;
+  --nf-line:#221D32; color-scheme:dark}}
+:root[data-theme="dark"] .nf{
+  --bg:#110E1C; --pane:#191526; --panel:#221D32; --ink:#F3EADF; --muted:#ADA0B8; --line:#352E48; --accent:#FF8A4C; --accent-ink:#1E0C03;
+  --sweet:#F07AB0; --spicy:#FF6E57; --savoury:#E3A445; --sour:#A3D452; --drink:#5BC0E0; --gold:#F2BC4A; --night:#8C80D8;
+  --nf-line:#221D32; color-scheme:dark}
+
+.nf{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.nf *{box-sizing:border-box}
+.nf button{font:inherit;color:inherit}
+.nf :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nf .ico{width:1em;height:1em;flex:none;fill:currentColor}
+.nf .cu-sweet{--c:var(--sweet)} .nf .cu-spicy{--c:var(--spicy)} .nf .cu-savoury{--c:var(--savoury)} .nf .cu-sour{--c:var(--sour)} .nf .cu-drink{--c:var(--drink)}
+
+.nf-board{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.nf-left,.nf-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.nf-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.nf-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px}
+.nf-hint{color:var(--muted);font-size:13px;margin:0}
+.nf-mhint{margin-top:10px}
+.nf-status{font-family:var(--display);font-size:22px;font-weight:700;margin:0 0 2px;line-height:1.15}
+.nf-btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;min-height:36px}
+.nf-btn:hover:not(:disabled){border-color:var(--accent)}
+.nf-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nf-btn:disabled{opacity:.45;cursor:not-allowed}
+.nf-actrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.nf-coin{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--ink)}
+.nf-coin .ico{color:var(--gold)}
+.nf-tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+
+/* dish cards */
+.nf-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:118px;padding:20px 4px 8px;border-radius:12px;
+  border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,var(--panel)) 0 34%,var(--panel) 34%);
+  cursor:pointer;text-align:center;transition:transform .12s}
+.nf-card:hover{transform:translateY(-2px)}
+.nf-card.v3{border-color:var(--gold);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 50%,transparent)}
+.nf-card.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);transform:translateY(-4px)}
+.nf-cv{position:absolute;left:6px;top:3px;font-family:var(--display);font-weight:800;font-size:18px;color:var(--c);line-height:1.1}
+.nf-cico{font-size:30px;color:var(--c);display:flex}
+.nf-cd{font-weight:700;font-size:12.5px;line-height:1.15;overflow-wrap:anywhere}
+.nf-cc{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--c);margin-top:auto}
+
+/* market */
+.nf-market{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:16px 10px 10px;border-radius:10px;
+  background:radial-gradient(circle at 10% 0,color-mix(in srgb,var(--gold) 22%,transparent),transparent 40%),linear-gradient(180deg,color-mix(in srgb,var(--night) 10%,transparent),color-mix(in srgb,var(--night) 22%,transparent))}
+.nf-stall{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.nf-price{font-size:13px;min-height:20px;display:flex;align-items:center}
+.nf-free{font-weight:800;font-size:12px;color:var(--sour);text-transform:uppercase;letter-spacing:.05em}
+.nf-cold{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:1;font-size:10px;font-weight:700;white-space:nowrap;padding:0 6px;border-radius:999px;background:var(--drink);color:#fff}
+.nf-stall.ok .nf-card{border-style:solid;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,transparent)}
+
+/* cravings */
+.nf-cravings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nf-crave{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:10px;border-radius:10px;border:1px dashed var(--accent);background:var(--panel);cursor:pointer}
+.nf-crave.won{border-style:solid;border-color:var(--line);opacity:.7}
+.nf-cw{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.15}
+.nf-cwant{font-size:13px;color:var(--muted)}
+.nf-cwant.big{font-size:16px;color:var(--ink);font-weight:600;margin:0}
+.nf-cpts{margin-top:auto}
+.nf-plus{font-weight:800;color:var(--accent)}
+.nf-cby{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--line)}
+
+/* your turn */
+.nf-purse{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:600}
+.nf-purse .nf-coin{font-size:20px}
+.nf-purse .nf-btn{margin-left:auto}
+.nf-hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:4px}
+.nf-hand .nf-card{min-height:104px;padding-top:18px}
+.nf-hand .nf-cico{font-size:24px}
+.nf-build{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);background:var(--panel)}
+.nf-build.ok{border:2px solid var(--accent)}
+.nf-build p{margin:0}
+.nf-bt{font-weight:700;font-size:15px}
+.nf-bc{color:var(--accent);font-weight:700;font-size:13px}
+
+/* diners */
+.nf-pl{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel);margin-bottom:8px}
+.nf-pl:last-child{margin-bottom:0}
+.nf-pl.cur{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.nf-plh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nf-pln{font-weight:700}
+.nf-plc{margin-left:auto;font-size:18px}
+.nf-pts{display:inline-flex;align-items:center;gap:3px;font-weight:800}
+.nf-pts .ico{color:var(--gold)}
+.nf-plf{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:3px}
+.nf-plates{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.nf-plate{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px}
+.nf-pk{font-weight:700;color:var(--muted);min-width:58px}
+.nf-pp{margin-left:auto;font-weight:800}
+.nf-plate.left .nf-pp{color:var(--spicy)}
+.nf-mini{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:12px;padding:1px 6px 1px 4px;border-radius:999px;border:0;cursor:pointer;
+  background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+
+.nf-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;max-height:220px;overflow:auto}
+.nf-log li{color:var(--muted)}
+.nf-log li:first-child{color:var(--ink)}
+.nf-log b{color:var(--ink);font-weight:600}
+.nf details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.nf details.rules summary{cursor:pointer;font-weight:700}
+.nf details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;max-width:72ch}
+
+/* sheet */
+.nf-overlay{position:fixed;inset:0;background:rgb(14 8 20 / .6);display:grid;place-items:center;z-index:20;padding:16px}
+.nf-sheet{background:var(--pane);color:var(--ink);border-radius:14px;border:1px solid var(--line);padding:18px;width:min(420px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgb(0 0 0 / .3)}
+.nf-sheet h2{font-family:var(--display);margin:0;font-size:22px;line-height:1.15}
+.nf-sheet p{margin:0}
+.nf-sheet .nf-actrow{margin-top:0}
+.nf-sheet .lore-head{display:flex;align-items:center;gap:10px}
+.nf-sico{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.nf-miss{color:var(--accent);font-weight:600}
+.nf-results{display:flex;flex-direction:column;gap:6px}
+.nf-results div{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.nf-results div:first-child{border-color:var(--gold);font-weight:700}
+@media (prefers-reduced-motion: reduce){.nf-card{transition:none}}
+
+@media (max-width:900px){.nf-board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){
+  .nf-pane{padding:11px}
+  .nf-market{gap:4px;padding:14px 5px 7px}
+  .nf-card{min-height:96px;padding:17px 2px 6px;border-radius:9px}
+  .nf-cico{font-size:22px}.nf-cd{font-size:10.5px}.nf-cc{font-size:9px}.nf-cv{font-size:15px;left:4px}
+  .nf-cold{font-size:9px;padding:0 4px}
+  .nf-cravings{grid-template-columns:minmax(0,1fr)}
+  .nf-crave{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.nf-cpts{margin:0 0 0 auto}
+  .nf-overlay{align-items:end;padding:0}
+  .nf-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+
+/* Bangla look (Khai Khai): Kolkata street food under a tram-wire sky, in shalpata green and sindoor red. Same board. */
+.nf.bangla{
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", Georgia, serif;
+  --bg:#F8F3E6; --pane:#FFFBF2; --panel:#FFFFFF; --ink:#22170F; --muted:#6E5A45; --line:#E6D9BF; --accent:#B4231B; --accent-ink:#FFFFFF;
+  --gold:#B47B0A; --night:#3F6B2E; --nf-line:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nf.bangla{
+  --bg:#10140D; --pane:#181E14; --panel:#20281B; --ink:#F2ECDD; --muted:#B3AA92; --line:#334029; --accent:#FF7A6B; --accent-ink:#200604;
+  --gold:#EDBD52; --night:#8CC56E; --nf-line:#20281B}}
+:root[data-theme="dark"] .nf.bangla{
+  --bg:#10140D; --pane:#181E14; --panel:#20281B; --ink:#F2ECDD; --muted:#B3AA92; --line:#334029; --accent:#FF7A6B; --accent-ink:#200604;
+  --gold:#EDBD52; --night:#8CC56E; --nf-line:#20281B}
+.nf.bangla .nf-pane{border-top:3px solid var(--accent)}
+.nf.bangla .nf-left::before{content:"খাই খাই";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+.nf.bangla .nf-label{font-size:12px}
+
+/* Desi look (Khau Galli): an Old Delhi and Mumbai food lane in marigold and kesari, with the name in Devanagari. Same board. */
+.nf.desi{
+  --bg:#FBF1E0; --pane:#FFF8EC; --panel:#FFFFFF; --ink:#2A1508; --muted:#7A5A3E; --line:#F0D9B5; --accent:#C2410C; --accent-ink:#FFFFFF;
+  --gold:#D18A00; --night:#8A2E5B; --nf-line:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nf.desi{
+  --bg:#170C07; --pane:#21130B; --panel:#2B1A10; --ink:#FBEBD9; --muted:#C2A287; --line:#46301F; --accent:#FF9A3C; --accent-ink:#231000;
+  --gold:#FFC23A; --night:#E07BB0; --nf-line:#2B1A10}}
+:root[data-theme="dark"] .nf.desi{
+  --bg:#170C07; --pane:#21130B; --panel:#2B1A10; --ink:#FBEBD9; --muted:#C2A287; --line:#46301F; --accent:#FF9A3C; --accent-ink:#231000;
+  --gold:#FFC23A; --night:#E07BB0; --nf-line:#2B1A10}
+.nf.desi .nf-pane{border-top:3px solid var(--gold)}
+.nf.desi .nf-left::before{content:"खाऊ गली";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
