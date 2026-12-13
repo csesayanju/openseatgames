@@ -3,7 +3,7 @@
 // Fogbound a slow, misty night at sea, Emberdeep a dripping mine, Kitefall a breezy hillside. Every loop follows a fixed chord progression, and the
 // tune on top is improvised from the chord's scale, so it never repeats exactly.
 // The music has its own on/off and volume, separate from the sound effects, kept on this device.
-import { audioCtx } from './sfx.js?v=mxli4pvh';
+import { audioCtx } from './sfx.js?v=mxlyq7lr';
 
 const KEY = 'osg-music', VOL_KEY = 'osg-music-volume';
 let off = (() => { try { return localStorage.getItem(KEY) === 'off'; } catch { return false; } })();
@@ -190,6 +190,43 @@ const THEMES = {
       if (s === 0) pad(chord.slice(1, 4), t, beat * 8, 0.008, 1600);
       if (s === 7 && chance(0.35)) { voice(chord[4] + 12, t, { dur: beat * 1.5, type: 'sawtooth', vol: 0.012, attack: 0.05, cutoff: 1800 }); voice(chord[4] + 15, t, { dur: beat * 1.5, type: 'sawtooth', vol: 0.01, attack: 0.05, cutoff: 1800 }); }
       if (s % 2 === 0 && chance(0.5)) voice(walk(this.scale), t, { dur: beat * 1.2, type: 'sine', vol: 0.035, attack: 0.03 });
+    },
+  },
+  // Nightfeast: a lazy swing in Bb under the lanterns, a walking bass, vibraphone chords and a little clink of cups.
+  nightfeast: {
+    bpm: 96, bar: 8,
+    chords: [[46, 58, 62, 65, 69], [43, 55, 58, 62, 65], [39, 55, 58, 63, 67], [41, 57, 60, 63, 69]], // Bbmaj7 Gm7 Ebmaj7 F7
+    scale: [70, 72, 74, 77, 79, 82, 84],
+    play({ chord, s, t, beat }) {
+      if (s % 2 === 0) bass([chord[0], chord[0] + 4, chord[0] + 7, chord[0] + 9][s / 2 % 4], t, beat * 0.9, 0.07); // walking bass
+      if (s === 1 || s === 5) chord.slice(1).forEach((m, i) => bell(m, t + beat * 0.16 + i * 0.01, 0.012, 1.1));
+      if (s % 2 === 0 && chance(0.45)) pluck(walk(this.scale), t, 0.035, 0.5);
+      if (s === 7 && chance(0.3)) bell(96, t, 0.012, 0.3); // a cup on a saucer
+    },
+  },
+  // Loomhall: the clack of a loom in 6/8, E dorian, a warm drone and a patient shuttle figure.
+  loomhall: {
+    bpm: 120, bar: 12,
+    chords: [[40, 52, 55, 59, 62], [45, 52, 57, 61, 64], [40, 52, 55, 59, 62], [38, 50, 54, 57, 62]], // Em A Em D
+    scale: [64, 66, 67, 69, 71, 73, 74, 76],
+    play({ chord, s, t, beat }) {
+      if (s === 0) { pad(chord.slice(1, 4), t, beat * 12, 0.016, 1000); bass(chord[0], t, beat * 5); }
+      if (s === 6) bass(chord[0] + 7, t, beat * 5, 0.06);
+      if (s % 3 === 0) pluck(chord[0] + 36, t, 0.012, 0.06, 'square'); // the beater
+      if (s % 3 === 1) pluck(chord[2 + (s % 2)] + 12, t, 0.028, 0.7);
+      if (s % 6 === 4 && chance(0.6)) pluck(walk(this.scale), t, 0.04, 1);
+    },
+  },
+  // Footlight: an overture in C, oom-pah bass, a bright brass-like tune and a drum roll now and then.
+  footlight: {
+    bpm: 116, bar: 8,
+    chords: [[36, 52, 55, 60, 64], [41, 53, 57, 60, 65], [43, 55, 59, 62, 67], [36, 52, 55, 60, 64]], // C F G C
+    scale: [72, 74, 76, 77, 79, 81, 84],
+    play({ chord, s, t, beat }) {
+      if (s % 2 === 0) bass(s % 4 ? chord[0] + 7 : chord[0], t, beat * 0.8, 0.08);
+      else chord.slice(2).forEach((m, i) => pluck(m, t + i * 0.006, 0.014, 0.25));
+      if (s % 2 === 0 && chance(0.6)) voice(walk(this.scale), t, { dur: beat * 1.3, type: 'sawtooth', vol: 0.012, attack: 0.03, cutoff: 2200 });
+      if (s === 7 && chance(0.25)) for (let i = 0; i < 6; i++) voice(30, t + i * 0.04, { dur: 0.05, type: 'square', vol: 0.01, attack: 0.002, cutoff: 600 });
     },
   },
   // Desi Tadka (any game's Indian look): a tanpura drone on D (Pa Sa Sa Sa), a soft tabla theka in

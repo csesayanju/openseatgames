@@ -406,3 +406,6 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 @media (max-width:480px){.pf-lookpop{position:fixed;left:12px;right:12px;top:60px;width:auto}}
 :root[data-look] .pf-cols>section[style]{box-shadow:none!important;border:0!important;border-radius:0}
 :root[data-look="bangla"] .pf-input.code::placeholder{letter-spacing:0}
+.pf-brand{white-space:nowrap}
+@media (max-width:560px){:root[data-look] .pf-brand::after{display:none}}
+@media (max-width:480px){.pf-top-in{gap:6px}.pf-brand{font-size:17px;overflow:hidden;text-overflow:ellipsis;min-width:0}.pf-top-in .pf-btn{padding:5px 8px}.pf-lookbtn{gap:0}}

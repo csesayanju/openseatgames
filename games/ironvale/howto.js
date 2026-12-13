@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Ironvale (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are small made-up stretches of the Vale.
-import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxli4pvh';
-import { ICONS, PCOL } from './view.js?v=mxli4pvh';
+import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxlyq7lr';
+import { ICONS, PCOL } from './view.js?v=mxlyq7lr';
 
 /** Inline copy of an icon from the board's sprite, so each picture stands on its own. */
 const glyph = name => (ICONS.match(new RegExp(`id="iv-i-${name}" viewBox="0 0 24 24">([\\s\\S]*?)</symbol>`)) || [, ''])[1];
@@ -95,9 +95,9 @@ export const slides = [
   },
 ];
 
-import { DESI } from './desi.js?v=mxli4pvh';
-import { BANGLA, TOWN_BN } from './bangla.js?v=mxli4pvh';
-import { swapper, wantsEnglish } from '../reword.js?v=mxli4pvh';
+import { DESI } from './desi.js?v=mxlyq7lr';
+import { BANGLA, TOWN_BN } from './bangla.js?v=mxlyq7lr';
+import { swapper, wantsEnglish } from '../reword.js?v=mxlyq7lr';
 
 // The Bangla look's slides, written in Bengali, in the same order as `slides`.
 const SLIDES_BN = [
