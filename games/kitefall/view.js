@@ -1,14 +1,17 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxlegyp4';
-import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxlegyp4';
-import { DESI } from './desi.js?v=mxlegyp4';
+import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxli4pvh';
+import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxli4pvh';
+import { DESI } from './desi.js?v=mxli4pvh';
+import { BANGLA, BANGLA_RW } from './bangla.js?v=mxli4pvh';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxli4pvh';
 
-/** Every player-facing word that a skin can change. Desi Tadka lives in desi.js; the rules never change. */
+/** Every player-facing word that a skin can change. Desi Tadka lives in desi.js, Bangla in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Kitefall', cn: CN, kite: 'kite', kites: 'kites', gust: 'the gust', gustTitle: 'The gust', ride: 'ride the gust', riding: 'riding the gust',
   trick: 'trick', tricks: 'tricks', flyers: 'Flyers', log: 'Festival log', won: 'won the festival', youWon: 'You won the festival', over: 'Festival over',
   end: 'The festival is over.', took: 'took the trick with', icon: 'kite', prologue: PROLOGUE, clubLore: CLUB_LORE, kiteLore: KITE_LORE };
-export const skinOf = skin => (skin === 'desi' ? DESI : CLASSIC);
+// A player who switched a Bangla board to English (the EN toggle) gets the classic words, in the Bangla colours.
+export const skinOf = skin => (skin === 'desi' ? DESI : skin === 'bangla' && !wantsEnglish() ? BANGLA : CLASSIC);
 const cap = t => t[0].toUpperCase() + t.slice(1);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,14 +42,16 @@ const rules = S => `<details class="rules"><summary>How to play ${S.title}</summ
 
 export function mount(el, ctx) {
   el.classList.add('kf');
-  const S = skinOf(ctx.skin); if (S !== CLASSIC) el.classList.add('desi');
+  const S = skinOf(ctx.skin); if (ctx.skin === 'desi' || ctx.skin === 'bangla') el.classList.add(ctx.skin);
+  // the Bangla look: S holds the Bengali words; BANGLA_RW rewords the sentences the board writes around them
+  const LOOK = S === BANGLA ? BANGLA_RW : null, unword = LOOK ? reword(el, LOOK) : null;
   const nameCard = id => `${S.cn[colorOf(id)]} ${valueOf(id)}`;
   const card = (id, o = {}) => cardHTML(id, { ...o, S });
   el.innerHTML = `${ICONS}<div class="kf-board">
     <div class="kf-left">
       <section class="kf-pane kf-sky"><div class="kf-skyhead"><div data-r="gust"></div><div data-r="trickinfo"></div></div><div class="kf-trick" data-r="trick"></div></section>
       <section class="kf-pane"><h2 class="kf-label" data-r="handlabel">Your hand</h2><div data-r="hand"></div><div data-r="bid"></div></section>
-      ${rules(S)}
+      ${S.rules || rules(S)}
     </div>
     <div class="kf-right">
       <section class="kf-pane" data-r="status"></section>
@@ -70,7 +75,7 @@ export function mount(el, ctx) {
       case 'bid': return `${n} placed a sealed bid.`;
       case 'reveal': return `Bids revealed: ${e.bids.map((b, i) => `${esc(nameOf(i))} ${b}`).join(', ')}.`;
       case 'play': return `${n} ${e.lead ? 'led' : 'played'} ${nameCard(e.c)}.`;
-      case 'trick': return `${n} ${S.took} ${nameCard(e.c)}${e.gust ? `, ${S.riding}` : ''}.${S.cries ? ' ' + S.cries[e.c % S.cries.length] : ''}`;
+      case 'trick': return `${n} ${S.took} ${nameCard(e.c)}${e.gust ? `, ${S.riding}` : ''}.${S.cries ? ' ' + S.cries[valueOf(e.c) % S.cries.length] : ''}`;
       case 'score': return `Round ${e.r} scored: ${e.pts.map((p, i) => `${esc(nameOf(i))} ${p > 0 ? '+' : ''}${p}`).join(', ')}.`;
       case 'end': return S.end;
     }
@@ -198,13 +203,14 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
+    word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.round]) : '');
       if (k(s) !== k(snap)) { sel = null; bid = null; }
       snap = s; busy = false; if (!s.ranking) results = false; render();
     },
     error() { busy = false; render(); },
-    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('kf', 'desi'); },
+    destroy() { if (unword) unword(); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('kf', 'desi', 'bangla'); },
   };
 }
 

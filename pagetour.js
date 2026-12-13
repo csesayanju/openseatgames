@@ -2,10 +2,15 @@
 // illustrated How to play slides (games/<id>/howto.js, the same ones players see on the board),
 // each one beside the rule on this page that it pictures. Opens by itself the first time a device
 // visits one of these pages; the header Tour button replays it.
-import { startTour, tourSeen } from './tour.js?v=mxlegyp4';
-import { ART } from './art.js?v=mxlegyp4';
-import { trackVisit } from './stats.js?v=mxlegyp4';
+import { startTour, tourSeen } from './tour.js?v=mxli4pvh';
+import { ART } from './art.js?v=mxli4pvh';
+import { trackVisit } from './stats.js?v=mxli4pvh';
+import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=mxli4pvh';
 trackVisit('/' + (location.pathname.split('/').filter(p => p && p !== 'index.html').pop() || '') + '/');
+
+// the site's look colours this page too, and can be changed from the header
+applyLook(siteLook());
+mountLookPicker({ current: siteLook, onPick: look => { setSiteLook(look); applyLook(look); }, onText: () => applyLook(siteLook()) });
 
 const KEY = 'osg-tour-howto-pics';
 const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' };
@@ -19,10 +24,10 @@ function load() {
   if (ready) return ready;
   if (!ROOT[id]) return (ready = Promise.resolve([]));
   if (!document.querySelector(`link[data-game="${id}"]`)) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxlegyp4`; l.dataset.game = id;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxli4pvh`; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  ready = Promise.all([import(`./games/${id}/howto.js?v=mxlegyp4`), import(`./games/${id}/view.js?v=mxlegyp4`)]).then(([h, v]) => {
+  ready = Promise.all([import(`./games/${id}/howto.js?v=mxli4pvh`), import(`./games/${id}/view.js?v=mxli4pvh`)]).then(([h, v]) => {
     if (v.ICONS && !document.getElementById('pf-howto-icons')) {
       const d = document.createElement('div'); d.id = 'pf-howto-icons'; d.innerHTML = v.ICONS; document.body.appendChild(d);
     }

@@ -1,24 +1,25 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxlegyp4';
-import * as tidemark from './games/tidemark/engine.js?v=mxlegyp4';
-import * as fogbound from './games/fogbound/engine.js?v=mxlegyp4';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxlegyp4';
-import * as kitefall from './games/kitefall/engine.js?v=mxlegyp4';
-import * as ironvale from './games/ironvale/engine.js?v=mxlegyp4';
-import * as steamreach from './games/steamreach/engine.js?v=mxlegyp4';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxlegyp4';
-import { ART } from './art.js?v=mxlegyp4';
-import { trackVisit, deviceId } from './stats.js?v=mxlegyp4';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxlegyp4';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxli4pvh';
+import * as tidemark from './games/tidemark/engine.js?v=mxli4pvh';
+import * as fogbound from './games/fogbound/engine.js?v=mxli4pvh';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxli4pvh';
+import * as kitefall from './games/kitefall/engine.js?v=mxli4pvh';
+import * as ironvale from './games/ironvale/engine.js?v=mxli4pvh';
+import * as steamreach from './games/steamreach/engine.js?v=mxli4pvh';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxli4pvh';
+import { ART } from './art.js?v=mxli4pvh';
+import { trackVisit, deviceId } from './stats.js?v=mxli4pvh';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker } from './looks.js?v=mxli4pvh';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxli4pvh';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxlegyp4`;
+  const href = `games/${id}/${id}.css?v=mxli4pvh`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxlegyp4`);
+  return import(`./games/${id}/view.js?v=mxli4pvh`);
 }
 
 const GAMES = {
@@ -46,8 +47,29 @@ const LEVELS = ['Easy', 'Medium', 'Hard'];
 /** Looks: the same rules with another story, colours and music, picked per table by the host. */
 const LOOKS = {
   desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)' } },
-  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)' } },
+  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)' } },
 };
+/** Bengali card blurbs for the home page in the বাংলা look. */
+const BLURB_BN = {
+  glasshouse: 'রোদ, বৃষ্টি, মাটি, হাওয়া আর জ্যোৎস্না জোগাড় করো। এমন গাছ লাগাও যাতে পরের গাছ সস্তা পড়ে, আর বাগান দেখতে আসা অতিথিদের মন জেতো।',
+  tidemark: 'নৌকা থেকে সস্তায় কেনো, ঘাটে চড়া দামে বেচো। যা বেচবে তার দাম পড়বে, আর হাটের খবরে দাম আবার নড়বে।',
+  fogbound: 'একজন কুয়াশায় লুকোনো চোরাকারবারি, বাকিরা টহলদার। ভোরের আগে চারটে চালান নামাতে পারবে, না তার আগেই ধরা পড়বে?',
+  emberdeep: 'যত গভীরে খুঁড়বে তত দামি রত্ন, কিন্তু চারটে ফাটল ধরলেই সুড়ঙ্গ ধসে পড়বে। ঠিক সময়ে উঠে এসো, আর ৬০-এ পৌঁছোও সবার আগে।',
+  kitefall: 'ঘুড়ির মেলায় তাসের খেলা। গোপনে বলে দাও কটা দান জিতবে, হাওয়ার রং বুঝে খেলো, আর ঠিক ততগুলোই জেতো।',
+  ironvale: 'নদীর উপত্যকা জুড়ে কল, খনি আর লোহার কারখানা গড়ো। খাল আর পরে রেলে শহর জোড়ো, বন্দরে মাল বেচো। বাজার আর দানের ক্রম, দুটোই সব মনে রাখে।',
+  steamreach: 'পাহাড় পেরিয়ে রেললাইন পাতো, যে শহর যে মাল চায় সেখানে পৌঁছে দাও, আর তোমার লাইনে কেউ চড়লেই আয়। শেয়ার বেচে ধার নাও, কিন্তু শেষে প্রতিটা শেয়ারের দাম দিতে হবে।',
+};
+const TIME_BN = t => t.replace(/min/, 'মিনিট');
+/** The look on screen: the player's site look, or at a table the table's own. W holds the app's words in that look. */
+let pageLook = siteLook(), W = wordsFor(pageLook);
+function showLook(look) {
+  pageLook = look || ''; W = wordsFor(pageLook); applyLook(pageLook);
+  drawSoundButton(); setTourButton(!!(current && current.kind === 'room' && current.inGame && current.inGame()));
+  if (picker) picker.draw();
+}
+let picker = null;
+/** Is the page showing Bengali text right now? */
+const bnOn = () => pageLook === 'bangla' && W !== wordsFor('');
 const lookName = (game, skin) => (LOOKS[skin] && LOOKS[skin].games[game]) || '';
 const lookText = () => { try { return localStorage.getItem('osg.lookText') || ''; } catch { return ''; } };
 const looksOf = game => Object.keys(LOOKS).filter(k => LOOKS[k].games[game]);
@@ -87,7 +109,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxlegyp4');
+const tourMod = () => import('./tour.js?v=mxli4pvh');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -103,13 +125,13 @@ const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidd
 function drawSoundButton() {
   const b = $('pf-sound'); if (!b) return;
   const on = !isMuted() || isMusicOn();
-  b.innerHTML = `${SPEAKER(on)}<span class="pf-sndtxt">${on ? 'Sound on' : 'Muted'}</span>`;
-  b.removeAttribute('aria-pressed'); b.title = 'Sound and music settings';
+  b.innerHTML = `${SPEAKER(on)}<span class="pf-sndtxt">${on ? W.soundOn : W.muted}</span>`;
+  b.removeAttribute('aria-pressed'); b.title = W.soundTitle;
 }
 // Two channels, each with an on/off tick box and a volume slider: sound effects and music.
 const CH = {
-  sfx: { label: 'Sound effects', on: () => !isMuted(), setOn: on => setMuted(!on), vol: getVolume, setVol: setVolume, sample: () => play('coin1') },
-  music: { label: 'Music', on: isMusicOn, setOn: setMusicOn, vol: getMusicVolume, setVol: setMusicVolume, sample: previewMusic },
+  sfx: { label: () => W.sfx, on: () => !isMuted(), setOn: on => setMuted(!on), vol: getVolume, setVol: setVolume, sample: () => play('coin1') },
+  music: { label: () => W.music, on: isMusicOn, setOn: setMusicOn, vol: getMusicVolume, setVol: setMusicVolume, sample: previewMusic },
 };
 /** Turn a channel on or off, and update every control that shows it. */
 function setChannel(k, on) {
@@ -126,8 +148,8 @@ function setVol(k, v) {
   document.querySelectorAll(`[data-volout="${k}"]`).forEach(x => { x.textContent = `${c.vol()}%`; });
   clearTimeout(volPreview); volPreview = setTimeout(c.sample, 120);
 }
-const channelRow = k => { const c = CH[k]; return `<div class="pf-sfxrow"><label class="pf-check"><input type="checkbox" data-on="${k}" ${c.on() ? 'checked' : ''}> ${c.label}</label>
-  <label class="pf-vol"><span>Volume</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${c.vol()}" aria-label="${c.label} volume"
+const channelRow = k => { const c = CH[k]; return `<div class="pf-sfxrow"><label class="pf-check"><input type="checkbox" data-on="${k}" ${c.on() ? 'checked' : ''}> ${c.label()}</label>
+  <label class="pf-vol"><span>${W.volume}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${c.vol()}" aria-label="${c.label()} ${W.volume}"
   aria-valuetext="${c.vol()} percent" ${c.on() ? '' : 'disabled'}><output data-volout="${k}">${c.vol()}%</output></label></div>`; };
 /** Sound effects and music, each with a tick box and volume slider: for the home card, the lobby and the header panel. */
 const soundCheck = () => `<div class="pf-sound2">${channelRow('sfx')}${channelRow('music')}</div>`;
@@ -136,7 +158,7 @@ if ($('pf-sound')) {
   // the header button opens a small panel: sound effects and music, each on/off with a volume, reachable during a game too
   const btn = $('pf-sound'), pop = document.createElement('div');
   pop.className = 'pf-soundpop'; pop.id = 'pf-soundpop'; pop.hidden = true;
-  pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Sound and music settings');
+  pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', W.soundTitle);
   btn.after(pop); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pf-soundpop');
   const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', () => {
@@ -152,18 +174,26 @@ document.addEventListener('input', e => { const k = e.target.dataset && e.target
 /** The header button reads "How to play" during a game and "Tour" everywhere else. */
 function setTourButton(game) {
   const b = $('pf-tour'); if (!b) return;
-  b.textContent = game ? 'How to play' : 'Tour';
-  b.setAttribute('aria-label', game ? 'How to play this game' : 'Take the site tour');
+  b.textContent = game ? W.howto : W.tour;
+  b.setAttribute('aria-label', game ? W.howAria : W.tourAria);
 }
 document.addEventListener('click', e => { if (e.target.closest('#pf-tour, [data-tour]')) launchTour(); });
 if (!API) {
   $('main').innerHTML = `<div class="pf-card"><p class="pf-note">The game server address isn't set yet. Add it to <code>config.js</code>.</p></div>`;
-} else route();
+} else {
+  showLook(pageLook);
+  picker = mountLookPicker({
+    current: () => pageLook,
+    onPick: look => { setSiteLook(look); if (current && current.onLook) current.onLook(look); else { showLook(look); route(); } },
+    onText: () => { if (current && current.onText) current.onText(); else { showLook(pageLook); route(); } },
+  });
+  route();
+}
 
 /* ================= players picker (the one filter on the home page) ================= */
 function finderHTML() {
-  return `<div class="pf-pick" role="group" aria-label="Show games for how many players"><span>How many players?</span>
-    ${['', '2', '3', '4', '5'].map(n => `<button type="button" class="pf-chip" data-n="${n}" aria-pressed="${wantPlayers === n}">${n || 'Any'}</button>`).join('')}</div>`;
+  return `<div class="pf-pick" role="group" aria-label="Show games for how many players"><span>${W.howMany}</span>
+    ${['', '2', '3', '4', '5'].map(n => `<button type="button" class="pf-chip" data-n="${n}" aria-pressed="${wantPlayers === n}">${n || W.any}</button>`).join('')}</div>`;
 }
 function applyFinder() {
   let shown = 0;
@@ -172,7 +202,7 @@ function applyFinder() {
     a.hidden = !ok; if (ok) shown++;
   });
   document.querySelectorAll('.pf-pick .pf-chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.n === wantPlayers)));
-  $('pf-games-h').textContent = wantPlayers ? `${shown} game${shown === 1 ? '' : 's'} for ${wantPlayers} players` : 'Games';
+  $('pf-games-h').textContent = wantPlayers ? W.gamesFor(shown, wantPlayers) : W.games;
 }
 function wireFinder() {
   document.querySelector('.pf-pick').addEventListener('click', e => {
@@ -188,9 +218,9 @@ function askName(done) {
   const box = document.createElement('div');
   box.id = 'pf-ask'; box.className = 'pf-ask';
   box.innerHTML = `<form class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-ask-h">
-    <h2 id="pf-ask-h">What should we call you?</h2><p>This is the name other players see at the table.</p>
-    <input class="pf-input" id="pf-ask-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Priya" required>
-    <div class="pf-row"><button class="pf-btn primary" type="submit">Continue</button><button class="pf-btn" type="button" data-ask="cancel">Cancel</button></div></form>`;
+    <h2 id="pf-ask-h">${W.askH}</h2><p>${W.askP}</p>
+    <input class="pf-input" id="pf-ask-name" maxlength="20" autocomplete="nickname" placeholder="${W.namePh}" required>
+    <div class="pf-row"><button class="pf-btn primary" type="submit">${W.cont}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div></form>`;
   document.body.appendChild(box);
   const input = $('pf-ask-name'), back = document.activeElement;
   const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
@@ -208,29 +238,32 @@ function askName(done) {
 /* ================= home ================= */
 function homeView() {
   const main = $('main');
-  const gameCards = Object.entries(GAMES).map(([id, g]) => `
+  const bn = bnOn();
+  const gameCards = Object.entries(GAMES).map(([id, g]) => {
+    const own = lookName(id, pageLook), title = own ? own.replace(/ \(.*\)$/, '') : g.meta.name, li = LEVELS.indexOf(FIND[id].level);
+    return `
     <article class="pf-game" data-game="${id}">
-      <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${esc(g.meta.name)}</b></div>
+      <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${esc(title)}${own ? `<small>${esc(g.meta.name)}</small>` : ''}</b></div>
       <div class="pf-game-body">
-        <p class="pf-meta">${g.meta.minPlayers}–${g.meta.maxPlayers} players · ${esc(g.meta.time)} · <span class="pf-lvl l${LEVELS.indexOf(FIND[id].level)}">${FIND[id].level}</span></p>
-        <p>${esc(g.meta.blurb)}</p>${looksOf(id).map(k => `<p class="pf-desi" title="Same rules, ${LOOKS[k].what} story, colours and music. Pick it in the lobby.">Also in ${LOOKS[k].label}: <b>${LOOKS[k].games[id]}</b></p>`).join('')}
-        <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">Start a table</button><a class="pf-link" href="${id}/">How to play</a></div>
+        <p class="pf-meta">${W.players(g.meta.minPlayers, g.meta.maxPlayers)} · ${esc(bn ? TIME_BN(g.meta.time) : g.meta.time)} · <span class="pf-lvl l${li}">${W.levels[li]}</span></p>
+        <p>${esc(bn && BLURB_BN[id] ? BLURB_BN[id] : g.meta.blurb)}</p>${looksOf(id).filter(k => k !== pageLook).map(k => `<p class="pf-desi" title="${esc(W.alsoTip(LOOKS[k].what))}">${W.alsoIn} ${LOOKS[k].label}: <b>${LOOKS[k].games[id]}</b></p>`).join('')}
+        <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><a class="pf-link" href="${id}/">${W.howto}</a></div>
       </div>
-    </article>`).join('');
+    </article>`; }).join('');
   main.innerHTML = `
     <section class="pf-hero">
-      <div><h1>Free online board games with friends, right in your browser.</h1>
-        <p>Start a table, send the 4-letter code, and everyone plays from their own phone or computer. No accounts, no downloads.</p></div>
+      <div><h1>${W.h1}</h1>
+        <p>${W.hero}</p></div>
       <div class="pf-card">
-        <div class="pf-field"><label for="pf-name">Your name at the table</label>
-          <input class="pf-input" id="pf-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Priya" value="${esc(myName())}"></div>
-        <div class="pf-field"><label for="pf-code">Got a code from a friend?</label>
-          <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Table code"><button class="pf-btn" type="button" data-act="join">Join</button></div></div>
+        <div class="pf-field"><label for="pf-name">${W.nameLabel}</label>
+          <input class="pf-input" id="pf-name" maxlength="20" autocomplete="nickname" placeholder="${W.namePh}" value="${esc(myName())}"></div>
+        <div class="pf-field"><label for="pf-code">${W.codeLabel}</label>
+          <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="${W.codePh}" aria-label="${W.codeAria}"><button class="pf-btn" type="button" data-act="join">${W.join}</button></div></div>
       </div>
     </section>
     <div class="pf-cols solo" id="pf-cols">
-      <section class="pf-card pf-tables" id="pf-tables" hidden><h2 class="pf-h2">Waiting for players</h2><div class="pf-list" id="pf-open"></div></section>
-      <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2" id="pf-games-h">Games</h2>
+      <section class="pf-card pf-tables" id="pf-tables" hidden><h2 class="pf-h2">${W.waiting}</h2><div class="pf-list" id="pf-open"></div></section>
+      <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2" id="pf-games-h">${W.games}</h2>
         ${finderHTML()}
         <div class="pf-games" id="pf-games">${gameCards}</div></section>
     </div>`;
@@ -248,16 +281,16 @@ function homeView() {
   async function create(game) {
     if (needName(() => create(game))) return;
     try {
-      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1' }) });
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1', skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
       if (!r.ok) throw new Error(b.error || 'failed');
       sessionStorage.setItem('osg-autosit', b.code);
       location.hash = b.code;
-    } catch { toast("Couldn't start a table. Check your connection and try again."); }
+    } catch { toast(W.createFail); }
   }
   function join(code) {
     code = (code || $('pf-code').value || '').trim().toUpperCase();
-    if (!/^[A-Z]{4}$/.test(code)) { toast('Table codes are 4 letters.'); return; }
+    if (!/^[A-Z]{4}$/.test(code)) { toast(W.codeBad); return; }
     if (needName(() => join(code))) return;
     sessionStorage.setItem('osg-autosit', code);
     location.hash = code;
@@ -269,7 +302,7 @@ function homeView() {
     else if (t.dataset.join) join(t.dataset.join);
   }
   main.addEventListener('click', onClick);
-  document.title = 'Open Seat Games: Free Online Board Games with Friends';
+  document.title = W.docHome;
 
   // Arriving from a game page's "Start a table" link (?create=<game>)
   const params = new URLSearchParams(location.search);
@@ -289,8 +322,8 @@ function homeView() {
       const rooms = (b.rooms || []).filter(t => t.seats > 0 && t.seats < t.max).slice(0, 3);
       $('pf-tables').hidden = !rooms.length; $('pf-cols').classList.toggle('solo', !rooms.length);
       $('pf-open').innerHTML = rooms.length ? rooms.map(t => `<div class="pf-trow"><span class="c">${esc(t.code)}</span>
-          <span class="m"><b>${esc(t.hostName || 'Someone')}</b> · ${esc((GAMES[t.game] && GAMES[t.game].meta.name) || t.game)} · ${t.seats}/${t.max} seated${lookName(t.game, t.skin) ? ` · ${LOOKS[t.skin].label}` : ''}${t.hints ? ' · suggested moves on' : ''}</span>
-          <button class="pf-btn" type="button" data-join="${esc(t.code)}">Join</button></div>`).join('')
+          <span class="m"><b>${esc(t.hostName || W.someone)}</b> · ${esc(lookName(t.game, t.skin) || (GAMES[t.game] && GAMES[t.game].meta.name) || t.game)} · ${W.seatedOf(t.seats, t.max)}${lookName(t.game, t.skin) ? ` · ${LOOKS[t.skin].label}` : ''}${t.hints ? ` · ${W.hintsOn}` : ''}</span>
+          <button class="pf-btn" type="button" data-join="${esc(t.code)}">${W.join}</button></div>`).join('')
         : '';
     } catch {
       fails++;
@@ -308,10 +341,10 @@ function homeView() {
 function roomView(code) {
   const main = $('main');
   main.innerHTML = `<div class="pf-tablebar"><span class="code">${esc(code)}</span><span class="game" id="pf-gname"></span><span class="sp"></span>
-      <button class="pf-btn" type="button" data-act="looktext" id="pf-looktext" hidden></button><button class="pf-btn" type="button" data-act="invite">${canShare() ? 'Share invite' : 'Copy invite link'}</button><button class="pf-btn" type="button" data-act="home">All games</button></div>
-    <div id="pf-room"><p class="pf-note">Joining table ${esc(code)}…</p></div>`;
+      <button class="pf-btn" type="button" data-act="looktext" id="pf-looktext" hidden></button><button class="pf-btn" type="button" data-act="invite">${canShare() ? W.share : W.copy}</button><button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div>
+    <div id="pf-room"><p class="pf-note">${W.joining(esc(code))}</p></div>`;
   const roomEl = $('pf-room');
-  document.title = `Table ${code} · Open Seat Games`;
+  document.title = W.docTable(code);
   let ws = null, alive = true, snap = null, retry = 0, retryTimer = null, pingTimer = null;
   let gameView = null, gameMod = null, gameEl = null, mode = null, confirmClose = false;
   // sound bookkeeping: newest log entry heard, and what the last snapshot looked like
@@ -334,7 +367,7 @@ function roomView(code) {
       if (m.t === 'state') onState(m);
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'missing') { alive = false; showMissing(); }
-      else if (m.t === 'closed') { alive = false; toast(`Table ${code} was closed.`); location.hash = ''; }
+      else if (m.t === 'closed') { alive = false; toast(W.closed(code)); location.hash = ''; }
     };
     ws.onclose = ev => {
       clearInterval(pingTimer);
@@ -343,20 +376,21 @@ function roomView(code) {
     };
   }
   function scheduleRetry() {
-    setConn('Reconnecting…');
+    setConn(W.reconnecting);
     const d = Math.min(10000, 800 * 2 ** retry++);
     clearTimeout(retryTimer); retryTimer = setTimeout(connect, d);
   }
-  const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast("You're offline. Reconnecting…"); };
+  const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast(W.offline); };
 
   function showMissing() {
-    roomEl.innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">There's no table with the code ${esc(code)}.</p>
-      <p class="pf-note">It may have been closed, or the code has a typo.</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="home">Back to games</button></div></div>`;
+    roomEl.innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.noTable(esc(code))}</p>
+      <p class="pf-note">${W.typo}</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="home">${W.back}</button></div></div>`;
   }
 
   async function onState(m) {
     snap = m;
     const g = GAMES[m.room.game];
+    if ((m.room.skin || '') !== pageLook) { showLook(m.room.skin || ''); redrawBar(); }
     $('pf-gname').textContent = (g ? g.meta.name : m.room.game) + (lookName(m.room.game, m.room.skin) ? ` · ${lookName(m.room.game, m.room.skin)}` : '');
     const lt = $('pf-looktext'), en = lookText() === 'en';
     lt.hidden = m.room.skin !== 'bangla';
@@ -366,7 +400,7 @@ function roomView(code) {
     if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; lastStatus = m.room.status; renderLobby(); return; }
     if (mode !== 'game') {
       mode = 'game';
-      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>You're watching this game.</p><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div>`;
+      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>${W.watching}</p><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div>`;
       $('pf-hints').addEventListener('click', e => {
         const b = e.target.closest('button[data-hint]'); if (!b || !snap || !snap.hints) return;
         const h = snap.hints[+b.dataset.hint]; if (!h) return;
@@ -423,15 +457,16 @@ function roomView(code) {
     const h = snap.hints || [];
     if (!h.length) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    el.innerHTML = `<h2>Suggested moves</h2><ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">Play</button></li>`).join('')}</ol>`;
+    el.innerHTML = `<h2>${W.suggested}</h2><ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button></li>`).join('')}</ol>`;
   }
   /** In a game, the header button opens that game's illustrated How to play. */
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxlegyp4`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxli4pvh`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
-        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' }[id] + (skin ? ' ' + skin : '') || '', kicker: `How to play ${name}`, firstLabel: 'Next', lastLabel: "Let's play" }))
+        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
+        firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;
   }
@@ -441,39 +476,39 @@ function roomView(code) {
     const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
     if (!ks.length) return '';
     const opt = (v, label, sub) => `<button type="button" class="pf-chip" data-skin="${v}" aria-pressed="${(r.skin || '') === v}">${label}<small>${sub}</small></button>`;
-    return `<div class="pf-look" role="group" aria-label="Look"><span class="pf-look-l">Look</span>${opt('', 'Classic', g.meta.name)}${ks.map(k => opt(k, LOOKS[k].label, LOOKS[k].games[r.game])).join('')}</div>
-      <p class="pf-note">${lookName(r.game, r.skin) ? `Same rules, ${LOOKS[r.skin].what} story, colours and music: ${lookName(r.game, r.skin)}.` : `${ks.map(k => LOOKS[k].label).join(' or ')} gives the same game ${LOOKS[ks[0]].what} story, colours and music.`}</p>`;
+    return `<div class="pf-look" role="group" aria-label="${W.look}"><span class="pf-look-l">${W.look}</span>${opt('', W.classic, g.meta.name)}${ks.map(k => opt(k, LOOKS[k].label, LOOKS[k].games[r.game])).join('')}</div>
+      <p class="pf-note">${lookName(r.game, r.skin) ? W.lookSame(LOOKS[r.skin].what, lookName(r.game, r.skin)) : W.lookOffer(ks.map(k => LOOKS[k].label).join(W.or), LOOKS[ks[0]].what)}</p>`;
   }
 
   function renderLobby() {
     const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;
-    const seats = r.seats.map((s, i) => `<div class="pf-seat"><span class="pf-dot ${s.bot ? 'bot' : s.connected ? '' : 'off'}" title="${s.bot ? 'Bot' : s.connected ? 'Online' : 'Offline'}"></span>
-        <span class="n">${esc(s.name)}</span>${i === r.you ? '<span class="pf-tag you">You</span>' : ''}${s.host ? '<span class="pf-tag">Host</span>' : ''}${s.bot ? '<span class="pf-tag">Bot</span>' : ''}
-        ${r.isHost && i !== r.you ? `<button class="pf-btn" type="button" data-kick="${i}" aria-label="Remove ${esc(s.name)}">Remove</button>` : ''}</div>`).join('')
-      + Array.from({ length: Math.max(0, r.max - n) }, () => `<div class="pf-seat open"><span class="n">Open seat</span></div>`).join('');
+    const seats = r.seats.map((s, i) => `<div class="pf-seat"><span class="pf-dot ${s.bot ? 'bot' : s.connected ? '' : 'off'}" title="${s.bot ? W.bot : s.connected ? W.online : W.offlineT}"></span>
+        <span class="n">${esc(s.name)}</span>${i === r.you ? `<span class="pf-tag you">${W.you}</span>` : ''}${s.host ? `<span class="pf-tag">${W.host}</span>` : ''}${s.bot ? `<span class="pf-tag">${W.bot}</span>` : ''}
+        ${r.isHost && i !== r.you ? `<button class="pf-btn" type="button" data-kick="${i}" aria-label="${W.remove} ${esc(s.name)}">${W.remove}</button>` : ''}</div>`).join('')
+      + Array.from({ length: Math.max(0, r.max - n) }, () => `<div class="pf-seat open"><span class="n">${W.openSeat}</span></div>`).join('');
     let actions;
     if (r.isHost) {
-      actions = `<div class="pf-row"><button class="pf-btn primary" type="button" data-act="start" ${n >= r.min ? '' : 'disabled'}>Start the game</button>
-          ${g && g.meta.bots ? `<button class="pf-btn" type="button" data-act="addbot" ${n < r.max ? '' : 'disabled'}>Add a bot</button>` : ''}</div>
-        <p class="pf-note">${n < r.min ? `You need at least ${r.min} players. Send the code to a friend${g && g.meta.bots ? ' or add a bot' : ''}.` : `${n} players seated. Start when everyone's here.`}</p>
+      actions = `<div class="pf-row"><button class="pf-btn primary" type="button" data-act="start" ${n >= r.min ? '' : 'disabled'}>${W.startGame}</button>
+          ${g && g.meta.bots ? `<button class="pf-btn" type="button" data-act="addbot" ${n < r.max ? '' : 'disabled'}>${W.addBot}</button>` : ''}</div>
+        <p class="pf-note">${n < r.min ? W.needMore(r.min, g && g.meta.bots) : W.nSeated(n)}</p>
         ${skinPicker(r, g)}
-        <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''}> Show this table in the open tables list</label>
-        <label class="pf-check"><input type="checkbox" id="pf-hintsopt" ${r.hints ? 'checked' : ''}> Suggested moves: show each player the 3 best moves on their turn</label>
-        ${confirmClose ? `<div class="pf-confirm"><span>Close table ${esc(r.code)}? Everyone here is sent back to the games list.</span>
-            <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">Close table</button><button class="pf-btn" type="button" data-act="closeno">Keep it open</button></div></div>`
-          : `<div class="pf-row"><button class="pf-btn danger" type="button" data-act="close">Close table</button></div>`}`;
+        <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''}> ${W.listed}</label>
+        <label class="pf-check"><input type="checkbox" id="pf-hintsopt" ${r.hints ? 'checked' : ''}> ${W.hintsOpt}</label>
+        ${confirmClose ? `<div class="pf-confirm"><span>${W.closeAsk(esc(r.code))}</span>
+            <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">${W.closeYes}</button><button class="pf-btn" type="button" data-act="closeno">${W.keepOpen}</button></div></div>`
+          : `<div class="pf-row"><button class="pf-btn danger" type="button" data-act="close">${W.closeTable}</button></div>`}`;
     } else if (seated) {
-      actions = `<p style="margin:0;font-weight:600">You're seated. Waiting for the host to start.</p><p class="pf-note">Suggested moves are ${r.hints ? 'on' : 'off'} at this table.${lookName(r.game, r.skin) ? ` Look: ${LOOKS[r.skin].label} (${lookName(r.game, r.skin)}).` : ''}</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">Leave seat</button></div>`;
+      actions = `<p style="margin:0;font-weight:600">${W.seatedWait}</p><p class="pf-note">${W.hintsAre(r.hints)}${lookName(r.game, r.skin) ? ` ${W.lookIs(LOOKS[r.skin].label, lookName(r.game, r.skin))}` : ''}</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">${W.leave}</button></div>`;
     } else {
-      actions = `<div class="pf-field"><label for="pf-name2">Your name</label><input class="pf-input" id="pf-name2" maxlength="20" placeholder="e.g. Priya" value="${esc(myName())}"></div>
-        <div class="pf-row"><button class="pf-btn primary" type="button" data-act="sit" ${n < r.max ? '' : 'disabled'}>Take a seat</button></div>
-        ${n >= r.max ? '<p class="pf-note">This table is full. You can watch once the game starts.</p>' : ''}`;
+      actions = `<div class="pf-field"><label for="pf-name2">${W.yourName}</label><input class="pf-input" id="pf-name2" maxlength="20" placeholder="${W.namePh}" value="${esc(myName())}"></div>
+        <div class="pf-row"><button class="pf-btn primary" type="button" data-act="sit" ${n < r.max ? '' : 'disabled'}>${W.sit}</button></div>
+        ${n >= r.max ? `<p class="pf-note">${W.full}</p>` : ''}`;
     }
     roomEl.innerHTML = `<div class="pf-cols">
-      <section class="pf-card"><h2 class="pf-h2">Table code</h2><div class="pf-bigcode">${esc(r.code)}</div>
-        <p class="pf-note">Friends open this site and enter the code, or use your invite link. ${g ? esc(g.meta.name) + ': ' + esc(g.meta.blurb) : ''}</p>${actions}</section>
-      <section class="pf-card"><h2 class="pf-h2">Players · ${n}/${r.max}</h2><div class="pf-seats">${seats}</div>
-        ${r.spectators ? `<p class="pf-note">${r.spectators} watching</p>` : ''}${soundCheck()}</section></div>`;
+      <section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>
+        <p class="pf-note">${W.friends} ${g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(bnOn() && BLURB_BN[r.game] ? BLURB_BN[r.game] : g.meta.blurb) : ''}</p>${actions}</section>
+      <section class="pf-card"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>
+        ${r.spectators ? `<p class="pf-note">${W.nWatching(r.spectators)}</p>` : ''}${soundCheck()}</section></div>`;
     const lst = $('pf-listed'); if (lst) lst.addEventListener('change', () => send({ t: 'listed', on: lst.checked }));
     const hn = $('pf-hintsopt'); if (hn) hn.addEventListener('change', () => send({ t: 'hints', on: hn.checked }));
   }
@@ -484,24 +519,22 @@ function roomView(code) {
     if (a === 'home') { location.hash = ''; return; }
     if (a === 'looktext') { // this player only: Bangla board in English, or back
       try { localStorage.setItem('osg.lookText', lookText() === 'en' ? '' : 'en'); } catch {}
-      if (mode === 'game') { teardownGame(); mode = null; }
-      if (snap) onState(snap);
-      return;
+      refreshText(); return;
     }
     if (a === 'invite') {
       const link = `${location.origin}${location.pathname}#${code}`;
-      const fallback = () => toast(`Invite link: ${link}`);
-      const copy = () => { try { navigator.clipboard.writeText(link).then(() => toast('Invite link copied.'), fallback); } catch { fallback(); } };
+      const fallback = () => toast(W.inviteIs(link));
+      const copy = () => { try { navigator.clipboard.writeText(link).then(() => toast(W.copied), fallback); } catch { fallback(); } };
       if (canShare()) {
-        const game = snap && GAMES[snap.room.game] ? GAMES[snap.room.game].meta.name : 'a game';
-        navigator.share({ title: `Join my ${game} table`, text: `Join my ${game} table on Open Seat Games. Code: ${code}`, url: link })
+        const game = snap && GAMES[snap.room.game] ? (lookName(snap.room.game, snap.room.skin).replace(/ \(.*\)$/, '') || GAMES[snap.room.game].meta.name) : W.aGame;
+        navigator.share({ title: W.joinMy(game), text: W.joinMyText(game, code), url: link })
           .catch(err => { if (!err || err.name !== 'AbortError') copy(); });
       } else copy();
       return;
     }
     if (a === 'sit') {
       const n2 = $('pf-name2'); const v = n2 ? n2.value.trim().slice(0, 20) : myName();
-      if (!v) { toast('Add your name first.'); if (n2) n2.focus(); return; }
+      if (!v) { toast(W.addName); if (n2) n2.focus(); return; }
       if (v !== myName()) { // reconnect so the server learns the name, then sit
         lsSet('name', v); autosit = true;
         try { ws.onclose = null; ws.close(1000); } catch {}
@@ -518,16 +551,39 @@ function roomView(code) {
     if (t.dataset.skin !== undefined) { send({ t: 'skin', skin: t.dataset.skin }); return; }
     if (t.dataset.kick !== undefined) { send({ t: 'kick', i: +t.dataset.kick }); }
   }
+  /** Bangla text switched to or from English: redraw the words, and remount the board in its new language. */
+  function refreshText() {
+    if (mode === 'game') { teardownGame(); mode = null; }
+    showLook(pageLook); redrawBar();
+    if (snap) onState(snap);
+  }
+  /** The table bar's buttons, in the look's words. */
+  function redrawBar() {
+    const bar = main.querySelector('.pf-tablebar'); if (!bar) return;
+    bar.querySelector('[data-act="invite"]').textContent = canShare() ? W.share : W.copy;
+    bar.querySelector('[data-act="home"]').textContent = W.allGames;
+    const w = $('pf-watch'); if (w) w.textContent = W.watching;
+    document.title = W.docTable(code);
+  }
   main.addEventListener('click', onClick);
   connect();
   return {
     kind: 'room',
     tour: gameTour,
+    inGame: () => mode === 'game',
+    /** The header picker at a table: the host in the lobby changes the table's look; anyone else just sets their site look. */
+    onLook(look) {
+      const r = snap && snap.room, g = r && GAMES[r.game];
+      if (r && r.isHost && mode === 'lobby' && (!look || (g.meta.skins || []).includes(look))) send({ t: 'skin', skin: look });
+      else toast(W.lookNote);
+    },
+    onText: refreshText,
     destroy() {
       alive = false; clearTimeout(retryTimer); clearInterval(pingTimer);
       tourMod().then(t => t.closeTour()).catch(() => {});
       try { ws && ws.close(1000); } catch {}
       teardownGame(); main.removeEventListener('click', onClick);
+      showLook(siteLook());
     },
   };
 }

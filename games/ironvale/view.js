@@ -1,10 +1,11 @@
 // Ironvale board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
-  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxlegyp4';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxlegyp4';
-import { DESI } from './desi.js?v=mxlegyp4';
-import { reword, swapper } from '../reword.js?v=mxlegyp4';
+  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxli4pvh';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxli4pvh';
+import { BANGLA } from './bangla.js?v=mxli4pvh';
+import { DESI } from './desi.js?v=mxli4pvh';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxli4pvh';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#D9480F', '#1C7ED6', '#2F9E44', '#AE3EC9'];
@@ -41,9 +42,9 @@ const RULES = `<details class="rules"><summary>How to play Ironvale</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('iv');
-  // the Desi look: same board in Indian colours and names
+  // the Bangla and Desi looks: same board in their own colours and words (Bangla can be switched back to English text)
   if (ctx.skin) el.classList.add(ctx.skin);
-  const LOOK = ctx.skin === 'desi' ? DESI : null;
+  const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null;
   const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
   el.innerHTML = `${ICONS}<div class="iv-board">
     <div class="iv-left"><section class="iv-pane iv-mapwrap"><div data-r="map"></div></section>${(LOOK && LOOK.rules) || RULES}</div>

@@ -1,16 +1,18 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxlegyp4';
-import { PROLOGUE, CARD_LORE } from './lore.js?v=mxlegyp4';
-import { DESI } from './desi.js?v=mxlegyp4';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxli4pvh';
+import { PROLOGUE, CARD_LORE } from './lore.js?v=mxli4pvh';
+import { DESI } from './desi.js?v=mxli4pvh';
+import { BANGLA } from './bangla.js?v=mxli4pvh';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxli4pvh';
 
-/** Every player-facing word a look can change. Desi Tadka (Golconda) lives in desi.js; the rules never change. */
+/** Every player-facing word a look can change. Desi Tadka (Golconda) lives in desi.js, Bangla (Raniganj) in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Emberdeep', gem: GEM_NAME, crack: 'Crack', cracks: 'Cracks', timber: 'Timber', lantern: 'Lantern',
   tunnel: 'The tunnel', tunnelOf: 'dig', cave: 'the cave', cart: 'cart', inCart: 'in the cart',
   caveIn: 'Cave-in!', caveIns: ['cave-in', 'cave-ins'], miners: 'Miners', log: 'Mine log',
   open: 'The mine opens.', closed: 'The mine has closed.', closedTitle: 'Mine closed',
   most: 'dug the most gems', mostYou: 'You dug the most gems', deep: 'Deep seam', prologue: PROLOGUE, lore: CARD_LORE };
-export const skinOf = skin => (skin === 'desi' ? DESI : CLASSIC);
+export const skinOf = skin => (skin === 'desi' ? DESI : skin === 'bangla' ? BANGLA : CLASSIC);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = g => `<svg class="ico" aria-hidden="true"><use href="#ed-i-${g}"/></svg>`;
@@ -49,14 +51,17 @@ const rules = S => `<details class="rules"><summary>How to play ${S.title}</summ
   <li>When someone banks <b>${GOAL}</b>, the round is finished so everyone has had the same number of turns. Most gems wins.</li></ul></details>`;
 
 export function mount(el, ctx) {
-  el.classList.add('ed');
-  const S = skinOf(ctx.skin); if (S !== CLASSIC) el.classList.add('desi');
+  el.classList.add('ed'); if (ctx.skin) el.classList.add(ctx.skin);
+  // Bangla: Bengali words plus a rewording pass over the rest of the board, unless this player chose English
+  // (then the classic English board in the Bangla colours).
+  const LOOK = ctx.skin === 'bangla' && !wantsEnglish() ? BANGLA : null, unword = LOOK ? reword(el, LOOK) : null;
+  const S = ctx.skin === 'bangla' ? (LOOK || CLASSIC) : skinOf(ctx.skin);
   const card = (id, o = {}) => cardHTML(id, { ...o, S });
   el.innerHTML = `${ICONS}<div class="ed-board">
     <div class="ed-left">
       <section class="ed-pane ed-mine"><h2 class="ed-label" data-r="tunnellabel">${S.tunnel}</h2><div data-r="tunnel"></div><div data-r="act"></div></section>
       <section class="ed-pane"><h2 class="ed-label" data-r="cavelabel">Left in ${S.cave}</h2><div data-r="cave"></div></section>
-      ${rules(S)}
+      ${(LOOK && LOOK.rules) || rules(S)}
     </div>
     <div class="ed-right">
       <section class="ed-pane" data-r="status"></section>
@@ -196,7 +201,8 @@ export function mount(el, ctx) {
   return {
     update(s) { snap = s; busy = false; if (!s.ranking) results = false; render(); },
     error() { busy = false; render(); },
-    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('ed', 'desi'); },
+    word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
+    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('ed', 'desi'); },
   };
 }
 

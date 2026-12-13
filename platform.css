@@ -290,3 +290,119 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-desi b{color:#C2410C}
 :root[data-theme="dark"] .pf-desi b{color:#FB923C}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pf-desi b{color:#FB923C}}
+
+/* ================= site looks ("flavours"): the whole site takes the chosen look =================
+   :root[data-look] is set by looks.js from the header picker, or by a table's look while you sit at it. */
+/* header look picker */
+.pf-swatch{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px rgb(0 0 0 / .18)}
+.pf-lookbtn{gap:7px}
+.pf-lookpop{width:290px;display:flex;flex-direction:column;gap:6px}
+.pf-lookpop[hidden]{display:none}
+.pf-lookhead{margin:0 0 2px;font-weight:700;font-size:13px}
+.pf-lookopt{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--pf-line);background:var(--pf-bg);color:var(--pf-ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
+.pf-lookopt .pf-swatch{width:22px;height:22px}
+.pf-lookopt span{display:flex;flex-direction:column;line-height:1.25}
+.pf-lookopt b{font-size:14px}.pf-lookopt small{font-size:12px;color:var(--pf-muted)}
+.pf-lookopt:hover{border-color:var(--pf-accent)}
+.pf-lookopt[aria-pressed="true"]{border-color:var(--pf-accent);box-shadow:inset 0 0 0 1px var(--pf-accent);background:var(--pf-surface)}
+.pf-lookpop .pf-note{font-size:12.5px}
+.pf-lookpop .pf-check{font-size:13px}
+.pf-game-art b small{display:block;font-family:var(--pf-body);font-size:12px;font-weight:600;opacity:.85;margin-top:4px;letter-spacing:.02em}
+.pf-brand::after{content:none}
+
+/* ---------- Desi Tadka: marigold garlands, rangoli dots, rani pink and haldi ---------- */
+:root[data-look="desi"]{
+  --pf-bg:#FFF4E0; --pf-surface:#FFFCF5; --pf-ink:#2B1409; --pf-muted:#7A4E2D; --pf-line:#EED3A6;
+  --pf-accent:#B0124F; --pf-accent-ink:#FFFFFF; --pf-ok:#2E7D32; --pf-warn:#C2410C;
+  --pf-display:"Tiro Devanagari Hindi","Fraunces",Georgia,serif;
+  --pf-gold:#F59F00; --pf-gold2:#E8590C; --pf-leaf:#2E7D32; color-scheme:light}
+@media (prefers-color-scheme: dark){:root[data-look="desi"]:not([data-theme="light"]){
+  --pf-bg:#1B0F09; --pf-surface:#26160D; --pf-ink:#F8E9D2; --pf-muted:#CDA57F; --pf-line:#4C2F1C;
+  --pf-accent:#FF7EB0; --pf-accent-ink:#1B0F09; --pf-ok:#7ED38A; --pf-warn:#FF9F5A; color-scheme:dark}}
+:root[data-look="desi"][data-theme="dark"]{
+  --pf-bg:#1B0F09; --pf-surface:#26160D; --pf-ink:#F8E9D2; --pf-muted:#CDA57F; --pf-line:#4C2F1C;
+  --pf-accent:#FF7EB0; --pf-accent-ink:#1B0F09; --pf-ok:#7ED38A; --pf-warn:#FF9F5A; color-scheme:dark}
+/* rangoli: a dot grid with a little four-petal flower in every other cell */
+:root[data-look="desi"] body{background-image:
+  radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--pf-gold) 38%,transparent) 1.6px,transparent 2.2px),
+  radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--pf-accent) 14%,transparent) 2.2px,transparent 2.8px),
+  radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--pf-accent) 14%,transparent) 2.2px,transparent 2.8px),
+  radial-gradient(circle at 30% 50%,color-mix(in srgb,var(--pf-accent) 14%,transparent) 2.2px,transparent 2.8px),
+  radial-gradient(circle at 70% 50%,color-mix(in srgb,var(--pf-accent) 14%,transparent) 2.2px,transparent 2.8px),
+  radial-gradient(var(--pf-line) 1px,transparent 1.3px);
+  background-size:44px 44px,44px 44px,44px 44px,44px 44px,44px 44px,22px 22px}
+/* a marigold toran under the header */
+:root[data-look="desi"] .pf-top{border-bottom:0}
+:root[data-look="desi"] .pf-top::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
+  background:
+    radial-gradient(circle at 9px 4px,var(--pf-gold) 4px,var(--pf-gold2) 4.6px,transparent 5.2px) 0 0/18px 9px repeat-x,
+    radial-gradient(ellipse 4px 6px at 50% 0,var(--pf-leaf) 90%,transparent 100%) 0 7px/54px 8px repeat-x}
+:root[data-look="desi"] .pf-brand{font-family:var(--pf-display);font-weight:400;color:var(--pf-accent)}
+:root[data-look="desi"] .pf-brand::after{content:"खेल अड्डा";font-family:"Tiro Devanagari Hindi",serif;font-size:14px;color:var(--pf-gold2);margin-left:8px;font-weight:400}
+:root[data-look="desi"] .pf-hero h1,:root[data-look="desi"] .pf-article h1,:root[data-look="desi"] .pf-article h2,
+:root[data-look="desi"] .pf-ask-card h2,:root[data-look="desi"] .pf-tour-card h2{font-weight:400;letter-spacing:0}
+:root[data-look="desi"] .pf-hero h1{background:linear-gradient(90deg,var(--pf-accent),var(--pf-gold2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.12;padding-bottom:.08em}
+:root[data-look="desi"] .pf-btn{border-radius:999px}
+:root[data-look="desi"] .pf-btn.primary{background:linear-gradient(135deg,var(--pf-accent),color-mix(in srgb,var(--pf-accent) 70%,var(--pf-gold2)));border-color:transparent;box-shadow:0 2px 0 color-mix(in srgb,var(--pf-accent) 45%,#000)}
+:root[data-look="desi"] .pf-card,:root[data-look="desi"] .pf-game{border-radius:18px;box-shadow:0 1px 0 var(--pf-line),0 6px 18px color-mix(in srgb,var(--pf-gold2) 10%,transparent)}
+:root[data-look="desi"] .pf-game-art{border-bottom:4px solid;border-image:repeating-linear-gradient(90deg,var(--pf-gold) 0 10px,var(--pf-accent) 10px 20px,var(--pf-leaf) 20px 30px) 4}
+:root[data-look="desi"] .pf-game-art b{font-family:var(--pf-display);font-weight:400}
+:root[data-look="desi"] .pf-h2,:root[data-look="desi"] .pf-hints h2{color:var(--pf-gold2)}
+:root[data-look="desi"] .pf-h2::before,:root[data-look="desi"] .pf-hints h2::before{content:"✿ ";color:var(--pf-accent)}
+:root[data-look="desi"] .pf-bigcode,:root[data-look="desi"] .pf-tablebar .code{color:var(--pf-accent)}
+:root[data-look="desi"] .pf-seat{border-left:4px solid var(--pf-gold)}
+:root[data-look="desi"] .pf-seat.open{border-left-style:dashed}
+:root[data-look="desi"] #toast div{background:linear-gradient(135deg,var(--pf-accent),var(--pf-gold2));color:#fff}
+:root[data-look="desi"] .pf-foot{border-top:3px solid var(--pf-gold)}
+
+/* ---------- বাংলা: laal-paar white sari, alpona, terracotta and sindoor ---------- */
+:root[data-look="bangla"]{
+  --pf-bg:#FBF5EC; --pf-surface:#FFFFFF; --pf-ink:#22120D; --pf-muted:#6F4A3C; --pf-line:#E9D6C3;
+  --pf-accent:#B3261E; --pf-accent-ink:#FFFFFF; --pf-ok:#2F7D4F; --pf-warn:#B85400;
+  --pf-display:"Tiro Bangla","Fraunces",Georgia,serif;
+  --pf-body:"Hind Siliguri","Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --pf-paar:#B3261E; --pf-zari:#C99312; --pf-alpona:color-mix(in srgb,#B3261E 16%,transparent); color-scheme:light}
+@media (prefers-color-scheme: dark){:root[data-look="bangla"]:not([data-theme="light"]){
+  --pf-bg:#1A0E0B; --pf-surface:#251410; --pf-ink:#F6E7DD; --pf-muted:#C99F8E; --pf-line:#4A2A21;
+  --pf-accent:#FF6F61; --pf-accent-ink:#1A0E0B; --pf-ok:#73C996; --pf-warn:#F0A04B;
+  --pf-paar:#D8433A; --pf-zari:#E3B341; --pf-alpona:color-mix(in srgb,#F6E7DD 9%,transparent); color-scheme:dark}}
+:root[data-look="bangla"][data-theme="dark"]{
+  --pf-bg:#1A0E0B; --pf-surface:#251410; --pf-ink:#F6E7DD; --pf-muted:#C99F8E; --pf-line:#4A2A21;
+  --pf-accent:#FF6F61; --pf-accent-ink:#1A0E0B; --pf-ok:#73C996; --pf-warn:#F0A04B;
+  --pf-paar:#D8433A; --pf-zari:#E3B341; --pf-alpona:color-mix(in srgb,#F6E7DD 9%,transparent); color-scheme:dark}
+/* alpona: rice-paste rings and a lotus dot, drawn in the floor's colour */
+:root[data-look="bangla"] body{background-image:
+  radial-gradient(circle at 50% 50%,var(--pf-alpona) 2.5px,transparent 3px),
+  radial-gradient(circle at 50% 50%,transparent 9px,var(--pf-alpona) 9.5px,var(--pf-alpona) 10.5px,transparent 11px),
+  radial-gradient(circle at 0 0,transparent 15px,var(--pf-alpona) 15.5px,var(--pf-alpona) 16.5px,transparent 17px);
+  background-size:48px 48px,48px 48px,48px 48px}
+/* laal paar: the red border of a white sari, with a thin line of zari */
+:root[data-look="bangla"] .pf-top{border-bottom:0;box-shadow:0 5px 0 var(--pf-paar),0 7px 0 var(--pf-zari)}
+:root[data-look="bangla"] .pf-brand{font-family:var(--pf-display);font-weight:400;color:var(--pf-paar)}
+:root[data-look="bangla"] .pf-brand::after{content:"খেলার আড্ডা";font-family:"Tiro Bangla",serif;font-size:15px;color:var(--pf-ink);margin-left:8px;font-weight:400}
+:root[data-look="bangla"] .pf-hero h1,:root[data-look="bangla"] .pf-article h1,:root[data-look="bangla"] .pf-article h2,
+:root[data-look="bangla"] .pf-ask-card h2,:root[data-look="bangla"] .pf-tour-card h2{font-weight:400;letter-spacing:0;line-height:1.25}
+:root[data-look="bangla"] .pf-hero h1{font-size:clamp(28px,5vw,48px)}
+:root[data-look="bangla"] .pf-btn{border-radius:6px}
+:root[data-look="bangla"] .pf-btn.primary{box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--pf-zari) 80%,transparent)}
+:root[data-look="bangla"] .pf-card,:root[data-look="bangla"] .pf-game{border-radius:6px;border-top:5px solid var(--pf-paar);box-shadow:inset 0 2px 0 var(--pf-zari)}
+:root[data-look="bangla"] .pf-game{box-shadow:none}
+:root[data-look="bangla"] .pf-hero .pf-card,:root[data-look="bangla"] .pf-cols>.pf-card{border-bottom:5px solid var(--pf-paar)}
+:root[data-look="bangla"] .pf-game-art b{font-family:var(--pf-display);font-weight:400}
+:root[data-look="bangla"] .pf-h2{letter-spacing:.02em;text-transform:none;font-size:14px;color:var(--pf-paar)}
+:root[data-look="bangla"] .pf-hints h2{letter-spacing:.02em;text-transform:none;font-size:13px;color:var(--pf-paar)}
+:root[data-look="bangla"] .pf-h2::before,:root[data-look="bangla"] .pf-hints h2::before{content:"❀ ";color:var(--pf-zari)}
+:root[data-look="bangla"] .pf-tag{text-transform:none;letter-spacing:0;font-size:11px}
+:root[data-look="bangla"] .pf-bigcode,:root[data-look="bangla"] .pf-tablebar .code{color:var(--pf-paar)}
+:root[data-look="bangla"] .pf-seat{border-left:4px solid var(--pf-paar)}
+:root[data-look="bangla"] .pf-seat.open{border-left-style:dashed}
+:root[data-look="bangla"] #toast div{background:var(--pf-paar);color:#fff;border-bottom:3px solid var(--pf-zari)}
+:root[data-look="bangla"] .pf-foot{border-top:5px solid var(--pf-paar);box-shadow:inset 0 2px 0 var(--pf-zari)}
+:root[data-look="bangla"] .pf-meta,:root[data-look="bangla"] .pf-game-body p{font-size:14.5px}
+@media (prefers-reduced-motion: no-preference){:root[data-look] body{transition:background-color .3s ease}}
+.pf-lookwrap{margin-left:auto}
+.pf-lookwrap+.pf-tourbtn{margin-left:0}
+.pf-lookpop{max-width:calc(100vw - 24px)}
+@media (max-width:480px){.pf-lookpop{position:fixed;left:12px;right:12px;top:60px;width:auto}}
+:root[data-look] .pf-cols>section[style]{box-shadow:none!important;border:0!important;border-radius:0}
+:root[data-look="bangla"] .pf-input.code::placeholder{letter-spacing:0}

@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Ironvale (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are small made-up stretches of the Vale.
-import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxlegyp4';
-import { ICONS, PCOL } from './view.js?v=mxlegyp4';
+import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxli4pvh';
+import { ICONS, PCOL } from './view.js?v=mxli4pvh';
 
 /** Inline copy of an icon from the board's sprite, so each picture stands on its own. */
 const glyph = name => (ICONS.match(new RegExp(`id="iv-i-${name}" viewBox="0 0 24 24">([\\s\\S]*?)</symbol>`)) || [, ''])[1];
@@ -95,11 +95,68 @@ export const slides = [
   },
 ];
 
-import { DESI } from './desi.js?v=mxlegyp4';
-import { swapper } from '../reword.js?v=mxlegyp4';
-/** The slides in a table's look: the Desi look rewords titles and text (pictures stay the same). */
+import { DESI } from './desi.js?v=mxli4pvh';
+import { BANGLA, TOWN_BN } from './bangla.js?v=mxli4pvh';
+import { swapper, wantsEnglish } from '../reword.js?v=mxli4pvh';
+
+// The Bangla look's slides, written in Bengali, in the same order as `slides`.
+const SLIDES_BN = [
+  {
+    title: 'কলকারখানার দুই যুগ',
+    text: `${BANGLA.title} খেলা চলে আগে <b>খালের যুগে</b>, তারপর <b>রেলের যুগে</b>। প্রতি দফায় সবাই <b>2টি কাজ</b> করে (প্রথম দফায় শুধু 1টি)। যে সবচেয়ে কম খরচ করে, পরের দফায় প্রথম দান তার। দুই যুগ শেষে যার পয়েন্ট সবচেয়ে বেশি, সে-ই জেতে।`,
+  },
+  {
+    title: 'কারখানা গড়ো',
+    text: 'টাকা দিয়ে তোমার পরের কারখানা বসাও এমন শহরে, যেখানে ওই ধরনের জায়গা খালি আছে। প্রথমটার পর শুধু <b>তোমার এলাকায়</b>: যে শহরে তোমার কারখানা বা পথ আছে। প্রতিটি ধরনের সবচেয়ে নিচের স্তর আগে।',
+  },
+  {
+    title: 'কয়লা চলে পথ ধরে, লোহা যেকোনো জায়গায়',
+    text: 'কয়লাকে তৈরি পথ (যে কারও) ধরে পৌঁছোতে হয়, কাছের কয়লাখনি থেকে, নয়তো বন্দর হয়ে বাজার থেকে। লোহা আসতে পারে যেকোনো লোহার কারখানা বা বাজার থেকে। বাজার যত খালি হয়, দাম তত চড়ে।',
+  },
+  {
+    title: 'খরচ হলেই পয়েন্ট',
+    text: 'কয়লাখনি আর লোহার কারখানায় ঘুঁটি থাকে। <b>শেষ ঘুঁটিটা</b> খরচ হলে (যে-ই খরচ করুক) টালিটা উল্টে যায়: মালিক পয়েন্ট পায়, তার আয়ও বাড়ে। নতুন লোহার কারখানা, আর বন্দরের সঙ্গে যুক্ত নতুন কয়লাখনি, ঘুঁটি বাজারে বেচে নগদ টাকা পায়।',
+  },
+  {
+    title: 'শহর জোড়ো',
+    text: `<b>খাল</b> কাটতে ₹${CANAL_COST}। রেলের যুগে <b>রেললাইন</b> পাততে ₹${RAIL_COST} আর 1 কয়লা। পথ তোমার এলাকা বাড়ায়, কয়লা বয়ে আনে, আর চটকল ও চিনেমাটির কারখানাকে বন্দরের সঙ্গে জোড়ে।`,
+  },
+  {
+    title: 'বন্দরে বেচো',
+    text: `চটকল আর চিনেমাটির কারখানা পয়েন্ট পায় যখন তুমি সেগুলো পথে-যুক্ত এমন বন্দরে <b>বেচো</b>, যে ওই মাল চায়। প্রতিটি বন্দর প্রতি যুগে অল্প কয়েকটাই কেনে, আর প্রতি যুগে প্রতিটি বন্দরে প্রথম বিক্রিতে বাড়তি <b>₹${FIRST_SALE_BONUS}</b>।`,
+  },
+  {
+    title: 'আয় আর ধার',
+    text: `প্রতি দফার শেষে সবাই নিজের <b>আয়</b> পায়। টাকায় টান? <b>ধার</b> নাও: এখনই ₹${LOAN}, কিন্তু আয় চিরকালের মতো ${LOAN_INCOME} কমে যায়।`,
+  },
+  {
+    title: 'প্রতি যুগের হিসেব',
+    text: `প্রতি যুগের শেষে উল্টে-যাওয়া কারখানাগুলো পয়েন্ট দেয়। প্রতিটি পথ পায় দুই মাথার উল্টে-যাওয়া কারখানাগুলোর <b>পথ-মূল্য</b> (বন্দর হলে +${PORT_LINK})। তারপর রেলের যুগের জন্য সব খাল আর প্রথম স্তরের কারখানা সরিয়ে ফেলা হয়।`,
+  },
+];
+
+// Captions inside the slide pictures (town names come from the Bangla map).
+const CAPS_BN = {
+  ...TOWN_BN,
+  'Port': 'বন্দর',
+  'Canal age': 'খালের যুগ',
+  'Rail age': 'রেলের যুগ',
+  'Most points wins': 'সবচেয়ে বেশি পয়েন্টে জিত',
+  'Coal: by link only': 'কয়লা: শুধু পথ ধরে',
+  'Iron: from anywhere': 'লোহা: যেকোনো জায়গা থেকে',
+  '2 left': 'আরও 2টি',
+  'Scored': 'পয়েন্ট পেয়েছে',
+  [`+${TILES.iron[0].inc} income`]: `আয় +${TILES.iron[0].inc}`,
+  'Cloth sold': 'চট বিকোল',
+  [`+£${FIRST_SALE_BONUS} first sale`]: `প্রথম বিক্রি +₹${FIRST_SALE_BONUS}`,
+  [`Loan +£${LOAN}`]: `ধার +₹${LOAN}`,
+  [`income −${LOAN_INCOME}`]: `আয় −${LOAN_INCOME}`,
+};
+
+/** The slides in a table's look: Desi rewords titles and text; Bangla shows Bengali slides and captions (drawings unchanged). */
 export function skinned(skin) {
-  if (skin !== 'desi') return slides;
-  const sw = swapper(DESI);
-  return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text) }));
+  if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text) })); }
+  if (skin !== 'bangla' || wantsEnglish()) return slides;
+  const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m));
+  return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? capBn(sl.art) : sl.art }));
 }
