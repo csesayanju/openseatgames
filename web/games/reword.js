@@ -34,24 +34,42 @@ export function swapper(look) {
   };
 }
 
-/** Keep everything under root reworded as the board redraws. Returns a stop function. */
+/** Keep everything under root reworded as the board redraws. Returns a stop function.
+ *  Only what changed is looked at (new elements and edited text), each distinct text is worked out once,
+ *  and the observer forgets the changes this rewording itself makes, so a board update costs one small pass. */
 export function reword(root, look) {
-  const swap = swapper(look);
-  const pass = () => {
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) {
-      const p = n.parentElement;
-      if (!p || p.nodeName === 'STYLE' || p.nodeName === 'SCRIPT' || p.closest('[data-keep]')) continue;
-      const t = swap(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t;
-    }
-    root.querySelectorAll('[aria-label],[title]').forEach(e => {
-      if (e.closest('[data-keep]')) return;
-      for (const a of ['aria-label', 'title']) { const v = e.getAttribute(a); if (v) { const t = swap(v); if (t !== v) e.setAttribute(a, t); } }
-    });
+  const raw = swapper(look), memo = new Map();
+  const swap = t => {
+    let r = memo.get(t);
+    if (r === undefined) { r = raw(t); if (memo.size > 4000) memo.clear(); memo.set(t, r); }
+    return r;
   };
-  const mo = new MutationObserver(pass);
-  mo.observe(root, { childList: true, subtree: true, characterData: true });
-  pass();
+  const skip = el => !el || el.nodeName === 'STYLE' || el.nodeName === 'SCRIPT' || !!el.closest('[data-keep]');
+  const text = n => { if (skip(n.parentElement)) return; const t = swap(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; };
+  const attrs = e => {
+    if (e.closest('[data-keep]')) return;
+    for (const a of ['aria-label', 'title']) { const v = e.getAttribute(a); if (v) { const t = swap(v); if (t !== v) e.setAttribute(a, t); } }
+  };
+  /** Reword one node: a text node, or an element with everything inside it. */
+  const node = n => {
+    if (n.nodeType === 3) { text(n); return; }
+    if (n.nodeType !== 1) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t; t = w.nextNode()) text(t);
+    if (n.hasAttribute('aria-label') || n.hasAttribute('title')) attrs(n);
+    n.querySelectorAll('[aria-label],[title]').forEach(attrs);
+  };
+  const mo = new MutationObserver(records => {
+    const seen = new Set();
+    for (const r of records) {
+      if (r.type === 'characterData') { if (!seen.has(r.target)) { seen.add(r.target); text(r.target); } continue; }
+      if (r.type === 'attributes') { if (r.target.isConnected) attrs(r.target); continue; }
+      r.addedNodes.forEach(n => { if (!seen.has(n) && n.isConnected) { seen.add(n); node(n); } });
+    }
+    mo.takeRecords(); // our own edits: already final
+  });
+  mo.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title'] });
+  node(root);
   return () => mo.disconnect();
 }
 

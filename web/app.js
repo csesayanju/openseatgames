@@ -1,42 +1,35 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxm8iuex';
-import * as tidemark from './games/tidemark/engine.js?v=mxm8iuex';
-import * as fogbound from './games/fogbound/engine.js?v=mxm8iuex';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxm8iuex';
-import * as kitefall from './games/kitefall/engine.js?v=mxm8iuex';
-import * as ironvale from './games/ironvale/engine.js?v=mxm8iuex';
-import * as nightfeast from './games/nightfeast/engine.js?v=mxm8iuex';
-import * as loomhall from './games/loomhall/engine.js?v=mxm8iuex';
-import * as footlight from './games/footlight/engine.js?v=mxm8iuex';
-import * as steamreach from './games/steamreach/engine.js?v=mxm8iuex';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm8iuex';
-import { ART } from './art.js?v=mxm8iuex';
-import { trackVisit, deviceId } from './stats.js?v=mxm8iuex';
-import { qrSVG } from './qr.js?v=mxm8iuex';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxm8iuex';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm8iuex';
+import { META } from './games/meta.js?v=mxm8vnlj'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm8vnlj';
+import { ART } from './art.js?v=mxm8vnlj';
+import { trackVisit, deviceId } from './stats.js?v=mxm8vnlj';
+import { qrSVG } from './qr.js?v=mxm8vnlj';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxm8vnlj';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm8vnlj';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxm8iuex`;
+  const href = `games/${id}/${id}.css?v=mxm8vnlj`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxm8iuex`);
+  // the rules come with the board; keep them for working out whose turn it is
+  return Promise.all([import(`./games/${id}/view.js?v=mxm8vnlj`), import(`./games/${id}/engine.js?v=mxm8vnlj`)])
+    .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
 const GAMES = {
-  glasshouse: { meta: glasshouse.meta, engine: glasshouse, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => loadGame('glasshouse') },
-  tidemark: { meta: tidemark.meta, engine: tidemark, art: 'linear-gradient(135deg,#2E5E86,#C2502A 60%,#E0A23A)', load: () => loadGame('tidemark') },
-  fogbound: { meta: fogbound.meta, engine: fogbound, art: 'linear-gradient(135deg,#0F2230,#1F6F8B 60%,#A9C4D6)', load: () => loadGame('fogbound') },
-  emberdeep: { meta: emberdeep.meta, engine: emberdeep, art: 'linear-gradient(135deg,#2B1D16,#8A3A16 55%,#E39A2D)', load: () => loadGame('emberdeep') },
-  kitefall: { meta: kitefall.meta, engine: kitefall, art: 'linear-gradient(135deg,#4655D4,#2D7FD3 50%,#F2C04A)', load: () => loadGame('kitefall') },
-  ironvale: { meta: ironvale.meta, engine: ironvale, art: 'linear-gradient(135deg,#3B2A22,#A8432A 55%,#D9A441)', load: () => loadGame('ironvale') },
-  steamreach: { meta: steamreach.meta, engine: steamreach, art: 'linear-gradient(135deg,#1F3A2E,#2F6F5E 50%,#C9A227)', load: () => loadGame('steamreach') },
-  nightfeast: { meta: nightfeast.meta, engine: nightfeast, art: 'linear-gradient(135deg,#2B2350,#B8432A 58%,#F0A936)', load: () => loadGame('nightfeast') },
-  loomhall: { meta: loomhall.meta, engine: loomhall, art: 'linear-gradient(135deg,#2F4A8A,#7A2E4F 55%,#E0A021)', load: () => loadGame('loomhall') },
-  footlight: { meta: footlight.meta, engine: footlight, art: 'linear-gradient(135deg,#3A1020,#A3242F 55%,#E0A23A)', load: () => loadGame('footlight') },
+  glasshouse: { meta: META.glasshouse, engine: null, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => loadGame('glasshouse') },
+  tidemark: { meta: META.tidemark, engine: null, art: 'linear-gradient(135deg,#2E5E86,#C2502A 60%,#E0A23A)', load: () => loadGame('tidemark') },
+  fogbound: { meta: META.fogbound, engine: null, art: 'linear-gradient(135deg,#0F2230,#1F6F8B 60%,#A9C4D6)', load: () => loadGame('fogbound') },
+  emberdeep: { meta: META.emberdeep, engine: null, art: 'linear-gradient(135deg,#2B1D16,#8A3A16 55%,#E39A2D)', load: () => loadGame('emberdeep') },
+  kitefall: { meta: META.kitefall, engine: null, art: 'linear-gradient(135deg,#4655D4,#2D7FD3 50%,#F2C04A)', load: () => loadGame('kitefall') },
+  ironvale: { meta: META.ironvale, engine: null, art: 'linear-gradient(135deg,#3B2A22,#A8432A 55%,#D9A441)', load: () => loadGame('ironvale') },
+  steamreach: { meta: META.steamreach, engine: null, art: 'linear-gradient(135deg,#1F3A2E,#2F6F5E 50%,#C9A227)', load: () => loadGame('steamreach') },
+  nightfeast: { meta: META.nightfeast, engine: null, art: 'linear-gradient(135deg,#2B2350,#B8432A 58%,#F0A936)', load: () => loadGame('nightfeast') },
+  loomhall: { meta: META.loomhall, engine: null, art: 'linear-gradient(135deg,#2F4A8A,#7A2E4F 55%,#E0A021)', load: () => loadGame('loomhall') },
+  footlight: { meta: META.footlight, engine: null, art: 'linear-gradient(135deg,#3A1020,#A3242F 55%,#E0A23A)', load: () => loadGame('footlight') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -162,7 +155,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxm8iuex');
+const tourMod = () => import('./tour.js?v=mxm8vnlj');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -706,7 +699,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm8iuex`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm8vnlj`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))

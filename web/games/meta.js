@@ -1,0 +1,133 @@
+// Made by tools/meta.mjs from each game's engine.js. Do not edit by hand.
+export const META = {
+  "emberdeep": {
+    "id": "emberdeep",
+    "name": "Emberdeep",
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Dig deeper for brighter gems, but four cracks and the tunnel caves in. Haul out in time, peek with your lantern, and bank 60 first.",
+    "time": "10–20 min"
+  },
+  "fogbound": {
+    "id": "fogbound",
+    "name": "Fogbound",
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "bots": true,
+    "blurb": "One player is a smuggler hidden in the fog; everyone else crews the harbour patrol. Land 4 cargoes before dawn, or catch the smuggler first.",
+    "time": "15–25 min",
+    "skins": [
+      "bangla",
+      "desi"
+    ]
+  },
+  "footlight": {
+    "id": "footlight",
+    "name": "Footlight",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "blurb": "Lead a touring theatre company round a ring of towns. Hire actors, musicians and dancers, then stage the right play in the right town before a rival troupe does.",
+    "time": "40–60 min",
+    "skins": [
+      "bangla",
+      "desi"
+    ]
+  },
+  "glasshouse": {
+    "id": "glasshouse",
+    "name": "Glasshouse",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "blurb": "Gather sun, rain, soil, wind and moonlight. Grow plants that make the next ones cheaper, and win over visiting naturalists.",
+    "time": "30–45 min",
+    "skins": [
+      "bangla",
+      "desi"
+    ]
+  },
+  "ironvale": {
+    "id": "ironvale",
+    "name": "Ironvale",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "blurb": "Build mills, mines and ironworks across a river valley, link the towns by canal and then rail, and sell to the ports. Spend wisely: the market and the turn order both remember.",
+    "time": "40–60 min",
+    "skins": [
+      "bangla",
+      "desi"
+    ]
+  },
+  "kitefall": {
+    "id": "kitefall",
+    "name": "Kitefall",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "A trick-taking card game at a kite festival. Bid in secret how many tricks you'll win, ride the gust, and hit your bid exactly.",
+    "time": "15–25 min"
+  },
+  "loomhall": {
+    "id": "loomhall",
+    "name": "Loomhall",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "blurb": "Draft thread tiles from a spinning wheel and weave them into your own 4×4 cloth. Rows of one colour, rows of four motifs and the guild patterns score.",
+    "time": "25–35 min",
+    "skins": [
+      "bangla",
+      "desi"
+    ]
+  },
+  "nightfeast": {
+    "id": "nightfeast",
+    "name": "Nightfeast",
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "bots": true,
+    "blurb": "Fill your hands at a lantern-lit night market, then serve platters: a feast of one cuisine or a sampler of many. Grab the cheap stalls, chase the cravings, and don’t get caught holding cold food.",
+    "time": "10–20 min",
+    "skins": [
+      "bangla",
+      "desi"
+    ]
+  },
+  "steamreach": {
+    "id": "steamreach",
+    "name": "Steamreach",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Lay track across the hills, haul goods to the cities that want them, and earn every time anyone rides your rails. Borrow with shares, but every share costs you at the end.",
+    "time": "30–45 min"
+  },
+  "tidemark": {
+    "id": "tidemark",
+    "name": "Tidemark",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "blurb": "Buy low off the river boats, sell high at the pier. Every sale sinks that price, and the market news moves it again. Trade rice, mangoes, fish, tea and silk.",
+    "time": "15–25 min",
+    "skins": [
+      "bangla",
+      "desi"
+    ]
+  }
+};

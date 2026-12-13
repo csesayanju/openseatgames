@@ -3,6 +3,9 @@
 // scripts with old cached styles. Run before publishing:  node tools/stamp.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeMeta } from './meta.mjs';
+
+await writeMeta(); // the home page's game list, refreshed from the engines
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'web');
 const version = process.argv[2] || Date.now().toString(36);
