@@ -1,10 +1,10 @@
 // Nightfeast board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=mxm9dlkt';
-import { DISH_LORE, CRAVING_LORE } from './lore.js?v=mxm9dlkt';
-import { BANGLA } from './bangla.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=mxma9x7x';
+import { DISH_LORE, CRAVING_LORE } from './lore.js?v=mxma9x7x';
+import { BANGLA } from './bangla.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -138,7 +138,7 @@ export function mount(el, ctx) {
 
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, cur = qi === v.turn && !v.over;
-      return `<div class="nf-pl ${cur ? 'cur' : ''}"><div class="nf-plh"><span class="nf-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="nf-tag">You</span>' : ''}${seat.bot ? '<span class="nf-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="nf-tag">Offline</span>' : ''}
+      return `<div data-seat="${qi}" class="nf-pl ${cur ? 'cur' : ''}"><div class="nf-plh"><span class="nf-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="nf-tag">You</span>' : ''}${seat.bot ? '<span class="nf-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="nf-tag">Offline</span>' : ''}
         <span class="nf-plc"><span class="nf-pts" aria-label="${q.score} points">${ico('star')}${q.score}</span></span></div>
         <div class="nf-plf"><span>${pl(q.coins, 'lantern', 'lanterns')}</span><span>${pl(q.cards, 'dish in hand', 'dishes in hand')}</span>${q.won.length ? `<span>${pl(q.won.length, 'craving', 'cravings')}</span>` : ''}</div>
         ${q.platters.length ? `<div class="nf-plates">${q.platters.map(x => `<div class="nf-plate"><span class="nf-pk">${x.kind === 'feast' ? 'Feast' : 'Sampler'}</span>${x.cards.map(mini).join('')}<span class="nf-pp">+${x.pts}</span></div>`).join('')}</div>` : ''}
@@ -174,10 +174,6 @@ export function mount(el, ctx) {
         <p class="lore-story">${esc(CRAVING_LORE[cr.id])}</p>
         <p class="lore-rule">${cr.by !== null ? `Won by ${esc(nameOf(cr.by))}.` : `The first platter that matches wins +${CRAVING_PTS} points.`}</p>
         <div class="nf-actrow"><button type="button" class="nf-btn" data-s="close">Close</button></div>`;
-    } else if (sheet.kind === 'results' && snap.ranking) {
-      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Final points after ${v.round} rounds, minus ${LEFTOVER} for each dish left in hand.</p>
-        <div class="nf-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} points · ${pl(r.cravings, 'craving', 'cravings')} · ${r.cards} left</span></div>`).join('')}</div>
-        <div class="nf-actrow"><button type="button" class="nf-btn" data-s="close">Close</button></div>`;
     } else { root.innerHTML = ''; return; }
     root.innerHTML = `<div class="nf-overlay" data-s="backdrop"><div class="nf-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
     // move focus into a sheet when it opens (not on every redraw)
@@ -191,8 +187,6 @@ export function mount(el, ctx) {
     if (d.a === 'serve') { if (canAct() && platterKind(sel)) send({ k: 'serve', cards: sel.slice() }); return; }
     if (d.a === 'rest') { if (canAct()) send({ k: 'rest' }); return; }
     if (d.a === 'clear') { sel = []; render(); return; }
-    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.h !== undefined) {
       if (canAct()) { sel = sel.includes(d.h) ? sel.filter(c => c !== d.h) : [...sel, d.h]; render(); }
       else { sheet = { kind: 'dish', c: d.h }; renderSheet(); }
@@ -212,6 +206,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
+    detail: r => `${r.cravings} craving${r.cravings === 1 ? '' : 's'} · ${r.cards} left`, // one line under each name in the results panel
+    note: () => `Final points after ${V().round} rounds, minus ${LEFTOVER} for each dish left in hand.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');

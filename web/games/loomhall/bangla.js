@@ -1,8 +1,8 @@
 // Bangla look for Loomhall: "তাঁতঘর", a loom house in Bishnupur where Baluchari, jamdani, Shantipur tant and
 // nakshi kantha are all spoken of. Same rules and numbers; the board is reworded into Bengali by ../reword.js
 // (whole texts, then sentence patterns, then words). চলিত Bengali: দান = a turn, দফা = a round.
-import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxm9dlkt';
-import { PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT, SPACES } from './engine.js?v=mxm9dlkt';
+import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxma9x7x';
+import { PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT, SPACES } from './engine.js?v=mxma9x7x';
 
 const COLOUR = { // classic → [name, where from, a true fact]
   indigo: ['নীল', 'নদিয়া আর যশোরের পুরোনো নীলকুঠি থেকে, যেখানে একদিন চাষিরা নীল বুনতে অস্বীকার করেছিলেন।', '১৮৫৯-৬০ সালে বাংলার চাষিরা জোর করে নীল চাষ করানোর বিরুদ্ধে রুখে দাঁড়ান। এই নীল বিদ্রোহ নিয়েই দীনবন্ধু মিত্র লেখেন \'নীল দর্পণ\' নাটক (১৮৬০)।'],
@@ -85,6 +85,8 @@ export const BANGLA = {
     ...BOARD,
   ],
   patterns: [
+    // score lines in the shared results panel
+    ['^(\\d+) steps?$', 'মাকু চলেছে $1 ঘর'],
     // error pop-ups and suggested moves (shown outside the board)
     ['^That costs (\\d+) silk and you have (\\d+)\\.$', 'খরচ $1 রেশম, তোমার আছে $2।'],
     ['^Choose (\\d+) empty cells, one for each tile\\.$', 'প্রতিটা টুকরোর জন্য একটা করে, মোট $1টা ফাঁকা ঘর বাছো।'],

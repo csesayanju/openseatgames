@@ -1,10 +1,10 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxm9dlkt';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxm9dlkt';
-import { BANGLA } from './bangla.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxma9x7x';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxma9x7x';
+import { BANGLA } from './bangla.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -167,8 +167,8 @@ export function mount(el, ctx) {
         <div><span class="fb-mk">Fast sails</span><span class="fb-mv">${v.smuggler.fast}<small>/${FAST_SAILS}</small></span></div>
         <div><span class="fb-mk">Could be on</span><span class="fb-mv">${v.over ? '–' : v.fog.length}<small> island${v.fog.length === 1 && !v.over ? '' : 's'}</small></span></div></div>
       ${v.used.length ? `<p class="fb-hint">Landed at: ${v.used.map(h => esc(NAMES[h])).join(', ')}.</p>` : ''}
-      <div class="fb-crew"><span><span class="fb-dot smug"></span>${esc(smName)} (smuggler)${room.seats[v.smuggler.seat] && room.seats[v.smuggler.seat].bot ? ' · bot' : ''}</span>
-        ${crews.map(o => `<span>${v.boats.map((b, i) => b.owner === o ? `<span class="fb-dot" style="background:${boatColor(i)}"></span>` : '').join('')}${esc(nameOf(o))}${o === me ? ' (you)' : ''}${room.seats[o] && room.seats[o].bot ? ' · bot' : ''}</span>`).join('')}</div>`;
+      <div class="fb-crew"><span data-seat="${v.smuggler.seat}"><span class="fb-dot smug"></span>${esc(smName)} (smuggler)${room.seats[v.smuggler.seat] && room.seats[v.smuggler.seat].bot ? ' · bot' : ''}</span>
+        ${crews.map(o => `<span data-seat="${o}">${v.boats.map((b, i) => b.owner === o ? `<span class="fb-dot" style="background:${boatColor(i)}"></span>` : '').join('')}${esc(nameOf(o))}${o === me ? ' (you)' : ''}${room.seats[o] && room.seats[o].bot ? ' · bot' : ''}</span>`).join('')}</div>`;
 
     $('log').innerHTML = v.log.slice(0, 14).map(e => `<li>${logText(e)}</li>`).join('');
     renderSheet();
@@ -194,11 +194,7 @@ export function mount(el, ctx) {
       root.innerHTML = wrap(`<h2>${r === 'smuggler' ? 'The smuggler' : 'The Harbour Patrol'}</h2><p class="lore-story">${esc(ROLE_LORE[r] || '')}</p>`);
       return;
     }
-    if (!snap.ranking) { root.innerHTML = ''; return; }
-    root.innerHTML = `<div class="fb-overlay" data-s="backdrop"><div class="fb-sheet" role="dialog" aria-modal="true">
-      <h2>${smWon ? 'The smuggler wins' : 'The patrol wins'}</h2><p>${v.drops} of ${DROPS_TO_WIN} cargoes landed in ${v.night} moves.</p>
-      <div class="fb-results">${snap.ranking.map(r => `<div class="${r.won ? 'won' : ''}"><span>${esc(nameOf(r.seat))}</span><span>${r.role === 'smuggler' ? 'Smuggler' : 'Patrol'} · ${r.won ? 'won' : 'lost'}</span></div>`).join('')}</div>
-      <div class="fb-actrow"><button type="button" class="fb-btn" data-s="close">Close</button></div></div></div>`;
+    root.innerHTML = '';
   }
 
   function pickNode(i) {
@@ -216,10 +212,8 @@ export function mount(el, ctx) {
   function onClick(e) {
     const t = e.target.closest('button,[data-node],[data-boat],[data-isle],[data-s],input[data-a]'); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset, v = V();
-    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
     if (d.a === 'role') { sheet = { kind: 'role' }; renderSheet(); return; }
     if (d.isle !== undefined && !(d.node !== undefined && canAct())) { sheet = { kind: 'isle', i: +d.isle }; renderSheet(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.s) { if (d.s === 'backdrop' && e.target !== t) return; sheet = null; renderSheet(); return; }
     if (!canAct()) return;
     if (d.node !== undefined) { pickNode(+d.node); return; }
@@ -242,6 +236,8 @@ export function mount(el, ctx) {
   window.addEventListener('resize', onResize);
 
   return {
+    detail: r => (r.role === 'smuggler' ? 'Smuggler' : 'Patrol'), // one line under each name in the results panel
+    note: () => `${V().drops} of ${DROPS_TO_WIN} cargoes landed in ${V().night} moves.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.log.length, x.view.log[0]]) : '');

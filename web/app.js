@@ -1,21 +1,21 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import { META } from './games/meta.js?v=mxm9dlkt'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm9dlkt';
-import { ART } from './art.js?v=mxm9dlkt';
-import { trackVisit, deviceId } from './stats.js?v=mxm9dlkt';
-import { qrSVG } from './qr.js?v=mxm9dlkt';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxm9dlkt';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm9dlkt';
+import { META } from './games/meta.js?v=mxma9x7x'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxma9x7x';
+import { ART } from './art.js?v=mxma9x7x';
+import { trackVisit, deviceId } from './stats.js?v=mxma9x7x';
+import { qrSVG } from './qr.js?v=mxma9x7x';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxma9x7x';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxma9x7x';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxm9dlkt`;
+  const href = `games/${id}/${id}.css?v=mxma9x7x`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxm9dlkt`), import(`./games/${id}/engine.js?v=mxm9dlkt`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxma9x7x`), import(`./games/${id}/engine.js?v=mxma9x7x`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -61,6 +61,8 @@ const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="bu
 const BEST_BOTS = { ironvale: 1, steamreach: 1, footlight: 1, fogbound: 3 };
 const bestBots = id => { const m = GAMES[id].meta; return Math.min(m.maxPlayers - 1, Math.max(m.minPlayers - 1, BEST_BOTS[id] || 2)); };
 /** Quick reactions at the table (the server knows only their number). */
+/** Drop an English gloss like " (Bagan Bari)" when the page itself is in Bangla or Desi words. */
+const bare = s => (pageLook && W !== wordsFor('') ? String(s).replace(/ \(.*\)$/, '') : s);
 const REACT = ['😂', '😮', '👏', '😤', '🔥'];
 /** Bengali card blurbs for the home page in the বাংলা look. */
 const BLURB_BN = {
@@ -155,7 +157,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxm9dlkt');
+const tourMod = () => import('./tour.js?v=mxma9x7x');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -427,7 +429,7 @@ function homeView() {
       const rooms = (b.rooms || []).filter(t => t.seats > 0 && t.seats < t.max).slice(0, 3);
       $('pf-tables').hidden = !rooms.length; $('pf-cols').classList.toggle('solo', !rooms.length);
       $('pf-open').innerHTML = rooms.length ? rooms.map(t => `<div class="pf-trow"><span class="c">${esc(t.code)}</span>
-          <span class="m"><b>${esc(t.hostName || W.someone)}</b> · ${langHTML(lookName(t.game, t.skin) || (GAMES[t.game] && GAMES[t.game].meta.name) || t.game)} · ${W.seatedOf(t.seats, t.max)}${lookName(t.game, t.skin) ? ` · ${langHTML(LOOKS[t.skin].label)}` : ''}${t.hints ? ` · ${W.hintsOn}` : ''}</span>
+          <span class="m"><b>${esc(t.hostName || W.someone)}</b> · ${langHTML(bare(lookName(t.game, t.skin) || (GAMES[t.game] && GAMES[t.game].meta.name) || t.game))} · ${W.seatedOf(t.seats, t.max)}${lookName(t.game, t.skin) ? ` · ${langHTML(bare(LOOKS[t.skin].label))}` : ''}${t.hints ? ` · ${W.hintsOn}` : ''}</span>
           <button class="pf-btn" type="button" data-join="${esc(t.code)}">${W.join}</button></div>`).join('')
         : '';
     } catch {
@@ -549,7 +551,11 @@ function roomView(code) {
     const s = snap.room.seats[m.seat]; if (!s) return;
     const el = document.createElement('div');
     el.className = 'pf-float'; el.setAttribute('aria-hidden', 'true');
-    el.style.left = `${12 + ((m.seat * 23) % 70)}%`;
+    // over the sender's seat on the board when it's on screen, else rising from the bottom
+    const spot = roomEl.querySelector(`[data-seat="${m.seat}"]`), b = spot && spot.getBoundingClientRect();
+    if (b && b.height && b.bottom > 40 && b.top < innerHeight - 40) {
+      el.classList.add('at'); el.style.left = `${Math.round(b.left + Math.min(b.width, 220) / 2)}px`; el.style.top = `${Math.round(Math.max(8, b.top))}px`;
+    } else el.style.left = `${12 + ((m.seat * 23) % 70)}%`;
     el.innerHTML = `<span class="e">${REACT[m.e]}</span><span class="n">${esc(s.name)}</span>`;
     document.body.appendChild(el);
     const live = $('pf-reactlive'); if (live) live.textContent = `${s.name}: ${W.reactNames[m.e]}`;
@@ -576,7 +582,7 @@ function roomView(code) {
     snap = m;
     const g = GAMES[m.room.game];
     if ((m.room.skin || '') !== pageLook) { showLook(m.room.skin || ''); redrawBar(); }
-    $('pf-gname').innerHTML = langHTML((g ? g.meta.name : m.room.game) + (lookName(m.room.game, m.room.skin) ? ` · ${lookName(m.room.game, m.room.skin)}` : ''));
+    $('pf-gname').innerHTML = langHTML(lookName(m.room.game, m.room.skin) && W !== wordsFor('') ? lookName(m.room.game, m.room.skin).replace(/ \(.*\)$/, '') : (g ? g.meta.name : m.room.game) + (lookName(m.room.game, m.room.skin) ? ` · ${lookName(m.room.game, m.room.skin)}` : ''));
     $('pf-reactwrap').hidden = m.room.you < 0; // reactions are for the people at the table
     if (autosit && m.room.status === 'lobby' && m.room.you < 0 && m.room.seats.length < m.room.max && myName()) { autosit = false; send({ t: 'sit' }); }
     if (m.room.you >= 0) rememberTable({ code, game: m.room.game, skin: m.room.skin || '', status: m.room.status });
@@ -616,8 +622,8 @@ function roomView(code) {
     }
     const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
     renderHints();
-    renderResults();
     if (gameView) keepFocus(() => gameView.update(snap));
+    renderResults(); // after the board has this state: it supplies the score details
     sounds(m);
   }
   /** Run a board update without losing keyboard focus: find the same control again by its data-* attributes. */
@@ -642,14 +648,17 @@ function roomView(code) {
     const roles = rk.some(x => x.role); // team games (Fogbound): won or lost, not points
     const iWon = winners.some(x => x.seat === r.you);
     const head = roles ? (iWon ? W.youWin : W.wins(winners.map(x => name(x.seat)).join(' & '))) : winners.length > 1 ? W.tie(winners.map(x => name(x.seat)).join(', ')) : iWon ? W.youWin : W.wins(name(winners[0].seat));
-    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), r.isHost, r.you, pickOpen]);
+    // the board's own score details, in the table's words
+    const said = f => { try { const t = gameView && gameView[f[0]] ? gameView[f[0]](...f.slice(1)) : ''; return t && gameView.word ? gameView.word(t) : t || ''; } catch { return ''; } };
+    const note = said(['note']), dets = rk.map(x => said(['detail', x]));
+    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen]);
     resultHead = head;
     if (key === shownResults) return; shownResults = key;
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
-    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2></div>
-      <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
+    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}</div>
+      <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
         <button class="pf-btn" type="button" data-act="shareres">${W.shareResult}</button></div>
@@ -710,7 +719,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm9dlkt`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxma9x7x`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
@@ -870,4 +879,4 @@ function roomView(code) {
 }
 
 // Installable app and a friendly offline page (see sw.js).
-if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxm9dlkt', import.meta.url)).catch(() => {}); });
+if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxma9x7x', import.meta.url)).catch(() => {}); });

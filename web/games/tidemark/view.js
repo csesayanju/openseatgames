@@ -1,10 +1,10 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxm9dlkt';
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxm9dlkt';
-import { BANGLA } from './bangla.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxma9x7x';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxma9x7x';
+import { BANGLA } from './bangla.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -140,7 +140,7 @@ export function mount(el, ctx) {
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, cur = qi === v.turn && !v.over;
       const handTxt = q.hand ? `<div class="tm-qhand">${GOODS.filter(g => q.hand[g]).map(g => goodChip(g, q.hand[g])).join('') || '<span class="tm-hint">No goods</span>'}</div>` : '';
-      return `<div class="tm-pl ${cur ? 'cur' : ''}"><div class="tm-plh"><span class="tm-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="tm-tag">You</span>' : ''}${seat.bot ? '<span class="tm-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="tm-tag">Offline</span>' : ''}
+      return `<div data-seat="${qi}" class="tm-pl ${cur ? 'cur' : ''}"><div class="tm-plh"><span class="tm-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="tm-tag">You</span>' : ''}${seat.bot ? '<span class="tm-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="tm-tag">Offline</span>' : ''}
         <span class="tm-plc">${coin(q.coins)}</span></div>
         <div class="tm-plf"><span>${q.cards} good${q.cards === 1 ? '' : 's'} in hand</span><span>${q.orders.length} order${q.orders.length === 1 ? '' : 's'} filled</span></div>${qi !== you || v.over ? handTxt : ''}</div>`;
     }).join('');
@@ -190,10 +190,6 @@ export function mount(el, ctx) {
         <p class="lore-story">${esc(ORDER_LORE[o.name] || '')}</p>
         <p class="lore-rule">Pays ${o.value} coins to whoever brings these goods${p && !v.over ? (canFill(p, o) ? '. You could fill it on your turn.' : '.') : '.'}</p>
         <div class="tm-actrow"><button type="button" class="tm-btn" data-s="close">Close</button></div>`;
-    } else if (sheet.kind === 'results' && snap.ranking) {
-      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Final coins after ${v.round} rounds, including ${LEFTOVER} coin for each unsold good.</p>
-        <div class="tm-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} coins · ${r.orders} order${r.orders === 1 ? "" : "s"}</span></div>`).join('')}</div>
-        <div class="tm-actrow"><button type="button" class="tm-btn" data-s="close">Close</button></div>`;
     } else { root.innerHTML = ''; return; }
     root.innerHTML = `<div class="tm-overlay" data-s="backdrop"><div class="tm-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
@@ -204,8 +200,6 @@ export function mount(el, ctx) {
     if (d.a === 'take') { if (canAct() && sel.length) send({ k: 'take', idx: sel.slice() }); return; }
     if (d.a === 'work') { if (canAct()) send({ k: 'work' }); return; }
     if (d.a === 'clear') { sel = []; render(); return; }
-    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.boat !== undefined && canAct()) {
       const i = +d.boat;
       if (sel.includes(i)) sel = sel.filter(x => x !== i);
@@ -230,6 +224,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
+    detail: r => `${r.orders} order${r.orders === 1 ? '' : 's'}`, // one line under each name in the results panel
+    note: () => `After ${V().round} rounds, counting ${LEFTOVER} coin for each unsold good.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');

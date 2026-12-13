@@ -1,11 +1,11 @@
 // Ironvale board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
-  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxm9dlkt';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxm9dlkt';
-import { BANGLA } from './bangla.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxma9x7x';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxma9x7x';
+import { BANGLA } from './bangla.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#D9480F', '#1C7ED6', '#2F9E44', '#AE3EC9'];
@@ -196,7 +196,7 @@ export function mount(el, ctx) {
 
     $('players').innerHTML = v.order.map((qi, pos) => {
       const q = v.players[qi], seat = room.seats[qi] || {}, cur = qi === turnSeat && !v.over;
-      return `<div class="iv-pl ${cur ? 'cur' : ''}" style="--pc:${pc(qi)}"><div class="iv-plh"><span class="iv-dot"></span><span class="iv-pln">${esc(nameOf(qi))}</span>${qi === me ? '<span class="iv-tag">You</span>' : ''}${seat.bot ? '<span class="iv-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="iv-tag">Offline</span>' : ''}
+      return `<div data-seat="${qi}" class="iv-pl ${cur ? 'cur' : ''}" style="--pc:${pc(qi)}"><div class="iv-plh"><span class="iv-dot"></span><span class="iv-pln">${esc(nameOf(qi))}</span>${qi === me ? '<span class="iv-tag">You</span>' : ''}${seat.bot ? '<span class="iv-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="iv-tag">Offline</span>' : ''}
         <span class="iv-plp">${q.vp}</span></div>
         <div class="iv-plf"><span>#${pos + 1}</span><span>£${q.money}</span><span>income ${q.income >= 0 ? '+' : ''}${q.income}</span>${q.loans ? `<span>${q.loans} loan${q.loans === 1 ? '' : 's'}</span>` : ''}<span>spent £${q.spent}</span></div></div>`;
     }).join('');
@@ -267,10 +267,6 @@ export function mount(el, ctx) {
       const [title, fact] = ERA_LORE[sheet.era];
       body = `<h2>${title}</h2><p class="lore-story">${esc(PROLOGUE)}</p><div class="lore-box"><p>${esc(fact)}</p></div>
         <p class="lore-rule">${sheet.era === 1 ? `Canals cost £${CANAL_COST}. When this age ends, canals and level I industries are removed.` : `Railways cost £${RAIL_COST} and 1 coal. This is the last age.`}</p><div class="iv-actrow">${close}</div>`;
-    } else if (sheet.kind === 'results' && snap.ranking) {
-      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p class="iv-hint">Points from the canal age and the rail age (links + industries).</p>
-        <div class="iv-results">${snap.ranking.map(r => { const sc = v.players[r.seat].scored; return `<div><span>${esc(nameOf(r.seat))}</span><span>${sc.map(([l, i], k) => `${k ? 'Rail' : 'Canal'} ${l + i}`).join(' · ')} · total <b>${r.points}</b></span></div>`; }).join('')}</div>
-        <div class="iv-actrow">${close}</div>`;
     } else { root.innerHTML = ''; return; }
     root.innerHTML = `<div class="iv-overlay" data-s="backdrop"><div class="iv-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
@@ -279,8 +275,6 @@ export function mount(el, ctx) {
     const t = e.target.closest('button,[data-s],[data-spot],[data-edge],[data-town],input[data-sel]'); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
     if (d.sel !== undefined) { const id = +d.sel; sheet.sel = t.checked ? [...new Set([...sheet.sel, id])] : sheet.sel.filter(x => x !== id); renderSheet(); return; }
-    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.s) {
       if (d.s === 'backdrop' && e.target !== t) return;
       if (d.s === 'backdrop' || d.s === 'close') { sheet = null; renderSheet(); return; }
@@ -316,6 +310,8 @@ export function mount(el, ctx) {
 
   const unword = LOOK ? reword(el, LOOK) : null;
   return {
+    detail: r => V().players[r.seat].scored.map(([l, i], k) => `${k ? 'Rail' : 'Canal'} ${l + i}`).join(' · '), // one line under each name in the results panel
+    note: () => 'Points from the canal age and the rail age (links + industries).',
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.oi, x.view.round, x.view.era, x.view.actions, x.view.log.length, x.view.log[0] && x.view.log[0].seq]) : '');

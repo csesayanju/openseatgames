@@ -1,8 +1,8 @@
 // Bangla look for Tidemark: "নদীর হাট", a river market at dawn in Bengal. Same rules and numbers; the board
 // is reworded into Bengali by ../reword.js (whole texts, then sentence patterns, then words). Content
 // reviewed for natural চলিত Bengali: দান = a turn, দফা = a round, never চাল for a move.
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxm9dlkt';
-import { START_COINS, DOCK_PAY, DISCOUNT, HAND, LEFTOVER } from './engine.js?v=mxm9dlkt';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxma9x7x';
+import { START_COINS, DOCK_PAY, DISCOUNT, HAND, LEFTOVER } from './engine.js?v=mxma9x7x';
 
 const GOOD = { // classic → [name, where from (replaces "From …"), a true fact]
   rice: ['চাল', 'বর্ধমানের ধানখেত থেকে, যেখানে সুগন্ধি গোবিন্দভোগ ফলে।', 'গোবিন্দভোগ ছোট দানার, মিষ্টি গন্ধের চাল। বাংলার বহু মন্দিরে, আর দুর্গাপুজোর ভোগের খিচুড়িতে এই চালই রান্না হয়।'],
@@ -87,6 +87,9 @@ export const BANGLA = {
     ...BOARD,
   ],
   patterns: [
+    // score lines in the shared results panel
+    ['^(\\d+) orders?$', '$1টি ফরমাশ'],
+    ['^After (\\d+) rounds, counting (\\d+) coin for each unsold good\\.$', '$1 দফা শেষে মোট টাকা, না-বেচা প্রতিটি মালের জন্য $2 টাকা ধরে।'],
     // screen-reader labels
     ['^(\\w+): read its story$', '$1: গল্প পড়ো'],
     ['^(\\w+) sells for (\\d+)$', '$1-এর দর $2 টাকা'],

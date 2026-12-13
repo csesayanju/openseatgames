@@ -1,10 +1,10 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxm9dlkt';
-import { PROLOGUE, CARD_LORE } from './lore.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { BANGLA } from './bangla.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxma9x7x';
+import { PROLOGUE, CARD_LORE } from './lore.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { BANGLA } from './bangla.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 
 /** Every player-facing word a look can change. Desi Tadka (Golconda) lives in desi.js, Bangla (Raniganj) in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Emberdeep', gem: GEM_NAME, crack: 'Crack', cracks: 'Cracks', timber: 'Timber', lantern: 'Lantern',
@@ -148,7 +148,7 @@ export function mount(el, ctx) {
 
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, cur = qi === digger && !v.over;
-      return `<div class="ed-pl ${cur ? 'cur' : ''}"><div class="ed-plh"><span class="ed-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="ed-tag">You</span>' : ''}${seat.bot ? '<span class="ed-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="ed-tag">Offline</span>' : ''}
+      return `<div data-seat="${qi}" class="ed-pl ${cur ? 'cur' : ''}"><div class="ed-plh"><span class="ed-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="ed-tag">You</span>' : ''}${seat.bot ? '<span class="ed-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="ed-tag">Offline</span>' : ''}
         <span class="ed-plb">${q.banked}</span></div>
         <div class="ed-bar"><i style="width:${Math.min(100, q.banked / GOAL * 100)}%"></i>${cur && value ? `<i class="pend" style="width:${Math.min(100 - Math.min(100, q.banked / GOAL * 100), value / GOAL * 100)}%"></i>` : ''}</div>
         <div class="ed-plf"><span class="ed-lamps sm">${Array.from({ length: LANTERNS }, (_, i) => `<span class="${i < q.lanterns ? '' : 'out'}">${ico('lantern')}</span>`).join('')}</span><span>best haul ${q.best}</span><span>${q.caveins} ${S.caveIns[q.caveins === 1 ? 0 : 1]}</span></div></div>`;
@@ -173,12 +173,7 @@ export function mount(el, ctx) {
       root.innerHTML = `<div class="ed-overlay" data-s="backdrop"><div class="ed-sheet" role="dialog" aria-modal="true"><h2>${esc(S.title)}</h2><div class="lore-box"><p>${esc(S.prologue)}</p></div><div class="ed-actrow"><button type="button" class="ed-btn" data-s="close">Close</button></div></div></div>`;
       return;
     }
-    if (!results || !snap || !snap.ranking) { root.innerHTML = ''; return; }
-    const v = V();
-    root.innerHTML = `<div class="ed-overlay" data-s="backdrop"><div class="ed-sheet" role="dialog" aria-modal="true">
-      <h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Gems banked after ${v.round} round${v.round === 1 ? '' : 's'}.</p>
-      <div class="ed-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} gems · best haul ${r.best}</span></div>`).join('')}</div>
-      <div class="ed-actrow"><button type="button" class="ed-btn" data-s="close">Close</button></div></div></div>`;
+    root.innerHTML = ''; // results live in the shared panel now
   }
 
   function onClick(e) {
@@ -186,9 +181,7 @@ export function mount(el, ctx) {
     const d = t.dataset;
     if (d.card) { lore = d.card; renderResults(); return; }
     if (d.a === 'dig' || d.a === 'haul' || d.a === 'peek') { if (canAct()) send({ k: d.a }); return; }
-    if (d.a === 'results') { results = true; renderResults(); return; }
     if (d.a === 'story') { story = true; renderResults(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.s) {
       if (d.s === 'backdrop' && e.target !== t) return;
       results = false; lore = null; story = false; renderResults();
@@ -201,6 +194,8 @@ export function mount(el, ctx) {
   return {
     update(s) { snap = s; busy = false; if (!s.ranking) results = false; render(); },
     error() { busy = false; render(); },
+    detail: r => `best haul ${r.best}`, // one line under each name in the results panel
+    note: () => `Gems banked after ${V().round} round${V().round === 1 ? '' : 's'}.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('ed', 'desi'); },
   };

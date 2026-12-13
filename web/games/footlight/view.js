@@ -3,11 +3,11 @@
 import {
   TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
   kindOf, card, talents, meets, moveCost, stageFee, needText, cardText, cardsOwned, ringDist,
-} from './engine.js?v=mxm9dlkt';
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxm9dlkt';
-import { BANGLA } from './bangla.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+} from './engine.js?v=mxma9x7x';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxma9x7x';
+import { BANGLA } from './bangla.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -184,7 +184,7 @@ export function mount(el, ctx) {
 
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, on = qi === v.turn && !v.over;
-      return `<div class="fl-pl s${qi} ${on ? 'cur' : ''}"><div class="fl-plh">${wagon(qi)}<span class="fl-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="fl-tagx">You</span>' : ''}${seat.bot ? '<span class="fl-tagx">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="fl-tagx">Offline</span>' : ''}
+      return `<div data-seat="${qi}" class="fl-pl s${qi} ${on ? 'cur' : ''}"><div class="fl-plh">${wagon(qi)}<span class="fl-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="fl-tagx">You</span>' : ''}${seat.bot ? '<span class="fl-tagx">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="fl-tagx">Offline</span>' : ''}
         <span class="fl-plf" aria-label="${q.fame} fame of ${FAME_GOAL}">${fame(q.fame)}<small>/${FAME_GOAL}</small></span></div>
         <div class="fl-bar" aria-hidden="true"><i style="width:${Math.min(100, q.fame / FAME_GOAL * 100)}%"></i></div>
         <div class="fl-plm"><span>In ${esc(TOWNS[q.town])}</span><span>${plural(q.shows.length, 'play')} staged</span><span>${plural(cardsOwned(q), 'card')}</span><span>${plural(q.handCount, 'card')} in hand</span></div></div>`;
@@ -252,10 +252,6 @@ export function mount(el, ctx) {
       body = `<h2>Your discard pile</h2><p class="fl-hint">These cards are shuffled into your deck when it runs out. Tap one for its story.</p>
         <div class="fl-hand">${p.discard.map(id => cardFace(id, 'discard')).join('') || '<p class="fl-hint">Your discard pile is empty.</p>'}</div>
         <div class="fl-actrow"><button type="button" class="fl-btn" data-s="close">Close</button></div>`;
-    } else if (sheet.kind === 'results' && snap.ranking) {
-      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Final fame after ${plural(v.round, 'round')}. Ties go to more plays staged, then fewer cards.</p>
-        <div class="fl-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} fame · ${plural(r.shows, 'play')} · ${plural(r.cards, 'card')}</span></div>`).join('')}</div>
-        <div class="fl-actrow"><button type="button" class="fl-btn" data-s="close">Close</button></div>`;
     } else { root.innerHTML = ''; return; }
     const had = root.querySelector('.fl-sheet');
     root.innerHTML = `<div class="fl-overlay" data-s="backdrop"><div class="fl-sheet" role="dialog" aria-modal="true" tabindex="-1">${body}</div></div>`;
@@ -272,8 +268,6 @@ export function mount(el, ctx) {
     if (d.a === 'end') { if (canAct()) send({ k: 'end' }); return; }
     if (d.a === 'retire') { openSheet({ kind: 'retire' }, t); return; }
     if (d.a === 'discard') { openSheet({ kind: 'discard' }, t); return; }
-    if (d.a === 'results') { openSheet({ kind: 'results' }, t); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.card) {
       if (d.where === 'hand' && canAct()) { send({ k: 'play', id: d.card }); return; }
       if (d.where === 'retire' && canAct()) { send({ k: 'retire', id: d.card }); return; }
@@ -294,6 +288,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
+    detail: r => `${r.shows} play${r.shows === 1 ? '' : 's'} · ${r.cards} card${r.cards === 1 ? '' : 's'}`, // one line under each name in the results panel
+    note: () => `Final fame after ${V().round} rounds. Ties go to more plays staged, then fewer cards.`,
     word: LOOK ? swapper(LOOK) : null,
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.logSeq]) : '');

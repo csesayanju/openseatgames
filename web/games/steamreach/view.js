@@ -1,11 +1,11 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
-  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxm9dlkt';
-import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { BANGLA, BANGLA_RW } from './bangla.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxma9x7x';
+import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { BANGLA, BANGLA_RW } from './bangla.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 
 /** Every player-facing word a look can change. Desi Tadka (Rail Gaadi) lives in desi.js, Bangla (কু ঝিক ঝিক) in bangla.js; map, rules and numbers never change. */
 const CLASSIC = { title: 'Steamreach', cur: '£', companies: 'Railway companies', log: 'The Reach Railway Times', goods: 'Goods', cn: CN, good: GOOD,
@@ -154,7 +154,7 @@ export function mount(el, ctx) {
 
     $('players').innerHTML = v.order.map((qi, pos) => {
       const q = v.players[qi], seat = room.seats[qi] || {}, cur = qi === turnSeat && !v.over;
-      return `<div class="sr-pl ${cur ? 'cur' : ''}" style="--pc:${pc(qi)}"><div class="sr-plh"><span class="sr-dot"></span><span class="sr-pln">${esc(nameOf(qi))}</span>${qi === me ? '<span class="sr-tag">You</span>' : ''}${seat.bot ? '<span class="sr-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="sr-tag">Offline</span>' : ''}
+      return `<div data-seat="${qi}" class="sr-pl ${cur ? 'cur' : ''}" style="--pc:${pc(qi)}"><div class="sr-plh"><span class="sr-dot"></span><span class="sr-pln">${esc(nameOf(qi))}</span>${qi === me ? '<span class="sr-tag">You</span>' : ''}${seat.bot ? '<span class="sr-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="sr-tag">Offline</span>' : ''}
         <span class="sr-plp" title="Score if the game ended now">${finalScore(q)}</span></div>
         <div class="sr-plf"><span>#${pos + 1}</span><span>${S.cur}${q.money}</span><span>income ${q.income >= 0 ? '+' : ''}${q.income}</span><span>${q.shares} share${q.shares === 1 ? '' : 's'}</span><span class="sr-lo">${loco(q.loco)}</span><span>${q.links} link${q.links === 1 ? '' : 's'}</span></div></div>`;
     }).join('');
@@ -212,10 +212,6 @@ export function mount(el, ctx) {
       body = `<h2>Shares</h2><p class="lore-story">${esc(SHARE_LORE)}</p><p class="lore-rule">Each share gave ${S.cur}${SHARE_CASH}, costs ${S.cur}1 every round, and −${SHARE_POINTS} points at the end. Everyone starts with ${START_SHARES}.</p><div class="sr-actrow">${close}</div>`;
     } else if (sheet.kind === 'loco') {
       body = `<h2>Locomotives</h2><p class="lore-story">${esc(LOCO_LORE)}</p><p class="lore-rule">A locomotive of size N hauls goods up to N links. Each size costs ${S.cur}1 a round. The biggest is ${MAX_LOCO}.</p><div class="sr-actrow">${close}</div>`;
-    } else if (sheet.kind === 'results' && snap.ranking) {
-      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p class="sr-hint">Income ×${INCOME_POINTS} + links built − ${SHARE_POINTS} per share.</p>
-        <div class="sr-results">${snap.ranking.map(r => { const q = v.players[r.seat]; return `<div><span>${esc(nameOf(r.seat))}</span><span>${q.income}×${INCOME_POINTS} + ${q.links} − ${q.shares}×${SHARE_POINTS} = <b>${r.points}</b></span></div>`; }).join('')}</div>
-        <div class="sr-actrow">${close}</div>`;
     } else { root.innerHTML = ''; return; }
     root.innerHTML = `<div class="sr-overlay" data-s="backdrop"><div class="sr-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
@@ -233,8 +229,6 @@ export function mount(el, ctx) {
       else if (d.s === 'upgrade') send({ k: 'upgrade' });
       return;
     }
-    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (['story', 'shares', 'loco'].includes(d.a)) { sheet = { kind: d.a }; renderSheet(); return; }
     if (d.good) { sheet = { kind: 'good', c: d.good }; renderSheet(); return; }
     const act = canAct();
@@ -279,6 +273,8 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
+    detail: r => { const q = V().players[r.seat]; return `Income ${q.income}×${INCOME_POINTS} + ${q.links} links − ${q.shares}×${SHARE_POINTS} shares`; }, // one line under each name in the results panel
+    note: () => `Income ×${INCOME_POINTS} + links built − ${SHARE_POINTS} per share.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     destroy() { if (unword) unword(); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('sr', 'desi', 'bangla'); },
   };
