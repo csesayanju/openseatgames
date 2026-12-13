@@ -13,6 +13,7 @@ export function setSiteLook(look) { try { localStorage.setItem(KEY, look); } cat
 export const englishText = () => get('osg.lookText') === 'en';
 
 const THEME = { '': '#3B47B8', desi: '#B0124F', bangla: '#B3261E' };
+const THEME_DARK = { '': '#0F131B', desi: '#1B0F09', bangla: '#1A0E0B' };
 /** Colour and word the page in a look, right now (also used by the game landing pages). */
 const INDIC_FONTS = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap';
 /** The Bengali and Hindi fonts, fetched only once a page needs them (a Desi or বাংলা look, or the look menu). */
@@ -26,7 +27,7 @@ export function applyLook(look) {
   if (look) ensureIndicFonts();
   if (look) r.dataset.look = look; else delete r.dataset.look;
   r.lang = look === 'bangla' && !englishText() ? 'bn' : 'en';
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME[look] || THEME[''];
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = /dark/.test(m.media) ? THEME_DARK[look] || THEME_DARK[''] : THEME[look] || THEME['']; });
 }
 
 /* ---------- words ---------- */
@@ -70,7 +71,7 @@ const EN = {
   rematch: 'Rematch', another: 'Another game, same friends', pick: 'Pick a game', go: 'Go', shareResult: 'Share result',
   resultText: (who, game, p) => `${who} won ${game} with ${p} points on Open Seat Games!`, resultCopied: 'Result copied.',
   whatsapp: 'WhatsApp', scan: 'Scan to join',
-  quick: 'Quick (under 25 min)', botsH: g => `Play ${g} vs bots`, botsQ: 'How many bots?', botsOpt: (b, p) => `${b} bot${s(b)} · ${p} players`, recommended: 'Recommended', aboutTime: t => `A game takes about ${t}.`, play: 'Play', easy: 'Easy to learn', groupLight: 'Quick & light', groupDeep: 'Strategy nights',
+  quick: 'Quick (under 25 min)', serverDown: "The game server isn't answering right now. We'll keep trying, so you can stay on this page.", newTable: 'Start a new table', tryCode: 'Try another code', noServer: 'The games are taking a short break. Please try again in a few minutes.', botsH: g => `Play ${g} vs bots`, botsQ: 'How many bots?', botsOpt: (b, p) => `${b} bot${s(b)} · ${p} players`, recommended: 'Recommended', aboutTime: t => `A game takes about ${t}.`, play: 'Play', easy: 'Easy to learn', groupLight: 'Quick & light', groupDeep: 'Strategy nights',
   playingAs: n => `Playing as <b>${n}</b>`, editName: 'Change your name', fillBots: 'Fill with bots', settings: 'Table settings',
   react: 'Send a reaction', reactNames: ['Laughing', 'Wow', 'Applause', 'Grr', 'On fire'], menu: 'Settings', menuTitle: 'Look, sound and music',
   tryHi: 'Try the Desi Tadka look?', tryBn: 'Try the বাংলা look?', tryAny: 'New: Desi Tadka and বাংলা looks', tryIt: 'Show me', noThanks: 'No thanks',
@@ -83,7 +84,7 @@ const DESI = {
   brandSub: 'खेल अड्डा', playBots: 'Bots ke saath khelo', yourTurn: 'Aapki baari', continueH: 'Jahan chhoda tha, wahin se', gameOver: 'Khel khatam',
   wins: n => `${n} jeet gaye!`, youWin: 'Aap jeet gaye!', rematch: 'Ek aur baazi', won: 'jeete', lost: 'haare', another: 'Wahi dost, naya khel', pick: 'Khel chuno', go: 'Chalo',
   shareResult: 'Result bhejo', scan: 'Scan karke judo',
-  quick: 'Jhatpat (25 min se kam)', botsH: g => `${g}: bots ke saath`, botsQ: 'Kitne bots?', botsOpt: (b, p) => `${b} bot · ${p} khiladi`, recommended: 'Sabse badhiya', aboutTime: t => `Ek khel lagbhag ${t}.`, play: 'Khelo', easy: 'Seekhna aasaan', groupLight: 'Jhatpat aur halka', groupDeep: 'Dimaag wali raatein',
+  quick: 'Jhatpat (25 min se kam)', serverDown: 'Game server abhi jawab nahi de raha. Hum koshish karte rahenge, aap isi page par rahiye.', newTable: 'Naya table kholo', tryCode: 'Doosra code try karo', botsH: g => `${g}: bots ke saath`, botsQ: 'Kitne bots?', botsOpt: (b, p) => `${b} bot · ${p} khiladi`, recommended: 'Sabse badhiya', aboutTime: t => `Ek khel lagbhag ${t}.`, play: 'Khelo', easy: 'Seekhna aasaan', groupLight: 'Jhatpat aur halka', groupDeep: 'Dimaag wali raatein',
   playingAs: n => `<b>${n}</b> ban ke khel rahe ho`, fillBots: 'Bots se bhar do', react: 'Reaction bhejo',
   h1: 'Board games with your yaar-dost, seedha browser mein.',
   hero: 'Table lagao, 4-letter code bhejo, aur sab apne phone ya computer se khelo. Na account, na download. Bas chai lao.',
@@ -138,7 +139,7 @@ const BN = {
   rematch: 'আরেক দান', another: 'একই বন্ধুরা, অন্য খেলা', pick: 'খেলা বাছো', go: 'চলো', shareResult: 'ফল জানাও',
   resultText: (who, game, p) => `Open Seat Games-এ ${game} খেলায় ${p} পয়েন্ট নিয়ে জিতেছে ${who}!`, resultCopied: 'ফলটা কপি হয়েছে।',
   whatsapp: 'হোয়াটসঅ্যাপ',
-  quick: 'ঝটপট (২৫ মিনিটের কম)', botsH: g => `${g}: বটের সঙ্গে`, botsQ: 'কটা বট?', botsOpt: (b, p) => `${b}টা বট · ${p} জন`, recommended: 'সেরা', aboutTime: t => `এক দান মোটামুটি ${t}।`, play: 'খেলো', easy: 'সহজ নিয়ম', groupLight: 'ঝটপট আর হালকা', groupDeep: 'জমাটি বুদ্ধির খেলা',
+  quick: 'ঝটপট (২৫ মিনিটের কম)', serverDown: 'খেলার সার্ভার এই মুহূর্তে সাড়া দিচ্ছে না। আমরা চেষ্টা চালিয়ে যাচ্ছি, এই পাতাতেই থাকো।', newTable: 'নতুন টেবিল খোলো', tryCode: 'অন্য কোড দিয়ে দেখো', noServer: 'খেলাগুলো একটু বিরতিতে আছে। কয়েক মিনিট পরে আবার চেষ্টা করো।', botsH: g => `${g}: বটের সঙ্গে`, botsQ: 'কটা বট?', botsOpt: (b, p) => `${b}টা বট · ${p} জন`, recommended: 'সেরা', aboutTime: t => `এক দান মোটামুটি ${t}।`, play: 'খেলো', easy: 'সহজ নিয়ম', groupLight: 'ঝটপট আর হালকা', groupDeep: 'জমাটি বুদ্ধির খেলা',
   playingAs: n => `খেলছ <b>${n}</b> নামে`, editName: 'নাম বদলাও', fillBots: 'বাকি আসনে বট বসাও', settings: 'টেবিলের সেটিংস',
   react: 'একটা প্রতিক্রিয়া পাঠাও', reactNames: ['হাসি', 'দারুণ', 'হাততালি', 'রাগ', 'আগুন'], menu: 'সেটিংস', menuTitle: 'রূপ, শব্দ আর গান',
   tourLookH: 'রূপ বদলাও', tourLookP: 'প্রতিটা খেলার দেসি তড়কা আর বাংলা রূপও আছে: নতুন রং, গল্প, গান আর ভাষা, নিয়ম একই। এখান থেকে বেছে নাও।', scan: 'স্ক্যান করে যোগ দাও', inviteFrom: (n, g, c) => `${n} তোমাকে Open Seat Games-এ ${g} খেলতে ডেকেছে। কোড: ${c}`,
