@@ -7,18 +7,18 @@
 
 const STEPS = [
   { title: 'Welcome to Open Seat Games', text: 'Free board games to play with friends, each on your own phone or computer. No accounts and nothing to download. This quick tour shows you around.' },
-  { sel: '#pf-name', pad: 8, title: 'Pick a name', text: 'This is how other players see you at the table. It stays on this device for next time.' },
   { sel: '.pf-games .pf-game', pad: 6, title: 'Start a table', text: 'Choose a game and tap Start a table. You get a 4-letter code to send to friends. Not enough people? Add bots to fill the empty seats. New to the game? Turn on suggested moves in the lobby. "How to play" explains the rules.' },
   { sel: '#pf-code', pad: 8, title: 'Join a friend', text: 'Got a code from a friend? Type it here and tap Join, or just open the invite link they sent you.' },
+  { sel: '#pf-look', pad: 6, title: 'Change the look', text: 'Every game also comes in a Desi Tadka and a বাংলা look: new colours, story, music and words, same rules. On a phone this button also holds sound and music.' },
   { sel: '#pf-tables:not([hidden])', pad: 6, optional: true, title: 'Waiting for players', text: 'Tables with a free seat show up here. Tap Join to sit down.' },
   { sel: '#pf-tour', pad: 6, title: "That's it", text: 'Have fun! Replay this tour anytime with the Tour button, and set sound and music with the speaker button.' },
 ];
 /** The same tour in Bengali, for the বাংলা look. */
 const STEPS_BN = [
   { title: 'Open Seat Games-এ স্বাগত', text: 'বন্ধুদের সঙ্গে বিনা পয়সার বোর্ড গেম, যে যার ফোন বা কম্পিউটার থেকে। অ্যাকাউন্ট লাগে না, কিছু নামাতেও হয় না। চলো, একবার ঘুরিয়ে দেখাই।' },
-  { sel: '#pf-name', pad: 8, title: 'নাম দাও', text: 'টেবিলে সবাই তোমাকে এই নামে দেখবে। পরের বারের জন্য নামটা এই ফোন বা কম্পিউটারেই থেকে যাবে।' },
   { sel: '.pf-games .pf-game', pad: 6, title: 'টেবিল খোলো', text: 'একটা খেলা বেছে "টেবিল খোলো" টিপলেই চার অক্ষরের একটা কোড পাবে, সেটা বন্ধুদের পাঠাও। লোক কম? খালি আসনে বট বসিয়ে দাও। খেলাটা নতুন? লবিতে দানের পরামর্শ চালু করো। নিয়ম জানতে "কীভাবে খেলবে" দেখো।' },
   { sel: '#pf-code', pad: 8, title: 'বন্ধুর টেবিলে যাও', text: 'বন্ধু কোড পাঠিয়েছে? এখানে লিখে "যোগ দাও" টেপো, নয়তো সোজা নিমন্ত্রণের লিংকটা খোলো।' },
+  { sel: '#pf-look', pad: 6, title: 'রূপ বদলাও', text: 'প্রতিটা খেলার দেসি তড়কা আর বাংলা রূপও আছে: নতুন রং, গল্প, গান আর ভাষা, নিয়ম একই। ফোনে এই বোতামেই শব্দ আর গানও পাবে।' },
   { sel: '#pf-tables:not([hidden])', pad: 6, optional: true, title: 'খেলোয়াড়ের অপেক্ষায়', text: 'যে টেবিলে আসন খালি আছে, সেগুলো এখানে দেখা যায়। "যোগ দাও" টিপে বসে পড়ো।' },
   { sel: '#pf-tour', pad: 6, title: 'ব্যস, এইটুকুই', text: 'জমিয়ে খেলো! "ঘুরে দেখো" টিপলে এই পরিচয় আবার দেখতে পাবে, আর স্পিকারের বোতাম থেকে শব্দ আর গান ঠিক করে নিও। ওপরের "রূপ" থেকে পুরো সাইটের রং আর ভাষা বদলানো যায়।' },
 ];
