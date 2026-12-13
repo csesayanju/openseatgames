@@ -3,11 +3,11 @@
 import {
   TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
   kindOf, card, talents, meets, moveCost, stageFee, needText, cardText, cardsOwned, ringDist,
-} from './engine.js?v=mxlzdm6s';
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxlzdm6s';
-import { BANGLA } from './bangla.js?v=mxlzdm6s';
-import { DESI } from './desi.js?v=mxlzdm6s';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlzdm6s';
+} from './engine.js?v=mxm01uc5';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxm01uc5';
+import { BANGLA } from './bangla.js?v=mxm01uc5';
+import { DESI } from './desi.js?v=mxm01uc5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm01uc5';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -141,7 +141,7 @@ export function mount(el, ctx) {
     if (v.over) {
       const w = snap.ranking ? snap.ranking[0].seat : 0;
       status = w === you ? 'You won the festival' : `${nameOf(w)} won the festival`;
-      hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
+      hint = ''; // the shared results panel above the board has the scores and the rematch
     } else if (busy) { status = 'Sending your move…'; hint = 'One moment.'; }
     else if (mine()) { status = 'Your turn'; hint = p.hand.length ? 'Play your cards to pool talent and coins, then drive, hire and stage.' : 'Drive, hire from the market or stage the play in your town, then end your turn.'; }
     else if (room.seats[v.turn] && room.seats[v.turn].bot) { status = `${nameOf(v.turn)} is rehearsing…`; hint = v.last ? 'Last round.' : `Round ${v.round}.`; }
@@ -172,7 +172,7 @@ export function mount(el, ctx) {
         <button type="button" class="fl-btn primary" data-a="stage" ${canStage ? '' : 'disabled'}>${sh ? `Stage ${esc(sh.name)}` : 'Stage'}</button>
         ${t.retire ? `<button type="button" class="fl-btn" data-a="retire" ${act ? '' : 'disabled'}>Retire a card</button>` : ''}
         <button type="button" class="fl-btn" data-a="end" ${act ? '' : 'disabled'}>End turn</button></div>` : ''}
-      ${v.over ? `<div class="fl-actrow"><button type="button" class="fl-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="fl-btn primary" data-a="rematch">Rematch</button>' : ''}</div>` : ''}`;
+      `;
 
     // your company: hand, cards on stage this turn, deck and discard
     const showPlay = cur.play.length && !v.over;

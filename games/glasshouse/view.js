@@ -1,11 +1,11 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
-import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxlzdm6s';
-import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxlzdm6s';
-import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxlzdm6s';
-import { BANGLA } from './bangla.js?v=mxlzdm6s';
-import { DESI } from './desi.js?v=mxlzdm6s';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlzdm6s';
+import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxm01uc5';
+import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxm01uc5';
+import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxm01uc5';
+import { BANGLA } from './bangla.js?v=mxm01uc5';
+import { DESI } from './desi.js?v=mxm01uc5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm01uc5';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -113,7 +113,7 @@ export function mount(el, ctx) {
     if (v.over) {
       const w = snap.ranking ? snap.ranking[0].seat : 0;
       status = w === you ? 'You win the season' : `${nameOf(w)} wins the season`;
-      hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
+      hint = ''; // the shared results panel above the board has the scores and the rematch
     } else if (busy) { status = 'Sending your move…'; hint = 'One moment.'; }
     else if (mine() && v.phase === 'return') { const x = ntok(p) - 10; status = `Return ${x} element${x > 1 ? 's' : ''}`; hint = 'You can hold 10. Tap your elements in your grower panel to put them back.'; }
     else if (mine()) { status = 'Your turn'; hint = sel.length ? selHint() : 'Tap elements to collect, or tap a plant to grow or reserve it. Outlined plants are affordable.'; }
@@ -127,7 +127,7 @@ export function mount(el, ctx) {
         return `<button type="button" class="tokbtn ${n ? 'sel' : ''}" data-tok="${k}" ${can ? '' : 'disabled'} aria-label="${EN[k]}, ${v.bank[k]} left${n ? `, ${n} selected` : ''}">
           <span class="tok t-${k}">${ico(k)}${n ? `<span class="badge">${n}</span>` : ''}</span><span class="tokn">${v.bank[k]}</span><span class="tokl">${k === 'moon' ? 'Moon' : EN[k]}</span></button>`; }).join('')}</div>
       ${act ? `<div class="actrow"><button type="button" class="btn primary" data-a="collect" ${valid ? '' : 'disabled'}>Collect${sel.length ? ` ${sel.length}` : ''}</button><button type="button" class="btn" data-a="clear" ${sel.length ? '' : 'disabled'}>Clear</button></div>` : ''}
-      ${v.over ? `<div class="actrow"><button type="button" class="btn" data-a="results">See results</button>${room.isHost ? `<button type="button" class="btn primary" data-a="rematch">Rematch</button>` : ''}</div>` : ''}`;
+      `;
 
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {};

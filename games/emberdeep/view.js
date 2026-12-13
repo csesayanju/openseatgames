@@ -1,10 +1,10 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxlzdm6s';
-import { PROLOGUE, CARD_LORE } from './lore.js?v=mxlzdm6s';
-import { DESI } from './desi.js?v=mxlzdm6s';
-import { BANGLA } from './bangla.js?v=mxlzdm6s';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlzdm6s';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=mxm01uc5';
+import { PROLOGUE, CARD_LORE } from './lore.js?v=mxm01uc5';
+import { DESI } from './desi.js?v=mxm01uc5';
+import { BANGLA } from './bangla.js?v=mxm01uc5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm01uc5';
 
 /** Every player-facing word a look can change. Desi Tadka (Golconda) lives in desi.js, Bangla (Raniganj) in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Emberdeep', gem: GEM_NAME, crack: 'Crack', cracks: 'Cracks', timber: 'Timber', lantern: 'Lantern',
@@ -136,7 +136,7 @@ export function mount(el, ctx) {
     if (v.over) {
       const w = snap.ranking ? snap.ranking[0].seat : 0;
       status = w === you ? S.mostYou : `${nameOf(w)} ${S.most}`;
-      hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
+      hint = ''; // the shared results panel above the board has the scores and the rematch
     } else if (busy) { status = 'Sending…'; hint = 'One moment.'; }
     else if (mine()) { status = 'Your turn to dig'; hint = v.cart.length ? `Dig deeper, haul out to bank your ${S.cart}, or peek with your ${S.lantern.toLowerCase()}.` : 'Flip your first card.'; }
     else if (room.seats[digger] && room.seats[digger].bot) { status = `${nameOf(digger)} is digging…`; hint = v.lastRound ? 'Last round.' : `Round ${v.round}.`; }
@@ -144,7 +144,7 @@ export function mount(el, ctx) {
     $('status').innerHTML = `<h2 class="ed-label">${v.over ? S.closedTitle : `<button type="button" class="lore-btn" data-a="story">${v.lastRound ? 'Last round' : `Round ${v.round}`}</button>`}</h2>
       <p class="ed-status">${esc(status)}</p><p class="ed-hint">${esc(hint)}</p>
       ${p && !v.over ? `<div class="ed-purse"><span>You've banked</span><b>${p.banked}</b><span data-card="lantern" class="ed-lamps" aria-label="${p.lanterns} lanterns left">${Array.from({ length: LANTERNS }, (_, i) => `<span class="${i < p.lanterns ? '' : 'out'}">${ico('lantern')}</span>`).join('')}</span></div>` : ''}
-      ${v.over ? `<div class="ed-actrow"><button type="button" class="ed-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="ed-btn primary" data-a="rematch">Rematch</button>' : ''}</div>` : ''}`;
+      `;
 
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, cur = qi === digger && !v.over;

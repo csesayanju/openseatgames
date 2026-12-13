@@ -1,29 +1,29 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxlzdm6s';
-import * as tidemark from './games/tidemark/engine.js?v=mxlzdm6s';
-import * as fogbound from './games/fogbound/engine.js?v=mxlzdm6s';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxlzdm6s';
-import * as kitefall from './games/kitefall/engine.js?v=mxlzdm6s';
-import * as ironvale from './games/ironvale/engine.js?v=mxlzdm6s';
-import * as nightfeast from './games/nightfeast/engine.js?v=mxlzdm6s';
-import * as loomhall from './games/loomhall/engine.js?v=mxlzdm6s';
-import * as footlight from './games/footlight/engine.js?v=mxlzdm6s';
-import * as steamreach from './games/steamreach/engine.js?v=mxlzdm6s';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxlzdm6s';
-import { ART } from './art.js?v=mxlzdm6s';
-import { trackVisit, deviceId } from './stats.js?v=mxlzdm6s';
-import { qrSVG } from './qr.js?v=mxlzdm6s';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker } from './looks.js?v=mxlzdm6s';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxlzdm6s';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxm01uc5';
+import * as tidemark from './games/tidemark/engine.js?v=mxm01uc5';
+import * as fogbound from './games/fogbound/engine.js?v=mxm01uc5';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxm01uc5';
+import * as kitefall from './games/kitefall/engine.js?v=mxm01uc5';
+import * as ironvale from './games/ironvale/engine.js?v=mxm01uc5';
+import * as nightfeast from './games/nightfeast/engine.js?v=mxm01uc5';
+import * as loomhall from './games/loomhall/engine.js?v=mxm01uc5';
+import * as footlight from './games/footlight/engine.js?v=mxm01uc5';
+import * as steamreach from './games/steamreach/engine.js?v=mxm01uc5';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm01uc5';
+import { ART } from './art.js?v=mxm01uc5';
+import { trackVisit, deviceId } from './stats.js?v=mxm01uc5';
+import { qrSVG } from './qr.js?v=mxm01uc5';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker } from './looks.js?v=mxm01uc5';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm01uc5';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxlzdm6s`;
+  const href = `games/${id}/${id}.css?v=mxm01uc5`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxlzdm6s`);
+  return import(`./games/${id}/view.js?v=mxm01uc5`);
 }
 
 const GAMES = {
@@ -149,7 +149,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxlzdm6s');
+const tourMod = () => import('./tour.js?v=mxm01uc5');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -513,16 +513,18 @@ function roomView(code) {
     const r = snap.room, rk = snap.ranking;
     if (!rk || !rk.length) { el.hidden = true; el.innerHTML = ''; shownResults = ''; pickOpen = false; return; }
     const name = i => (r.seats[i] ? r.seats[i].name : '?'), top = rk[0].points;
-    const winners = rk.filter(x => (x.won !== undefined ? x.won : x.points === top));
+    // the engine's order already applies its tie-breaks; only games that mark winners (shared wins, teams) can have several
+    const winners = rk.some(x => x.won !== undefined) ? rk.filter(x => x.won) : [rk[0]];
+    const roles = rk.some(x => x.role); // team games (Fogbound): won or lost, not points
     const iWon = winners.some(x => x.seat === r.you);
-    const head = winners.length > 1 ? W.tie(winners.map(x => name(x.seat)).join(', ')) : iWon ? W.youWin : W.wins(name(winners[0].seat));
+    const head = roles ? (iWon ? W.youWin : W.wins(winners.map(x => name(x.seat)).join(' & '))) : winners.length > 1 ? W.tie(winners.map(x => name(x.seat)).join(', ')) : iWon ? W.youWin : W.wins(name(winners[0].seat));
     const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), r.isHost, r.you, pickOpen]);
     if (key === shownResults) return; shownResults = key;
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
     el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2></div>
-      <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}</span><b>${W.pts(x.points)}</b></li>`).join('')}</ol>
+      <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
         <button class="pf-btn" type="button" data-act="shareres">${W.shareResult}</button></div>
@@ -531,7 +533,7 @@ function roomView(code) {
   function shareResult() {
     const r = snap.room, rk = snap.ranking; if (!rk) return;
     const g = GAMES[r.game], game = (lookName(r.game, r.skin) || g.meta.name).replace(/ \(.*\)$/, '');
-    const text = W.resultText(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?', game, rk[0].points), url = `${location.origin}${location.pathname}`;
+    const text = rk.some(x => x.role) ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.resultText(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?', game, rk[0].points), url = `${location.origin}${location.pathname}`;
     if (canShare()) navigator.share({ text, url }).catch(() => {});
     else { try { navigator.clipboard.writeText(`${text} ${url}`).then(() => toast(W.resultCopied), () => toast(text)); } catch { toast(text); } }
   }
@@ -575,7 +577,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxlzdm6s`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm01uc5`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))

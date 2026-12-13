@@ -1,11 +1,11 @@
 // Loomhall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
 import { COLOURS, MOTIFS, CN, MN, SIZE, CELLS, SPACES, ROWS, COLS, LINES, PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT,
-  colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=mxlzdm6s';
-import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxlzdm6s';
-import { BANGLA } from './bangla.js?v=mxlzdm6s';
-import { DESI } from './desi.js?v=mxlzdm6s';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlzdm6s';
+  colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=mxm01uc5';
+import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxm01uc5';
+import { BANGLA } from './bangla.js?v=mxm01uc5';
+import { DESI } from './desi.js?v=mxm01uc5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm01uc5';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -195,7 +195,7 @@ export function mount(el, ctx) {
     if (v.over) {
       const w = snap.ranking ? snap.ranking[0].seat : 0;
       status = w === you ? 'Your cloth wins the guild prize' : `${nameOf(w)}'s cloth wins the guild prize`;
-      hint = room.isHost ? 'Start a rematch with the same players, or close the table.' : 'Waiting for the host to start a rematch.';
+      hint = ''; // the shared results panel above the board has the scores and the rematch
     } else if (busy) { status = 'Sending your weave…'; hint = 'One moment.'; }
     else if (mine()) { status = 'Your turn'; hint = pick ? 'Weave each tile into an empty cell, then press Weave.' : 'Move the shuttle: tap a space with tiles on the wheel.'; }
     else if (room.seats[v.turn] && room.seats[v.turn].bot) { status = `${nameOf(v.turn)} is weaving…`; hint = v.lastRound ? 'Last round.' : `Round ${v.round}.`; }
@@ -203,7 +203,7 @@ export function mount(el, ctx) {
     $('status').innerHTML = `<h2 class="lh-label">${v.lastRound && !v.over ? 'Last round' : v.over ? 'Cloths judged' : `Round ${v.round}`}</h2>
       <p class="lh-status">${esc(status)}</p><p class="lh-hint">${esc(hint)}</p>
       ${p && !v.over ? `<div class="lh-purse"><span class="lh-silk" title="Silk">${ico('silk')}<b>${p.silk}</b> <span>silk</span></span><span class="lh-pts"><b>${scoreOf(v, you).total}</b> <span>points</span></span></div>` : ''}
-      ${v.over ? `<div class="lh-actrow"><button type="button" class="lh-btn" data-a="results">See results</button>${room.isHost ? '<button type="button" class="lh-btn primary" data-a="rematch">Rematch</button>' : ''}</div>` : ''}`;
+      `;
 
     // players
     $('players').innerHTML = v.players.map((q, qi) => {
