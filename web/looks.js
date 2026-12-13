@@ -61,7 +61,12 @@ const EN = {
   gameOver: 'Game over', wins: n => `${n} wins!`, youWin: 'You win!', tie: names => `A tie: ${names}`, pts: p => `${p} pts`, won: 'won', lost: 'lost',
   rematch: 'Rematch', another: 'Another game, same friends', pick: 'Pick a game', go: 'Go', shareResult: 'Share result',
   resultText: (who, game, p) => `${who} won ${game} with ${p} points on Open Seat Games!`, resultCopied: 'Result copied.',
-  whatsapp: 'WhatsApp', scan: 'Scan to join', inviteFrom: (n, g, c) => `${n} invited you to ${g} on Open Seat Games. Code: ${c}`,
+  whatsapp: 'WhatsApp', scan: 'Scan to join',
+  quick: 'Quick (under 25 min)', easy: 'Easy to learn', groupLight: 'Quick & light', groupDeep: 'Strategy nights',
+  playingAs: n => `Playing as <b>${n}</b>`, editName: 'Change your name', fillBots: 'Fill with bots', settings: 'Table settings',
+  react: 'Send a reaction', reactNames: ['Laughing', 'Wow', 'Applause', 'Grr', 'On fire'], menu: 'Settings', menuTitle: 'Look, sound and music',
+  tryHi: 'Try the Desi Tadka look?', tryBn: 'Try the বাংলা look?', tryAny: 'New: Desi Tadka and বাংলা looks', tryIt: 'Show me', noThanks: 'No thanks',
+  tourLookH: 'Change the look', tourLookP: 'Every game also comes in a Desi Tadka and a বাংলা look: new colours, story, music and words, same rules. Try one here.', inviteFrom: (n, g, c) => `${n} invited you to ${g} on Open Seat Games. Code: ${c}`,
 };
 
 // Desi Tadka: the same English site with a Hinglish tadka, the way friends actually talk.
@@ -70,6 +75,8 @@ const DESI = {
   brandSub: 'खेल अड्डा', playBots: 'Bots ke saath khelo', yourTurn: 'Aapki baari', continueH: 'Jahan chhoda tha, wahin se', gameOver: 'Khel khatam',
   wins: n => `${n} jeet gaye!`, youWin: 'Aap jeet gaye!', rematch: 'Ek aur baazi', won: 'jeete', lost: 'haare', another: 'Wahi dost, naya khel', pick: 'Khel chuno', go: 'Chalo',
   shareResult: 'Result bhejo', scan: 'Scan karke judo',
+  quick: 'Jhatpat (25 min se kam)', easy: 'Seekhna aasaan', groupLight: 'Jhatpat aur halka', groupDeep: 'Dimaag wali raatein',
+  playingAs: n => `<b>${n}</b> ban ke khel rahe ho`, fillBots: 'Bots se bhar do', react: 'Reaction bhejo',
   h1: 'Board games with your yaar-dost, seedha browser mein.',
   hero: 'Table lagao, 4-letter code bhejo, aur sab apne phone ya computer se khelo. Na account, na download. Bas chai lao.',
   nameLabel: 'Table pe aapka naam', codeLabel: 'Dost ne code bheja?', join: 'Join karo', start: 'Table lagao', howto: 'Kaise khelein',
@@ -122,7 +129,11 @@ const BN = {
   gameOver: 'খেলা শেষ', wins: n => `${n} জিতেছে!`, youWin: 'তুমি জিতেছ!', tie: names => `সমান সমান: ${names}`, pts: p => `${p} পয়েন্ট`, won: 'জিতেছে', lost: 'হেরেছে',
   rematch: 'আরেক দান', another: 'একই বন্ধুরা, অন্য খেলা', pick: 'খেলা বাছো', go: 'চলো', shareResult: 'ফল জানাও',
   resultText: (who, game, p) => `Open Seat Games-এ ${game} খেলায় ${p} পয়েন্ট নিয়ে জিতেছে ${who}!`, resultCopied: 'ফলটা কপি হয়েছে।',
-  whatsapp: 'হোয়াটসঅ্যাপ', scan: 'স্ক্যান করে যোগ দাও', inviteFrom: (n, g, c) => `${n} তোমাকে Open Seat Games-এ ${g} খেলতে ডেকেছে। কোড: ${c}`,
+  whatsapp: 'হোয়াটসঅ্যাপ',
+  quick: 'ঝটপট (২৫ মিনিটের কম)', easy: 'সহজ নিয়ম', groupLight: 'ঝটপট আর হালকা', groupDeep: 'জমাটি বুদ্ধির খেলা',
+  playingAs: n => `খেলছ <b>${n}</b> নামে`, editName: 'নাম বদলাও', fillBots: 'বাকি আসনে বট বসাও', settings: 'টেবিলের সেটিংস',
+  react: 'একটা প্রতিক্রিয়া পাঠাও', reactNames: ['হাসি', 'দারুণ', 'হাততালি', 'রাগ', 'আগুন'], menu: 'সেটিংস', menuTitle: 'রূপ, শব্দ আর গান',
+  tourLookH: 'রূপ বদলাও', tourLookP: 'প্রতিটা খেলার দেসি তড়কা আর বাংলা রূপও আছে: নতুন রং, গল্প, গান আর ভাষা, নিয়ম একই। এখান থেকে বেছে নাও।', scan: 'স্ক্যান করে যোগ দাও', inviteFrom: (n, g, c) => `${n} তোমাকে Open Seat Games-এ ${g} খেলতে ডেকেছে। কোড: ${c}`,
 };
 
 const WORDS = { '': EN, desi: DESI, bangla: BN };
@@ -130,12 +141,26 @@ const WORDS = { '': EN, desi: DESI, bangla: BN };
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);
 
 /* ---------- the header picker ---------- */
-const SWATCH = { '': ['#3B47B8', '#EDEFF4'], desi: ['#B0124F', '#F59F00'], bangla: ['#B3261E', '#FBF6EE'] };
+export const SWATCH = { '': ['#3B47B8', '#EDEFF4'], desi: ['#B0124F', '#F59F00'], bangla: ['#B3261E', '#FBF6EE'] };
 /**
  * Put the look picker in the header (before the Tour button). onPick(look) runs when the player picks one;
  * current() says which look is on screen; onText() runs when the Bangla-in-English box changes.
  */
-export function mountLookPicker({ onPick, current, onText }) {
+const seen = k => { try { return !!localStorage.getItem(k); } catch { return true; } };
+const mark = k => { try { localStorage.setItem(k, '1'); } catch { /* private mode */ } };
+/** Which look to suggest to a first-time visitor, from their browser language or time zone (null: none). */
+function lookToSuggest() {
+  if (siteLook() || seen('osg.lookHint') || seen('osg.lookSeen')) return null;
+  const langs = (navigator.languages || [navigator.language || '']).map(l => String(l).toLowerCase());
+  if (langs.some(l => l.startsWith('bn'))) return 'bangla';
+  if (langs.some(l => l.startsWith('hi'))) return 'desi';
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* old browser */ }
+  return /^Asia\/(Kolkata|Calcutta|Dhaka)$/.test(tz) ? 'any' : null;
+}
+const narrow = () => matchMedia('(max-width: 560px)').matches;
+
+/** The header look button and its menu. extra(): more controls for the menu on phones (sound and music), where the header has room for one button. */
+export function mountLookPicker({ onPick, current, onText, extra }) {
   const top = document.querySelector('.pf-top-in'); if (!top || document.getElementById('pf-look')) return null;
   const wrap = document.createElement('span'); wrap.className = 'pf-soundwrap pf-lookwrap';
   wrap.innerHTML = `<button class="pf-btn pf-iconbtn pf-lookbtn" id="pf-look" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="pf-lookpop"></button>
@@ -143,20 +168,23 @@ export function mountLookPicker({ onPick, current, onText }) {
   const before = document.getElementById('pf-tour') || top.querySelector('.pf-soundwrap');
   if (before) top.insertBefore(wrap, before); else top.appendChild(wrap);
   const btn = wrap.querySelector('#pf-look'), pop = wrap.querySelector('#pf-lookpop');
+  if (!seen('osg.lookSeen')) btn.classList.add('pf-pulse'); // a soft one-time glow until the menu is first opened
   const draw = () => {
     const look = current(), W = wordsFor(look);
     btn.innerHTML = `<i class="pf-swatch" style="--a:${SWATCH[look][0]};--b:${SWATCH[look][1]}"></i><span class="pf-sndtxt">${look === 'desi' ? 'Desi' : look === 'bangla' ? 'বাংলা' : W.lookBtn}</span>`;
-    btn.title = W.lookTitle; btn.setAttribute('aria-label', W.lookTitle);
+    const menu = extra && narrow(); wrap.classList.toggle('menu', !!menu);
+    btn.title = menu ? W.menuTitle : W.lookTitle; btn.setAttribute('aria-label', menu ? W.menuTitle : W.lookTitle);
     pop.setAttribute('aria-label', W.lookHead);
     const opt = (k, name, sub) => `<button type="button" class="pf-lookopt" data-look="${k}" aria-pressed="${look === k}">
       <i class="pf-swatch" style="--a:${SWATCH[k][0]};--b:${SWATCH[k][1]}"></i><span><b>${name}</b><small>${sub}</small></span></button>`;
     pop.innerHTML = `<p class="pf-lookhead">${W.lookHead}</p>
       ${opt('', W.lookClassic, W.lookClassicSub)}${opt('desi', 'Desi Tadka <span lang="hi">देसी तड़का</span>', W.lookDesiSub)}${opt('bangla', '<span lang="bn">বাংলা</span> (Bangla)', W.lookBanglaSub)}
       ${look === 'bangla' ? `<label class="pf-check"><input type="checkbox" data-looktext ${englishText() ? 'checked' : ''}> Show the text in English</label>` : ''}
-      <p class="pf-note">${W.lookNote}</p>`;
+      <p class="pf-note">${W.lookNote}</p>${menu ? `<div class="pf-menusound">${extra()}</div>` : ''}`;
   };
   const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-  btn.addEventListener('click', () => { if (!pop.hidden) { close(); return; } draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); const p = pop.querySelector('[aria-pressed="true"]'); if (p) p.focus(); });
+  const open = () => { draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); const p = pop.querySelector('[aria-pressed="true"]'); if (p) p.focus(); };
+  btn.addEventListener('click', () => { mark('osg.lookSeen'); btn.classList.remove('pf-pulse'); hideHint(); if (!pop.hidden) { close(); return; } draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); const p = pop.querySelector('[aria-pressed="true"]'); if (p) p.focus(); });
   pop.addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b) return; close(); onPick(b.dataset.look); draw(); btn.focus(); });
   pop.addEventListener('change', e => {
     if (!e.target.matches('[data-looktext]')) return;
@@ -165,6 +193,23 @@ export function mountLookPicker({ onPick, current, onText }) {
   });
   document.addEventListener('pointerdown', e => { if (!pop.hidden && !wrap.contains(e.target)) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { close(); btn.focus(); } });
+  // A first-time visitor whose browser speaks Bengali or Hindi (or is set to Indian time) gets one gentle suggestion.
+  let hint = null;
+  function hideHint() { if (hint) { hint.remove(); hint = null; mark('osg.lookHint'); } }
+  const want = lookToSuggest();
+  if (want) setTimeout(() => {
+    if (current() || seen('osg.lookHint')) return;
+    const W = wordsFor('');
+    hint = document.createElement('div'); hint.className = 'pf-lookhint'; hint.setAttribute('role', 'status');
+    hint.innerHTML = `<span>${want === 'bangla' ? W.tryBn : want === 'desi' ? W.tryHi : W.tryAny}</span><span class="pf-row"><button type="button" class="pf-btn primary" data-h="try">${W.tryIt}</button><button type="button" class="pf-btn" data-h="no">${W.noThanks}</button></span>`;
+    wrap.appendChild(hint);
+    hint.addEventListener('click', e => {
+      const b = e.target.closest('[data-h]'); if (!b) return;
+      if (b.dataset.h === 'no') { hideHint(); return; }
+      hideHint(); mark('osg.lookSeen'); btn.classList.remove('pf-pulse');
+      if (want === 'any') open(); else { onPick(want); draw(); }
+    });
+  }, 1500);
   draw();
-  return { draw };
+  return { draw, open };
 }

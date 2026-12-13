@@ -11,6 +11,9 @@ export { Stats };
 const skinFor = (game, skin) => (GAMES[game] && (GAMES[game].meta.skins || []).includes(skin) ? skin : '');
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+/** How many quick reactions the table offers (the emoji themselves live in the web app). */
+const REACTIONS = 5;
+
 /** Bot names for each look: robot names, so nobody mistakes a bot for a person, in the look's own flavour. */
 const BOT_NAMES = {
   '': ['Bolt', 'Gizmo', 'Sprocket', 'Widget', 'Rivet', 'Dynamo', 'Pixel', 'Servo', 'Gadget', 'Cog'],
@@ -291,6 +294,16 @@ export class Room extends DurableObject {
 
     switch (msg.t) {
       case 'ping': return;
+      case 'react': { // a quick emoji for everyone at the table; a fixed set, so nothing to moderate
+        const e = Number(msg.e);
+        if (seatIdx < 0 || !Number.isInteger(e) || e < 0 || e >= REACTIONS) return;
+        const now = Date.now(); this.lastReact = this.lastReact || new Map();
+        if (now - (this.lastReact.get(pid) || 0) < 1500) return;
+        this.lastReact.set(pid, now);
+        const out = JSON.stringify({ t: 'react', seat: seatIdx, e });
+        for (const s of this.openSockets()) { try { s.send(out); } catch { /* closing */ } }
+        return;
+      }
       case 'sit':
         if (r.status !== 'lobby') return fail('This game has already started. You can watch it.');
         if (seatIdx >= 0) return;

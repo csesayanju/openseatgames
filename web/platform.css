@@ -433,3 +433,42 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-podium .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .pf-pickgame{display:flex;flex-wrap:wrap;gap:6px}
 :root[data-look="bangla"] .pf-res-k{text-transform:none;letter-spacing:0}
+/* home: filters and game groups */
+.pf-finder{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:6px}
+.pf-group{margin-top:14px}
+.pf-grouph{margin:0 0 10px;font-family:var(--pf-display);font-size:19px;font-weight:700}
+/* home: compact join bar and "Playing as" */
+.pf-joinbar{gap:10px}
+.pf-me{margin:0;font-size:14px;color:var(--pf-muted)}
+.pf-me b{color:var(--pf-ink)}
+.pf-me .pf-linkbtn{text-decoration:none;font-size:16px;padding:4px 8px;margin-left:2px}
+/* look button: a soft glow until it is first opened, and the first-visit suggestion */
+@keyframes pf-glow{0%,100%{box-shadow:0 0 0 0 rgb(59 71 184 / 0)}50%{box-shadow:0 0 0 6px rgb(59 71 184 / .28)}}
+.pf-lookbtn.pf-pulse{animation:pf-glow 2.2s ease-in-out 4}
+.pf-lookhint{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:max-content;max-width:min(300px,86vw);background:var(--pf-surface);border:1px solid var(--pf-line);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgb(0 0 0 / .18);display:flex;flex-direction:column;gap:8px;font-weight:600;font-size:14px}
+.pf-lookhint::before{content:"";position:absolute;top:-6px;right:22px;width:10px;height:10px;background:inherit;border-left:1px solid var(--pf-line);border-top:1px solid var(--pf-line);transform:rotate(45deg)}
+/* phones: the look menu also holds sound and music; the separate sound button goes */
+.pf-menusound{border-top:1px solid var(--pf-line);margin-top:8px;padding-top:8px}
+@media (max-width:560px){.pf-top-in>.pf-soundwrap:not(.pf-lookwrap){display:none}}
+/* lobby: look options with their colours */
+.pf-skinopt{display:inline-flex;align-items:center;gap:8px;text-align:left}
+.pf-skinopt .pf-swatch{width:20px;height:20px}
+.pf-skinopt>span{display:flex;flex-direction:column}
+/* lobby: one big Start, the rest tucked under Table settings */
+.pf-startbig{font-size:16px;padding:10px 22px}
+.pf-settings{border:1px solid var(--pf-line);border-radius:12px;padding:8px 12px}
+.pf-settings>summary{cursor:pointer;font-weight:700;padding:4px 0;min-height:32px;display:flex;align-items:center}
+.pf-settings[open]{display:flex;flex-direction:column;gap:10px}
+.pf-settings[open]>summary{margin-bottom:2px}
+.pf-quietdanger{color:var(--pf-warn);align-self:flex-start;padding:6px 0}
+/* reactions */
+.pf-reactwrap{position:relative;display:inline-flex}
+.pf-reacts{position:absolute;right:0;top:calc(100% + 6px);z-index:55;display:flex;gap:2px;background:var(--pf-surface);border:1px solid var(--pf-line);border-radius:999px;padding:4px 6px;box-shadow:0 8px 24px rgb(0 0 0 / .18)}
+.pf-reacts[hidden]{display:none}
+.pf-reacts button{border:0;background:none;font-size:24px;line-height:1;width:44px;height:44px;border-radius:50%;cursor:pointer}
+.pf-reacts button:hover,.pf-reacts button:focus-visible{background:var(--pf-bg)}
+.pf-float{position:fixed;bottom:12vh;z-index:90;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:pf-rise 2.6s ease-out forwards}
+.pf-float .e{font-size:40px;line-height:1}
+.pf-float .n{font-size:12px;font-weight:700;background:var(--pf-surface);color:var(--pf-ink);border:1px solid var(--pf-line);border-radius:999px;padding:1px 8px;margin-top:2px}
+@keyframes pf-rise{0%{transform:translateY(20px) scale(.6);opacity:0}15%{transform:translateY(0) scale(1.1);opacity:1}100%{transform:translateY(-38vh) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pf-float{animation:none;opacity:1}.pf-lookbtn.pf-pulse{animation:none}}

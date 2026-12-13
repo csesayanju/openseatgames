@@ -1,29 +1,29 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxm01uc5';
-import * as tidemark from './games/tidemark/engine.js?v=mxm01uc5';
-import * as fogbound from './games/fogbound/engine.js?v=mxm01uc5';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxm01uc5';
-import * as kitefall from './games/kitefall/engine.js?v=mxm01uc5';
-import * as ironvale from './games/ironvale/engine.js?v=mxm01uc5';
-import * as nightfeast from './games/nightfeast/engine.js?v=mxm01uc5';
-import * as loomhall from './games/loomhall/engine.js?v=mxm01uc5';
-import * as footlight from './games/footlight/engine.js?v=mxm01uc5';
-import * as steamreach from './games/steamreach/engine.js?v=mxm01uc5';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm01uc5';
-import { ART } from './art.js?v=mxm01uc5';
-import { trackVisit, deviceId } from './stats.js?v=mxm01uc5';
-import { qrSVG } from './qr.js?v=mxm01uc5';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker } from './looks.js?v=mxm01uc5';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm01uc5';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxm0ca01';
+import * as tidemark from './games/tidemark/engine.js?v=mxm0ca01';
+import * as fogbound from './games/fogbound/engine.js?v=mxm0ca01';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxm0ca01';
+import * as kitefall from './games/kitefall/engine.js?v=mxm0ca01';
+import * as ironvale from './games/ironvale/engine.js?v=mxm0ca01';
+import * as nightfeast from './games/nightfeast/engine.js?v=mxm0ca01';
+import * as loomhall from './games/loomhall/engine.js?v=mxm0ca01';
+import * as footlight from './games/footlight/engine.js?v=mxm0ca01';
+import * as steamreach from './games/steamreach/engine.js?v=mxm0ca01';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm0ca01';
+import { ART } from './art.js?v=mxm0ca01';
+import { trackVisit, deviceId } from './stats.js?v=mxm0ca01';
+import { qrSVG } from './qr.js?v=mxm0ca01';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxm0ca01';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm0ca01';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxm01uc5`;
+  const href = `games/${id}/${id}.css?v=mxm0ca01`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxm01uc5`);
+  return import(`./games/${id}/view.js?v=mxm0ca01`);
 }
 
 const GAMES = {
@@ -52,13 +52,20 @@ const FIND = {
   loomhall: { themes: ['Crafts', 'Puzzle'], style: 'Tile drafting', level: 'Medium', words: 'weaving loom textiles tiles pattern colours motifs drafting silk sari banarasi india desi' },
   footlight: { themes: ['Festival', 'Cards', 'History'], style: 'Deck building', level: 'Hard', words: 'theatre theater drama actors touring company stage plays wagon circuit deck building victorian jatra nautanki parsi theatre india desi bangla' },
 };
-let wantPlayers = ''; // the home page's players picker
+let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
+/** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
+const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
+const isQuick = g => maxMinutes(g) <= 25, isEasy = g => FIND[g].level === 'Easy', isLight = g => isQuick(g) || isEasy(g);
 const LEVELS = ['Easy', 'Medium', 'Hard'];
 /** Looks: the same rules with another story, colours and music, picked per table by the host. */
 const LOOKS = {
   desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)' } },
   bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)' } },
 };
+/** "Playing as Priya ✎": the name, editable, once the player has one. */
+const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
+/** Quick reactions at the table (the server knows only their number). */
+const REACT = ['😂', '😮', '👏', '😤', '🔥'];
 /** Bengali card blurbs for the home page in the বাংলা look. */
 const BLURB_BN = {
   glasshouse: 'রোদ, বৃষ্টি, মাটি, হাওয়া আর জ্যোৎস্না জোগাড় করো। এমন গাছ লাগাও যাতে পরের গাছ সস্তা পড়ে, আর বাগান দেখতে আসা অতিথিদের মন জেতো।',
@@ -84,7 +91,6 @@ let picker = null;
 /** Is the page showing Bengali text right now? */
 const bnOn = () => pageLook === 'bangla' && W !== wordsFor('');
 const lookName = (game, skin) => (LOOKS[skin] && LOOKS[skin].games[game]) || '';
-const lookText = () => { try { return localStorage.getItem('osg.lookText') || ''; } catch { return ''; } };
 const looksOf = game => Object.keys(LOOKS).filter(k => LOOKS[k].games[game]);
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -149,7 +155,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxm01uc5');
+const tourMod = () => import('./tour.js?v=mxm0ca01');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -226,34 +232,42 @@ if (!API) {
     current: () => pageLook,
     onPick: look => { setSiteLook(look); if (current && current.onLook) current.onLook(look); else { showLook(look); route(); } },
     onText: () => { if (current && current.onText) current.onText(); else { showLook(pageLook); route(); } },
+    extra: soundCheck, // on phones the look menu also holds sound and music, so the header needs one button
   });
   route();
 }
 
 /* ================= players picker (the one filter on the home page) ================= */
 function finderHTML() {
-  return `<div class="pf-pick" role="group" aria-label="${W.howMany}"><span>${W.howMany}</span>
-    ${['', '2', '3', '4', '5'].map(n => `<button type="button" class="pf-chip" data-n="${n}" aria-pressed="${wantPlayers === n}">${n || W.any}</button>`).join('')}</div>`;
+  return `<div class="pf-finder"><div class="pf-pick" role="group" aria-label="${W.howMany}"><span>${W.howMany}</span>
+    ${['', '2', '3', '4', '5'].map(n => `<button type="button" class="pf-chip" data-n="${n}" aria-pressed="${wantPlayers === n}">${n || W.any}</button>`).join('')}</div>
+    <div class="pf-pick"><button type="button" class="pf-chip" data-f="quick" aria-pressed="${wantQuick}">${W.quick}</button><button type="button" class="pf-chip" data-f="easy" aria-pressed="${wantEasy}">${W.easy}</button></div></div>`;
 }
 function applyFinder() {
   let shown = 0;
   document.querySelectorAll('#pf-games [data-game]').forEach(a => {
-    const m = GAMES[a.dataset.game].meta, ok = !wantPlayers || (+wantPlayers >= m.minPlayers && +wantPlayers <= m.maxPlayers);
+    const id = a.dataset.game, m = GAMES[id].meta;
+    const ok = (!wantPlayers || (+wantPlayers >= m.minPlayers && +wantPlayers <= m.maxPlayers)) && (!wantQuick || isQuick(id)) && (!wantEasy || isEasy(id));
     a.hidden = !ok; if (ok) shown++;
   });
-  document.querySelectorAll('.pf-pick .pf-chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.n === wantPlayers)));
+  document.querySelectorAll('.pf-group').forEach(g => { g.hidden = !g.querySelector('[data-game]:not([hidden])'); });
+  document.querySelectorAll('.pf-pick .pf-chip[data-n]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.n === wantPlayers)));
+  document.querySelectorAll('.pf-pick .pf-chip[data-f]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === 'quick' ? wantQuick : wantEasy)));
   $('pf-games-h').textContent = wantPlayers ? W.gamesFor(shown, wantPlayers) : W.games;
 }
 function wireFinder() {
-  document.querySelector('.pf-pick').addEventListener('click', e => {
+  document.querySelector('.pf-finder').addEventListener('click', e => {
     const c = e.target.closest('.pf-chip'); if (!c) return;
-    wantPlayers = c.dataset.n; applyFinder();
+    if (c.dataset.f === 'quick') wantQuick = !wantQuick;
+    else if (c.dataset.f === 'easy') wantEasy = !wantEasy;
+    else wantPlayers = c.dataset.n;
+    applyFinder();
   });
   applyFinder();
 }
 
 /** A small pop-up asking for the player's name. Calls done(name) once they continue. */
-function askName(done) {
+function askName(done, prefill = '') {
   if ($('pf-ask')) return;
   const box = document.createElement('div');
   box.id = 'pf-ask'; box.className = 'pf-ask';
@@ -272,7 +286,8 @@ function askName(done) {
     const v = input.value.trim().slice(0, 20); if (!v) { input.focus(); return; }
     lsSet('name', v); close(); done(v);
   });
-  setTimeout(() => input.focus(), 30);
+  input.value = prefill;
+  setTimeout(() => { input.focus(); input.select(); }, 30);
 }
 
 /* ================= home ================= */
@@ -285,7 +300,7 @@ function continueHTML() {
 function homeView() {
   const main = $('main');
   const bn = bnOn();
-  const gameCards = Object.entries(GAMES).map(([id, g]) => {
+  const card = ([id, g]) => {
     const own = lookName(id, pageLook), title = own ? own.replace(/ \(.*\)$/, '') : g.meta.name, li = LEVELS.indexOf(FIND[id].level);
     return `
     <article class="pf-game" data-game="${id}">
@@ -295,16 +310,18 @@ function homeView() {
         <p>${esc(bn && BLURB_BN[id] ? BLURB_BN[id] : g.meta.blurb)}</p>
         <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button><a class="pf-link" href="${id}/">${W.howto}</a></div>
       </div>
-    </article>`; }).join('');
+    </article>`; };
+  const group = (light, h) => `<section class="pf-group" aria-labelledby="pf-g-${light ? 'l' : 'd'}"><h3 class="pf-grouph" id="pf-g-${light ? 'l' : 'd'}">${h}</h3>
+    <div class="pf-games">${Object.entries(GAMES).filter(([id]) => isLight(id) === light).map(card).join('')}</div></section>`;
+  const gameCards = group(true, W.groupLight) + group(false, W.groupDeep);
   main.innerHTML = `
     <section class="pf-hero">
       <div><h1>${W.h1}</h1>
         <p>${W.hero}</p></div>
-      <div class="pf-card">
-        <div class="pf-field"><label for="pf-name">${W.nameLabel}</label>
-          <input class="pf-input" id="pf-name" maxlength="20" autocomplete="nickname" placeholder="${W.namePh}" value="${esc(myName())}"></div>
+      <div class="pf-card pf-joinbar">
         <div class="pf-field"><label for="pf-code">${W.codeLabel}</label>
           <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="${W.codePh}" aria-label="${W.codeAria}"><button class="pf-btn" type="button" data-act="join">${W.join}</button></div></div>
+        <p class="pf-me" id="pf-me">${meHTML()}</p>
       </div>
     </section>
     ${continueHTML()}
@@ -312,17 +329,15 @@ function homeView() {
       <section class="pf-card pf-tables" id="pf-tables" hidden><h2 class="pf-h2">${W.waiting}</h2><div class="pf-list" id="pf-open"></div></section>
       <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2" id="pf-games-h">${W.games}</h2>
         ${finderHTML()}
-        <div class="pf-games" id="pf-games">${gameCards}</div></section>
+        <div id="pf-games">${gameCards}</div></section>
     </div>`;
   wireFinder();
-  const nameEl = $('pf-name');
-  nameEl.addEventListener('input', () => lsSet('name', nameEl.value.trim().slice(0, 20)));
   $('pf-code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
 
   /** No name yet? Ask in a small pop-up, then carry on with what the player tapped. */
   function needName(then) {
     if (myName()) return false;
-    askName(v => { nameEl.value = v; then(); });
+    askName(v => { $('pf-me').innerHTML = meHTML(); then(); });
     return true;
   }
   async function create(game, quick = false) {
@@ -348,6 +363,7 @@ function homeView() {
     if (t.dataset.create) create(t.dataset.create);
     else if (t.dataset.quick) create(t.dataset.quick, true);
     else if (t.dataset.act === 'join') join();
+    else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join);
   }
   main.addEventListener('click', onClick);
@@ -391,8 +407,9 @@ function homeView() {
 function roomView(code) {
   const main = $('main');
   main.innerHTML = `<div class="pf-tablebar"><span class="code">${esc(code)}</span><span class="game" id="pf-gname"></span><span class="sp"></span>
-      <button class="pf-btn" type="button" data-act="looktext" id="pf-looktext" hidden></button><button class="pf-btn" type="button" data-act="invite">${canShare() ? W.share : W.copy}</button><button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div>
-    <div id="pf-room"><p class="pf-note">${W.joining(esc(code))}</p></div>`;
+      <span class="pf-reactwrap" id="pf-reactwrap" hidden><button class="pf-btn pf-iconbtn" type="button" data-act="reactmenu" id="pf-reactbtn" aria-expanded="false" aria-controls="pf-reacts" aria-label="${W.react}">😊</button>
+        <span class="pf-reacts" id="pf-reacts" role="group" aria-label="${W.react}" hidden>${REACT.map((e, i) => `<button type="button" data-react="${i}" aria-label="${W.reactNames[i]}">${e}</button>`).join('')}</span></span><button class="pf-btn" type="button" data-act="invite">${canShare() ? W.share : W.copy}</button><button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div>
+    <div id="pf-room"><p class="pf-note">${W.joining(esc(code))}</p></div><p class="pf-sr" id="pf-reactlive" aria-live="polite"></p>`;
   const roomEl = $('pf-room');
   document.title = W.docTable(code);
   let ws = null, alive = true, snap = null, retry = 0, retryTimer = null, pingTimer = null;
@@ -403,7 +420,7 @@ function roomView(code) {
   sessionStorage.removeItem('osg-autosit');
   let quick = sessionStorage.getItem('osg-quick') === code, quickSent = -1; // Play vs bots: fill the seats with bots and start
   sessionStorage.removeItem('osg-quick');
-  let shownResults = '', pickOpen = false;
+  let shownResults = '', pickOpen = false, settingsOpen = false;
 
   function connect() {
     if (!alive) return;
@@ -419,6 +436,7 @@ function roomView(code) {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'state') onState(m);
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
+      else if (m.t === 'react') showReaction(m);
       else if (m.t === 'missing') { alive = false; forgetTable(code); showMissing(); }
       else if (m.t === 'closed') { alive = false; forgetTable(code); toast(W.closed(code)); location.hash = ''; }
     };
@@ -439,6 +457,18 @@ function roomView(code) {
     if (!ws || ws.readyState > 1) { clearTimeout(retryTimer); retry = 0; connect(); }
   }
   window.addEventListener('online', wake); window.addEventListener('pageshow', wake); document.addEventListener('visibilitychange', wake);
+  /** Float a reaction up the screen with the sender's name. */
+  function showReaction(m) {
+    if (!snap || !REACT[m.e]) return;
+    const s = snap.room.seats[m.seat]; if (!s) return;
+    const el = document.createElement('div');
+    el.className = 'pf-float'; el.setAttribute('aria-hidden', 'true');
+    el.style.left = `${12 + ((m.seat * 23) % 70)}%`;
+    el.innerHTML = `<span class="e">${REACT[m.e]}</span><span class="n">${esc(s.name)}</span>`;
+    document.body.appendChild(el);
+    const live = $('pf-reactlive'); if (live) live.textContent = `${s.name}: ${W.reactNames[m.e]}`;
+    setTimeout(() => el.remove(), 2600);
+  }
   const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast(W.offline); };
 
   function showMissing() {
@@ -451,10 +481,7 @@ function roomView(code) {
     const g = GAMES[m.room.game];
     if ((m.room.skin || '') !== pageLook) { showLook(m.room.skin || ''); redrawBar(); }
     $('pf-gname').textContent = (g ? g.meta.name : m.room.game) + (lookName(m.room.game, m.room.skin) ? ` · ${lookName(m.room.game, m.room.skin)}` : '');
-    const lt = $('pf-looktext'), en = lookText() === 'en';
-    lt.hidden = m.room.skin !== 'bangla';
-    lt.textContent = en ? 'বাংলা' : 'EN';
-    lt.setAttribute('aria-label', en ? 'বোর্ড বাংলায় দেখাও (Show the board in Bengali)' : 'Show the board in English');
+    $('pf-reactwrap').hidden = m.room.you < 0; // reactions are for the people at the table
     if (autosit && m.room.status === 'lobby' && m.room.you < 0 && m.room.seats.length < m.room.max && myName()) { autosit = false; send({ t: 'sit' }); }
     if (m.room.you >= 0) rememberTable({ code, game: m.room.game, skin: m.room.skin || '', status: m.room.status });
     if (quick && m.room.status === 'lobby' && m.room.isHost) {
@@ -577,19 +604,26 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm01uc5`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm0ca01`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;
   }
+  /** A few seconds of a look's music when the host picks it in the lobby (if music is on). */
+  let tasteTimer = 0;
+  function tasteMusic(theme) {
+    if (!isMusicOn() || mode !== 'lobby') return;
+    clearTimeout(tasteTimer); startMusic(theme);
+    tasteTimer = setTimeout(() => { if (mode === 'lobby') stopMusic(); }, 3000);
+  }
   function teardownGame() { stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function skinPicker(r, g) {
     const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
     if (!ks.length) return '';
-    const opt = (v, label, sub) => `<button type="button" class="pf-chip" data-skin="${v}" aria-pressed="${(r.skin || '') === v}">${label}<small>${sub}</small></button>`;
+    const opt = (v, label, sub) => `<button type="button" class="pf-chip pf-skinopt" data-skin="${v}" aria-pressed="${(r.skin || '') === v}" style="--a:${SWATCH[v][0]};--b:${SWATCH[v][1]}"><i class="pf-swatch" aria-hidden="true"></i><span>${label}<small>${sub}</small></span></button>`;
     return `<div class="pf-look" role="group" aria-label="${W.look}"><span class="pf-look-l">${W.look}</span>${opt('', W.classic, g.meta.name)}${ks.map(k => opt(k, LOOKS[k].label, LOOKS[k].games[r.game])).join('')}</div>
       <p class="pf-note">${lookName(r.game, r.skin) ? W.lookSame(LOOKS[r.skin].what, lookName(r.game, r.skin)) : W.lookOffer(ks.map(k => LOOKS[k].label).join(W.or), LOOKS[ks[0]].what)}</p>`;
   }
@@ -613,15 +647,17 @@ function roomView(code) {
       + Array.from({ length: Math.max(0, r.max - n) }, () => `<div class="pf-seat open"><span class="n">${W.openSeat}</span></div>`).join('');
     let actions;
     if (r.isHost) {
-      actions = `<div class="pf-row"><button class="pf-btn primary" type="button" data-act="start" ${n >= r.min ? '' : 'disabled'}>${W.startGame}</button>
-          ${g && g.meta.bots ? `<button class="pf-btn" type="button" data-act="addbot" ${n < r.max ? '' : 'disabled'}>${W.addBot}</button>` : ''}</div>
+      actions = `<div class="pf-row"><button class="pf-btn primary pf-startbig" type="button" data-act="start" ${n >= r.min ? '' : 'disabled'}>${W.startGame}</button>
+          ${g && g.meta.bots ? `<button class="pf-btn" type="button" data-act="addbot" ${n < r.max ? '' : 'disabled'}>${W.addBot}</button>
+          ${r.max - n > 1 ? `<button class="pf-btn" type="button" data-act="fillbots">${W.fillBots}</button>` : ''}` : ''}</div>
         <p class="pf-note">${n < r.min ? W.needMore(r.min, g && g.meta.bots) : W.nSeated(n)}</p>
-        ${skinPicker(r, g)}
-        <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''}> ${W.listed}</label>
-        <label class="pf-check"><input type="checkbox" id="pf-hintsopt" ${r.hints ? 'checked' : ''}> ${W.hintsOpt}</label>
-        ${confirmClose ? `<div class="pf-confirm"><span>${W.closeAsk(esc(r.code))}</span>
-            <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">${W.closeYes}</button><button class="pf-btn" type="button" data-act="closeno">${W.keepOpen}</button></div></div>`
-          : `<div class="pf-row"><button class="pf-btn danger" type="button" data-act="close">${W.closeTable}</button></div>`}`;
+        <details class="pf-settings" id="pf-settings" ${settingsOpen ? 'open' : ''}><summary>${W.settings}</summary>
+          ${skinPicker(r, g)}
+          <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''}> ${W.listed}</label>
+          <label class="pf-check"><input type="checkbox" id="pf-hintsopt" ${r.hints ? 'checked' : ''}> ${W.hintsOpt}</label>
+          ${confirmClose ? `<div class="pf-confirm"><span>${W.closeAsk(esc(r.code))}</span>
+              <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">${W.closeYes}</button><button class="pf-btn" type="button" data-act="closeno">${W.keepOpen}</button></div></div>`
+            : `<button class="pf-linkbtn pf-quietdanger" type="button" data-act="close">${W.closeTable}</button>`}</details>`;
     } else if (seated) {
       actions = `<p style="margin:0;font-weight:600">${W.seatedWait}</p><p class="pf-note">${W.hintsAre(r.hints)}${lookName(r.game, r.skin) ? ` ${W.lookIs(LOOKS[r.skin].label, lookName(r.game, r.skin))}` : ''}</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">${W.leave}</button></div>`;
     } else {
@@ -638,16 +674,16 @@ function roomView(code) {
     if (keep && $(keep.id)) { const e = $(keep.id); e.focus({ preventScroll: true }); try { if (keep.sel !== null && keep.sel !== undefined) e.setSelectionRange(keep.sel, keep.end); } catch { /* not a text box */ } }
     const lst = $('pf-listed'); if (lst) lst.addEventListener('change', () => send({ t: 'listed', on: lst.checked }));
     const hn = $('pf-hintsopt'); if (hn) hn.addEventListener('change', () => send({ t: 'hints', on: hn.checked }));
+    const st = $('pf-settings'); if (st) st.addEventListener('toggle', () => { settingsOpen = st.open; });
   }
 
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     const a = t.dataset.act;
     if (a === 'home') { location.hash = ''; return; }
-    if (a === 'looktext') { // this player only: Bangla board in English, or back
-      try { localStorage.setItem('osg.lookText', lookText() === 'en' ? '' : 'en'); } catch {}
-      refreshText(); return;
-    }
+    if (a === 'reactmenu') { const p = $('pf-reacts'); p.hidden = !p.hidden; t.setAttribute('aria-expanded', String(!p.hidden)); return; }
+    if (t.dataset.react !== undefined) { send({ t: 'react', e: +t.dataset.react }); $('pf-reacts').hidden = true; $('pf-reactbtn').setAttribute('aria-expanded', 'false'); return; }
+    if (a === 'fillbots') { const r = snap.room; for (let k = r.seats.length; k < r.max; k++) send({ t: 'addBot' }); return; }
     if (a === 'invite') {
       const link = `${location.origin}${location.pathname}#${code}`;
       const fallback = () => toast(W.inviteIs(link));
@@ -680,7 +716,7 @@ function roomView(code) {
     if (a === 'close') { confirmClose = true; renderLobby(); return; }
     if (a === 'closeno') { confirmClose = false; renderLobby(); return; }
     if (a === 'closeyes') { send({ t: 'close' }); return; }
-    if (t.dataset.skin !== undefined) { send({ t: 'skin', skin: t.dataset.skin }); return; }
+    if (t.dataset.skin !== undefined) { send({ t: 'skin', skin: t.dataset.skin }); tasteMusic(t.dataset.skin ? t.dataset.skin : snap.room.game); return; }
     if (t.dataset.kick !== undefined) { send({ t: 'kick', i: +t.dataset.kick }); }
   }
   /** Bangla text switched to or from English: redraw the words, and remount the board in its new language. */
@@ -694,10 +730,14 @@ function roomView(code) {
     const bar = main.querySelector('.pf-tablebar'); if (!bar) return;
     bar.querySelector('[data-act="invite"]').textContent = canShare() ? W.share : W.copy;
     bar.querySelector('[data-act="home"]').textContent = W.allGames;
+    $('pf-reactbtn').setAttribute('aria-label', W.react); $('pf-reacts').setAttribute('aria-label', W.react);
+    $('pf-reacts').querySelectorAll('[data-react]').forEach(b => b.setAttribute('aria-label', W.reactNames[+b.dataset.react]));
     const w = $('pf-watch'); if (w) w.textContent = W.watching;
     document.title = W.docTable(code);
   }
   main.addEventListener('click', onClick);
+  const closeReacts = e => { const p = $('pf-reacts'); if (p && !p.hidden && !e.target.closest('#pf-reactwrap')) { p.hidden = true; $('pf-reactbtn').setAttribute('aria-expanded', 'false'); } };
+  document.addEventListener('pointerdown', closeReacts);
   connect();
   return {
     kind: 'room',
@@ -714,7 +754,7 @@ function roomView(code) {
       alive = false; clearTimeout(retryTimer); clearInterval(pingTimer);
       tourMod().then(t => t.closeTour()).catch(() => {});
       try { ws && ws.close(1000); } catch {}
-      teardownGame(); main.removeEventListener('click', onClick); turnAlert.stop();
+      teardownGame(); main.removeEventListener('click', onClick); turnAlert.stop(); document.removeEventListener('pointerdown', closeReacts);
       window.removeEventListener('online', wake); window.removeEventListener('pageshow', wake); document.removeEventListener('visibilitychange', wake);
       showLook(siteLook());
     },

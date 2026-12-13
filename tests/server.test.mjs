@@ -15,7 +15,7 @@ async function api(path, opts = {}) {
   return { status: r.status, body: await r.json().catch(() => null) };
 }
 function client(code, name, pid = rid()) {
-  const c = { name, pid, last: null, errors: [], waiters: [] };
+  const c = { name, pid, last: null, errors: [], waiters: [], reacts: [] };
   c.open = () => new Promise((res, rej) => {
     const ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${code}/ws?pid=${pid}&name=${encodeURIComponent(name)}`, { headers: { Origin: ORIGIN } });
     c.ws = ws;
@@ -25,6 +25,7 @@ function client(code, name, pid = rid()) {
       const m = JSON.parse(ev.data);
       if (m.t === 'state') { c.last = m; c.waiters.splice(0).forEach(f => f()); }
       if (m.t === 'error') c.errors.push(m.msg);
+      if (m.t === 'react') c.reacts.push(m);
     };
   });
   c.send = o => c.ws.send(JSON.stringify(o));
@@ -171,6 +172,8 @@ await s1.until(s => s.room.game === 'nightfeast');
 check(s1.last.room.seats.length === 2 && s1.last.room.status === 'lobby' && s1.last.room.skin === 'bangla', 'switching games keeps the seats and the look');
 s1.send({ t: 'switch', game: 'nope' }); await sleep(300);
 check(s1.last.room.game === 'nightfeast', 'an unknown game is refused');
+s1.send({ t: 'react', e: 2 }); s1.send({ t: 'react', e: 9 }); s1.send({ t: 'react', e: 1 }); await sleep(400);
+check(s1.reacts.length === 1 && s1.reacts[0].e === 2 && s1.reacts[0].seat === 0, 'a reaction reaches the table; bad or too-quick ones are dropped');
 s1.send({ t: 'close' }); await sleep(200);
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);
