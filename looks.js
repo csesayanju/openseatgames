@@ -14,8 +14,16 @@ export const englishText = () => get('osg.lookText') === 'en';
 
 const THEME = { '': '#3B47B8', desi: '#B0124F', bangla: '#B3261E' };
 /** Colour and word the page in a look, right now (also used by the game landing pages). */
+const INDIC_FONTS = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap';
+/** The Bengali and Hindi fonts, fetched only once a page needs them (a Desi or বাংলা look, or the look menu). */
+export function ensureIndicFonts() {
+  if (document.getElementById('osg-indic')) return;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'osg-indic'; l.href = INDIC_FONTS;
+  document.head.appendChild(l);
+}
 export function applyLook(look) {
   const r = document.documentElement;
+  if (look) ensureIndicFonts();
   if (look) r.dataset.look = look; else delete r.dataset.look;
   r.lang = look === 'bangla' && !englishText() ? 'bn' : 'en';
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME[look] || THEME[''];
@@ -183,8 +191,8 @@ export function mountLookPicker({ onPick, current, onText, extra }) {
       <p class="pf-note">${W.lookNote}</p>${menu ? `<div class="pf-menusound">${extra()}</div>` : ''}`;
   };
   const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-  const open = () => { draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); const p = pop.querySelector('[aria-pressed="true"]'); if (p) p.focus(); };
-  btn.addEventListener('click', () => { mark('osg.lookSeen'); btn.classList.remove('pf-pulse'); hideHint(); if (!pop.hidden) { close(); return; } draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); const p = pop.querySelector('[aria-pressed="true"]'); if (p) p.focus(); });
+  const open = () => { ensureIndicFonts(); draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); const p = pop.querySelector('[aria-pressed="true"]'); if (p) p.focus(); };
+  btn.addEventListener('click', () => { ensureIndicFonts(); mark('osg.lookSeen'); btn.classList.remove('pf-pulse'); hideHint(); if (!pop.hidden) { close(); return; } draw(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); const p = pop.querySelector('[aria-pressed="true"]'); if (p) p.focus(); });
   pop.addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b) return; close(); onPick(b.dataset.look); draw(); btn.focus(); });
   pop.addEventListener('change', e => {
     if (!e.target.matches('[data-looktext]')) return;
