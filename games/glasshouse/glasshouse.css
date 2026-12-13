@@ -218,3 +218,10 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
 .gh.bangla .label{text-transform:none;letter-spacing:0;font-size:12px}
 .gh.bangla .left::before{content:"বাগানবাড়ি";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* Desi look: a garden glass house in leaf green and marigold, with the name in Devanagari. Same board. */
+.gh.desi{
+  --bg:#EDF1E4; --pane:#F8FAF2; --panel:#FFFFFF; --ink:#18240F; --muted:#5C6B50; --line:#D3DCC4; --frame:#2F5E1E; --accent:#C2650E; --accent-ink:#FFFFFF}
+.gh.desi .pane{border-top:3px solid var(--accent)}
+.gh.desi .left::before{content:"लालबाग";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--frame);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

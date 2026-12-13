@@ -1,9 +1,10 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxkw7ogm';
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxkw7ogm';
-import { BANGLA } from './bangla.js?v=mxkw7ogm';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxkw7ogm';
+import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=mxlegyp4';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxlegyp4';
+import { BANGLA } from './bangla.js?v=mxlegyp4';
+import { DESI } from './desi.js?v=mxlegyp4';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlegyp4';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,15 +32,15 @@ const RULES = `<details class="rules"><summary>How to play Tidemark</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('tm');
-  // the Bangla look: same board in Bengali colours; its words are Bengali unless this player chose English
-  if (ctx.skin === 'bangla') el.classList.add('bangla');
-  const bn = ctx.skin === 'bangla' && !wantsEnglish(), unword = bn ? reword(el, BANGLA) : null;
+  // a look (Bangla or Desi): same board in that look's colours and words; Bangla shows English if this player chose it
+  if (ctx.skin) el.classList.add(ctx.skin);
+  const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null, unword = LOOK ? reword(el, LOOK) : null;
   el.innerHTML = `${ICONS}<div class="tm-board">
     <div class="tm-left">
       <section class="tm-pane"><h2 class="tm-label">Pier prices<span class="lore-tip"> · tap a good for its story</span></h2><div data-r="prices"></div><div data-r="news"></div></section>
       <section class="tm-pane"><h2 class="tm-label" data-r="riverlabel">The river</h2><div class="tm-river" data-r="river"></div><div data-r="riveract"></div></section>
       <section class="tm-pane"><h2 class="tm-label">Orders<span class="lore-tip"> · tap one to see who's buying</span></h2><div class="tm-orders" data-r="orders"></div></section>
-      ${bn ? BANGLA.rules : RULES}
+      ${(LOOK && LOOK.rules) || RULES}
     </div>
     <div class="tm-right">
       <section class="tm-pane" data-r="status"></section>
@@ -229,7 +230,7 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
-    word: bn ? swapper(BANGLA) : null, // for error pop-ups and suggested moves, which the app draws
+    word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
@@ -239,7 +240,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { if (unword) unword(); el.classList.remove('bangla'); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('tm'); },
+    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('tm'); },
   };
 }
 

@@ -1,9 +1,10 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxkw7ogm';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxkw7ogm';
-import { BANGLA } from './bangla.js?v=mxkw7ogm';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxkw7ogm';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxlegyp4';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxlegyp4';
+import { BANGLA } from './bangla.js?v=mxlegyp4';
+import { DESI } from './desi.js?v=mxlegyp4';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxlegyp4';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -19,11 +20,11 @@ const RULES = `<details class="rules"><summary>How to play Fogbound</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('fb');
-  // the Bangla look: same board in Bengali colours; its words are Bengali unless this player chose English
-  if (ctx.skin === 'bangla') el.classList.add('bangla');
-  const bn = ctx.skin === 'bangla' && !wantsEnglish(), unword = bn ? reword(el, BANGLA) : null;
+  // a look (Bangla or Desi): same board in that look's colours and words; Bangla shows English if this player chose it
+  if (ctx.skin) el.classList.add(ctx.skin);
+  const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null, unword = LOOK ? reword(el, LOOK) : null;
   el.innerHTML = `<div class="fb-board">
-    <div class="fb-left"><section class="fb-pane fb-mapwrap"><div data-r="map"></div></section>${bn ? BANGLA.rules : RULES}</div>
+    <div class="fb-left"><section class="fb-pane fb-mapwrap"><div data-r="map"></div></section>${(LOOK && LOOK.rules) || RULES}</div>
     <div class="fb-right">
       <section class="fb-pane" data-r="status"></section>
       <section class="fb-pane"><h2 class="fb-label">The night<span class="lore-tip"> · tap any island for its story</span></h2><div data-r="night"></div></section>
@@ -78,6 +79,8 @@ export function mount(el, ctx) {
     // patrol plan arrows
     myB.forEach((b, k) => { if (plan[k] !== undefined && plan[k] !== b.at) s += `<line class="fb-plan" x1="${P(b.at)[0]}" y1="${P(b.at)[1]}" x2="${P(plan[k])[0]}" y2="${P(plan[k])[1]}" stroke="${boatColor(b.i)}"/>`; });
     if (dest !== null && v.phase === 'smuggler' && seeSm) s += `<line class="fb-plan" x1="${P(v.smuggler.at)[0]}" y1="${P(v.smuggler.at)[1]}" x2="${P(dest)[0]}" y2="${P(dest)[1]}" style="stroke:var(--smug)"/>`;
+    // labels near the map's side edges hang inward so long names (in any look) are not cut off
+    const [L, R] = portrait ? [-44, 680] : [30, 950], edge = x => (x > R - 70 ? 1 : x < L + 70 ? -1 : 0);
     NODES.forEach((_, i) => {
       const [x, y] = P(i);
       const harb = HARBOURS.includes(i), used = v.used.includes(i), t = tg.has(i);
@@ -86,7 +89,7 @@ export function mount(el, ctx) {
         ${t ? `<circle class="fb-hit" cx="${x}" cy="${y}" r="26"/>` : ''}
         <circle class="fb-isle" cx="${x}" cy="${y}" r="${harb ? 15 : 12}"/>
         ${harb ? `<path class="fb-anchor" transform="translate(${x - 8} ${y - 8}) scale(.667)" d="M12 2a3 3 0 0 1 1 5.8V10h3v2h-3v7.9c2.6-.4 4.7-2.3 5.4-4.9H16l3.5-4 3.5 4h-2.1C20 19.6 16.4 23 12 23S4 19.6 3.1 15H1l3.5-4L8 15H5.6c.7 2.6 2.8 4.5 5.4 4.9V12H8v-2h3V7.8A3 3 0 0 1 12 2zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>` : ''}
-        <text class="fb-name ${harb ? 'h' : ''}" x="${x}" y="${y + (harb ? 32 : 28)}">${esc(NAMES[i])}</text></g>`;
+        <text class="fb-name ${harb ? 'h' : ''}" x="${x + edge(x) * 14}" y="${y + (harb ? 32 : 28)}"${edge(x) ? ` style="text-anchor:${edge(x) > 0 ? 'end' : 'start'}"` : ''}>${esc(NAMES[i])}</text></g>`;
     });
     // boats
     v.boats.forEach((b, i) => {
@@ -239,7 +242,7 @@ export function mount(el, ctx) {
   window.addEventListener('resize', onResize);
 
   return {
-    word: bn ? swapper(BANGLA) : null, // for error pop-ups and suggested moves, which the app draws
+    word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
@@ -248,7 +251,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { if (unword) unword(); el.classList.remove('bangla'); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
+    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
   };
 }
 

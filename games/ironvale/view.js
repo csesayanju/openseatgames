@@ -1,8 +1,10 @@
 // Ironvale board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
-  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxkw7ogm';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxkw7ogm';
+  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxlegyp4';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxlegyp4';
+import { DESI } from './desi.js?v=mxlegyp4';
+import { reword, swapper } from '../reword.js?v=mxlegyp4';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#D9480F', '#1C7ED6', '#2F9E44', '#AE3EC9'];
@@ -39,9 +41,12 @@ const RULES = `<details class="rules"><summary>How to play Ironvale</summary><ul
 
 export function mount(el, ctx) {
   el.classList.add('iv');
+  // the Desi look: same board in Indian colours and names
+  if (ctx.skin) el.classList.add(ctx.skin);
+  const LOOK = ctx.skin === 'desi' ? DESI : null;
   const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
   el.innerHTML = `${ICONS}<div class="iv-board">
-    <div class="iv-left"><section class="iv-pane iv-mapwrap"><div data-r="map"></div></section>${RULES}</div>
+    <div class="iv-left"><section class="iv-pane iv-mapwrap"><div data-r="map"></div></section>${(LOOK && LOOK.rules) || RULES}</div>
     <div class="iv-right">
       <section class="iv-pane" data-r="status"></section>
       <section class="iv-pane"><h2 class="iv-label">Your industries<span class="lore-tip"> · tap one for its story</span></h2><div data-r="stacks"></div></section>
@@ -308,7 +313,9 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', onResize);
 
+  const unword = LOOK ? reword(el, LOOK) : null;
   return {
+    word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.oi, x.view.round, x.view.era, x.view.actions, x.view.log.length, x.view.log[0] && x.view.log[0].seq]) : '');
       const changed = k(s) !== k(snap);
@@ -318,7 +325,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('iv'); },
+    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('iv'); },
   };
 }
 
