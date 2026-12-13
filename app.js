@@ -1,21 +1,21 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import { META } from './games/meta.js?v=mxm8vnlj'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm8vnlj';
-import { ART } from './art.js?v=mxm8vnlj';
-import { trackVisit, deviceId } from './stats.js?v=mxm8vnlj';
-import { qrSVG } from './qr.js?v=mxm8vnlj';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxm8vnlj';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm8vnlj';
+import { META } from './games/meta.js?v=mxm9dlkt'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxm9dlkt';
+import { ART } from './art.js?v=mxm9dlkt';
+import { trackVisit, deviceId } from './stats.js?v=mxm9dlkt';
+import { qrSVG } from './qr.js?v=mxm9dlkt';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxm9dlkt';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxm9dlkt';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxm8vnlj`;
+  const href = `games/${id}/${id}.css?v=mxm9dlkt`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxm8vnlj`), import(`./games/${id}/engine.js?v=mxm8vnlj`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxm9dlkt`), import(`./games/${id}/engine.js?v=mxm9dlkt`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -155,7 +155,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxm8vnlj');
+const tourMod = () => import('./tour.js?v=mxm9dlkt');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -225,7 +225,7 @@ function setTourButton(game) {
 }
 document.addEventListener('click', e => { if (e.target.closest('#pf-tour, [data-tour]')) launchTour(); });
 if (!API) {
-  $('main').innerHTML = `<div class="pf-card"><p class="pf-note">The game server address isn't set yet. Add it to <code>config.js</code>.</p></div>`;
+  $('main').innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.noServer}</p></div>`; // config.js has no server address
 } else {
   showLook(pageLook);
   picker = mountLookPicker({
@@ -362,6 +362,7 @@ function homeView() {
         <p class="pf-me" id="pf-me">${meHTML()}</p>
       </div>
     </section>
+    <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
     ${continueHTML()}
     <div class="pf-cols solo" id="pf-cols">
       <section class="pf-card pf-tables" id="pf-tables" hidden><h2 class="pf-h2">${W.waiting}</h2><div class="pf-list" id="pf-open"></div></section>
@@ -420,7 +421,7 @@ function homeView() {
   async function poll() {
     if (document.hidden) { if (alive) timer = setTimeout(poll, 5000); return; } // no polling from a background tab
     try {
-      const r = await fetch(`${API}/api/rooms`); const b = await r.json(); fails = 0;
+      const r = await fetch(`${API}/api/rooms`); const b = await r.json(); fails = 0; $('pf-down').hidden = true;
       if (!alive) return;
       // Only tables someone is actually sitting at, newest few first; hide the panel when there are none.
       const rooms = (b.rooms || []).filter(t => t.seats > 0 && t.seats < t.max).slice(0, 3);
@@ -431,7 +432,7 @@ function homeView() {
         : '';
     } catch {
       fails++;
-      if (alive && fails >= 2) { $('pf-tables').hidden = true; $('pf-cols').classList.add('solo'); }
+      if (alive && fails >= 2) { $('pf-tables').hidden = true; $('pf-cols').classList.add('solo'); $('pf-down').hidden = false; }
     }
     if (alive) timer = setTimeout(poll, 5000);
   }
@@ -556,9 +557,19 @@ function roomView(code) {
   }
   const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast(W.offline); };
 
+  /** A code with no table: try another code right here, or start a new table. */
   function showMissing() {
     roomEl.innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.noTable(esc(code))}</p>
-      <p class="pf-note">${W.typo}</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="home">${W.back}</button></div></div>`;
+      <p class="pf-note">${W.typo}</p>
+      <div class="pf-field"><label for="pf-code2">${W.tryCode}</label>
+        <div class="pf-row"><input class="pf-input code" id="pf-code2" maxlength="4" autocomplete="off" placeholder="${W.codePh}"><button class="pf-btn" type="button" data-act="trycode">${W.join}</button></div></div>
+      <div class="pf-row"><button class="pf-btn primary" type="button" data-act="newtable">${W.newTable}</button></div></div>`;
+    const inp = $('pf-code2'); inp.addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(); }); inp.focus();
+  }
+  function tryCode() {
+    const c = ($('pf-code2').value || '').trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(c)) { toast(W.codeBad); return; }
+    sessionStorage.setItem('osg-autosit', c); location.hash = c;
   }
 
   async function onState(m) {
@@ -699,7 +710,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm8vnlj`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxm9dlkt`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
@@ -776,6 +787,8 @@ function roomView(code) {
     const t = e.target.closest('button'); if (!t) return;
     const a = t.dataset.act;
     if (a === 'home') { location.hash = ''; return; }
+    if (a === 'trycode') { tryCode(); return; }
+    if (a === 'newtable') { location.hash = ''; setTimeout(() => { const h = $('pf-games-h'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); return; }
     if (a === 'reactmenu') { const p = $('pf-reacts'); p.hidden = !p.hidden; t.setAttribute('aria-expanded', String(!p.hidden)); return; }
     if (t.dataset.react !== undefined) { send({ t: 'react', e: +t.dataset.react }); $('pf-reacts').hidden = true; $('pf-reactbtn').setAttribute('aria-expanded', 'false'); return; }
     if (a === 'fillbots') { const r = snap.room; for (let k = r.seats.length; k < r.max; k++) send({ t: 'addBot' }); return; }
@@ -855,3 +868,6 @@ function roomView(code) {
     },
   };
 }
+
+// Installable app and a friendly offline page (see sw.js).
+if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxm9dlkt', import.meta.url)).catch(() => {}); });
