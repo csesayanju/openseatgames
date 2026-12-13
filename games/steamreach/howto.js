@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Steamreach (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are a made-up stretch of the Reach.
-import { BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxm0p9uf';
-import { PCOL, GCOL } from './view.js?v=mxm0p9uf';
+import { BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxm8iuex';
+import { PCOL, GCOL } from './view.js?v=mxm8iuex';
 
 // A little line: 5 places in a row, a few above.
 const P = [[40, 95], [130, 60], [225, 95], [320, 60], [400, 95]];
@@ -73,7 +73,7 @@ export const slides = [
   },
 ];
 
-import { wantsEnglish } from '../reword.js?v=mxm0p9uf';
+import { wantsEnglish } from '../reword.js?v=mxm8iuex';
 
 // The Bangla look's slides (কু ঝিক ঝিক), written in Bengali, in the same order as `slides`. Grain becomes পাট (jute).
 const SLIDES_BN = [

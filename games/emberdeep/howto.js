@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Emberdeep (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's own cards and colours.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxm0p9uf';
-import { cardHTML as baseCard, meterHTML, skinOf } from './view.js?v=mxm0p9uf';
-import { BANGLA } from './bangla.js?v=mxm0p9uf';
-import { swapper, wantsEnglish } from '../reword.js?v=mxm0p9uf';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxm8iuex';
+import { cardHTML as baseCard, meterHTML, skinOf } from './view.js?v=mxm8iuex';
+import { BANGLA } from './bangla.js?v=mxm8iuex';
+import { swapper, wantsEnglish } from '../reword.js?v=mxm8iuex';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;
