@@ -1,28 +1,28 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import * as glasshouse from './games/glasshouse/engine.js?v=mxlyq7lr';
-import * as tidemark from './games/tidemark/engine.js?v=mxlyq7lr';
-import * as fogbound from './games/fogbound/engine.js?v=mxlyq7lr';
-import * as emberdeep from './games/emberdeep/engine.js?v=mxlyq7lr';
-import * as kitefall from './games/kitefall/engine.js?v=mxlyq7lr';
-import * as ironvale from './games/ironvale/engine.js?v=mxlyq7lr';
-import * as nightfeast from './games/nightfeast/engine.js?v=mxlyq7lr';
-import * as loomhall from './games/loomhall/engine.js?v=mxlyq7lr';
-import * as footlight from './games/footlight/engine.js?v=mxlyq7lr';
-import * as steamreach from './games/steamreach/engine.js?v=mxlyq7lr';
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxlyq7lr';
-import { ART } from './art.js?v=mxlyq7lr';
-import { trackVisit, deviceId } from './stats.js?v=mxlyq7lr';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker } from './looks.js?v=mxlyq7lr';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxlyq7lr';
+import * as glasshouse from './games/glasshouse/engine.js?v=mxlyv4mg';
+import * as tidemark from './games/tidemark/engine.js?v=mxlyv4mg';
+import * as fogbound from './games/fogbound/engine.js?v=mxlyv4mg';
+import * as emberdeep from './games/emberdeep/engine.js?v=mxlyv4mg';
+import * as kitefall from './games/kitefall/engine.js?v=mxlyv4mg';
+import * as ironvale from './games/ironvale/engine.js?v=mxlyv4mg';
+import * as nightfeast from './games/nightfeast/engine.js?v=mxlyv4mg';
+import * as loomhall from './games/loomhall/engine.js?v=mxlyv4mg';
+import * as footlight from './games/footlight/engine.js?v=mxlyv4mg';
+import * as steamreach from './games/steamreach/engine.js?v=mxlyv4mg';
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxlyv4mg';
+import { ART } from './art.js?v=mxlyv4mg';
+import { trackVisit, deviceId } from './stats.js?v=mxlyv4mg';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker } from './looks.js?v=mxlyv4mg';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxlyv4mg';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxlyq7lr`;
+  const href = `games/${id}/${id}.css?v=mxlyv4mg`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  return import(`./games/${id}/view.js?v=mxlyq7lr`);
+  return import(`./games/${id}/view.js?v=mxlyv4mg`);
 }
 
 const GAMES = {
@@ -121,7 +121,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxlyq7lr');
+const tourMod = () => import('./tour.js?v=mxlyv4mg');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -258,7 +258,7 @@ function homeView() {
       <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${esc(title)}${own ? `<small>${esc(g.meta.name)}</small>` : ''}</b></div>
       <div class="pf-game-body">
         <p class="pf-meta">${W.players(g.meta.minPlayers, g.meta.maxPlayers)} · ${esc(bn ? TIME_BN(g.meta.time) : g.meta.time)} · <span class="pf-lvl l${li}">${W.levels[li]}</span></p>
-        <p>${esc(bn && BLURB_BN[id] ? BLURB_BN[id] : g.meta.blurb)}</p>${looksOf(id).filter(k => k !== pageLook).map(k => `<p class="pf-desi" title="${esc(W.alsoTip(LOOKS[k].what))}">${W.alsoIn} ${LOOKS[k].label}: <b>${LOOKS[k].games[id]}</b></p>`).join('')}
+        <p>${esc(bn && BLURB_BN[id] ? BLURB_BN[id] : g.meta.blurb)}</p>
         <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><a class="pf-link" href="${id}/">${W.howto}</a></div>
       </div>
     </article>`; }).join('');
@@ -475,7 +475,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxlyq7lr`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxlyv4mg`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
