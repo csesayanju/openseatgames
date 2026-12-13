@@ -497,3 +497,9 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-down[hidden]{display:none}
 /* footer: who made it, and where to send feedback */
 .pf-made{font-weight:600}
+/* results: each board's score details */
+.pf-res-note{margin:4px 0 0;font-size:13px;color:var(--pf-muted)}
+.pf-podium .dt{display:block;font-size:12px;font-weight:400;color:var(--pf-muted)}
+/* a reaction over the sender's seat */
+.pf-float.at{bottom:auto;transform-origin:center;translate:-50% 0;animation-name:pf-pop}
+@keyframes pf-pop{0%{transform:translateY(10px) scale(.6);opacity:0}15%{transform:translateY(-6px) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translateY(-60px) scale(1);opacity:0}}

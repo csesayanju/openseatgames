@@ -1,10 +1,10 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxm9dlkt';
-import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { BANGLA, BANGLA_RW } from './bangla.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxma9x7x';
+import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { BANGLA, BANGLA_RW } from './bangla.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 
 /** Every player-facing word that a skin can change. Desi Tadka lives in desi.js, Bangla in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Kitefall', cn: CN, kite: 'kite', kites: 'kites', gust: 'the gust', gustTitle: 'The gust', ride: 'ride the gust', riding: 'riding the gust',
@@ -145,7 +145,7 @@ export function mount(el, ctx) {
       const seat = room.seats[qi] || {}, cur = qi === v.turn && !v.over;
       const bidTxt = v.phase === 'bid' && !v.over ? (q.bid !== null ? `bid ${q.bid}` : q.bidIn ? 'bid sealed' : 'bidding…') : `${q.won} of ${q.bid} ${S.tricks}`;
       const pips = v.phase === 'play' && !v.over ? `<span class="kf-pips">${Array.from({ length: Math.max(q.bid, q.won) }, (_, i) => `<i class="${i < q.won ? (i < q.bid ? 'on' : 'over') : ''}"></i>`).join('') || '<span class="kf-zero">bid 0</span>'}</span>` : '';
-      return `<div class="kf-pl ${cur ? 'cur' : ''}"><div class="kf-plh"><span class="kf-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="kf-tag">You</span>' : ''}${seat.bot ? '<span class="kf-tag">Bot</span>' : ''}${qi === v.dealer && !v.over ? '<span class="kf-tag">Dealer</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="kf-tag">Offline</span>' : ''}
+      return `<div data-seat="${qi}" class="kf-pl ${cur ? 'cur' : ''}"><div class="kf-plh"><span class="kf-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="kf-tag">You</span>' : ''}${seat.bot ? '<span class="kf-tag">Bot</span>' : ''}${qi === v.dealer && !v.over ? '<span class="kf-tag">Dealer</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="kf-tag">Offline</span>' : ''}
         <span class="kf-plp">${q.score}</span></div>
         <div class="kf-plf"><span>${v.over ? `${q.history.filter(h => h.bid === h.won).length} exact bids` : bidTxt}</span>${pips}<span>${v.over ? '' : `${q.cards} card${q.cards === 1 ? '' : 's'}`}</span></div></div>`;
     }).join('');
@@ -175,11 +175,7 @@ export function mount(el, ctx) {
       root.innerHTML = `<div class="kf-overlay" data-s="backdrop"><div class="kf-sheet" role="dialog" aria-modal="true"><h2>${esc(S.title)}</h2><p class="lore-story">${esc(S.prologue)}</p><div class="kf-actrow"><button type="button" class="kf-btn" data-s="close">Close</button></div></div></div>`;
       return;
     }
-    if (!results || !snap || !snap.ranking) { root.innerHTML = ''; return; }
-    root.innerHTML = `<div class="kf-overlay" data-s="backdrop"><div class="kf-sheet" role="dialog" aria-modal="true">
-      <h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Points after ${HANDS.length} rounds.</p>
-      <div class="kf-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} points · ${r.exact} exact bid${r.exact === 1 ? '' : 's'}</span></div>`).join('')}</div>
-      <div class="kf-actrow"><button type="button" class="kf-btn" data-s="close">Close</button></div></div></div>`;
+    root.innerHTML = ''; // results live in the shared panel now
   }
 
   function onClick(e) {
@@ -190,9 +186,7 @@ export function mount(el, ctx) {
     if (d.a === 'play') { if (canAct() && sel) send({ k: 'play', card: sel }); return; }
     if (d.bid !== undefined && canAct()) { bid = +d.bid; render(); return; }
     if (d.a === 'bid') { if (canAct() && bid !== null) send({ k: 'bid', n: bid }); return; }
-    if (d.a === 'results') { results = true; renderResults(); return; }
     if (d.a === 'story') { story = true; renderResults(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.s) {
       if (d.s === 'backdrop' && e.target !== t) return;
       results = false; lore = null; story = false; renderResults();
@@ -203,6 +197,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
+    detail: r => `${r.exact} exact bid${r.exact === 1 ? '' : 's'}`, // one line under each name in the results panel
+    note: () => `Points after ${HANDS.length} rounds.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.round]) : '');

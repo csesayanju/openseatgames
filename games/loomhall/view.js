@@ -1,11 +1,11 @@
 // Loomhall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
 import { COLOURS, MOTIFS, CN, MN, SIZE, CELLS, SPACES, ROWS, COLS, LINES, PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT,
-  colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=mxm9dlkt';
-import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxm9dlkt';
-import { BANGLA } from './bangla.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+  colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=mxma9x7x';
+import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxma9x7x';
+import { BANGLA } from './bangla.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -208,7 +208,7 @@ export function mount(el, ctx) {
     // players
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, cur = qi === v.turn && !v.over, sc = scoreOf(v, qi);
-      return `<div class="lh-pl ${cur ? 'cur' : ''}"><div class="lh-plh"><span class="lh-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="lh-tag">You</span>' : ''}${seat.bot ? '<span class="lh-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="lh-tag">Offline</span>' : ''}
+      return `<div data-seat="${qi}" class="lh-pl ${cur ? 'cur' : ''}"><div class="lh-plh"><span class="lh-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="lh-tag">You</span>' : ''}${seat.bot ? '<span class="lh-tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="lh-tag">Offline</span>' : ''}
         <span class="lh-plc">${sc.total}</span></div>
         <div class="lh-plrow"><button type="button" class="lh-minibtn" data-player="${qi}" aria-label="Look at ${esc(nameOf(qi))}'s cloth">${clothHTML(q.loom, { small: true, label: `${nameOf(qi)}'s cloth` })}</button>
         <div class="lh-plf"><span>${ico('silk')} ${plural(q.silk, 'silk', 'silk')}</span><span>${plural(q.loom.filter(t => t !== null).length, 'tile', 'tiles')} woven</span><span>${plural(q.dist, 'step', 'steps')} of shuttle</span></div></div></div>`;
@@ -255,10 +255,6 @@ export function mount(el, ctx) {
       const q = v.players[sheet.seat];
       const done = v.patterns.map(pid => patternCells(q.loom, pid)).filter(Boolean).flat();
       body = `<h2>${esc(nameOf(sheet.seat))}'s cloth</h2>${clothHTML(q.loom, { cells: done })}${breakdown(scoreOf(v, sheet.seat))}${close}`;
-    } else if (sheet.kind === 'results' && snap.ranking) {
-      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>The guild's judging after ${v.round} rounds.</p>
-        <div class="lh-results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} points · ${plural(r.dist, 'step', 'steps')}</span></div>`).join('')}</div>
-        ${R().you >= 0 ? `<p class="lh-hint">Your score:</p>${breakdown(scoreOf(v, R().you))}` : ''}${close}`;
     } else if (sheet.kind === 'prologue') {
       body = `<h2>Loomhall</h2><p class="lore-story">${esc(PROLOGUE)}</p>${close}`;
     } else { root.innerHTML = ''; return; }
@@ -272,9 +268,7 @@ export function mount(el, ctx) {
     if (d.a === 'weave') { if (canAct() && pick && nextTile() < 0) send({ space: pick.space, cells: placedCells().slice(0, need()) }); return; }
     if (d.a === 'undo') { if (pick && pick.placed.length) { pick.active = pick.placed.pop()[0]; render(); } return; }
     if (d.a === 'cancel') { pick = null; render(); return; }
-    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
     if (d.a === 'story') { sheet = { kind: 'prologue' }; renderSheet(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.space !== undefined) {
       if (!canAct()) return;
       const sp = +d.space;
@@ -310,12 +304,14 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
+    detail: r => `${r.dist} step${r.dist === 1 ? '' : 's'}`, // one line under each name in the results panel
+    note: () => `The guild's judging after ${V().round} rounds.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
       snap = s; busy = false;
-      if (changed) { pick = null; if (sheet && sheet.kind === 'results' && !s.ranking) sheet = null; }
+      if (changed) { pick = null; }
       render();
     },
     error() { busy = false; render(); },

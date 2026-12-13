@@ -1,8 +1,8 @@
 // Bangla look for Nightfeast: "খাই খাই", an evening of Kolkata street food, named after Sukumar Ray's book of
 // food poems. Same rules and numbers; the board is reworded into Bengali by ../reword.js (whole texts, then
 // sentence patterns, then words). Natural চলিত Bengali: দান = a turn, দফা = a round, never চাল for a move.
-import { PROLOGUE, DISH_LORE, CRAVING_LORE } from './lore.js?v=mxm9dlkt';
-import { CRAVINGS, START_HAND, START_COINS, PRICES, HAND, REST, SERVE_PAY, MAX_COINS, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus } from './engine.js?v=mxm9dlkt';
+import { PROLOGUE, DISH_LORE, CRAVING_LORE } from './lore.js?v=mxma9x7x';
+import { CRAVINGS, START_HAND, START_COINS, PRICES, HAND, REST, SERVE_PAY, MAX_COINS, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus } from './engine.js?v=mxma9x7x';
 
 const DISH = { // classic → [Bengali name, where from, a true fact]
   Churros: ['জিলিপি', 'রথের মেলার কড়াই থেকে, গরম তেলে প্যাঁচ কাটতে কাটতে।', 'রথের মেলায় পাঁপড়ভাজা আর জিলিপি না খেলে মেলায় যাওয়াই বৃথা, এমনটাই বাঙালির বিশ্বাস। চালের গুঁড়ো মেশানো ব্যাটার গরম তেলে প্যাঁচ কেটে ভেজে রসে ডোবানো হয়।'],
@@ -87,6 +87,8 @@ export const BANGLA = {
     ...BOARD,
   ],
   patterns: [
+    // score lines in the shared results panel
+    ['^(\\d+) cravings? · (\\d+) left$', '$1টি আবদার · হাতে $2টি বাকি'],
     // platter names inside longer lines (cravings like "a sampler of 4 or more" are whole words below)
     ['\\ba (Sweet|Spicy|Savoury|Sour|Drinks) feast of (\\d+)(?! or)', '$2 পদের $1 ভোজ'],
     ['\\ba sampler of (\\d+)(?! or)', '$1 পদের পাঁচমিশালি'],

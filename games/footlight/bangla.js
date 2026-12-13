@@ -2,8 +2,8 @@
 // season that begins at রথযাত্রা. Same rules and numbers; the board is reworded into Bengali by ../reword.js
 // (whole texts, then sentence patterns, then words). Natural চলিত Bengali: দান = a turn, দফা = a round,
 // পালা = a play, অধিকারী = the company owner, বিবেক = the singer-conscience of jatra.
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxm9dlkt';
-import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL } from './engine.js?v=mxm9dlkt';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxma9x7x';
+import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL } from './engine.js?v=mxma9x7x';
 
 const TOWNS = { // classic → [Bengali town, a true line]
   Ashcombe: ['চিৎপুর', 'কলকাতার চিৎপুর রোড যাত্রাপাড়া নামে খ্যাত। এখানে বহু যাত্রাদলের গদিঘর, আর রথযাত্রার দিন থেকে নতুন মরসুমের বায়না শুরু হয়।'],
@@ -117,6 +117,8 @@ export const BANGLA = {
     ...BOARD,
   ],
   patterns: [
+    // score lines in the shared results panel
+    ['^(\\d+) plays? · (\\d+) cards?$', '$1টি পালা · $2টি তাস'],
     // suggested plans: steps joined by " · "
     ['Play all (\\d+) cards first: your (.+) will draw more, then plan the rest', 'আগে সব $1টি তাস খেলো: তোমার $2 আরও তাস তুলবে, তারপর বাকিটা ভাবো'],
     ['Play all (\\d+) cards', 'সব $1টি তাস খেলো'],

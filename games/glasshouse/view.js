@@ -1,11 +1,11 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
-import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxm9dlkt';
-import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxm9dlkt';
-import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxm9dlkt';
-import { BANGLA } from './bangla.js?v=mxm9dlkt';
-import { DESI } from './desi.js?v=mxm9dlkt';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxm9dlkt';
+import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxma9x7x';
+import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxma9x7x';
+import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxma9x7x';
+import { BANGLA } from './bangla.js?v=mxma9x7x';
+import { DESI } from './desi.js?v=mxma9x7x';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxma9x7x';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -142,7 +142,7 @@ export function mount(el, ctx) {
         const c = CAT[r.id];
         return `<button type="button" class="mini el-${c.el}" data-res="${i}" data-pl="${qi}">${plantSVG(c.name, 'plant mini-pic')}<span class="bonus t-${c.el}" style="width:18px;height:18px;font-size:11px">${ico(c.el)}</span><b>${c.pts || ''}</b>${esc(c.name)}${r.blind ? ' (blind)' : ''}</button>`;
       }).join('');
-      return `<section class="pl ${isCur ? 'cur' : ''}">
+      return `<section class="pl ${isCur ? 'cur' : ''}" data-seat="${qi}">
         <div class="pl-head"><span class="pl-name">${esc(nameOf(qi))}</span>${qi === you ? '<span class="tag">You</span>' : ''}${seat.bot ? '<span class="tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="tag">Offline</span>' : ''}<span class="pl-pts">${points(q)} <small>/ ${WIN}</small></span></div>
         <div class="inv"><span class="rl">Plants</span>${plants}<span class="rl">Elements</span>${toks}</div>
         ${q.reserved.length ? `<div class="mini-row">${cuttings}</div>` : ''}
@@ -197,10 +197,6 @@ export function mount(el, ctx) {
     } else if (sheet.kind === 'deck') {
       body = `<h2>Blind ${TIER[sheet.tier].toLowerCase()} cutting</h2><p class="story">${esc(TIER_LORE[sheet.tier])}</p><p>Take the top ${TIER[sheet.tier].toLowerCase()} from the tray without seeing it${v.bank.honey ? ', and gain 1 honey' : ''}. Only you will see which plant it is.</p>
         <div class="row"><button type="button" class="btn primary" data-s="deck">Take cutting</button><button type="button" class="btn" data-s="close">Cancel</button></div>`;
-    } else if (sheet.kind === 'results' && snap.ranking) {
-      body = `<h2>${esc(nameOf(snap.ranking[0].seat))} wins</h2><p>Final bloom after ${v.round} rounds.</p>
-        <div class="results">${snap.ranking.map(r => `<div><span>${esc(nameOf(r.seat))}</span><span>${r.points} bloom · ${r.cards} plants</span></div>`).join('')}</div>
-        <div class="row"><button type="button" class="btn" data-s="close">Close</button></div>`;
     } else { root.innerHTML = ''; return; }
     root.innerHTML = `<div class="overlay" data-s="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
@@ -218,8 +214,6 @@ export function mount(el, ctx) {
     const d = t.dataset;
     if (d.a === 'collect') { if (canAct() && takeValid(V().bank, sel)) send({ k: 'take', els: sel.slice() }); return; }
     if (d.a === 'clear') { sel = []; render(); return; }
-    if (d.a === 'results') { sheet = { kind: 'results' }; renderSheet(); return; }
-    if (d.a === 'rematch') { ctx.command({ t: 'rematch' }); return; }
     if (d.tok && canAct()) { toggleTok(d.tok); render(); return; }
     if (d.nat) { sheet = { kind: 'nat', id: d.nat }; renderSheet(); return; }
     if (d.mk && !canAct()) { const [tier, idx] = d.mk.split(',').map(Number); const id = V().market[tier][idx]; if (id) { sheet = { kind: 'info', id }; renderSheet(); } return; }
@@ -243,6 +237,8 @@ export function mount(el, ctx) {
 
   const unword = LOOK ? reword(el, LOOK) : null;
   return {
+    detail: r => `${r.cards} plants`, // one line under each name in the results panel
+    note: () => `Final bloom after ${V().round} rounds.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const prevKey = snap && snap.view ? JSON.stringify([snap.view.turn, snap.view.phase, snap.view.log.length, snap.view.log[0]]) : '';

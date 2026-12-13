@@ -3,7 +3,7 @@
 // dictionary the board reads (every key the classic look has: names, goods, lore), and BANGLA_RW rewords the
 // rest of the board with ../reword.js (status lines, buttons, log, sheets, error pop-ups, suggested moves).
 // Content in চলিত Bengali: দান = a turn, দফা = a round, খেপ = one haul (a goods run), লাইন = a link of track.
-import { NODES, BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxm9dlkt';
+import { NODES, BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxma9x7x';
 
 // Same order and positions as NODES in engine.js: 10 cities, then 7 towns. North is at the top of the map.
 const TOWNS = [
@@ -109,6 +109,8 @@ export const BANGLA_RW = {
   <li>খেলা শেষে: আয় ×${INCOME_POINTS}, সঙ্গে নিজের পাতা প্রতি লাইনে 1, আর প্রতি শেয়ারে −${SHARE_POINTS}। সবচেয়ে বেশি পয়েন্ট যার, সে-ই জেতে।</li></ul></details>`,
   exact: BOARD,
   patterns: [
+    // score lines in the shared results panel
+    ['^Income (\\d+)×(\\d+) \\+ (\\d+) links − (\\d+)×(\\d+) shares$', 'আয় $1×$2 + $3টি লাইন − $4×$5 শেয়ার'],
     // screen-reader labels on the map
     ['^Map of (.+)$', '$1-এর মানচিত্র'],
     [`^Lay track from (.+) to (.+) for ${C}(\\d+)$`, '$1 থেকে $2 পর্যন্ত লাইন পাতো, ৳$3'],
