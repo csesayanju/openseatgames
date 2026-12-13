@@ -164,3 +164,11 @@
 .tm.bangla .tm-left::before{content:"নদীর হাট";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
 .tm.bangla .tm-label{font-size:12px}
+
+/* Desi look: a backwater market in coconut green and kasavu gold, with the name in Devanagari. Same board. */
+.tm.desi{
+  --bg:#F1F0E2; --pane:#FAF9EE; --panel:#FFFFFF; --ink:#1E2414; --muted:#626A50; --line:#DCDBC2; --accent:#2F6B2A; --accent-ink:#FFFFFF;
+  --gold:#B8860B; --water:#2B6A6E; --tm-leafvein:#FAF9EE; --tm-coinline:#FAF9EE}
+.tm.desi .tm-pane{border-top:3px solid var(--gold)}
+.tm.desi .tm-left::before{content:"कोच्चि बाज़ार";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

@@ -18,6 +18,7 @@ export const meta = {
   bots: true,
   blurb: 'Build mills, mines and ironworks across a river valley, link the towns by canal and then rail, and sell to the ports. Spend wisely: the market and the turn order both remember.',
   time: '40–60 min',
+  skins: ['desi'], // other looks for the same rules (see desi.js)
 };
 
 export const TYPES = ['coal', 'iron', 'mill', 'pottery'];

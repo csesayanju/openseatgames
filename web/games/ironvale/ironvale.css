@@ -168,3 +168,11 @@
   .iv-mapwrap{order:-1}
   .iv details.rules{display:none}
 }
+
+/* Desi look: India's mill towns in indigo, khadi and rust, with the name in Devanagari. Same board. */
+.iv.desi{
+  --bg:#EEEAE0; --pane:#F9F6EF; --panel:#FFFFFF; --ink:#1C1E2A; --muted:#626476; --line:#DAD6CA; --accent:#2F3E7A; --accent-ink:#FFFFFF;
+  --map:#EFE7D2; --map2:#E2D5B6; --route:#9A8A6E; --town:#FBF8F0; --town-line:#B5A68A; --gold:#B8860B}
+.iv.desi .iv-pane{border-top:3px solid #A8432A}
+.iv.desi .iv-left::before{content:"कारख़ाना";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,#A8432A 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

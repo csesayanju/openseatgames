@@ -121,3 +121,10 @@
 .fb.bangla .fb-left::before{content:"সুন্দরবন";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--isle-line) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
 .fb.bangla .fb-label{font-size:12px}
+
+/* Desi look: a coast of laterite cliffs and monsoon sea, with the name in Devanagari. Same board. */
+.fb.desi{
+  --bg:#F2EAE2; --pane:#FBF6F1; --panel:#FFFFFF; --ink:#24170F; --muted:#6E5A4C; --line:#E2D2C4; --accent:#A33A1C; --accent-ink:#FFFFFF;
+  --sea:#CFE3E0; --sea2:#B3D3CF; --lane:#7FA8A2; --isle:#E3B48F; --isle-line:#9C5A33; --mist:#FFFFFF}
+.fb.desi .fb-left::before{content:"अंडमान";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}

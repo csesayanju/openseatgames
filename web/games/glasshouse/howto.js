@@ -1,8 +1,8 @@
 // Illustrated How to play slides for Glasshouse (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=mxkw7ogm';
-import { plantSVG } from './plants.js?v=mxkw7ogm';
+import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=mxlegyp4';
+import { plantSVG } from './plants.js?v=mxlegyp4';
 
 const ico = k => `<svg class="ht-ico"><use href="#gh-i-${k}"/></svg>`;
 const tok = (k, n, sm) => `<span class="ht-tok${sm ? ' sm' : ''}" style="--c:var(--${k})">${ico(k)}${n ? `<b>${n}</b>` : ''}</span>`;
@@ -69,10 +69,12 @@ export const slides = [
   },
 ];
 
-import { SLIDES_BN, CAPS_BN } from './bangla.js?v=mxkw7ogm';
-import { wantsEnglish } from '../reword.js?v=mxkw7ogm';
+import { SLIDES_BN, CAPS_BN } from './bangla.js?v=mxlegyp4';
+import { swapper, wantsEnglish } from '../reword.js?v=mxlegyp4';
+import { DESI } from './desi.js?v=mxlegyp4';
 /** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
 export function skinned(skin) {
+  if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text) })); }
   if (skin !== 'bangla' || wantsEnglish()) return slides;
   const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m));
   return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? capBn(sl.art) : sl.art }));

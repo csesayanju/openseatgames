@@ -132,17 +132,17 @@ host.send({ t: 'skin', skin: 'bogus' }); await host.until(s => s.room.skin === '
 check(true, 'unknown looks fall back to classic');
 host.send({ t: 'skin', skin: 'desi' }); await guest.until(s => s.room.skin === 'desi');
 check(true, 'everyone at the table sees the new look');
-const gh = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', skin: 'desi' }) })).body.code;
+const gh = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'kitefall', skin: 'bangla' }) })).body.code;
 const g1 = client(gh, 'Gh'); await g1.open(); await g1.until(s => s.room.code === gh);
-check(g1.last.room.skin === '', 'games without a Desi look stay classic');
+check(g1.last.room.skin === '', 'games without a Bangla look stay classic');
 const gb = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', skin: 'bangla' }) })).body.code;
 const g2 = client(gb, 'Gb'); await g2.open(); await g2.until(s => s.room.code === gb);
 check(g2.last.room.skin === 'bangla', 'Glasshouse takes the Bangla look');
 const bt = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', skin: 'bangla' }) })).body.code;
 const b1 = client(bt, 'Bt'); await b1.open(); await b1.until(s => s.room.code === bt);
 check(b1.last.room.skin === 'bangla', 'Tidemark takes the Bangla look');
-b1.send({ t: 'sit' }); await b1.until(s => s.room.isHost); b1.send({ t: 'skin', skin: 'desi' }); await b1.until(s => s.room.skin === '');
-check(true, 'a look a game does not have falls back to classic');
+b1.send({ t: 'sit' }); await b1.until(s => s.room.isHost); b1.send({ t: 'skin', skin: 'desi' }); await b1.until(s => s.room.skin === 'desi');
+check(true, 'Tidemark also takes the Desi look');
 // bots are named for the look, and renamed when it changes
 const dk = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'kitefall', skin: 'desi' }) })).body.code;
 const d1 = client(dk, 'Dk'); await d1.open(); d1.send({ t: 'sit' }); await d1.until(s => s.room.isHost);
