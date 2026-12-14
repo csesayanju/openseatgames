@@ -506,3 +506,14 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 /* install the app */
 .pf-install{margin:8px 0 0}
 .pf-install[hidden]{display:none}
+
+/* move clock, stand-in notice and last move above the board; new log lines and the last mover's row light up */
+.pf-turnline{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 8px;font-size:14px;color:var(--pf-muted)}
+.pf-turnline .pf-clock{color:var(--pf-ink);font-variant-numeric:tabular-nums}
+.pf-turnline .pf-clock.urgent{color:var(--pf-warn)}
+.pf-turnline .pf-lastmove{flex:1 1 260px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-turnline .pf-lastmove b{color:var(--pf-ink)}
+[data-r="log"] li.pf-fresh{background:color-mix(in srgb,var(--pf-accent,#e8a33d) 22%,transparent);border-radius:6px;box-shadow:inset 3px 0 0 var(--pf-accent,#e8a33d)}
+.pf-moved{animation:pf-moved 1.6s ease-out}
+@keyframes pf-moved{0%,40%{box-shadow:0 0 0 3px var(--pf-accent,#e8a33d)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.pf-moved{animation:none;outline:2px solid var(--pf-accent,#e8a33d)}}

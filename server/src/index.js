@@ -24,6 +24,8 @@ const BOT_NAMES = {
 /** A free bot name for this table's look. */
 const botName = r => { const used = r.seats.map(s => s.name); return (BOT_NAMES[r.skin || ''] || BOT_NAMES['']).find(n => !used.includes(n)) || 'Bot'; };
 const BOT_DELAY_MS = 900;
+const AWAY_MS = 45e3;                  // a player who drops out gets this long on their move before a bot stands in
+const TIMERS = [0, 30, 60, 120];       // per-move timer choices in seconds (0 = off)
 const ROOM_TTL_MS = 48 * 3600e3;      // idle tables are removed after two days
 const LOBBY_TTL_MS = 6 * 3600e3;      // open-table listings older than this are hidden
 const PID_RE = /^[A-Za-z0-9_-]{16,64}$/;
@@ -158,7 +160,7 @@ export class Room extends DurableObject {
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
       const { code, game, listed, hints, skin, level } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -182,6 +184,11 @@ export class Room extends DurableObject {
     if (sid) await this.stat('open', { sid, did, game: this.room.game, code: this.room.code, seated: this.room.seats.some(s => s.pid === pid), status: this.room.status });
     const seat = this.room.seats.find(s => s.pid === pid);
     if (seat && seat.name !== name) { seat.name = name; await this.save(); await this.syncLobby(); }
+    if (seat && (seat.goneAt || seat.auto)) { // back again: take the seat back from the stand-in bot
+      const r = this.room, g = this.game();
+      if (r.status === 'playing' && r.state && g.actor(r.state) === r.seats.indexOf(seat)) r.moveAt = Date.now(); // a fresh clock for your move
+      seat.goneAt = 0; seat.auto = false; await this.save(); await this.scheduleBots();
+    }
     this.broadcast();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -210,9 +217,10 @@ export class Room extends DurableObject {
     return {
       t: 'state',
       room: {
-        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard',
+        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0,
+        due: this.humanDue(), now: Date.now(), actor: r.status === 'playing' && r.state && !g.isOver(r.state) ? g.actor(r.state) : null, last: r.last || null,
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
-        seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '' })),
+        seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '', away: !!s.auto })),
         you, isHost: pid === host,
         spectators: [...conn].filter(p => !r.seats.some(s => s.pid === p)).length,
       },
@@ -242,13 +250,38 @@ export class Room extends DurableObject {
       }
     } catch { /* the listing is best effort */ }
   }
-  async scheduleBots() {
+  /** When the seat on move must have moved, or null: bots after a short pause; a player who dropped out after
+   *  AWAY_MS (then at bot speed while still away); everyone else only when the table has a move timer. */
+  dueAt() {
     const r = this.room, g = this.game();
-    if (r.status === 'playing' && r.state) {
-      const a = g.actor(r.state);
-      if (a !== null && r.seats[a] && r.seats[a].bot) { await this.ctx.storage.setAlarm(Date.now() + (Number(this.env.BOT_DELAY_MS) || BOT_DELAY_MS)); return; }
+    if (r.status !== 'playing' || !r.state || g.isOver(r.state)) return null;
+    const a = g.actor(r.state), seat = a === null ? null : r.seats[a];
+    if (!seat) return null;
+    const at = r.moveAt || r.updated || Date.now(), pause = Number(this.env.BOT_DELAY_MS) || BOT_DELAY_MS;
+    if (seat.bot) return at + pause;
+    const timed = r.timer ? at + r.timer * (Number(this.env.TIMER_UNIT_MS) || 1000) : Infinity;
+    if (!this.connectedPids().has(seat.pid)) {
+      if (seat.auto) return at + pause * 2;
+      return Math.min(timed, Math.max(at, seat.goneAt || 0) + (Number(this.env.AWAY_MS) || AWAY_MS));
     }
-    await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
+    return timed === Infinity ? null : timed;
+  }
+  /** The deadline shown to players: only for a person's move. */
+  humanDue() {
+    const r = this.room, g = this.game();
+    if (r.status !== 'playing' || !r.state) return null;
+    const a = g.actor(r.state);
+    return a !== null && r.seats[a] && !r.seats[a].bot && !r.seats[a].auto ? this.dueAt() : null;
+  }
+  async scheduleBots() {
+    const due = this.dueAt();
+    await this.ctx.storage.setAlarm(due !== null ? due : Date.now() + ROOM_TTL_MS);
+  }
+  /** Note who just moved (players see it highlighted) and start the clock for the next move. */
+  moved(seat, auto = false) {
+    const r = this.room;
+    r.moveAt = Date.now();
+    r.last = { seat, n: ((r.last && r.last.n) || 0) + 1, auto };
   }
   async alarm() {
     await this.load();
@@ -256,13 +289,17 @@ export class Room extends DurableObject {
     if (!r) return;
     const g = this.game();
     if (r.status === 'playing' && r.state) {
-      const a = g.actor(r.state);
-      if (a !== null && r.seats[a] && r.seats[a].bot) {
+      const a = g.actor(r.state), due = this.dueAt();
+      if (a !== null && r.seats[a] && due !== null && Date.now() >= due - 50) {
+        const seat = r.seats[a], standIn = !seat.bot;
+        // a stand-in for a person plays the bot's best move; it keeps playing for them while they're away
+        if (standIn) seat.auto = !this.connectedPids().has(seat.pid);
         // an easier bot sometimes picks a weaker move from its own ranking; if that move is refused, play the best one
-        const mv = levelMove(g, r.state, a, r.level || 'hard');
+        const mv = standIn ? g.botMove(r.state, a) : levelMove(g, r.state, a, r.level || 'hard');
         let err = g.applyMove(r.state, a, mv);
         if (err) { const best = g.botMove(r.state, a); if (JSON.stringify(best) !== JSON.stringify(mv)) err = g.applyMove(r.state, a, best); }
         if (err && g.pass) g.pass(r.state);
+        this.moved(a, standIn);
         if (g.isOver(r.state)) { r.status = 'over'; await this.stat('game', { code: r.code, end: true }); }
         await this.save();
         this.broadcast();
@@ -277,7 +314,7 @@ export class Room extends DurableObject {
       this.room = null;
       return;
     }
-    await this.ctx.storage.setAlarm(r.updated + ROOM_TTL_MS);
+    await this.scheduleBots();
   }
 
   async webSocketMessage(ws, raw) {
@@ -342,6 +379,9 @@ export class Room extends DurableObject {
       case 'level': // how well the bots play: 'easy', 'medium' or 'hard' (the host can change it any time)
         if (!isHost || !BOT_LEVELS.includes(msg.level)) return;
         r.level = msg.level; changed = true; break;
+      case 'timer': // seconds per move, or 0 for no timer
+        if (!isHost || !TIMERS.includes(msg.sec)) return;
+        r.timer = msg.sec; if (r.status === 'playing') r.moveAt = Date.now(); changed = true; break;
       case 'hints':
         if (!isHost) return;
         r.hints = !!msg.on; changed = true; break;
@@ -366,7 +406,8 @@ export class Room extends DurableObject {
         if (msg.t === 'rematch' && r.status !== 'over') return;
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
         r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })));
-        r.status = 'playing';
+        r.status = 'playing'; r.moveAt = Date.now(); r.last = null;
+        r.seats.forEach(x => { x.auto = false; });
         await this.stat('game', { code: r.code, game: r.game, humans: r.seats.filter(s => !s.bot).length, bots: r.seats.filter(s => s.bot).length });
         changed = lobbyChanged = true; break;
       case 'move': {
@@ -374,6 +415,7 @@ export class Room extends DurableObject {
         if (seatIdx < 0) return fail("You're watching this game.");
         const err = g.applyMove(r.state, seatIdx, msg.move);
         if (err) return fail(err);
+        r.seats[seatIdx].auto = false; this.moved(seatIdx);
         if (g.isOver(r.state)) { r.status = 'over'; await this.stat('game', { code: r.code, end: true }); }
         changed = true; break;
       }
@@ -398,12 +440,21 @@ export class Room extends DurableObject {
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye'); } catch {}
     await this.load();
     await this.endSession(ws);
+    await this.noteGone();
     this.broadcast();
   }
   async webSocketError(ws) {
     await this.load();
     await this.endSession(ws);
+    await this.noteGone();
     this.broadcast();
+  }
+  /** Mark seated players who no longer have a connection, so a bot can stand in on their move after a while. */
+  async noteGone() {
+    const r = this.room; if (!r || r.status !== 'playing') return;
+    const conn = this.connectedPids(); let any = false;
+    for (const s of r.seats) if (!s.bot && !conn.has(s.pid) && !s.goneAt) { s.goneAt = Date.now(); any = true; }
+    if (any) { await this.save(); await this.scheduleBots(); }
   }
 }
 

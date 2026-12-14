@@ -9,7 +9,7 @@ Read this first, then open only the file you need.
 | `app.js` (~50 lines) | Start-up and routing: home page or a table room (`#CODE`) | page switching, tour button, service-worker registration |
 | `core.js` (~240) | Shared data and helpers used by every part | `GAMES` list and `loadGame`, `FIND` filters, `LOOKS`, `BEST_BOTS`, `SIDES` (Fogbound sides), `timeFor` (minutes per player count), storage (`lsGet`/`lsSet`, keys start `osg-`), `toast`, recent tables, your-turn alert, the sound panel, the Install button, `W` (words of the look on screen) and `showLook` |
 | `home.js` (~220) | The home page | game cards and groups, filters (`applyFinder`), Play vs bots picker (`askBots`), name pop-up (`askName`), open tables list, join by code, Continue strip |
-| `room.js` (~450) | A table room: one big `roomView(code)` | WebSocket `connect`/reconnect, `onState`, lobby (`renderLobby`, `skinPicker`, `inviteTools`), results panel (`renderResults`, `shareResult`), reactions (`showReaction`), sounds and announcements, suggested moves (`renderHints`), wrong-code screen (`showMissing`) |
+| `room.js` (~450) | A table room: one big `roomView(code)` | WebSocket `connect`/reconnect, `onState`, lobby (`renderLobby`, `skinPicker`, `inviteTools`), results panel (`renderResults`, `shareResult`), reactions (`showReaction`), move clock and last-move highlights (`renderTurn`, `markLast`), sounds and announcements, suggested moves (`renderHints`), wrong-code screen (`showMissing`) |
 | `looks.js` | All site words in EN, DESI and BN; look picker; theme colours | any visible site text (add a word to all three) |
 | `platform.css` | Site styles (one file, sections by feature) | layout and look styles |
 | `tour.js`, `pagetour.js` | Site tour and how-to-play slides engine; game pages' slides | |
@@ -35,10 +35,10 @@ Games: tidemark, fogbound, emberdeep, kitefall, nightfeast, glasshouse, ironvale
 ## Game server (`server/`, Cloudflare Worker)
 | File | What it holds |
 |---|---|
-| `src/index.js` | HTTP API (`/api/rooms`, `/api/health`, `/api/hit`, admin), the Room (one per table: seats, moves, bots, rematch, `switch`, `react`, `side`), the Lobby of open tables |
+| `src/index.js` | HTTP API (`/api/rooms`, `/api/health`, `/api/hit`, admin), the Room (one per table: seats, moves, bots and bot `level`, move `timer`, stand-in bots for dropped players (`dueAt`, `noteGone`), last move, rematch, `switch`, `react`, `side`), the Lobby of open tables |
 | `src/games.js` | Which engines the server runs (imports `web/games/<id>/engine.js`) |
 | `src/stats.js` | Anonymous visit and play stats |
-| `wrangler.jsonc` | Worker settings; `ALLOWED_ORIGINS`. Local tests run with `BOT_DELAY_MS=40` |
+| `wrangler.jsonc` | Worker settings; `ALLOWED_ORIGINS`. Local tests run with `BOT_DELAY_MS=40`, `AWAY_MS=2000`, `TIMER_UNIT_MS=50` |
 
 ## Tools and tests
 | Path | Use |

@@ -1,12 +1,12 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=mxmz1wxy'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmz1wxy';
-import { ART } from './art.js?v=mxmz1wxy';
-import { trackVisit, deviceId } from './stats.js?v=mxmz1wxy';
-import { qrSVG } from './qr.js?v=mxmz1wxy';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmz1wxy';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmz1wxy';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips } from './core.js?v=mxmz1wxy';
+import { META } from './games/meta.js?v=mxmzkhzz'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmzkhzz';
+import { ART } from './art.js?v=mxmzkhzz';
+import { trackVisit, deviceId } from './stats.js?v=mxmzkhzz';
+import { qrSVG } from './qr.js?v=mxmzkhzz';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmzkhzz';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmzkhzz';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips } from './core.js?v=mxmzkhzz';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 

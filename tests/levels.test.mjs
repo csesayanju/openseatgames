@@ -2,7 +2,7 @@
 // Hard and Easy swap seats each game. Prints each game's Hard win rate.
 import fs from 'node:fs';
 import { levelMove } from '../web/games/levels.js';
-const N = +process.env.LEVEL_GAMES || 30, MOVE_CAP = 3000;
+const N = +process.env.LEVEL_GAMES || 100, MOVE_CAP = 3000;
 const ids = process.argv[2] ? process.argv[2].split(',') : fs.readdirSync(new URL('../web/games/', import.meta.url), { withFileTypes: true })
   .filter(d => d.isDirectory() && fs.existsSync(new URL(`../web/games/${d.name}/engine.js`, import.meta.url))).map(d => d.name);
 let bad = 0;

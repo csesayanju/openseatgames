@@ -1,8 +1,8 @@
 // Desi Tadka look for Fogbound: "Andaman", a monsoon night among the Andaman islands. Same map, rules and numbers;
 // ../reword.js re-themes the English board. A smuggler's dinghy runs between the islands; the Coast Guard hunts it.
 // Places are real islands, jetties and bays of the Andaman and Nicobar Islands; every story is true.
-import { NAMES } from './engine.js?v=mxmz1wxy';
-import { PROLOGUE, ROLE_LORE, ISLE_LORE } from './lore.js?v=mxmz1wxy';
+import { NAMES } from './engine.js?v=mxmzkhzz';
+import { PROLOGUE, ROLE_LORE, ISLE_LORE } from './lore.js?v=mxmzkhzz';
 
 // Same order as NAMES in engine.js. Jetties (harbours): 0, 3, 6, 13, 19, 26, 29, 32. Coast Guard posts: 9, 15, 16, 22.
 const ISLES = [

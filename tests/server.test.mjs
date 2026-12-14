@@ -175,5 +175,40 @@ check(s1.last.room.game === 'nightfeast', 'an unknown game is refused');
 s1.send({ t: 'react', e: 2 }); s1.send({ t: 'react', e: 9 }); s1.send({ t: 'react', e: 1 }); await sleep(400);
 check(s1.reacts.length === 1 && s1.reacts[0].e === 2 && s1.reacts[0].seat === 0, 'a reaction reaches the table; bad or too-quick ones are dropped');
 s1.send({ t: 'close' }); await sleep(200);
+// Move timer, stand-in bots and the last move (the local test server runs timers at 50 ms per "second"
+// and gives a dropped player 2 s)
+{
+  const code2 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark' }) })).body.code;
+  const tim = await client(code2, 'Tim').open(); tim.send({ t: 'sit' }); await tim.until(s => s.room.isHost);
+  tim.send({ t: 'timer', sec: 45 }); await sleep(200);
+  check((tim.last.room.timer || 0) === 0, 'an odd timer value is refused');
+  tim.send({ t: 'timer', sec: 30 }); await tim.until(s => s.room.timer === 30);
+  tim.send({ t: 'addBot' }); await tim.until(s => s.room.seats.length === 2);
+  tim.send({ t: 'start' });
+  await tim.until(s => s.room.status === 'playing' && s.room.actor === 0, 8000);
+  check(tim.last.room.due > tim.last.room.now, 'your move shows a deadline');
+  const n0 = tim.last.room.last ? tim.last.room.last.n : 0;
+  await tim.until(s => s.room.last && s.room.last.n > n0 && s.room.last.seat === 0, 6000);
+  check(tim.last.room.last.auto === true && !tim.last.room.seats[0].away, 'when time runs out a bot makes that one move, and you keep your seat');
+  tim.send({ t: 'close' }); try { tim.ws.close(); } catch {}
+
+  const code3 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark' }) })).body.code;
+  const ann = await client(code3, 'Ann').open(); ann.send({ t: 'sit' }); await ann.until(s => s.room.isHost);
+  const benPid = rid(); let ben = await client(code3, 'Ben', benPid).open(); ben.send({ t: 'sit' }); await ann.until(s => s.room.seats.length === 2);
+  ann.send({ t: 'start' }); await ann.until(s => s.room.status === 'playing');
+  check(!ann.last.room.due, 'no timer: no deadline while everyone is here');
+  if (ann.last.room.actor === 0) { // Ann moves first: make one move so it is Ben's turn
+    ann.send({ t: 'move', move: { k: 'work' } });
+    await ann.until(s => s.room.actor === 1);
+    check(ann.last.room.last && ann.last.room.last.seat === 0 && !ann.last.room.last.auto, 'the last move names who made it');
+  }
+  ben.ws.close();
+  await ann.until(s => s.room.last && s.room.last.seat === 1 && s.room.last.auto, 8000);
+  check(ann.last.room.seats[1].away, 'a bot stands in for a player who dropped out');
+  ben = await client(code3, 'Ben', benPid).open();
+  await ann.until(s => !s.room.seats[1].away, 4000);
+  check(true, 'the player gets their seat back when they return');
+  ann.send({ t: 'close' }); for (const c of [ann, ben]) { try { c.ws.close(); } catch {} }
+}
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);
