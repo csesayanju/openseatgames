@@ -1,21 +1,21 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import { META } from './games/meta.js?v=mxmwn813'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmwn813';
-import { ART } from './art.js?v=mxmwn813';
-import { trackVisit, deviceId } from './stats.js?v=mxmwn813';
-import { qrSVG } from './qr.js?v=mxmwn813';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmwn813';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmwn813';
+import { META } from './games/meta.js?v=mxmwvysj'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmwvysj';
+import { ART } from './art.js?v=mxmwvysj';
+import { trackVisit, deviceId } from './stats.js?v=mxmwvysj';
+import { qrSVG } from './qr.js?v=mxmwvysj';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmwvysj';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmwvysj';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxmwn813`;
+  const href = `games/${id}/${id}.css?v=mxmwvysj`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxmwn813`), import(`./games/${id}/engine.js?v=mxmwn813`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxmwvysj`), import(`./games/${id}/engine.js?v=mxmwvysj`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -63,6 +63,26 @@ const bestBots = id => { const m = GAMES[id].meta; return Math.min(m.maxPlayers 
 /** Quick reactions at the table (the server knows only their number). */
 /** Drop an English gloss like " (Bagan Bari)" when the page itself is in Bangla or Desi words. */
 const bare = s => (pageLook && W !== wordsFor('') ? String(s).replace(/ \(.*\)$/, '') : s);
+/* An "Install the app" button: Chrome and Edge say when the site can be installed (beforeinstallprompt);
+   iPhones and iPads can't be asked, so they get a line on how to add it from the Share menu. */
+let installEvt = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installHTML() {
+  if (standalone()) return '';
+  if (installEvt) return `<p class="pf-install"><button class="pf-btn" type="button" data-act="install">📲 ${W.install}</button></p>`;
+  if (isIOS()) return `<p class="pf-install pf-note">📲 ${W.iosInstall}</p>`;
+  return '<p class="pf-install" hidden></p>';
+}
+const redrawInstall = () => document.querySelectorAll('.pf-install').forEach(p => { p.outerHTML = installHTML(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; redrawInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; redrawInstall(); });
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-act="install"]') || !installEvt) return;
+  const ev = installEvt; installEvt = null; ev.prompt();
+  try { await ev.userChoice; } catch { /* closed */ }
+  redrawInstall();
+});
 const REACT = ['😂', '😮', '👏', '😤', '🔥'];
 /** Bengali card blurbs for the home page in the বাংলা look. */
 const BLURB_BN = {
@@ -162,7 +182,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxmwn813');
+const tourMod = () => import('./tour.js?v=mxmwvysj');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -371,6 +391,7 @@ function homeView() {
         <div class="pf-field"><label for="pf-code">${W.codeLabel}</label>
           <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="${W.codePh}" aria-label="${W.codeAria}"><button class="pf-btn" type="button" data-act="join">${W.join}</button></div></div>
         <p class="pf-me" id="pf-me">${meHTML()}</p>
+        ${installHTML()}
       </div>
     </section>
     <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
@@ -728,7 +749,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxmwn813`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxmwvysj`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
@@ -890,5 +911,8 @@ function roomView(code) {
   };
 }
 
-// Installable app and a friendly offline page (see sw.js).
-if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxmwn813', import.meta.url)).catch(() => {}); });
+// Installable app and a friendly offline page (see sw.js). Register now if the page has already loaded.
+if ('serviceWorker' in navigator) {
+  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxmwvysj', import.meta.url)).catch(() => {});
+  if (document.readyState === 'complete') sw(); else addEventListener('load', sw);
+}

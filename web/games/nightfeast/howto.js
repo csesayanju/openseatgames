@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Nightfeast (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { START_COINS, START_HAND, PRICES, HAND, REST, SERVE_PAY, MAX_COINS, CRAVING_PTS, LEFTOVER, CRAVINGS, feastBonus, samplerBonus } from './engine.js?v=mxmwn813';
+import { START_COINS, START_HAND, PRICES, HAND, REST, SERVE_PAY, MAX_COINS, CRAVING_PTS, LEFTOVER, CRAVINGS, feastBonus, samplerBonus } from './engine.js?v=mxmwvysj';
 
 const ico = g => `<svg class="ht-ico"><use href="#nf-i-${g}"/></svg>`;
 const coin = (n, lg) => `<span class="ht-coin${lg ? ' lg' : ''}">${n}</span>`;
@@ -65,9 +65,9 @@ export const slides = [
   },
 ];
 
-import { swapper, wantsEnglish } from '../reword.js?v=mxmwn813';
-import { DESI } from './desi.js?v=mxmwn813';
-import { BANGLA } from './bangla.js?v=mxmwn813';
+import { swapper, wantsEnglish } from '../reword.js?v=mxmwvysj';
+import { DESI } from './desi.js?v=mxmwvysj';
+import { BANGLA } from './bangla.js?v=mxmwvysj';
 
 // The Bangla look's slides, written in Bengali, in the same order as `slides`.
 const SLIDES_BN = [
