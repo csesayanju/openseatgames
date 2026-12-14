@@ -1,21 +1,21 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=mxnmb0fl'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnmb0fl';
-import { ART } from './art.js?v=mxnmb0fl';
-import { trackVisit, deviceId } from './stats.js?v=mxnmb0fl';
-import { qrSVG } from './qr.js?v=mxnmb0fl';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnmb0fl';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnmb0fl';
+import { META } from './games/meta.js?v=mxnnvlt6'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnnvlt6';
+import { ART } from './art.js?v=mxnnvlt6';
+import { trackVisit, deviceId } from './stats.js?v=mxnnvlt6';
+import { qrSVG } from './qr.js?v=mxnnvlt6';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnnvlt6';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnnvlt6';
 
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxnmb0fl`;
+  const href = `games/${id}/${id}.css?v=mxnnvlt6`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxnmb0fl`), import(`./games/${id}/engine.js?v=mxnmb0fl`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxnnvlt6`), import(`./games/${id}/engine.js?v=mxnnvlt6`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -108,6 +108,21 @@ export const quickChip = (id, on, attr) => (GAMES[id].meta.quick ? `<div class="
 export const siteBase = () => new URL('./', location.href.split('#')[0].split('?')[0]).href;
 export const gameLink = (game, src) => `${siteBase()}${game}/?s=${src}`;
 export const tableLink = (game, code, src) => `${gameLink(game, src)}#${code}`;
+/** A friend's challenge ("beat 42"), from a shared result link; kept for this tab. */
+export function setChallenge(game, score) { try { sessionStorage.setItem('osg-beat', JSON.stringify({ game, score })); } catch { /* private mode */ } }
+export function challengeFor(game) { try { const c = JSON.parse(sessionStorage.getItem('osg-beat') || 'null'); return c && c.game === game ? c : null; } catch { return null; } }
+/* ---------- your crews: people you finished a game with, kept on this device only ---------- */
+const CREWS_MAX = 6, CREW_DAYS = 60;
+export function crews() {
+  try { return JSON.parse(lsGet('crews') || '[]').filter(c => c && Array.isArray(c.names) && Date.now() - c.at < CREW_DAYS * 86400e3); } catch { return []; }
+}
+/** Remember the people at a finished table (not you, not bots). The same group is updated, not added again. */
+export function rememberCrew(names, game, code) {
+  const key = names.map(n => n.trim().toLowerCase()).sort().join('|'); if (!key) return;
+  const rest = crews().filter(c => c.key !== key && c.code !== code);
+  lsSet('crews', JSON.stringify([{ key, names, game, code, at: Date.now() }, ...rest].slice(0, CREWS_MAX)));
+}
+export function forgetCrew(key) { lsSet('crews', JSON.stringify(crews().filter(c => c.key !== key))); }
 /** Bot levels: Easy, Medium (the default) or Hard; the last pick is remembered. */
 export const LEVELS_BOT = ['easy', 'medium', 'hard'];
 export const botLevel = () => (LEVELS_BOT.includes(lsGet('level')) ? lsGet('level') : 'medium');
@@ -180,7 +195,7 @@ export const turnAlert = (() => {
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=mxnmb0fl');
+export const tourMod = () => import('./tour.js?v=mxnnvlt6');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on

@@ -3,7 +3,7 @@
 // dictionary the board reads (every key the classic look has: names, goods, lore), and BANGLA_RW rewords the
 // rest of the board with ../reword.js (status lines, buttons, log, sheets, error pop-ups, suggested moves).
 // Content in চলিত Bengali: দান = a turn, দফা = a round, খেপ = one haul (a goods run), লাইন = a link of track.
-import { NODES, BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxnmb0fl';
+import { NODES, BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=mxnnvlt6';
 
 // Same order and positions as NODES in engine.js: 10 cities, then 7 towns. North is at the top of the map.
 const TOWNS = [
