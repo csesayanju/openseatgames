@@ -18,6 +18,7 @@ export const meta = {
   skins: ['bangla', 'desi'], // other looks for the same rules (see view.js)
   blurb: 'A trick-taking card game at a kite festival. Bid in secret how many tricks you\'ll win, ride the gust, and hit your bid exactly.',
   time: '15–25 min',
+  times: { 2: '15 min', 3: '20 min', 4: '25 min' }, // roughly, by number of players (bots move at once, so less with bots)
 };
 
 export const COLORS = ['r', 'b', 'y', 'g'];

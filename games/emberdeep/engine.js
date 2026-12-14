@@ -18,6 +18,7 @@ export const meta = {
   skins: ['bangla', 'desi'], // other looks for the same rules (see view.js, bangla.js)
   blurb: 'Dig deeper for brighter gems, but four cracks and the tunnel caves in. Haul out in time, peek with your lantern, and bank 60 first.',
   time: '10–20 min',
+  times: { 2: '10 min', 3: '15 min', 4: '15–20 min', 5: '20 min' }, // roughly, by number of players (bots move at once, so less with bots)
 };
 
 export const GOAL = 60;          // banked gems that end the game (the round is finished)

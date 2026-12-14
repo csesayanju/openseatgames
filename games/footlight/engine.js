@@ -15,6 +15,7 @@ export const meta = {
   bots: true,
   blurb: 'Lead a touring theatre company round a ring of towns. Hire actors, musicians and dancers, then stage the right play in the right town before a rival troupe does.',
   time: '40–60 min',
+  times: { 2: '40 min', 3: '50 min', 4: '60 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'],
 };
 

@@ -18,6 +18,7 @@ export const meta = {
   bots: true,
   blurb: 'One player is a smuggler hidden in the fog; everyone else crews the harbour patrol. Land 4 cargoes before dawn, or catch the smuggler first.',
   time: '15–25 min',
+  times: { 2: '15 min', 3: '20 min', 4: '20–25 min', 5: '25 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'], // other looks for the same rules (see bangla.js)
 };
 
@@ -89,7 +90,10 @@ export function ranking(s) {
 /* ---------- lifecycle ---------- */
 export function setup(seats, rnd = Math.random) {
   const n = seats.length;
-  const smugSeat = Math.floor(rnd() * n);
+  // a player may ask to be the smuggler or the patrol (seat.side); otherwise the smuggler is drawn at random
+  const all = seats.map((_, i) => i), keen = all.filter(i => seats[i].side === 'smuggler'), free = all.filter(i => seats[i].side !== 'patrol');
+  const pool = keen.length ? keen : free.length ? free : all;
+  const smugSeat = pool[Math.floor(rnd() * pool.length)];
   const roles = seats.map((_, i) => (i === smugSeat ? 'smuggler' : 'patrol'));
   const patrol = roles.map((r, i) => (r === 'patrol' ? i : -1)).filter(i => i >= 0);
   const boats = PATROL_START.map((at, i) => ({ at, owner: patrol[i % patrol.length] }));

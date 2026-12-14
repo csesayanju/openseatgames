@@ -15,6 +15,7 @@ export const meta = {
   bots: true,
   blurb: 'Buy low off the river boats, sell high at the pier. Every sale sinks that price, and the market news moves it again. Trade rice, mangoes, fish, tea and silk.',
   time: '15–25 min',
+  times: { 2: '15 min', 3: '20 min', 4: '25 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'], // other looks for the same rules (see bangla.js)
 };
 
