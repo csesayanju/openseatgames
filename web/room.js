@@ -1,0 +1,446 @@
+// Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
+import { META } from './games/meta.js?v=mxmycnou'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmycnou';
+import { ART } from './art.js?v=mxmycnou';
+import { trackVisit, deviceId } from './stats.js?v=mxmycnou';
+import { qrSVG } from './qr.js?v=mxmycnou';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmycnou';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmycnou';
+import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton } from './core.js?v=mxmycnou';
+
+/* ================= room ================= */
+export function roomView(code) {
+  const main = $('main');
+  main.innerHTML = `<div class="pf-tablebar"><span class="code">${esc(code)}</span><span class="game" id="pf-gname"></span><span class="sp"></span>
+      <span class="pf-reactwrap" id="pf-reactwrap" hidden><button class="pf-btn pf-iconbtn" type="button" data-act="reactmenu" id="pf-reactbtn" aria-expanded="false" aria-controls="pf-reacts" aria-label="${W.react}">😊</button>
+        <span class="pf-reacts" id="pf-reacts" role="group" aria-label="${W.react}" hidden>${REACT.map((e, i) => `<button type="button" data-react="${i}" aria-label="${W.reactNames[i]}">${e}</button>`).join('')}</span></span><button class="pf-btn" type="button" data-act="invite">${canShare() ? W.share : W.copy}</button><button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div>
+    <div id="pf-room"><p class="pf-note">${W.joining(esc(code))}</p></div><p class="pf-sr" id="pf-reactlive" aria-live="polite"></p><p class="pf-sr" id="pf-announce" role="status" aria-live="polite"></p>`;
+  const roomEl = $('pf-room');
+  document.title = W.docTable(code);
+  let ws = null, alive = true, snap = null, retry = 0, retryTimer = null, pingTimer = null;
+  let gameView = null, gameMod = null, gameEl = null, mode = null, confirmClose = false;
+  // sound bookkeeping: newest log entry heard, and what the last snapshot looked like
+  let lastSeq = null, wasMyTurn = false, wasOver = false, lastStatus = null;
+  let autosit = sessionStorage.getItem('osg-autosit') === code;
+  sessionStorage.removeItem('osg-autosit');
+  let quick = sessionStorage.getItem('osg-quick') === code, quickSent = -1; // Play vs bots: add the chosen number of bots and start
+  const quickBots = +sessionStorage.getItem('osg-quickn') || 2, quickSide = sessionStorage.getItem('osg-quickside') || ''; sessionStorage.removeItem('osg-quickn'); sessionStorage.removeItem('osg-quickside');
+  sessionStorage.removeItem('osg-quick');
+  let shownResults = '', pickOpen = false, settingsOpen = false, resultHead = '';
+
+  function connect() {
+    if (!alive) return;
+    const name = myName() || 'Guest';
+    try { ws = new WebSocket(`${WS_API}/api/rooms/${code}/ws?pid=${PID}&name=${encodeURIComponent(name)}${deviceId() ? `&did=${deviceId()}` : ''}`); }
+    catch { scheduleRetry(); return; }
+    ws.onopen = () => {
+      retry = 0; setConn('');
+      clearInterval(pingTimer); pingTimer = setInterval(() => { try { ws.send('ping'); } catch {} }, 30000);
+    };
+    ws.onmessage = ev => {
+      if (ev.data === 'pong') return;
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.t === 'state') onState(m);
+      else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
+      else if (m.t === 'react') showReaction(m);
+      else if (m.t === 'missing') { alive = false; forgetTable(code); showMissing(); }
+      else if (m.t === 'closed') { alive = false; forgetTable(code); toast(W.closed(code)); location.hash = ''; }
+    };
+    ws.onclose = ev => {
+      clearInterval(pingTimer);
+      if (!alive || ev.code === 4404 || ev.code === 4410) return;
+      scheduleRetry();
+    };
+  }
+  function scheduleRetry() {
+    setConn(W.reconnecting);
+    const d = Math.min(10000, 800 * 2 ** retry++);
+    clearTimeout(retryTimer); retryTimer = setTimeout(connect, d);
+  }
+  /** Back online, or the tab is shown again (a phone waking up): reconnect now, not after the backoff. */
+  function wake() {
+    if (!alive || document.hidden) return;
+    if (!ws || ws.readyState > 1) { clearTimeout(retryTimer); retry = 0; connect(); }
+  }
+  window.addEventListener('online', wake); window.addEventListener('pageshow', wake); document.addEventListener('visibilitychange', wake);
+  /** A board's pop-up (role="dialog"): give it a name, move focus into it, keep Tab inside, and return focus when it closes. */
+  let dialogMO = null, openDialog = null, opener = null;
+  const FOCUSABLE = 'button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+  const selectorFor = a => {
+    if (!a || a === document.body) return null;
+    if (a.id) return '#' + CSS.escape(a.id);
+    const d = [...a.attributes].filter(x => x.name.startsWith('data-') || x.name === 'aria-label');
+    return d.length ? a.tagName.toLowerCase() + d.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('') : null;
+  };
+  function watchDialogs(root) {
+    if (dialogMO) dialogMO.disconnect();
+    let lastFocus = null; // the last control focused outside a dialog: the one that opened it
+    root.addEventListener('focusin', e => { if (!e.target.closest('[role="dialog"]')) lastFocus = selectorFor(e.target); });
+    root.addEventListener('pointerdown', e => { const b = e.target.closest(FOCUSABLE); if (b && !b.closest('[role="dialog"]')) lastFocus = selectorFor(b); });
+    dialogMO = new MutationObserver(() => {
+      const d = root.querySelector('[role="dialog"]');
+      if (d) { // a pop-up is open (boards may redraw it, so check every time rather than once)
+        if (!openDialog) { const a = document.activeElement; opener = a && root.contains(a) && !d.contains(a) ? selectorFor(a) : lastFocus; }
+        openDialog = d;
+        if (!d.hasAttribute('aria-label') && !d.hasAttribute('aria-labelledby')) {
+          const h = d.querySelector('h1,h2,h3'); if (h) { if (!h.id) h.id = 'pf-dlg-h'; d.setAttribute('aria-labelledby', h.id); }
+        }
+        if (!d.contains(document.activeElement)) { const f = d.querySelector(FOCUSABLE); if (f) f.focus({ preventScroll: true }); else { d.tabIndex = -1; d.focus({ preventScroll: true }); } }
+      } else if (!d && openDialog) {
+        openDialog = null;
+        const back = opener && root.querySelector(opener); opener = null;
+        if (back && (!document.activeElement || document.activeElement === document.body || !document.contains(document.activeElement))) back.focus({ preventScroll: true });
+      }
+    });
+    dialogMO.observe(root, { childList: true, subtree: true });
+  }
+  function trapTab(e) {
+    if (e.key !== 'Tab' || !openDialog || !document.contains(openDialog)) return;
+    const f = [...openDialog.querySelectorAll(FOCUSABLE)]; if (!f.length) return;
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+  }
+  document.addEventListener('keydown', trapTab);
+  /** Tell screen readers what just happened at the table (turns, moves, the result). */
+  let announceTimer = 0;
+  function announce(text) {
+    const el = $('pf-announce'); if (!el || !text) return;
+    clearTimeout(announceTimer); el.textContent = '';
+    announceTimer = setTimeout(() => { el.textContent = text; }, 60); // clear first, so the same words are read again
+  }
+  /** Float a reaction up the screen with the sender's name. */
+  function showReaction(m) {
+    if (!snap || !REACT[m.e]) return;
+    const s = snap.room.seats[m.seat]; if (!s) return;
+    const el = document.createElement('div');
+    el.className = 'pf-float'; el.setAttribute('aria-hidden', 'true');
+    // over the sender's seat on the board when it's on screen, else rising from the bottom
+    const spot = roomEl.querySelector(`[data-seat="${m.seat}"]`), b = spot && spot.getBoundingClientRect();
+    if (b && b.height && b.bottom > 40 && b.top < innerHeight - 40) {
+      el.classList.add('at'); el.style.left = `${Math.round(b.left + Math.min(b.width, 220) / 2)}px`; el.style.top = `${Math.round(Math.max(8, b.top))}px`;
+    } else el.style.left = `${12 + ((m.seat * 23) % 70)}%`;
+    el.innerHTML = `<span class="e">${REACT[m.e]}</span><span class="n">${esc(s.name)}</span>`;
+    document.body.appendChild(el);
+    const live = $('pf-reactlive'); if (live) live.textContent = `${s.name}: ${W.reactNames[m.e]}`;
+    setTimeout(() => el.remove(), 2600);
+  }
+  const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast(W.offline); };
+
+  /** A code with no table: try another code right here, or start a new table. */
+  function showMissing() {
+    roomEl.innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.noTable(esc(code))}</p>
+      <p class="pf-note">${W.typo}</p>
+      <div class="pf-field"><label for="pf-code2">${W.tryCode}</label>
+        <div class="pf-row"><input class="pf-input code" id="pf-code2" maxlength="4" autocomplete="off" placeholder="${W.codePh}"><button class="pf-btn" type="button" data-act="trycode">${W.join}</button></div></div>
+      <div class="pf-row"><button class="pf-btn primary" type="button" data-act="newtable">${W.newTable}</button></div></div>`;
+    const inp = $('pf-code2'); inp.addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(); }); inp.focus();
+  }
+  function tryCode() {
+    const c = ($('pf-code2').value || '').trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(c)) { toast(W.codeBad); return; }
+    sessionStorage.setItem('osg-autosit', c); location.hash = c;
+  }
+
+  async function onState(m) {
+    snap = m;
+    const g = GAMES[m.room.game];
+    if ((m.room.skin || '') !== pageLook) { showLook(m.room.skin || ''); redrawBar(); }
+    $('pf-gname').innerHTML = langHTML(lookName(m.room.game, m.room.skin) && W !== wordsFor('') ? lookName(m.room.game, m.room.skin).replace(/ \(.*\)$/, '') : (g ? g.meta.name : m.room.game) + (lookName(m.room.game, m.room.skin) ? ` · ${lookName(m.room.game, m.room.skin)}` : ''));
+    $('pf-reactwrap').hidden = m.room.you < 0; // reactions are for the people at the table
+    if (autosit && m.room.status === 'lobby' && m.room.you < 0 && m.room.seats.length < m.room.max && myName()) { autosit = false; send({ t: 'sit' }); }
+    if (m.room.you >= 0) rememberTable({ code, game: m.room.game, skin: m.room.skin || '', status: m.room.status });
+    if (quick && m.room.status === 'lobby' && m.room.isHost) {
+      const n = m.room.seats.length, target = Math.max(m.room.min, Math.min(1 + quickBots, m.room.max));
+      if (n < target && quickSent !== n) { quickSent = n; send({ t: 'addBot' }); }
+      else if (n >= target) { quick = false; if (quickSide && SIDES[m.room.game]) send({ t: 'side', side: quickSide }); send({ t: 'start' }); }
+    }
+    if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; lastStatus = m.room.status; renderLobby(); return; }
+    if (mode !== 'game') {
+      mode = 'game';
+      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>${W.watching}</p><section class="pf-results" id="pf-results" hidden aria-live="polite"></section><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div>`;
+      $('pf-hints').addEventListener('click', e => {
+        const b = e.target.closest('button[data-hint]'); if (!b || !snap || !snap.hints) return;
+        const h = snap.hints[+b.dataset.hint]; if (!h) return;
+        $('pf-hints').querySelectorAll('button').forEach(x => { x.disabled = true; });
+        play('hint');
+        send({ t: 'move', move: h.move });
+      });
+      gameEl = $('pf-game');
+      watchDialogs(gameEl);
+      gameEl.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && !b.disabled) play('tap'); });
+      let mod;
+      try { mod = await g.load(); } catch {
+        if (!alive) return;
+        mode = null;
+        roomEl.innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.loadFail}</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="retryload">${W.retry}</button></div></div>`;
+        return;
+      }
+      if (!alive || mode !== 'game') return;
+      gameMod = mod;
+      startMusic(lookName(m.room.game, m.room.skin) ? m.room.skin : m.room.game);
+      gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast, skin: m.room.skin || '' });
+      setTourButton(true);
+      // First time this device plays this game: show the illustrated How to play once the board has drawn.
+      tourMod().then(t => { if (!t.tourSeen(`osg-howto-${m.room.game}`)) setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600); }).catch(() => {});
+    }
+    const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
+    renderHints();
+    if (gameView) keepFocus(() => gameView.update(snap));
+    renderResults(); // after the board has this state: it supplies the score details
+    sounds(m);
+  }
+  /** Run a board update without losing keyboard focus: find the same control again by its data-* attributes. */
+  function keepFocus(update) {
+    const a = document.activeElement, inBoard = a && gameEl && gameEl.contains(a) && a !== gameEl;
+    let sel = null;
+    if (inBoard) {
+      if (a.id) sel = '#' + CSS.escape(a.id);
+      else { const d = [...a.attributes].filter(x => x.name.startsWith('data-') || x.name === 'aria-label'); if (d.length) sel = a.tagName.toLowerCase() + d.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join(''); }
+    }
+    update();
+    if (sel && !gameEl.contains(document.activeElement)) { const b = gameEl.querySelector(sel); if (b && !b.disabled) b.focus({ preventScroll: true }); }
+  }
+  /** The shared end-of-game panel: who won, a rematch anyone seated can call, another game with the same friends, and sharing. */
+  function renderResults() {
+    const el = $('pf-results'); if (!el) return;
+    const r = snap.room, rk = snap.ranking;
+    if (!rk || !rk.length) { el.hidden = true; el.innerHTML = ''; shownResults = ''; pickOpen = false; return; }
+    const name = i => (r.seats[i] ? r.seats[i].name : '?'), top = rk[0].points;
+    // the engine's order already applies its tie-breaks; only games that mark winners (shared wins, teams) can have several
+    const winners = rk.some(x => x.won !== undefined) ? rk.filter(x => x.won) : [rk[0]];
+    const roles = rk.some(x => x.role); // team games (Fogbound): won or lost, not points
+    const iWon = winners.some(x => x.seat === r.you);
+    const head = roles ? (iWon ? W.youWin : W.wins(winners.map(x => name(x.seat)).join(' & '))) : winners.length > 1 ? W.tie(winners.map(x => name(x.seat)).join(', ')) : iWon ? W.youWin : W.wins(name(winners[0].seat));
+    // the board's own score details, in the table's words
+    const said = f => { try { const t = gameView && gameView[f[0]] ? gameView[f[0]](...f.slice(1)) : ''; return t && gameView.word ? gameView.word(t) : t || ''; } catch { return ''; } };
+    const note = said(['note']), dets = rk.map(x => said(['detail', x]));
+    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen]);
+    resultHead = head;
+    if (key === shownResults) return; shownResults = key;
+    const seated = r.you >= 0, n = r.seats.length;
+    const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
+    el.hidden = false;
+    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}</div>
+      <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
+      <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
+        ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
+        <button class="pf-btn" type="button" data-act="shareres">${W.shareResult}</button></div>
+      ${r.isHost && pickOpen ? `<div class="pf-pickgame" role="group" aria-label="${W.pick}">${fits.map(([id, g]) => `<button type="button" class="pf-chip" data-switch="${id}" ${id === r.game ? 'aria-pressed="true"' : ''}>${langHTML((lookName(id, r.skin) || g.meta.name).replace(/ \(.*\)$/, ''))}</button>`).join('')}</div>` : ''}`;
+  }
+  function shareResult() {
+    const r = snap.room, rk = snap.ranking; if (!rk) return;
+    const g = GAMES[r.game], game = (lookName(r.game, r.skin) || g.meta.name).replace(/ \(.*\)$/, '');
+    const text = rk.some(x => x.role) ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.resultText(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?', game, rk[0].points), url = `${location.origin}${location.pathname}`;
+    if (canShare()) navigator.share({ text, url }).catch(() => {});
+    else { try { navigator.clipboard.writeText(`${text} ${url}`).then(() => toast(W.resultCopied), () => toast(text)); } catch { toast(text); } }
+  }
+  /** Play sounds for what changed since the last snapshot: new log entries, your turn, the end. */
+  function sounds(m) {
+    const v = m.view, eng = GAMES[m.room.game] && GAMES[m.room.game].engine;
+    if (!v || !eng || !gameMod) return;
+    const log = v.log || [], top = (log[0] && log[0].seq) || 0;
+    let myTurn = false; try { myTurn = m.room.you >= 0 && eng.actor(v) === m.room.you; } catch { /* view without a turn */ }
+    const over = !!m.ranking, started = lastStatus !== null && lastStatus !== 'playing' && m.room.status === 'playing';
+    lastStatus = m.room.status;
+    if (lastSeq === null || top < lastSeq || started) { // first look at this game, or a rematch restarted the log
+      lastSeq = top; wasMyTurn = myTurn; wasOver = over;
+      if (started) { play('start'); if (myTurn) setTimeout(() => play('turn'), 700); }
+      if (myTurn) announce(W.yourTurn);
+      return;
+    }
+    let at = 0;
+    const fresh = log.filter(e => e.seq > lastSeq).length, turnNow = myTurn && !wasMyTurn, endNow = over && !wasOver;
+    log.filter(e => e.seq > lastSeq).reverse().slice(-3).forEach(e => {
+      const s = gameMod.sfx ? gameMod.sfx(e) : null;
+      if (s) { setTimeout(() => play(s[0], s[1]), at); at += 280; }
+    });
+    lastSeq = Math.max(lastSeq, top);
+    if (over && !wasOver) {
+      const me = m.ranking.find(r => r.seat === m.room.you);
+      const won = me ? (me.won !== undefined ? me.won : me.points === m.ranking[0].points) : true;
+      setTimeout(() => play(m.room.you < 0 ? 'bell' : won ? 'win' : 'lose'), at + 250);
+    } else if (myTurn && !wasMyTurn) { setTimeout(() => play('turn'), at + 120); turnAlert.start(W.yourTurn); }
+    if (!myTurn) turnAlert.stop();
+    // read the newest lines from the board's own log (already in the board's language), then the turn or the result
+    setTimeout(() => {
+      const lines = gameEl ? [...gameEl.querySelectorAll('[data-r="log"] li')].slice(0, Math.min(fresh, 2)).map(li => li.textContent.trim()).filter(Boolean).reverse() : [];
+      if (endNow) lines.push(`${W.gameOver}: ${resultHead}`); else if (turnNow) lines.push(W.yourTurn);
+      announce(lines.map(l => (/[.।!?:]$/.test(l) ? l : l + '.')).join(' '));
+    }, 120);
+    wasMyTurn = myTurn; wasOver = over;
+  }
+  /** Text the app shows for the board (errors, suggested moves), in the board's language. */
+  const say = t => (gameView && gameView.word ? gameView.word(t) : t);
+  function renderHints() {
+    const el = $('pf-hints'); if (!el) return;
+    const h = snap.hints || [];
+    if (!h.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = `<h2>${W.suggested}</h2><ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button></li>`).join('')}</ol>`;
+  }
+  /** In a game, the header button opens that game's illustrated How to play. */
+  function gameTour() {
+    if (mode !== 'game' || !snap) return false;
+    const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxmycnou`)])
+      .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
+        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
+        firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
+      .catch(() => toast("Couldn't load How to play. Check your connection."));
+    return true;
+  }
+  /** A few seconds of a look's music when the host picks it in the lobby (if music is on). */
+  let tasteTimer = 0;
+  function tasteMusic(theme) {
+    if (!isMusicOn() || mode !== 'lobby') return;
+    clearTimeout(tasteTimer); startMusic(theme);
+    tasteTimer = setTimeout(() => { if (mode === 'lobby') stopMusic(); }, 3000);
+  }
+  function teardownGame() { stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+
+  function skinPicker(r, g) {
+    const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
+    if (!ks.length) return '';
+    const opt = (v, label, sub) => `<button type="button" class="pf-chip pf-skinopt" data-skin="${v}" aria-pressed="${(r.skin || '') === v}" style="--a:${SWATCH[v][0]};--b:${SWATCH[v][1]}"><i class="pf-swatch" aria-hidden="true"></i><span>${langHTML(label)}<small>${langHTML(sub)}</small></span></button>`;
+    return `<div class="pf-look" role="group" aria-label="${W.look}"><span class="pf-look-l">${W.look}</span>${opt('', W.classic, g.meta.name)}${ks.map(k => opt(k, LOOKS[k].label, LOOKS[k].games[r.game])).join('')}</div>
+      <p class="pf-note">${lookName(r.game, r.skin) ? W.lookSame(LOOKS[r.skin].what, lookName(r.game, r.skin)) : W.lookOffer(ks.map(k => LOOKS[k].label).join(W.or), LOOKS[ks[0]].what)}</p>`;
+  }
+
+  /** WhatsApp and a QR code of the table link, so friends can join from a message or from across the room. */
+  function inviteTools(r) {
+    const link = `${location.origin}${location.pathname}#${code}`, g = GAMES[r.game];
+    const game = (lookName(r.game, r.skin) || (g ? g.meta.name : r.game)).replace(/ \(.*\)$/, '');
+    const text = W.inviteFrom(myName() || W.someone, game, code) + ' ' + link;
+    return `<div class="pf-invite"><a class="pf-btn pf-wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${W.whatsapp}</a>
+      <figure class="pf-qrbox">${qrSVG(link, W.scan)}<figcaption>${W.scan}</figcaption></figure></div>`;
+  }
+  function renderLobby() {
+    // keep what a guest is typing (and where) when someone joins and the lobby redraws
+    const act = document.activeElement, keep = act && roomEl.contains(act) && act.id ? { id: act.id, sel: act.selectionStart, end: act.selectionEnd } : null;
+    const typed = $('pf-name2') ? $('pf-name2').value : null;
+    const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;
+    const seats = r.seats.map((s, i) => `<div class="pf-seat"><span class="pf-dot ${s.bot ? 'bot' : s.connected ? '' : 'off'}" title="${s.bot ? W.bot : s.connected ? W.online : W.offlineT}" aria-hidden="true"></span>${s.bot ? '' : `<span class="pf-sr">${s.connected ? W.online : W.offlineT}: </span>`}
+        <span class="n">${esc(s.name)}</span>${i === r.you ? `<span class="pf-tag you">${W.you}</span>` : ''}${s.host ? `<span class="pf-tag">${W.host}</span>` : ''}${s.bot ? `<span class="pf-tag">${W.bot}</span>` : ''}${s.side && SIDES[r.game] ? `<span class="pf-tag">${esc(W.wants(W.sides[s.side]))}</span>` : ''}
+        ${r.isHost && i !== r.you ? `<button class="pf-btn" type="button" data-kick="${i}" aria-label="${W.remove} ${esc(s.name)}">${W.remove}</button>` : ''}</div>`).join('')
+      + Array.from({ length: Math.max(0, r.max - n) }, () => `<div class="pf-seat open"><span class="n">${W.openSeat}</span></div>`).join('');
+    let actions;
+    if (r.isHost) {
+      actions = `<div class="pf-row"><button class="pf-btn primary pf-startbig" type="button" data-act="start" ${n >= r.min ? '' : 'disabled'}>${W.startGame}</button>
+          ${g && g.meta.bots ? `<button class="pf-btn" type="button" data-act="addbot" ${n < r.max ? '' : 'disabled'}>${W.addBot}</button>
+          ${r.max - n > 1 ? `<button class="pf-btn" type="button" data-act="fillbots">${W.fillBots}</button>` : ''}` : ''}</div>
+        <p class="pf-note">${n < r.min ? W.needMore(r.min, g && g.meta.bots) : W.nSeated(n)}</p>
+        <details class="pf-settings" id="pf-settings" ${settingsOpen ? 'open' : ''}><summary>${W.settings}</summary>
+          ${skinPicker(r, g)}
+          <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''}> ${W.listed}</label>
+          <label class="pf-check"><input type="checkbox" id="pf-hintsopt" ${r.hints ? 'checked' : ''}> ${W.hintsOpt}</label>
+          ${confirmClose ? `<div class="pf-confirm"><span>${W.closeAsk(esc(r.code))}</span>
+              <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">${W.closeYes}</button><button class="pf-btn" type="button" data-act="closeno">${W.keepOpen}</button></div></div>`
+            : `<button class="pf-linkbtn pf-quietdanger" type="button" data-act="close">${W.closeTable}</button>`}</details>`;
+    } else if (seated) {
+      actions = `<p style="margin:0;font-weight:600">${W.seatedWait}</p><p class="pf-note">${W.hintsAre(r.hints)}${lookName(r.game, r.skin) ? ` ${W.lookIs(LOOKS[r.skin].label, lookName(r.game, r.skin))}` : ''}</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">${W.leave}</button></div>`;
+    } else {
+      actions = `<div class="pf-field"><label for="pf-name2">${W.yourName}</label><input class="pf-input" id="pf-name2" maxlength="20" placeholder="${W.namePh}" value="${esc(myName())}"></div>
+        <div class="pf-row"><button class="pf-btn primary" type="button" data-act="sit" ${n < r.max ? '' : 'disabled'}>${W.sit}</button></div>
+        ${n >= r.max ? `<p class="pf-note">${W.full}</p>` : ''}`;
+    }
+    roomEl.innerHTML = `<div class="pf-cols">
+      <section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>${inviteTools(r)}
+        <p class="pf-note">${W.friends} ${g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(bnOn() && BLURB_BN[r.game] ? BLURB_BN[r.game] : g.meta.blurb) : ''}</p>${actions}</section>
+      <section class="pf-card"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>
+        ${seated && SIDES[r.game] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(r.game, r.seats[r.you].side || '', 'data-myside')}</div>` : ''}
+        <p class="pf-note">${esc(W.timeWith(timeFor(r.game, Math.max(n, r.min)), Math.max(n, r.min)))}</p>
+        ${r.spectators ? `<p class="pf-note">${W.nWatching(r.spectators)}</p>` : ''}${soundCheck()}</section></div>`;
+    if (typed !== null && $('pf-name2')) $('pf-name2').value = typed;
+    if (keep && $(keep.id)) { const e = $(keep.id); e.focus({ preventScroll: true }); try { if (keep.sel !== null && keep.sel !== undefined) e.setSelectionRange(keep.sel, keep.end); } catch { /* not a text box */ } }
+    const lst = $('pf-listed'); if (lst) lst.addEventListener('change', () => send({ t: 'listed', on: lst.checked }));
+    const hn = $('pf-hintsopt'); if (hn) hn.addEventListener('change', () => send({ t: 'hints', on: hn.checked }));
+    const st = $('pf-settings'); if (st) st.addEventListener('toggle', () => { settingsOpen = st.open; });
+  }
+
+  function onClick(e) {
+    const t = e.target.closest('button'); if (!t) return;
+    const a = t.dataset.act;
+    if (t.dataset.myside !== undefined) { lsSet('side-' + snap.room.game, t.dataset.myside); send({ t: 'side', side: t.dataset.myside }); return; }
+    if (a === 'home') { location.hash = ''; return; }
+    if (a === 'trycode') { tryCode(); return; }
+    if (a === 'newtable') { location.hash = ''; setTimeout(() => { const h = $('pf-games-h'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); return; }
+    if (a === 'reactmenu') { const p = $('pf-reacts'); p.hidden = !p.hidden; t.setAttribute('aria-expanded', String(!p.hidden)); return; }
+    if (t.dataset.react !== undefined) { send({ t: 'react', e: +t.dataset.react }); $('pf-reacts').hidden = true; $('pf-reactbtn').setAttribute('aria-expanded', 'false'); return; }
+    if (a === 'fillbots') { const r = snap.room; for (let k = r.seats.length; k < r.max; k++) send({ t: 'addBot' }); return; }
+    if (a === 'invite') {
+      const link = `${location.origin}${location.pathname}#${code}`;
+      const fallback = () => toast(W.inviteIs(link));
+      const copy = () => { try { navigator.clipboard.writeText(link).then(() => toast(W.copied), fallback); } catch { fallback(); } };
+      if (canShare()) {
+        const game = snap && GAMES[snap.room.game] ? (lookName(snap.room.game, snap.room.skin).replace(/ \(.*\)$/, '') || GAMES[snap.room.game].meta.name) : W.aGame;
+        navigator.share({ title: W.joinMy(game), text: W.inviteFrom(myName() || W.someone, game, code), url: link })
+          .catch(err => { if (!err || err.name !== 'AbortError') copy(); });
+      } else copy();
+      return;
+    }
+    if (a === 'sit') {
+      const n2 = $('pf-name2'); const v = n2 ? n2.value.trim().slice(0, 20) : myName();
+      if (!v) { toast(W.addName); if (n2) n2.focus(); return; }
+      if (v !== myName()) { // reconnect so the server learns the name, then sit
+        lsSet('name', v); autosit = true;
+        try { ws.onclose = null; ws.close(1000); } catch {}
+        retry = 0; connect(); return;
+      }
+      send({ t: 'sit' }); return;
+    }
+    if (a === 'leave') { send({ t: 'leave' }); return; }
+    if (a === 'addbot') { send({ t: 'addBot' }); return; }
+    if (a === 'retryload') { if (snap) onState(snap); return; }
+    if (a === 'rematch') { send({ t: 'rematch' }); return; }
+    if (a === 'another') { pickOpen = !pickOpen; renderResults(); return; }
+    if (a === 'shareres') { shareResult(); return; }
+    if (t.dataset.switch) { pickOpen = false; send({ t: 'switch', game: t.dataset.switch }); return; }
+    if (a === 'start') { send({ t: 'start' }); return; }
+    if (a === 'close') { confirmClose = true; renderLobby(); return; }
+    if (a === 'closeno') { confirmClose = false; renderLobby(); return; }
+    if (a === 'closeyes') { send({ t: 'close' }); return; }
+    if (t.dataset.skin !== undefined) { send({ t: 'skin', skin: t.dataset.skin }); tasteMusic(t.dataset.skin ? t.dataset.skin : snap.room.game); return; }
+    if (t.dataset.kick !== undefined) { send({ t: 'kick', i: +t.dataset.kick }); }
+  }
+  /** Bangla text switched to or from English: redraw the words, and remount the board in its new language. */
+  function refreshText() {
+    if (mode === 'game') { teardownGame(); mode = null; }
+    showLook(pageLook); redrawBar();
+    if (snap) onState(snap);
+  }
+  /** The table bar's buttons, in the look's words. */
+  function redrawBar() {
+    const bar = main.querySelector('.pf-tablebar'); if (!bar) return;
+    bar.querySelector('[data-act="invite"]').textContent = canShare() ? W.share : W.copy;
+    bar.querySelector('[data-act="home"]').textContent = W.allGames;
+    $('pf-reactbtn').setAttribute('aria-label', W.react); $('pf-reacts').setAttribute('aria-label', W.react);
+    $('pf-reacts').querySelectorAll('[data-react]').forEach(b => b.setAttribute('aria-label', W.reactNames[+b.dataset.react]));
+    const w = $('pf-watch'); if (w) w.textContent = W.watching;
+    document.title = W.docTable(code);
+  }
+  main.addEventListener('click', onClick);
+  const closeReacts = e => { const p = $('pf-reacts'); if (p && !p.hidden && !e.target.closest('#pf-reactwrap')) { p.hidden = true; $('pf-reactbtn').setAttribute('aria-expanded', 'false'); } };
+  document.addEventListener('pointerdown', closeReacts);
+  connect();
+  return {
+    kind: 'room',
+    tour: gameTour,
+    inGame: () => mode === 'game',
+    /** The header picker at a table: the host in the lobby changes the table's look; anyone else just sets their site look. */
+    onLook(look) {
+      const r = snap && snap.room, g = r && GAMES[r.game];
+      if (r && r.isHost && mode === 'lobby' && (!look || (g.meta.skins || []).includes(look))) send({ t: 'skin', skin: look });
+      else toast(W.lookNote);
+    },
+    onText: refreshText,
+    destroy() {
+      alive = false; clearTimeout(retryTimer); clearInterval(pingTimer);
+      tourMod().then(t => t.closeTour()).catch(() => {});
+      try { ws && ws.close(1000); } catch {}
+      teardownGame(); main.removeEventListener('click', onClick); turnAlert.stop(); document.removeEventListener('pointerdown', closeReacts); document.removeEventListener('keydown', trapTab); if (dialogMO) dialogMO.disconnect();
+      window.removeEventListener('online', wake); window.removeEventListener('pageshow', wake); document.removeEventListener('visibilitychange', wake);
+      showLook(siteLook());
+    },
+  };
+}

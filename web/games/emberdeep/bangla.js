@@ -2,7 +2,7 @@
 // mining in India began in 1774. Same rules and cards. BANGLA has every word of view.js CLASSIC (names, lore,
 // prologue), and its exact/patterns/words reword the board's remaining English through ../reword.js.
 // Written in চলিত Bengali: দান = a turn, দফা = a round, never চাল for a move. Numbers stay as Western digits.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxmwvysj';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxmycnou';
 
 const PROLOGUE = 'ভারতে কয়লা তোলার শুরু বাংলায়। ১৭৭৪ সালে ইস্ট ইন্ডিয়া কোম্পানির জন সামনার আর সুয়েটোনিয়াস গ্রান্ট হিটলি দামোদরের পাড়ে রানিগঞ্জে প্রথম কয়লা খোঁড়ার অনুমতি পান। পরে ১৮৩০-এর দশকে রবীন্দ্রনাথের ঠাকুরদা দ্বারকানাথ ঠাকুরও রানিগঞ্জের কয়লাখনির মালিক হন। খাদের লোকেরা বলে, মাটির যত গভীরে নামবে, তত দামি জিনিস উঠবে, আর পুরোনো গ্রামের লোকে বলে, মাটির নিচে পোঁতা যক্ষের ধনও মাঝেমধ্যে বেরিয়ে পড়ে। কিন্তু খাদ যতটা দেয়, তার বেশি চাইলে ছাদ ধসে পড়ে। প্রতি দানে একজন করে ঝুড়ি আর লণ্ঠন নিয়ে সুড়ঙ্গে নামে।';
 

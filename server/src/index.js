@@ -245,7 +245,7 @@ export class Room extends DurableObject {
     const r = this.room, g = this.game();
     if (r.status === 'playing' && r.state) {
       const a = g.actor(r.state);
-      if (a !== null && r.seats[a] && r.seats[a].bot) { await this.ctx.storage.setAlarm(Date.now() + BOT_DELAY_MS); return; }
+      if (a !== null && r.seats[a] && r.seats[a].bot) { await this.ctx.storage.setAlarm(Date.now() + (Number(this.env.BOT_DELAY_MS) || BOT_DELAY_MS)); return; }
     }
     await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
   }

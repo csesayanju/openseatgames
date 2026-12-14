@@ -22,7 +22,7 @@ Any table can turn on **suggested moves** (a tick box when you start a table, or
 
 ```
 web/                    static website (GitHub Pages)
-  index.html, app.js    home page, open tables, table rooms
+  index.html, app.js    start-up; core.js, home.js, room.js hold the site (see docs/MAP.md)
   platform.css          site styles
   config.js             address of the game server
   games/<id>/engine.js  the game's rules: pure code, also run by the server
@@ -39,7 +39,7 @@ The server is the referee. It keeps the real game state, checks every move, play
 
 1. Write `web/games/<id>/engine.js` exporting `meta`, `setup(seats)`, `actor(state)`, `isOver(state)`, `view(state, seat)`, `applyMove(state, seat, move)`, `botMove(state, seat)` and `ranking(state)`. Optionally export `suggest(state, seat)` returning up to 3 `{move, text}` for the suggested-moves panel.
 2. Write `web/games/<id>/view.js` exporting `mount(element, ctx)` that returns `{update(snapshot), error(), destroy()}`.
-3. Register it in `server/src/games.js` and in `GAMES` at the top of `web/app.js`.
+3. Register it in `server/src/games.js` and in `GAMES` near the top of `web/core.js` (see `docs/MAP.md`).
 
 ## Run it locally
 
@@ -57,17 +57,12 @@ python -m http.server 8000 --directory web
 
 Add `?profile=alice` / `?profile=bob` to the address to play as different people in one browser.
 
-Tests (with the server running):
+Tests and checks (they start a local game server themselves):
 
 ```
-node tests/engine.test.mjs
-node tests/tidemark.test.mjs
-node tests/fogbound.test.mjs
-node tests/emberdeep.test.mjs
-node tests/kitefall.test.mjs
-node tests/ironvale.test.mjs
-node tests/steamreach.test.mjs
-node tests/server.test.mjs
+node tools/test.mjs                 # all tests
+node tools/check.mjs --look bangla  # play every game to the end in a hidden browser
+node tools/release.mjs "Summary"     # test, stamp, commit, publish, wait until live (--server: deploy the Worker too)
 ```
 
 ## Deploy
