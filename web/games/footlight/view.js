@@ -3,11 +3,11 @@
 import {
   TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
   kindOf, card, talents, meets, moveCost, stageFee, needText, cardText, cardsOwned, ringDist,
-} from './engine.js?v=mxmzkhzz';
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxmzkhzz';
-import { BANGLA } from './bangla.js?v=mxmzkhzz';
-import { DESI } from './desi.js?v=mxmzkhzz';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxmzkhzz';
+} from './engine.js?v=mxn1g6g5';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxn1g6g5';
+import { BANGLA } from './bangla.js?v=mxn1g6g5';
+import { DESI } from './desi.js?v=mxn1g6g5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxn1g6g5';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,7 +107,7 @@ export function mount(el, ctx) {
       case 'retire': return `${n} retired ${CARDS[e.c].name}.`;
       case 'rotate': return `${CARDS[e.c].name} left the market.`;
       case 'fade': return `${SHOWS[e.s].name} came off the bill in ${TOWNS[e.town]}.`;
-      case 'last': return e.why === 'fame' ? `${n} has ${FAME_GOAL} fame. This is the last round.` : e.why === 'shows' ? 'The last play is on the bill. This is the last round.' : 'The season is ending. This is the last round.';
+      case 'last': return e.why === 'fame' ? `${n} has ${e.g || FAME_GOAL} fame. This is the last round.` : e.why === 'shows' ? 'The last play is on the bill. This is the last round.' : 'The season is ending. This is the last round.';
       case 'over': return `The festival is over. ${n} wins.`;
     }
     return '';
@@ -185,8 +185,8 @@ export function mount(el, ctx) {
     $('players').innerHTML = v.players.map((q, qi) => {
       const seat = room.seats[qi] || {}, on = qi === v.turn && !v.over;
       return `<div data-seat="${qi}" class="fl-pl s${qi} ${on ? 'cur' : ''}"><div class="fl-plh">${wagon(qi)}<span class="fl-pln">${esc(nameOf(qi))}</span>${qi === you ? '<span class="fl-tagx">You</span>' : ''}${seat.bot ? '<span class="fl-tagx">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="fl-tagx">Offline</span>' : ''}
-        <span class="fl-plf" aria-label="${q.fame} fame of ${FAME_GOAL}">${fame(q.fame)}<small>/${FAME_GOAL}</small></span></div>
-        <div class="fl-bar" aria-hidden="true"><i style="width:${Math.min(100, q.fame / FAME_GOAL * 100)}%"></i></div>
+        <span class="fl-plf" aria-label="${q.fame} fame of ${v.goal || FAME_GOAL}">${fame(q.fame)}<small>/${v.goal || FAME_GOAL}</small></span></div>
+        <div class="fl-bar" aria-hidden="true"><i style="width:${Math.min(100, q.fame / (v.goal || FAME_GOAL) * 100)}%"></i></div>
         <div class="fl-plm"><span>In ${esc(TOWNS[q.town])}</span><span>${plural(q.shows.length, 'play')} staged</span><span>${plural(cardsOwned(q), 'card')}</span><span>${plural(q.handCount, 'card')} in hand</span></div></div>`;
     }).join('');
 

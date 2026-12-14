@@ -517,3 +517,9 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-moved{animation:pf-moved 1.6s ease-out}
 @keyframes pf-moved{0%,40%{box-shadow:0 0 0 3px var(--pf-accent,#e8a33d)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.pf-moved{animation:none;outline:2px solid var(--pf-accent,#e8a33d)}}
+
+.pf-turnline .pf-quicktag{font-weight:700;color:var(--pf-ink)}
+/* confirm each move: a bar at the bottom of the screen */
+.pf-confirm-bar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;width:min(560px,calc(100% - 24px));box-sizing:border-box;background:var(--pf-surface);color:var(--pf-ink);border:1px solid var(--pf-line);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pf-confirm-bar p{margin:0 0 10px}
+.pf-confirm-bar .pf-row{align-items:center}

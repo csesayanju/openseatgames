@@ -1,8 +1,8 @@
 // Desi Tadka look for Nightfeast: "Khau Galli", the late-night food lanes of Old Delhi's Chandni Chowk and
 // Mumbai's khau gallis. Same rules and numbers; ../reword.js re-themes the English board (dishes, stories,
 // cravings and a few labels). Every story is true; money is shown in rupees.
-import { PROLOGUE, DISH_LORE, CRAVING_LORE } from './lore.js?v=mxmzkhzz';
-import { CRAVINGS } from './engine.js?v=mxmzkhzz';
+import { PROLOGUE, DISH_LORE, CRAVING_LORE } from './lore.js?v=mxn1g6g5';
+import { CRAVINGS } from './engine.js?v=mxn1g6g5';
 
 const DISH = { // classic → [Desi name, where from, a true fact]
   Churros: ['Jalebi', 'A kadhai of hot ghee on the corner of Dariba Kalan.', 'Jalebi batter is piped in spirals straight into hot ghee, then dunked in sugar syrup. The Old Famous Jalebi Wala in Chandni Chowk has been frying them since 1884.'],

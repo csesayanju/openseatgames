@@ -2,8 +2,8 @@
 // ../reword.js re-themes the English board. The towns are real industrial towns from across India (the map is a
 // game map, not a geographic one); the three ports are Bombay, Calcutta and Madras. Money is shown in rupees.
 // Labour history is told plainly: the mills and mines were built by workers as much as by owners.
-import { NODES } from './engine.js?v=mxmzkhzz';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxmzkhzz';
+import { NODES } from './engine.js?v=mxn1g6g5';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxn1g6g5';
 
 // Same order as NODES in engine.js: 15 towns, then the ports (15 west, 16 north, 17 south-east).
 const TOWNS = [ // matched to each town's industry slots

@@ -1,12 +1,12 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { META } from './games/meta.js?v=mxmzkhzz'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmzkhzz';
-import { ART } from './art.js?v=mxmzkhzz';
-import { trackVisit, deviceId } from './stats.js?v=mxmzkhzz';
-import { qrSVG } from './qr.js?v=mxmzkhzz';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmzkhzz';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmzkhzz';
-import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips } from './core.js?v=mxmzkhzz';
+import { META } from './games/meta.js?v=mxn1g6g5'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxn1g6g5';
+import { ART } from './art.js?v=mxn1g6g5';
+import { trackVisit, deviceId } from './stats.js?v=mxn1g6g5';
+import { qrSVG } from './qr.js?v=mxn1g6g5';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxn1g6g5';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxn1g6g5';
+import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet } from './core.js?v=mxn1g6g5';
 
 /* ================= room ================= */
 export function roomView(code) {
@@ -46,6 +46,7 @@ export function roomView(code) {
       if (m.t === 'state') onState(m);
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'react') showReaction(m);
+      else if (m.t === 'preview') askConfirm(m);
       else if (m.t === 'missing') { alive = false; forgetTable(code); showMissing(); }
       else if (m.t === 'closed') { alive = false; forgetTable(code); toast(W.closed(code)); location.hash = ''; }
     };
@@ -129,6 +130,33 @@ export function roomView(code) {
     setTimeout(() => el.remove(), 2600);
   }
   const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast(W.offline); };
+  /* "Confirm each move" (per device): the server checks and describes the move, then you send it or change it */
+  const confirmOn = () => lsGet('confirm') === '1';
+  const sendMove = move => (confirmOn() ? send({ t: 'preview', move }) : send({ t: 'move', move }));
+  function closeConfirm(resetBoard) {
+    const box = $('pf-confirm'); if (!box) return;
+    box.remove(); document.removeEventListener('keydown', confirmKey, true);
+    if (resetBoard && gameView && snap) keepFocus(() => gameView.update(snap)); // undo any picks the board made for that move
+  }
+  function confirmKey(e) { if (e.key === 'Escape') { e.preventDefault(); closeConfirm(true); } }
+  function askConfirm(m) {
+    closeConfirm(false);
+    if (mode !== 'game' || !snap) return;
+    const box = document.createElement('div');
+    box.id = 'pf-confirm'; box.className = 'pf-confirm-bar'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-labelledby', 'pf-confirm-q');
+    box.innerHTML = `<p id="pf-confirm-q"><b>${W.confirmQ}</b> ${esc(say(m.text || ''))}</p>
+      <div class="pf-row"><button class="pf-btn primary" type="button" data-cf="send">${W.sendMove}</button><button class="pf-btn" type="button" data-cf="change">${W.changeMove}</button>
+      <button class="pf-linkbtn" type="button" data-cf="stop">${W.stopAsking}</button></div>`;
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-cf]'); if (!b) return;
+      if (b.dataset.cf === 'change') { closeConfirm(true); return; }
+      if (b.dataset.cf === 'stop') lsSet('confirm', '');
+      closeConfirm(false); send({ t: 'move', move: m.move });
+    });
+    document.body.appendChild(box);
+    document.addEventListener('keydown', confirmKey, true);
+    box.querySelector('[data-cf="send"]').focus();
+  }
 
   /** A code with no table: try another code right here, or start a new table. */
   function showMissing() {
@@ -146,6 +174,7 @@ export function roomView(code) {
   }
 
   async function onState(m) {
+    if (snap && m.room.last && (!snap.room.last || m.room.last.n !== snap.room.last.n)) closeConfirm(false);
     snap = m; if (m.room.now) clockOff = m.room.now - Date.now();
     const g = GAMES[m.room.game];
     if ((m.room.skin || '') !== pageLook) { showLook(m.room.skin || ''); redrawBar(); }
@@ -182,7 +211,7 @@ export function roomView(code) {
       if (!alive || mode !== 'game') return;
       gameMod = mod;
       startMusic(lookName(m.room.game, m.room.skin) ? m.room.skin : m.room.game);
-      gameView = mod.mount(gameEl, { send: move => send({ t: 'move', move }), command: send, toast, skin: m.room.skin || '' });
+      gameView = mod.mount(gameEl, { send: sendMove, command: send, toast, skin: m.room.skin || '' });
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
       tourMod().then(t => { if (!t.tourSeen(`osg-howto-${m.room.game}`)) setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600); }).catch(() => {});
@@ -289,7 +318,7 @@ export function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxmzkhzz`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxn1g6g5`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
@@ -337,6 +366,7 @@ export function roomView(code) {
           ${r.max - n > 1 ? `<button class="pf-btn" type="button" data-act="fillbots">${W.fillBots}</button>` : ''}` : ''}</div>
         <p class="pf-note">${n < r.min ? W.needMore(r.min, g && g.meta.bots) : W.nSeated(n)}</p>
         ${g && g.meta.bots && r.seats.some(x => x.bot) ? `<div class="pf-botchips pf-levels" role="group" aria-label="${W.levelQ}">${levelChips(r.level || 'medium', 'data-blvl')}</div>` : ''}
+        ${quickChip(r.game, r.quick, 'data-shortgame')}
         <div class="pf-botchips pf-timers" role="group" aria-label="${W.timerQ}"><span class="pf-note" style="width:100%;max-width:none">${W.timerQ}</span>${[0, 30, 60, 120].map(t => `<button type="button" class="pf-chip" data-tmr="${t}" aria-pressed="${t === (r.timer || 0)}">${t ? W.tSec(t) : W.tOff}</button>`).join('')}</div>
         <details class="pf-settings" id="pf-settings" ${settingsOpen ? 'open' : ''}><summary>${W.settings}</summary>
           ${skinPicker(r, g)}
@@ -346,7 +376,7 @@ export function roomView(code) {
               <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">${W.closeYes}</button><button class="pf-btn" type="button" data-act="closeno">${W.keepOpen}</button></div></div>`
             : `<button class="pf-linkbtn pf-quietdanger" type="button" data-act="close">${W.closeTable}</button>`}</details>`;
     } else if (seated) {
-      actions = `<p style="margin:0;font-weight:600">${W.seatedWait}</p><p class="pf-note">${r.timer ? `${W.timerIs(W.tSec(r.timer))} ` : ''}${r.seats.some(x => x.bot) ? `${W.levelIs(W.lv[r.level || 'medium'])} ` : ''}${W.hintsAre(r.hints)}${lookName(r.game, r.skin) ? ` ${W.lookIs(LOOKS[r.skin].label, lookName(r.game, r.skin))}` : ''}</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">${W.leave}</button></div>`;
+      actions = `<p style="margin:0;font-weight:600">${W.seatedWait}</p><p class="pf-note">${r.quick ? `⚡ ${W.quickTag}: ${esc(W.quickWhat[r.game] || '')} ` : ''}${r.timer ? `${W.timerIs(W.tSec(r.timer))} ` : ''}${r.seats.some(x => x.bot) ? `${W.levelIs(W.lv[r.level || 'medium'])} ` : ''}${W.hintsAre(r.hints)}${lookName(r.game, r.skin) ? ` ${W.lookIs(LOOKS[r.skin].label, lookName(r.game, r.skin))}` : ''}</p><div class="pf-row"><button class="pf-btn" type="button" data-act="leave">${W.leave}</button></div>`;
     } else {
       actions = `<div class="pf-field"><label for="pf-name2">${W.yourName}</label><input class="pf-input" id="pf-name2" maxlength="20" placeholder="${W.namePh}" value="${esc(myName())}"></div>
         <div class="pf-row"><button class="pf-btn primary" type="button" data-act="sit" ${n < r.max ? '' : 'disabled'}>${W.sit}</button></div>
@@ -357,7 +387,7 @@ export function roomView(code) {
         <p class="pf-note">${W.friends} ${g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(bnOn() && BLURB_BN[r.game] ? BLURB_BN[r.game] : g.meta.blurb) : ''}</p>${actions}</section>
       <section class="pf-card"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>
         ${seated && SIDES[r.game] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(r.game, r.seats[r.you].side || '', 'data-myside')}</div>` : ''}
-        <p class="pf-note">${esc(W.timeWith(timeFor(r.game, Math.max(n, r.min)), Math.max(n, r.min)))}</p>
+        <p class="pf-note">${esc(W.timeWith(timeFor(r.game, Math.max(n, r.min), r.quick), Math.max(n, r.min)))}</p>
         ${r.spectators ? `<p class="pf-note">${W.nWatching(r.spectators)}</p>` : ''}${soundCheck()}</section></div>`;
     if (typed !== null && $('pf-name2')) $('pf-name2').value = typed;
     if (keep && $(keep.id)) { const e = $(keep.id); e.focus({ preventScroll: true }); try { if (keep.sel !== null && keep.sel !== undefined) e.setSelectionRange(keep.sel, keep.end); } catch { /* not a text box */ } }
@@ -369,6 +399,7 @@ export function roomView(code) {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     const a = t.dataset.act;
+    if (t.dataset.shortgame !== undefined) { const on = t.getAttribute('aria-pressed') !== 'true'; lsSet('quick-' + snap.room.game, on ? '1' : ''); send({ t: 'quick', on }); return; }
     if (t.dataset.tmr !== undefined) { send({ t: 'timer', sec: +t.dataset.tmr }); return; }
     if (t.dataset.blvl) { lsSet('level', t.dataset.blvl); send({ t: 'level', level: t.dataset.blvl }); return; }
     if (t.dataset.myside !== undefined) { lsSet('side-' + snap.room.game, t.dataset.myside); send({ t: 'side', side: t.dataset.myside }); return; }
@@ -448,6 +479,7 @@ export function roomView(code) {
   function renderTurn() {
     const el = $('pf-turnline'); if (!el || !snap) return;
     const r = snap.room, L = r.last, parts = [];
+    if (r.quick) parts.push(`<span class="pf-quicktag" title="${esc(W.quickWhat[r.game] || '')}">⚡ ${W.quickTag}</span>`);
     if (r.status === 'playing' && r.due && r.actor !== null && r.seats[r.actor]) {
       const left = r.due - (Date.now() + clockOff), mine = r.actor === r.you, t = clock(left);
       parts.push(`<b class="pf-clock${left <= 10e3 ? ' urgent' : ''}">⏱ ${mine ? W.yourClock(t) : W.theirClock(esc(r.seats[r.actor].name), t)}</b>`);
@@ -487,6 +519,7 @@ export function roomView(code) {
     },
     onText: refreshText,
     destroy() {
+      closeConfirm(false);
       alive = false; clearTimeout(retryTimer); clearInterval(pingTimer); clearInterval(clockTimer);
       tourMod().then(t => t.closeTour()).catch(() => {});
       try { ws && ws.close(1000); } catch {}

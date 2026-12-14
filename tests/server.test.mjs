@@ -210,5 +210,23 @@ s1.send({ t: 'close' }); await sleep(200);
   check(true, 'the player gets their seat back when they return');
   ann.send({ t: 'close' }); for (const c of [ann, ben]) { try { c.ws.close(); } catch {} }
 }
+// Quick game and "confirm each move"
+{
+  const code4 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', quick: true }) })).body.code;
+  const qa = await client(code4, 'Quinn').open(); qa.send({ t: 'sit' }); await qa.until(s => s.room.isHost);
+  check(qa.last.room.quick === true, 'a table can be created as a quick game');
+  qa.send({ t: 'quick', on: false }); await qa.until(s => s.room.quick === false);
+  qa.send({ t: 'quick', on: true }); await qa.until(s => s.room.quick === true);
+  qa.send({ t: 'addBot' }); await qa.until(s => s.room.seats.length === 2);
+  qa.send({ t: 'start' }); await qa.until(s => s.room.status === 'playing' && s.room.actor === 0, 8000);
+  check(qa.last.view.win === 8 && qa.last.view.players[0].tokens.sun === 1, 'a quick Glasshouse plays to 8 bloom with a head start');
+  const before = JSON.stringify(qa.last.view.players[0].tokens);
+  let pv = null; const onMsg = qa.ws.onmessage; qa.ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.t === 'preview') pv = m; onMsg(ev); };
+  qa.send({ t: 'preview', move: { k: 'take', els: ['sun', 'rain', 'soil'] } }); await sleep(400);
+  check(pv && /sun|rain|soil/i.test(pv.text) && JSON.stringify(qa.last.view.players[0].tokens) === before, 'a move preview describes the move without playing it');
+  qa.errors.length = 0; qa.send({ t: 'preview', move: { k: 'take', els: ['sun', 'sun', 'sun'] } }); await sleep(400);
+  check(qa.errors.length === 1, 'a preview of an illegal move gets the reason');
+  qa.send({ t: 'close' }); try { qa.ws.close(); } catch {}
+}
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);

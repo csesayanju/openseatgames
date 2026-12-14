@@ -17,7 +17,7 @@ export const meta = {
   skins: ['bangla', 'desi'], // other looks for the same rules (see view.js)
   blurb: 'Lay track across the hills, haul goods to the cities that want them, and earn every time anyone rides your rails. Borrow with shares, but every share costs you at the end.',
   time: '30–45 min',
-  times: { 2: '30 min', 3: '35–40 min', 4: '45 min' }, // roughly, by number of players (bots move at once, so less with bots)
+  times: { 2: '30 min', 3: '35–40 min', 4: '45 min' }, quick: { 2: '20 min', 3: '25 min', 4: '30 min' }, // roughly, by number of players (bots move at once, so less with bots)
 };
 
 export const COLORS = ['r', 'b', 'y', 'p', 'k'];
@@ -54,7 +54,7 @@ export const isCity = n => !!NODES[n].c;
 
 export const START_MONEY = 10, START_SHARES = 2, SHARE_CASH = 5, MAX_SHARES = 15, SHARE_POINTS = 3;
 export const BUILDS = 3, MAX_LOCO = 6, CITY_CAP = 5, INCOME_POINTS = 3, MIN_INCOME = -10;
-export const ROUNDS = { 2: 8, 3: 8, 4: 7 };
+export const ROUNDS = { 2: 8, 3: 8, 4: 7 }, QUICK_ROUNDS = { 2: 5, 3: 5, 4: 4 }; // rounds (quick game)
 export const BAG = 12; // cubes of each colour
 /** Income above these levels shrinks a little at the end of each round. */
 export const incomeTax = inc => (inc > 30 ? 6 : inc > 20 ? 4 : inc > 10 ? 2 : 0);
@@ -139,12 +139,12 @@ function draw(s, rnd) {
   if (!all.length) return null;
   const c = all[Math.floor(rnd() * all.length)]; s.bag[c]--; return c;
 }
-export function setup(seats, rnd = Math.random) {
+export function setup(seats, rnd = Math.random, opts = {}) {
   const n = seats.length, order = shuffle([...Array(n).keys()], rnd);
   const s = {
     players: seats.map(sx => ({ bot: !!sx.bot, money: START_MONEY, shares: START_SHARES, income: 0, loco: 1, links: 0, built: 0, delivered: 0 })),
     links: [], cubes: NODES.map(() => []), bag: Object.fromEntries(COLORS.map(c => [c, BAG])),
-    round: 1, rounds: ROUNDS[n] || 7, phase: 'build', order, oi: 0, over: false, log: [], logSeq: 0,
+    round: 1, rounds: (opts.quick ? QUICK_ROUNDS : ROUNDS)[n] || 7, quick: !!opts.quick, phase: 'build', order, oi: 0, over: false, log: [], logSeq: 0,
   };
   NODES.forEach((N, i) => { if (N.c) for (let k = 0; k < 2; k++) s.cubes[i].push(draw(s, rnd)); });
   glog(s, { k: 'start', p: order[0] });

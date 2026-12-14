@@ -9,7 +9,7 @@ export const meta = {
   bots: true,
   blurb: 'Gather sun, rain, soil, wind and moonlight. Grow plants that make the next ones cheaper, and win over visiting naturalists.',
   time: '30–45 min',
-  times: { 2: '30 min', 3: '35–40 min', 4: '45 min' }, // roughly, by number of players (bots move at once, so less with bots)
+  times: { 2: '30 min', 3: '35–40 min', 4: '45 min' }, quick: { 2: '20 min', 3: '25–30 min', 4: '30 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'], // other looks for the same rules (see bangla.js)
 };
 
@@ -17,7 +17,7 @@ export const EL = ['sun', 'rain', 'soil', 'wind', 'moon'];
 export const ALL = [...EL, 'honey'];
 export const EN = { sun: 'Sun', rain: 'Rain', soil: 'Soil', wind: 'Wind', moon: 'Moonlight', honey: 'Honey' };
 export const TIER = ['Seedling', 'Shrub', 'Rare bloom'];
-export const WIN = 15;
+export const WIN = 15, QUICK_WIN = 8; // bloom to end the season (quick game: 8, and everyone starts with one of each element)
 export const HAND_LIMIT = 10;
 export const MAX_CUTTINGS = 3;
 
@@ -74,15 +74,15 @@ export function ranking(state) {
 
 /* ---------- lifecycle ---------- */
 // seats: [{bot:boolean}] in turn order
-export function setup(seats, rnd = Math.random) {
+export function setup(seats, rnd = Math.random, opts = {}) {
   const n = seats.length, per = n === 2 ? 4 : n === 3 ? 5 : 7;
   const bank = {}; EL.forEach(e => bank[e] = per); bank.honey = 5;
   const decks = [0, 1, 2].map(t => shuffle(TIER_IDS[t].slice(), rnd));
   const market = decks.map(d => [d.pop(), d.pop(), d.pop(), d.pop()]);
   return {
-    players: seats.map(s => ({ bot: !!s.bot, tokens: Object.fromEntries(ALL.map(k => [k, 0])), cards: [], reserved: [], nats: [] })),
+    players: seats.map(s => ({ bot: !!s.bot, tokens: Object.fromEntries(ALL.map(k => [k, opts.quick && EL.includes(k) ? 1 : 0])), cards: [], reserved: [], nats: [] })),
     bank, decks, market, nats: shuffle(Object.keys(NATS), rnd).slice(0, n + 1),
-    turn: 0, round: 1, finalRound: false, over: false, phase: 'act', log: [{ k: 'start', p: 0 }],
+    turn: 0, round: 1, finalRound: false, over: false, phase: 'act', log: [{ k: 'start', p: 0 }], win: opts.quick ? QUICK_WIN : WIN, quick: !!opts.quick,
   };
 }
 /** The seat whose input the game is waiting for, or null when it is over. */
@@ -172,7 +172,7 @@ function finishTurn(s) {
   const p = s.players[s.turn];
   const ok = s.nats.filter(id => Object.entries(NATS[id].req).every(([e, v]) => bonus(p, e) >= v));
   if (ok.length) { const n = ok[0]; s.nats = s.nats.filter(x => x !== n); p.nats.push(n); glog(s, { k: 'nat', p: s.turn, n }); }
-  if (!s.finalRound && points(p) >= WIN) { s.finalRound = true; glog(s, { k: 'win', p: s.turn }); }
+  if (!s.finalRound && points(p) >= (s.win || WIN)) { s.finalRound = true; glog(s, { k: 'win', p: s.turn, w: s.win || WIN }); }
   s.turn = (s.turn + 1) % s.players.length;
   if (s.turn === 0) { if (s.finalRound) { s.over = true; glog(s, { k: 'end', p: 0 }); } else s.round++; }
   s.phase = 'act';
@@ -206,6 +206,12 @@ export function botMove(s, seat, rnd = Math.random) {
   const room = HAND_LIMIT - ntok(p);
   const avail = need.filter(([e]) => s.bank[e] > 0);
   if (room <= 1 && p.reserved.length < MAX_CUTTINGS && target.from.type === 'market') return { k: 'reserve', from: target.from };
+  // at the hand limit a take only hands tokens back (two bots can trade the same token forever): do something real
+  if (room <= 0) {
+    if (aff.length) return { k: 'buy', from: aff[0].from };
+    const mk = cands.find(x => x.from.type === 'market');
+    if (p.reserved.length < MAX_CUTTINGS && mk) return { k: 'reserve', from: mk.from };
+  }
   if (avail.length === 1 && avail[0][1] >= 2 && s.bank[avail[0][0]] >= 4 && room >= 2) return { k: 'take', els: [avail[0][0], avail[0][0]] };
   if (avail.length) {
     const pick = avail.map(x => x[0]).slice(0, 3);

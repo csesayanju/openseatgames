@@ -1,12 +1,12 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=mxmzkhzz'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmzkhzz';
-import { ART } from './art.js?v=mxmzkhzz';
-import { trackVisit, deviceId } from './stats.js?v=mxmzkhzz';
-import { qrSVG } from './qr.js?v=mxmzkhzz';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmzkhzz';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmzkhzz';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips } from './core.js?v=mxmzkhzz';
+import { META } from './games/meta.js?v=mxn1g6g5'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxn1g6g5';
+import { ART } from './art.js?v=mxn1g6g5';
+import { trackVisit, deviceId } from './stats.js?v=mxn1g6g5';
+import { qrSVG } from './qr.js?v=mxn1g6g5';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxn1g6g5';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxn1g6g5';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip } from './core.js?v=mxn1g6g5';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
@@ -49,7 +49,7 @@ function askBots(id, done) {
   const last = +lsGet('bots-' + id);
   let pick = fromFilter || (last >= lo && last <= hi ? last : best);
   let side = SIDES[id] ? lsGet('side-' + id) || '' : '';
-  let level = botLevel();
+  let level = botLevel(), short = !!m.quick && lsGet('quick-' + id) === '1';
   const name = (lookName(id, pageLook) || m.name).replace(/ \(.*\)$/, ''), time = bnOn() ? TIME_BN(m.time) : m.time;
   const box = document.createElement('div');
   box.id = 'pf-ask'; box.className = 'pf-ask';
@@ -60,11 +60,12 @@ function askBots(id, done) {
     <div class="pf-botchips" role="radiogroup" aria-label="${W.botsQ}"><span class="pf-note" style="width:100%;max-width:none">${W.botsQ}</span>${chips()}</div>
     ${SIDES[id] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(id, side, 'data-side')}</div>` : ''}
     <div class="pf-botchips pf-levels" role="group" aria-label="${W.levelQ}">${levelChips(level, 'data-lvl')}</div>
-    <p class="pf-note" style="margin:0" id="pf-asktime">${esc(W.timeWith(timeFor(id, pick + 1), pick + 1))}</p>
+    ${quickChip(id, short, 'data-short')}
+    <p class="pf-note" style="margin:0" id="pf-asktime">${esc(W.timeWith(timeFor(id, pick + 1, short), pick + 1))}</p>
     <div class="pf-row"><button class="pf-btn primary" type="submit">${W.play}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div></form>`;
   document.body.appendChild(box);
   const back = document.activeElement, group = box.querySelector('.pf-botchips');
-  const redraw = focus => { group.querySelectorAll('[data-bots]').forEach(c => { const on = +c.dataset.bots === pick; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; if (on && focus) c.focus(); }); $('pf-asktime').textContent = W.timeWith(timeFor(id, pick + 1), pick + 1); };
+  const redraw = focus => { group.querySelectorAll('[data-bots]').forEach(c => { const on = +c.dataset.bots === pick; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; if (on && focus) c.focus(); }); $('pf-asktime').textContent = W.timeWith(timeFor(id, pick + 1, short), pick + 1); };
   const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
   const onKey = e => {
     if (e.key === 'Escape') { close(); return; }
@@ -78,10 +79,11 @@ function askBots(id, done) {
   box.addEventListener('click', e => {
     if (e.target === box || e.target.closest('[data-ask="cancel"]')) { close(); return; }
     const c = e.target.closest('[data-bots]'); if (c) { pick = +c.dataset.bots; redraw(true); }
+    const sh = e.target.closest('[data-short]'); if (sh) { short = !short; sh.setAttribute('aria-pressed', String(short)); redraw(false); }
     const lv = e.target.closest('[data-lvl]'); if (lv) { level = lv.dataset.lvl; box.querySelectorAll('[data-lvl]').forEach(b => b.setAttribute('aria-pressed', String(b === lv))); }
     const sd = e.target.closest('[data-side]'); if (sd) { side = sd.dataset.side; box.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b === sd))); }
   });
-  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); lsSet('bots-' + id, String(pick)); if (SIDES[id]) lsSet('side-' + id, side); lsSet('level', level); close(); done(pick, side, level); });
+  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); lsSet('bots-' + id, String(pick)); if (SIDES[id]) lsSet('side-' + id, side); lsSet('level', level); if (m.quick) lsSet('quick-' + id, short ? '1' : ''); close(); done(pick, side, level, short); });
   setTimeout(() => { const c = group.querySelector('[aria-checked="true"]'); if (c) c.focus(); }, 30);
 }
 /** A small pop-up asking for the player's name. Calls done(name) once they continue. */
@@ -160,10 +162,10 @@ export function homeView() {
     askName(v => { $('pf-me').innerHTML = meHTML(); then(); });
     return true;
   }
-  async function create(game, quick = false, side = '', level = botLevel()) {
-    if (needName(() => create(game, quick, side, level))) return;
+  async function create(game, quick = false, side = '', level = botLevel(), short = false) {
+    if (needName(() => create(game, quick, side, level, short))) return;
     try {
-      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1', level, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
       if (!r.ok) throw new Error(b.error || 'failed');
       sessionStorage.setItem('osg-autosit', b.code);
@@ -181,7 +183,7 @@ export function homeView() {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.create) create(t.dataset.create);
-    else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level) => create(t.dataset.quick, n, side, level));
+    else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level, short) => create(t.dataset.quick, n, side, level, short));
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join);

@@ -110,7 +110,7 @@ export default {
       for (let i = 0; i < 8; i++) {
         const code = Array.from({ length: 4 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
         const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level }) });
+        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level, quick: !!body.quick }) });
         if (r.status === 201) return json({ code }, 201, origin);
       }
       return json({ error: 'Could not find a free table code. Try again.' }, 503, origin);
@@ -159,8 +159,8 @@ export class Room extends DurableObject {
     await this.load();
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
-      const { code, game, listed, hints, skin, level } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
+      const { code, game, listed, hints, skin, level, quick } = await req.json();
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -217,7 +217,7 @@ export class Room extends DurableObject {
     return {
       t: 'state',
       room: {
-        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0,
+        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0, quick: !!(r.quick && g.meta.quick),
         due: this.humanDue(), now: Date.now(), actor: r.status === 'playing' && r.state && !g.isOver(r.state) ? g.actor(r.state) : null, last: r.last || null,
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '', away: !!s.auto })),
@@ -298,6 +298,7 @@ export class Room extends DurableObject {
         const mv = standIn ? g.botMove(r.state, a) : levelMove(g, r.state, a, r.level || 'hard');
         let err = g.applyMove(r.state, a, mv);
         if (err) { const best = g.botMove(r.state, a); if (JSON.stringify(best) !== JSON.stringify(mv)) err = g.applyMove(r.state, a, best); }
+        if (err) console.warn(JSON.stringify({ botMoveRefused: r.game, code: r.code, seat: a, move: mv, err })); // shows in the Worker's logs
         if (err && g.pass) g.pass(r.state);
         this.moved(a, standIn);
         if (g.isOver(r.state)) { r.status = 'over'; await this.stat('game', { code: r.code, end: true }); }
@@ -379,6 +380,17 @@ export class Room extends DurableObject {
       case 'level': // how well the bots play: 'easy', 'medium' or 'hard' (the host can change it any time)
         if (!isHost || !BOT_LEVELS.includes(msg.level)) return;
         r.level = msg.level; changed = true; break;
+      case 'preview': { // "confirm each move": check a move on a copy and describe it, without playing it
+        if (r.status !== 'playing' || !r.state || seatIdx < 0) return;
+        const err = g.applyMove(structuredClone(r.state), seatIdx, msg.move);
+        if (err) return fail(err);
+        let text = ''; try { text = typeof g.describe === 'function' ? String(g.describe(r.state, seatIdx, msg.move) || '') : ''; } catch { text = ''; }
+        try { ws.send(JSON.stringify({ t: 'preview', move: msg.move, text })); } catch {}
+        return;
+      }
+      case 'quick': // a shorter version of a long game (games with meta.quick)
+        if (!isHost || r.status !== 'lobby') return;
+        r.quick = !!msg.on; changed = true; break;
       case 'timer': // seconds per move, or 0 for no timer
         if (!isHost || !TIMERS.includes(msg.sec)) return;
         r.timer = msg.sec; if (r.status === 'playing') r.moveAt = Date.now(); changed = true; break;
@@ -405,7 +417,7 @@ export class Room extends DurableObject {
         if (msg.t === 'start' && r.status !== 'lobby') return;
         if (msg.t === 'rematch' && r.status !== 'over') return;
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
-        r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })));
+        r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })), undefined, { quick: !!(r.quick && g.meta.quick) });
         r.status = 'playing'; r.moveAt = Date.now(); r.last = null;
         r.seats.forEach(x => { x.auto = false; });
         await this.stat('game', { code: r.code, game: r.game, humans: r.seats.filter(s => !s.bot).length, bots: r.seats.filter(s => s.bot).length });

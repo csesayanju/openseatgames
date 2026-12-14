@@ -51,6 +51,11 @@ export const META = {
       "3": "50 min",
       "4": "60 min"
     },
+    "quick": {
+      "2": "25 min",
+      "3": "30 min",
+      "4": "40 min"
+    },
     "skins": [
       "bangla",
       "desi"
@@ -69,6 +74,11 @@ export const META = {
       "3": "35–40 min",
       "4": "45 min"
     },
+    "quick": {
+      "2": "20 min",
+      "3": "25–30 min",
+      "4": "30 min"
+    },
     "skins": [
       "bangla",
       "desi"
@@ -86,6 +96,11 @@ export const META = {
       "2": "40 min",
       "3": "50 min",
       "4": "60 min"
+    },
+    "quick": {
+      "2": "25 min",
+      "3": "35 min",
+      "4": "40 min"
     },
     "skins": [
       "bangla",
@@ -163,6 +178,11 @@ export const META = {
       "2": "30 min",
       "3": "35–40 min",
       "4": "45 min"
+    },
+    "quick": {
+      "2": "20 min",
+      "3": "25 min",
+      "4": "30 min"
     }
   },
   "tidemark": {

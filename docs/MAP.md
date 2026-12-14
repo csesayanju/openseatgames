@@ -9,7 +9,7 @@ Read this first, then open only the file you need.
 | `app.js` (~50 lines) | Start-up and routing: home page or a table room (`#CODE`) | page switching, tour button, service-worker registration |
 | `core.js` (~240) | Shared data and helpers used by every part | `GAMES` list and `loadGame`, `FIND` filters, `LOOKS`, `BEST_BOTS`, `SIDES` (Fogbound sides), `timeFor` (minutes per player count), storage (`lsGet`/`lsSet`, keys start `osg-`), `toast`, recent tables, your-turn alert, the sound panel, the Install button, `W` (words of the look on screen) and `showLook` |
 | `home.js` (~220) | The home page | game cards and groups, filters (`applyFinder`), Play vs bots picker (`askBots`), name pop-up (`askName`), open tables list, join by code, Continue strip |
-| `room.js` (~450) | A table room: one big `roomView(code)` | WebSocket `connect`/reconnect, `onState`, lobby (`renderLobby`, `skinPicker`, `inviteTools`), results panel (`renderResults`, `shareResult`), reactions (`showReaction`), move clock and last-move highlights (`renderTurn`, `markLast`), sounds and announcements, suggested moves (`renderHints`), wrong-code screen (`showMissing`) |
+| `room.js` (~450) | A table room: one big `roomView(code)` | WebSocket `connect`/reconnect, `onState`, lobby (`renderLobby`, `skinPicker`, `inviteTools`), results panel (`renderResults`, `shareResult`), reactions (`showReaction`), move clock and last-move highlights (`renderTurn`, `markLast`), confirm-each-move bar (`sendMove`, `askConfirm`), sounds and announcements, suggested moves (`renderHints`), wrong-code screen (`showMissing`) |
 | `looks.js` | All site words in EN, DESI and BN; look picker; theme colours | any visible site text (add a word to all three) |
 | `platform.css` | Site styles (one file, sections by feature) | layout and look styles |
 | `tour.js`, `pagetour.js` | Site tour and how-to-play slides engine; game pages' slides | |
@@ -24,7 +24,7 @@ Read this first, then open only the file you need.
 ### A game: `web/games/<id>/`
 | File | What it holds |
 |---|---|
-| `engine.js` | Rules, pure code also run by the server: `meta` (incl. `times` per player count), `setup(seats)`, `actor`, `isOver`, `view`, `applyMove`, `botMove`, `rankMoves` (all 10; bot levels pick from it), `suggest`, `ranking` |
+| `engine.js` | Rules, pure code also run by the server: `meta` (incl. `times` per player count), `setup(seats, rnd, {quick})` (`meta.quick` times for the 4 long games), `actor`, `isOver`, `view`, `applyMove`, `botMove`, `rankMoves` (all 10; bot levels pick from it), `suggest`, `ranking` |
 | `view.js` | The board. `mount(el, ctx)` returns `{update, error, destroy, word, detail(rankRow), note()}`; player rows carry `data-seat` (reactions float there) |
 | `howto.js`, `lore.js` | Rule slides and story text |
 | `desi.js`, `bangla.js` | Look words for the board (exact texts, sentence patterns, single words) |
@@ -49,5 +49,7 @@ Games: tidemark, fogbound, emberdeep, kitefall, nightfeast, glasshouse, ironvale
 | `tools/stamp.mjs`, `tools/meta.mjs` | Cache-busting `?v=` stamps; regenerate `games/meta.js` |
 | `tools/devserver.mjs` | Start/stop the local game server for scripts |
 | `tests/<id>.test.mjs` | Bot-vs-bot rule tests per game (`engine.test.mjs` is Glasshouse) |
+| `tests/fairness.test.mjs` | Every seat wins its fair share (Medium bots), bots never make illegal moves, games never stall (full and quick) |
+| `tests/imports.test.mjs` | home/room/app import every core.js name they use |
 | `tests/server.test.mjs` | End-to-end multiplayer test against the local server |
 | `.claude/agents/` | The team: builder, reviewer (read-only), qa (runs the checks) |
