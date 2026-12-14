@@ -439,6 +439,20 @@ export function describe(s, seat, m) {
   return '';
 }
 /** Up to 3 plans for the rest of this turn, best first. Each gives its first step as the move to play. */
+/** The bot's move first, then other reasonable ones (staging elsewhere, other buys, ending the turn), for bot levels. */
+export function rankMoves(s, seat) {
+  const p = s.players[seat], t = s.t, out = [{ m: botMove(s, seat), v: Infinity }];
+  if (p.hand.length) return out;
+  const add = (m, v) => { if (!out.some(o => JSON.stringify(o.m) === JSON.stringify(m))) out.push({ m, v }); };
+  stageOptions(s, seat).forEach((st, i) => add(st.town === p.town ? { k: 'stage' } : { k: 'move', to: st.town }, 5 - i));
+  for (const id of s.market) {
+    const c = card(id), free = t.freeCard && c.cost <= FREE_CARD_MAX;
+    if (free || c.cost <= t.coin) add({ k: 'buy', id }, cardValue(s, seat, kindOf(id)) - (free ? 0 : c.cost * 0.12));
+  }
+  add({ k: 'end' }, 0);
+  return out.sort((x, y) => y.v - x.v);
+}
+
 export function suggest(s, seat) {
   if (s.over || s.turn !== seat) return [];
   const p = s.players[seat];
