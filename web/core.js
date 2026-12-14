@@ -1,21 +1,21 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=mxmycnou'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmycnou';
-import { ART } from './art.js?v=mxmycnou';
-import { trackVisit, deviceId } from './stats.js?v=mxmycnou';
-import { qrSVG } from './qr.js?v=mxmycnou';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmycnou';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmycnou';
+import { META } from './games/meta.js?v=mxmz1wxy'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmz1wxy';
+import { ART } from './art.js?v=mxmz1wxy';
+import { trackVisit, deviceId } from './stats.js?v=mxmz1wxy';
+import { qrSVG } from './qr.js?v=mxmz1wxy';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmz1wxy';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmz1wxy';
 
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxmycnou`;
+  const href = `games/${id}/${id}.css?v=mxmz1wxy`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxmycnou`), import(`./games/${id}/engine.js?v=mxmycnou`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxmz1wxy`), import(`./games/${id}/engine.js?v=mxmz1wxy`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -101,7 +101,11 @@ export const TIME_BN = t => t.replace(/min/, 'মিনিট');
 export const timeFor = (id, n) => { const m = GAMES[id].meta, t = (m.times && m.times[n]) || m.time; return bnOn() ? TIME_BN(t) : t; };
 /** Games with sides a player can ask for (the engine reads seat.side). */
 export const SIDES = { fogbound: ['smuggler', 'patrol'] };
-export const sideChips = (id, cur, attr) => `<span class="pf-note" style="width:100%">${W.sideQ}</span>${['', ...SIDES[id]].map(s => `<button type="button" class="pf-chip" ${attr}="${s}" aria-pressed="${s === cur}">${s ? W.sides[s] : W.sideAny}</button>`).join('')}`;
+/** Bot levels: Easy, Medium (the default) or Hard; the last pick is remembered. */
+export const LEVELS_BOT = ['easy', 'medium', 'hard'];
+export const botLevel = () => (LEVELS_BOT.includes(lsGet('level')) ? lsGet('level') : 'medium');
+export const levelChips = (cur, attr) => `<span class="pf-note" style="width:100%;max-width:none">${W.levelQ}</span>${LEVELS_BOT.map(l => `<button type="button" class="pf-chip" ${attr}="${l}" aria-pressed="${l === cur}">${W.lv[l]}</button>`).join('')}`;
+export const sideChips = (id, cur, attr) => `<span class="pf-note" style="width:100%;max-width:none">${W.sideQ}</span>${['', ...SIDES[id]].map(s => `<button type="button" class="pf-chip" ${attr}="${s}" aria-pressed="${s === cur}">${s ? W.sides[s] : W.sideAny}</button>`).join('')}`;
 /** The look on screen: the player's site look, or at a table the table's own. W holds the app's words in that look. */
 export let pageLook = siteLook(), W = wordsFor(pageLook);
 export function showLook(look) {
@@ -169,7 +173,7 @@ export const turnAlert = (() => {
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=mxmycnou');
+export const tourMod = () => import('./tour.js?v=mxmz1wxy');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on

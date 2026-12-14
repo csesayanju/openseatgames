@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Footlight (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's colours and icon sprites
 // (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FAME_GOAL, CARDS, SHOWS } from './engine.js?v=mxmycnou';
-import { swapper, wantsEnglish } from '../reword.js?v=mxmycnou';
-import { DESI } from './desi.js?v=mxmycnou';
+import { HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FAME_GOAL, CARDS, SHOWS } from './engine.js?v=mxmz1wxy';
+import { swapper, wantsEnglish } from '../reword.js?v=mxmz1wxy';
+import { DESI } from './desi.js?v=mxmz1wxy';
 
 const ico = g => `<svg class="ht-ico"><use href="#fl-i-${g}"/></svg>`;
 const tok = (t, n, sm) => `<span class="ht-tok${sm ? ' sm' : ''}" style="--c:var(--${t})">${ico(t)}${n !== undefined ? `<b>${n}</b>` : ''}</span>`;

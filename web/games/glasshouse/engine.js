@@ -263,15 +263,20 @@ function evalGrower(s, p) {
   return v;
 }
 /** Up to 3 suggested moves for the seat whose turn it is, best first. The bot's own choice leads. */
-export function suggest(s, seat) {
+/** Every legal move, scored by how good the grower looks afterwards, best first (used by hints and bot levels). */
+export function rankMoves(s, seat) {
   const legal = legalMoves(s, seat).filter(m => applyMove(JSON.parse(JSON.stringify(s)), seat, m) === null);
-  const scored = legal.map(m => {
+  return legal.map(m => {
     const c = JSON.parse(JSON.stringify(s)); c.players[seat].bot = false;
     // Don't let the ranking peek at the real next card in a tray: draw from a neutral (sorted) order instead.
     c.decks = c.decks.map(d => d.slice().sort());
     applyMove(c, seat, m);
     return { m, v: evalGrower(c, c.players[seat]) };
   }).sort((a, b) => b.v - a.v);
+}
+
+export function suggest(s, seat) {
+  const scored = rankMoves(s, seat);
   const first = botMove(s, seat, () => 0.5);
   const list = [first, ...scored.map(x => x.m)];
   const out = [], seen = new Set();

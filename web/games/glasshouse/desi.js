@@ -2,7 +2,7 @@
 // India's best-loved flower shows. Same rules and numbers; ../reword.js re-themes the English board (stories,
 // names and a few labels). Every plant is a real plant grown somewhere in India, matched to the same element and
 // tier; every visitor is a fictional guest from a different corner of the country. Every story is true.
-import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=mxmycnou';
+import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=mxmz1wxy';
 
 const EL = { Sun: 'Dhoop', Rain: 'Baarish', Soil: 'Mitti', Wind: 'Hawa', Moonlight: 'Chandni', Moon: 'Chandni', Honey: 'Shahad', honey: 'shahad' };
 const TIERS = { Seedling: 'Paudha', Shrub: 'Jhaadi', 'Rare bloom': 'Anmol phool', Seedlings: 'Paudhe', Shrubs: 'Jhaadiyan', 'Rare blooms': 'Anmol phool',

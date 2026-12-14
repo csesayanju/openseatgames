@@ -4,6 +4,7 @@
 //   Lobby — a single directory of tables that are waiting for players.
 import { DurableObject } from 'cloudflare:workers';
 import { GAMES } from './games.js';
+import { levelMove, BOT_LEVELS } from '../../web/games/levels.js';
 import { Stats, parseUA, DID_RE } from './stats.js';
 export { Stats };
 
@@ -107,7 +108,7 @@ export default {
       for (let i = 0; i < 8; i++) {
         const code = Array.from({ length: 4 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
         const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '' }) });
+        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level }) });
         if (r.status === 201) return json({ code }, 201, origin);
       }
       return json({ error: 'Could not find a free table code. Try again.' }, 503, origin);
@@ -156,8 +157,8 @@ export class Room extends DurableObject {
     await this.load();
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
-      const { code, game, listed, hints, skin } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
+      const { code, game, listed, hints, skin, level } = await req.json();
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -209,7 +210,7 @@ export class Room extends DurableObject {
     return {
       t: 'state',
       room: {
-        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '',
+        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard',
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '' })),
         you, isHost: pid === host,
@@ -257,8 +258,10 @@ export class Room extends DurableObject {
     if (r.status === 'playing' && r.state) {
       const a = g.actor(r.state);
       if (a !== null && r.seats[a] && r.seats[a].bot) {
-        const mv = g.botMove(r.state, a);
-        const err = g.applyMove(r.state, a, mv);
+        // an easier bot sometimes picks a weaker move from its own ranking; if that move is refused, play the best one
+        const mv = levelMove(g, r.state, a, r.level || 'hard');
+        let err = g.applyMove(r.state, a, mv);
+        if (err) { const best = g.botMove(r.state, a); if (JSON.stringify(best) !== JSON.stringify(mv)) err = g.applyMove(r.state, a, best); }
         if (err && g.pass) g.pass(r.state);
         if (g.isOver(r.state)) { r.status = 'over'; await this.stat('game', { code: r.code, end: true }); }
         await this.save();
@@ -336,6 +339,9 @@ export class Room extends DurableObject {
       case 'side': // the side a player would like in a game with roles (Fogbound): '', 'smuggler' or 'patrol'
         if (r.status !== 'lobby' || seatIdx < 0 || !['', 'smuggler', 'patrol'].includes(msg.side)) return;
         r.seats[seatIdx].side = msg.side; changed = true; break;
+      case 'level': // how well the bots play: 'easy', 'medium' or 'hard' (the host can change it any time)
+        if (!isHost || !BOT_LEVELS.includes(msg.level)) return;
+        r.level = msg.level; changed = true; break;
       case 'hints':
         if (!isHost) return;
         r.hints = !!msg.on; changed = true; break;
