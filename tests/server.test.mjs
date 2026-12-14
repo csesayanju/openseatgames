@@ -14,10 +14,10 @@ async function api(path, opts = {}) {
   const r = await fetch(BASE + path, { ...opts, headers: { 'Content-Type': 'application/json', Origin: ORIGIN } });
   return { status: r.status, body: await r.json().catch(() => null) };
 }
-function client(code, name, pid = rid()) {
+function client(code, name, pid = rid(), did = '') {
   const c = { name, pid, last: null, errors: [], waiters: [], reacts: [] };
   c.open = () => new Promise((res, rej) => {
-    const ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${code}/ws?pid=${pid}&name=${encodeURIComponent(name)}`, { headers: { Origin: ORIGIN } });
+    const ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${code}/ws?pid=${pid}&name=${encodeURIComponent(name)}${did ? `&did=${did}` : ''}`, { headers: { Origin: ORIGIN } });
     c.ws = ws;
     ws.onopen = () => res(c);
     ws.onerror = e => rej(e);
@@ -227,6 +227,31 @@ s1.send({ t: 'close' }); await sleep(200);
   qa.errors.length = 0; qa.send({ t: 'preview', move: { k: 'take', els: ['sun', 'sun', 'sun'] } }); await sleep(400);
   check(qa.errors.length === 1, 'a preview of an illegal move gets the reason');
   qa.send({ t: 'close' }); try { qa.ws.close(); } catch {}
+}
+// Funnel and link sources: a visit by a WhatsApp link, a table made, a first move and a finished game all
+// reach the admin report (the local test server's admin key is a throwaway value, not the real one)
+{
+  const did = rid().slice(0, 24), post = (p, b) => api(p, { method: 'POST', body: JSON.stringify(b) });
+  check((await post('/api/hit', { did, page: '/', src: 'wa' })).status === 200, 'a visit carries the link tag');
+  check((await post('/api/ev', { did, ev: 'create', game: 'emberdeep', kind: 'bots' })).status === 200, 'the website can count a table made');
+  check((await post('/api/ev', { did, ev: 'finish', game: 'emberdeep' })).status === 202, 'the website cannot claim a finished game');
+  const code5 = (await post('/api/rooms', { game: 'emberdeep' })).body.code;
+  const fu = await client(code5, 'Funnel', rid(), did).open(); fu.send({ t: 'sit' }); await fu.until(s => s.room.isHost);
+  fu.send({ t: 'addBot' }); await fu.until(s => s.room.seats.length === 2);
+  fu.send({ t: 'start' }); await fu.until(s => s.room.status === 'playing');
+  const t0 = Date.now(); let digs = 0;
+  while (fu.last.room.status !== 'over' && Date.now() - t0 < 30000) { // dig once, then haul, until someone wins
+    if (fu.last.room.actor === 0) { const n = fu.last.room.last ? fu.last.room.last.n : 0; fu.send({ t: 'move', move: { k: digs++ % 2 ? 'haul' : 'dig' } }); await fu.until(s => s.status !== 'x' && (!s.room.last || s.room.last.n > n || s.room.status === 'over'), 4000).catch(() => {}); }
+    await sleep(30);
+  }
+  check(fu.last.room.status === 'over', 'the funnel test game finished');
+  await sleep(300);
+  const rep = await fetch(BASE + '/api/admin/stats', { headers: { Origin: ORIGIN, Authorization: 'Bearer local-test-only' } }).then(r => r.json());
+  const step = k => (rep.funnel30 || []).find(x => x.k === k);
+  check(step('Made a move') && step('Made a move').n >= 1 && step('Finished a game') && step('Finished a game').n >= 1, 'the funnel counts first moves and finished games');
+  check((rep.arrivals || []).some(x => x.k === 'wa') && (rep.created || []).some(x => x.k === 'bots'), 'the report shows link sources and tables made');
+  check((rep.bySource || []).some(x => x.k === 'wa' && x.finished >= 1), 'a device that came by WhatsApp and finished a game is counted under WhatsApp');
+  try { fu.ws.close(); } catch {}
 }
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);

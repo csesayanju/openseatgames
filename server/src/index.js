@@ -5,7 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { GAMES } from './games.js';
 import { levelMove, BOT_LEVELS } from '../../web/games/levels.js';
-import { Stats, parseUA, DID_RE } from './stats.js';
+import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
 export { Stats };
 
 /** A table's look: '' (classic) or one of the game's skins, such as 'desi'. */
@@ -82,8 +82,16 @@ export default {
       let ref = '';
       try { if (b.ref) { const h = new URL(b.ref).hostname; ref = h.endsWith('github.io') && b.ref.includes('/openseatgames') ? '' : h; } } catch { /* not a URL */ }
       await statsStub(env).fetch('https://stats/hit', { method: 'POST', body: JSON.stringify({
-        did: b.did, page: String(b.page || '/').slice(0, 40), ref, screen: b.screen, lang: b.lang, tz: b.tz, ...ua,
+        did: b.did, page: String(b.page || '/').slice(0, 40), ref, src: SRC_RE.test(b.src || '') ? b.src : '', screen: b.screen, lang: b.lang, tz: b.tz, ...ua,
         country: cf.country || '', region: cf.region || '', city: cf.city || '' }) });
+      return json({ ok: true }, 200, origin);
+    }
+    // POST /api/ev — a funnel step from the website: made a table, sent an invite, shared a result
+    if (url.pathname === '/api/ev' && req.method === 'POST') {
+      let b = {};
+      try { b = await req.json(); } catch { /* empty */ }
+      if (!parseUA(req.headers.get('User-Agent')) || !DID_RE.test(b.did || '') || !['create', 'invite', 'resultshare'].includes(b.ev)) return json({ ok: false }, 202, origin);
+      await statsStub(env).fetch('https://stats/ev', { method: 'POST', body: JSON.stringify({ did: b.did, ev: b.ev, game: GAMES[b.game] ? b.game : '', kind: SRC_RE.test(b.kind || '') ? b.kind : '' }) });
       return json({ ok: true }, 200, origin);
     }
     // GET /api/admin/stats — usage report for the admin page (needs the ADMIN_KEY secret)
@@ -143,6 +151,15 @@ export class Room extends DurableObject {
   }
   lobby() { return this.env.LOBBY.get(this.env.LOBBY.idFromName('main')); }
   /** Best-effort report to the stats store; never blocks or breaks the game. */
+  /** The game just ended: mark the table and count a finished game for each player at it (funnel step). */
+  async ended() {
+    const r = this.room; r.status = 'over';
+    await this.stat('game', { code: r.code, end: true });
+    for (const ws of this.openSockets()) {
+      const a = ws.deserializeAttachment() || {};
+      if (a.did && r.seats.some(x => !x.bot && x.pid === a.pid)) await this.stat('ev', { did: a.did, ev: 'finish', game: r.game });
+    }
+  }
   async stat(path, body) { try { await statsStub(this.env).fetch('https://stats/' + path, { method: 'POST', body: JSON.stringify(body) }); } catch { /* stats are optional */ } }
   async endSession(ws) {
     const a = ws.deserializeAttachment() || {};
@@ -180,7 +197,7 @@ export class Room extends DurableObject {
     const name = cleanName(url.searchParams.get('name'));
     const did = url.searchParams.get('did') || '';
     const sid = DID_RE.test(did) ? crypto.randomUUID() : null;
-    server.serializeAttachment({ pid, name, sid });
+    server.serializeAttachment({ pid, name, sid, did: sid ? did : '' });
     if (sid) await this.stat('open', { sid, did, game: this.room.game, code: this.room.code, seated: this.room.seats.some(s => s.pid === pid), status: this.room.status });
     const seat = this.room.seats.find(s => s.pid === pid);
     if (seat && seat.name !== name) { seat.name = name; await this.save(); await this.syncLobby(); }
@@ -301,7 +318,7 @@ export class Room extends DurableObject {
         if (err) console.warn(JSON.stringify({ botMoveRefused: r.game, code: r.code, seat: a, move: mv, err })); // shows in the Worker's logs
         if (err && g.pass) g.pass(r.state);
         this.moved(a, standIn);
-        if (g.isOver(r.state)) { r.status = 'over'; await this.stat('game', { code: r.code, end: true }); }
+        if (g.isOver(r.state)) { await this.ended(); }
         await this.save();
         this.broadcast();
         await this.scheduleBots();
@@ -428,7 +445,8 @@ export class Room extends DurableObject {
         const err = g.applyMove(r.state, seatIdx, msg.move);
         if (err) return fail(err);
         r.seats[seatIdx].auto = false; this.moved(seatIdx);
-        if (g.isOver(r.state)) { r.status = 'over'; await this.stat('game', { code: r.code, end: true }); }
+        { const at = ws.deserializeAttachment() || {}; if (at.did && !at.moved) { at.moved = true; try { ws.serializeAttachment(at); } catch {} await this.stat('ev', { did: at.did, ev: 'move', game: r.game }); } } // funnel: first move this visit
+        if (g.isOver(r.state)) { await this.ended(); }
         changed = true; break;
       }
       case 'close':

@@ -3,13 +3,19 @@
 // What is stored, and only this: a random device id made by the website (not the player id, not a name),
 // browser / OS / device type worked out from the User-Agent, screen size, language and time zone the
 // browser reports without asking, and the rough location Cloudflare derives from the connection
-// (country, region, city). IP addresses are never stored. Raw events are deleted after RETAIN_DAYS.
+// (country, region, city), where a shared link came from (a short tag like "wa" in ?s=), and funnel steps
+// (created a table, sent an invite, made a first move, finished a game). IP addresses are never stored.
+// Raw events are deleted after RETAIN_DAYS.
 import { DurableObject } from 'cloudflare:workers';
 
 const DAY = 86400e3;
 const RETAIN_DAYS = 180;
 const LIVE_WINDOW = 6 * 3600e3;          // an open session older than this is treated as abandoned
 export const DID_RE = /^[a-z0-9]{16,40}$/;
+/** Where a shared link was sent from: ?s= on links the site makes (WhatsApp, QR code, copy, share menu, result). */
+export const SRC_RE = /^[a-z]{2,8}$/;
+/** Funnel steps: the first three come from the website, the rest from the game server. */
+export const EVENTS = ['create', 'invite', 'resultshare', 'move', 'finish'];
 
 const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, n);
 
@@ -39,7 +45,11 @@ export class Stats extends DurableObject {
       CREATE TABLE IF NOT EXISTS sessions(sid TEXT PRIMARY KEY, did TEXT, game TEXT, code TEXT, start INTEGER, end INTEGER, ms INTEGER, seated INTEGER, status TEXT);
       CREATE INDEX IF NOT EXISTS sessions_start ON sessions(start);
       CREATE TABLE IF NOT EXISTS games(code TEXT, game TEXT, start INTEGER, end INTEGER, humans INTEGER, bots INTEGER);
-      CREATE INDEX IF NOT EXISTS games_start ON games(start);`);
+      CREATE INDEX IF NOT EXISTS games_start ON games(start);
+      CREATE TABLE IF NOT EXISTS events(ts INTEGER, did TEXT, ev TEXT, game TEXT, kind TEXT);
+      CREATE INDEX IF NOT EXISTS events_ts ON events(ts);`);
+    // columns added after launch (ALTER fails harmlessly once they exist)
+    for (const sql of ['ALTER TABLE devices ADD COLUMN src TEXT', 'ALTER TABLE hits ADD COLUMN src TEXT']) { try { this.sql.exec(sql); } catch { /* already there */ } }
   }
   q(sql, ...args) { return this.sql.exec(sql, ...args).toArray(); }
   one(sql, ...args) { return this.q(sql, ...args)[0] || {}; }
@@ -53,6 +63,7 @@ export class Stats extends DurableObject {
     this.sql.exec('DELETE FROM hits WHERE ts < ?', cut);
     this.sql.exec('DELETE FROM sessions WHERE start < ?', cut);
     this.sql.exec('DELETE FROM games WHERE start < ?', cut);
+    this.sql.exec('DELETE FROM events WHERE ts < ?', cut);
     this.sql.exec('DELETE FROM devices WHERE last < ?', now - 400 * DAY);
   }
 
@@ -63,11 +74,12 @@ export class Stats extends DurableObject {
       case '/hit': {
         const d = body;
         if (!DID_RE.test(d.did || '')) return new Response('bad', { status: 400 });
+        const src = SRC_RE.test(d.src || '') ? d.src : '';
         this.touchDevice(d.did, now);
         this.sql.exec(`UPDATE devices SET visits = visits + 1, browser = ?, os = ?, kind = ?, screen = ?, lang = ?, tz = ?,
-            country = ?, region = ?, city = ?, ref = COALESCE(ref, NULLIF(?, '')) WHERE did = ?`,
-          d.browser, d.os, d.kind, clip(d.screen, 15), clip(d.lang, 20), clip(d.tz, 40), clip(d.country, 4), clip(d.region, 60), clip(d.city, 60), clip(d.ref, 80), d.did);
-        this.sql.exec('INSERT INTO hits(ts, did, page, ref) VALUES(?, ?, ?, ?)', now, d.did, clip(d.page, 40), clip(d.ref, 80));
+            country = ?, region = ?, city = ?, ref = COALESCE(ref, NULLIF(?, '')), src = COALESCE(src, NULLIF(?, '')) WHERE did = ?`,
+          d.browser, d.os, d.kind, clip(d.screen, 15), clip(d.lang, 20), clip(d.tz, 40), clip(d.country, 4), clip(d.region, 60), clip(d.city, 60), clip(d.ref, 80), src, d.did);
+        this.sql.exec('INSERT INTO hits(ts, did, page, ref, src) VALUES(?, ?, ?, ?, ?)', now, d.did, clip(d.page, 40), clip(d.ref, 80), src);
         this.prune(now);
         return new Response('ok');
       }
@@ -89,6 +101,12 @@ export class Stats extends DurableObject {
       case '/game': {
         if (body.end) this.sql.exec('UPDATE games SET end = ? WHERE code = ? AND end IS NULL', now, clip(body.code, 4));
         else this.sql.exec('INSERT INTO games(code, game, start, humans, bots) VALUES(?, ?, ?, ?, ?)', clip(body.code, 4), clip(body.game, 20), now, body.humans | 0, body.bots | 0);
+        return new Response('ok');
+      }
+      case '/ev': {
+        if (!DID_RE.test(body.did || '') || !EVENTS.includes(body.ev)) return new Response('bad', { status: 400 });
+        this.touchDevice(body.did, now);
+        this.sql.exec('INSERT INTO events(ts, did, ev, game, kind) VALUES(?, ?, ?, ?, ?)', now, body.did, body.ev, clip(body.game, 20), clip(body.kind, 12));
         return new Response('ok');
       }
       case '/report': return Response.json(this.report(now));
@@ -125,8 +143,30 @@ export class Stats extends DurableObject {
         (SELECT COALESCE(SUM(ms), 0) FROM sessions s WHERE s.game = g.game AND s.start >= ?) ms,
         (SELECT COUNT(DISTINCT did) FROM sessions s WHERE s.game = g.game AND s.start >= ?) devices
       FROM games g WHERE g.start >= ? GROUP BY g.game ORDER BY games DESC`, d30, d30, d30);
+    // Funnel: devices that reached each step in the window (each step counts any device that did it)
+    const funnel = since => {
+      const n = sql => this.one(sql, since).n;
+      const ev = e => this.one('SELECT COUNT(DISTINCT did) n FROM events WHERE ev = ? AND ts >= ?', e, since).n;
+      return [
+        { k: 'Visited the site', n: n('SELECT COUNT(DISTINCT did) n FROM hits WHERE ts >= ?') },
+        { k: 'Opened a table', n: n('SELECT COUNT(DISTINCT did) n FROM sessions WHERE start >= ?') },
+        { k: 'Took a seat', n: n('SELECT COUNT(DISTINCT did) n FROM sessions WHERE start >= ? AND seated = 1') },
+        { k: 'Made a move', n: ev('move') },
+        { k: 'Finished a game', n: ev('finish') },
+        { k: 'Played on 2+ days', n: n("SELECT COUNT(*) n FROM (SELECT did FROM sessions WHERE start >= ? AND seated = 1 GROUP BY did HAVING COUNT(DISTINCT CAST(start / 86400000 AS INTEGER)) >= 2)") },
+      ];
+    };
+    // the same steps per first-touch source (the ?s= tag of the first shared link a device arrived by; none = came directly)
+    const bySource = this.q(`SELECT COALESCE(NULLIF(d.src, ''), 'direct') k, COUNT(DISTINCT d.did) visited,
+        COUNT(DISTINCT CASE WHEN s.seated = 1 THEN s.did END) seated,
+        (SELECT COUNT(DISTINCT e.did) FROM events e JOIN devices d2 ON d2.did = e.did WHERE e.ev = 'finish' AND e.ts >= ? AND COALESCE(NULLIF(d2.src, ''), 'direct') = COALESCE(NULLIF(d.src, ''), 'direct')) finished
+      FROM devices d LEFT JOIN sessions s ON s.did = d.did AND s.start >= ? WHERE d.last >= ? GROUP BY k ORDER BY visited DESC`, d30, d30, d30);
+    const sent = this.q("SELECT COALESCE(NULLIF(kind, ''), 'other') k, COUNT(*) n FROM events WHERE ev = 'invite' AND ts >= ? GROUP BY k ORDER BY n DESC", d30);
+    const arrivals = this.q("SELECT src k, COUNT(DISTINCT did) n FROM hits WHERE ts >= ? AND src IS NOT NULL AND src != '' GROUP BY src ORDER BY n DESC", d30);
+    const created = this.q("SELECT COALESCE(NULLIF(kind, ''), 'other') k, COUNT(*) n FROM events WHERE ev = 'create' AND ts >= ? GROUP BY k ORDER BY n DESC", d30);
     return {
       now, summary, daily: Object.values(byDay), byGame, live: liveRows,
+      funnel7: funnel(d7), funnel30: funnel(d30), bySource, invitesSent: sent, arrivals, created,
       browsers: breakdown('browser'), os: breakdown('os'), kinds: breakdown('kind'), countries: breakdown('country'),
       pages: this.q('SELECT page k, COUNT(*) n FROM hits WHERE ts >= ? GROUP BY page ORDER BY n DESC LIMIT 12', d30),
       referrers: this.q(`SELECT ref k, COUNT(*) n FROM hits WHERE ts >= ? AND ref != '' GROUP BY ref ORDER BY n DESC LIMIT 12`, d30),
