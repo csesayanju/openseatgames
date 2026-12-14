@@ -1,21 +1,21 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=mxmzkhzz'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmzkhzz';
-import { ART } from './art.js?v=mxmzkhzz';
-import { trackVisit, deviceId } from './stats.js?v=mxmzkhzz';
-import { qrSVG } from './qr.js?v=mxmzkhzz';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmzkhzz';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmzkhzz';
+import { META } from './games/meta.js?v=mxn1g6g5'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxn1g6g5';
+import { ART } from './art.js?v=mxn1g6g5';
+import { trackVisit, deviceId } from './stats.js?v=mxn1g6g5';
+import { qrSVG } from './qr.js?v=mxn1g6g5';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxn1g6g5';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxn1g6g5';
 
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxmzkhzz`;
+  const href = `games/${id}/${id}.css?v=mxn1g6g5`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxmzkhzz`), import(`./games/${id}/engine.js?v=mxmzkhzz`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxn1g6g5`), import(`./games/${id}/engine.js?v=mxn1g6g5`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -98,9 +98,11 @@ export const BLURB_BN = {
 };
 export const TIME_BN = t => t.replace(/min/, 'মিনিট');
 /** How long a game takes with n players (falls back to the overall range), in the page's words. */
-export const timeFor = (id, n) => { const m = GAMES[id].meta, t = (m.times && m.times[n]) || m.time; return bnOn() ? TIME_BN(t) : t; };
+export const timeFor = (id, n, quick = false) => { const m = GAMES[id].meta, t = (quick && m.quick && m.quick[n]) || (m.times && m.times[n]) || m.time; return bnOn() ? TIME_BN(t) : t; };
 /** Games with sides a player can ask for (the engine reads seat.side). */
 export const SIDES = { fogbound: ['smuggler', 'patrol'] };
+/** A "Quick game" chip for long games that have a shorter version (meta.quick), with what changes. */
+export const quickChip = (id, on, attr) => (GAMES[id].meta.quick ? `<div class="pf-botchips pf-quick"><button type="button" class="pf-chip" ${attr} aria-pressed="${!!on}">⚡ ${W.quickQ}</button><span class="pf-note" style="width:100%;max-width:none">${esc(W.quickWhat[id] || '')}</span></div>` : '');
 /** Bot levels: Easy, Medium (the default) or Hard; the last pick is remembered. */
 export const LEVELS_BOT = ['easy', 'medium', 'hard'];
 export const botLevel = () => (LEVELS_BOT.includes(lsGet('level')) ? lsGet('level') : 'medium');
@@ -173,7 +175,7 @@ export const turnAlert = (() => {
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=mxmzkhzz');
+export const tourMod = () => import('./tour.js?v=mxn1g6g5');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on
@@ -209,7 +211,9 @@ export const channelRow = k => { const c = CH[k]; return `<div class="pf-sfxrow"
   <label class="pf-vol"><span>${W.volume}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${c.vol()}" aria-label="${c.label()} ${W.volume}"
   aria-valuetext="${c.vol()} percent" ${c.on() ? '' : 'disabled'}><output data-volout="${k}">${c.vol()}%</output></label></div>`; };
 /** Sound effects and music, each with a tick box and volume slider: for the home card, the lobby and the header panel. */
-export const soundCheck = () => `<div class="pf-sound2">${channelRow('sfx')}${channelRow('music')}</div>`;
+export const soundCheck = () => `<div class="pf-sound2">${channelRow('sfx')}${channelRow('music')}<label class="pf-check"><input type="checkbox" data-confirmopt ${lsGet('confirm') === '1' ? 'checked' : ''}> ${W.confirmOpt}</label></div>`;
+// "Confirm each move" lives with the sound settings, so it can be changed during a game too
+document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-confirmopt]')) { lsSet('confirm', e.target.checked ? '1' : ''); document.querySelectorAll('[data-confirmopt]').forEach(x => { x.checked = e.target.checked; }); } });
 if ($('pf-sound')) {
   drawSoundButton();
   // the header button opens a small panel: sound effects and music, each on/off with a volume, reachable during a game too

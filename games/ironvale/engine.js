@@ -18,7 +18,7 @@ export const meta = {
   bots: true,
   blurb: 'Build mills, mines and ironworks across a river valley, link the towns by canal and then rail, and sell to the ports. Spend wisely: the market and the turn order both remember.',
   time: '40–60 min',
-  times: { 2: '40 min', 3: '50 min', 4: '60 min' }, // roughly, by number of players (bots move at once, so less with bots)
+  times: { 2: '40 min', 3: '50 min', 4: '60 min' }, quick: { 2: '25 min', 3: '35 min', 4: '40 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'], // other looks for the same rules (see bangla.js, desi.js)
 };
 
@@ -68,7 +68,7 @@ export const IRON_PRICES = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], IRON_EMPTY = 6;
 export const START_MONEY = 25, START_INCOME = 2, LOAN = 25, LOAN_INCOME = 3, MIN_INCOME = -10;
 export const CANAL_COST = 3, RAIL_COST = 5;
 export const FIRST_SALE_BONUS = 4;
-export const ROUNDS = { 2: 8, 3: 7, 4: 6 };
+export const ROUNDS = { 2: 8, 3: 7, 4: 6 }, QUICK_ROUNDS = { 2: 5, 3: 5, 4: 4 }; // rounds per era (quick game)
 export const ERA_NAME = { 1: 'Canal age', 2: 'Rail age' };
 
 function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -208,7 +208,7 @@ export const ranking = s => s.players.map((p, seat) => ({ seat, points: p.vp, mo
   .sort((a, b) => b.points - a.points || b.money - a.money || b.income - a.income);
 
 /* ---------- lifecycle ---------- */
-export function setup(seats, rnd = Math.random) {
+export function setup(seats, rnd = Math.random, opts = {}) {
   const n = seats.length;
   const order = shuffle([...Array(n).keys()], rnd);
   const stacks = () => Object.fromEntries(TYPES.map(t => [t, TILES[t].map(r => r.n)]));
@@ -217,7 +217,7 @@ export function setup(seats, rnd = Math.random) {
     tiles: [], nextId: 1, links: [],
     coalMkt: COAL_PRICES.length - 1, ironMkt: IRON_PRICES.length - 2,
     demand: demandFor(n), bonus: PORTS.map(() => true),
-    era: 1, round: 1, rounds: ROUNDS[n] || 6, order, oi: 0, actions: 1,
+    era: 1, round: 1, rounds: (opts.quick ? QUICK_ROUNDS : ROUNDS)[n] || 6, quick: !!opts.quick, order, oi: 0, actions: 1,
     over: false, log: [{ k: 'start', p: order[0] }], logSeq: 1,
   };
 }

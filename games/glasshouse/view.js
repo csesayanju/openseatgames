@@ -1,11 +1,11 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
-import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxmzkhzz';
-import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxmzkhzz';
-import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxmzkhzz';
-import { BANGLA } from './bangla.js?v=mxmzkhzz';
-import { DESI } from './desi.js?v=mxmzkhzz';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxmzkhzz';
+import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=mxn1g6g5';
+import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=mxn1g6g5';
+import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxn1g6g5';
+import { BANGLA } from './bangla.js?v=mxn1g6g5';
+import { DESI } from './desi.js?v=mxn1g6g5';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxn1g6g5';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -83,7 +83,7 @@ export function mount(el, ctx) {
       case 'resDeck': return `${n} took a blind ${TIER[e.t].toLowerCase()} cutting${e.h ? ' and 1 honey' : ''}.`;
       case 'ret': return `${n} returned elements to keep 10.`;
       case 'nat': { const x = NATS[e.n]; return `<b>${esc(x.name)}</b>, ${esc(x.ep)}, visited ${n}'s glasshouse (+3 bloom).`; }
-      case 'win': return `${n} reached ${WIN} bloom. The round plays out, then the season ends.`;
+      case 'win': return `${n} reached ${e.w || WIN} bloom. The round plays out, then the season ends.`;
       case 'end': return 'The season is over.';
       case 'pass': return `${n} had no move and passed.`;
     }

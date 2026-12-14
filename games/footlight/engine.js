@@ -15,7 +15,7 @@ export const meta = {
   bots: true,
   blurb: 'Lead a touring theatre company round a ring of towns. Hire actors, musicians and dancers, then stage the right play in the right town before a rival troupe does.',
   time: '40–60 min',
-  times: { 2: '40 min', 3: '50 min', 4: '60 min' }, // roughly, by number of players (bots move at once, so less with bots)
+  times: { 2: '40 min', 3: '50 min', 4: '60 min' }, quick: { 2: '25 min', 3: '30 min', 4: '40 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'],
 };
 
@@ -23,6 +23,7 @@ export const TALENTS = ['drama', 'music', 'dance'];
 export const TN = { drama: 'Drama', music: 'Music', dance: 'Dance' };
 export const FADE = 6; // a play nobody stages for this many rounds comes off the bill
 export const HAND = 5, FAME_GOAL = 30, MOVE_COST = 2, COMPETE = 1, MIN_DECK = 6, ROUND_LIMIT = 40;
+export const QUICK_GOAL = 16, QUICK_LIMIT = 24; // quick game
 /** Later seats start their first turn with a few coins, to make up for going later. */
 export const HEAD_START = { 2: [0, 1], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
 export const REWARD_COIN = 2, FREE_CARD_MAX = 4;
@@ -140,7 +141,7 @@ export function cardText(kind) {
 
 /* ---------- lifecycle ---------- */
 function freshTurn() { return { coin: 0, steps: 0, freeMoves: 0, retire: 0, freeCard: false, staged: false, fame: 0 }; }
-export function setup(seats, rnd = Math.random) {
+export function setup(seats, rnd = Math.random, opts = {}) {
   const n = seats.length;
   const troupe = shuffle(MARKET_KINDS.flatMap(k => Array.from({ length: CARDS[k].n }, (_, i) => `${k}#${i}`)), rnd);
   const showDeck = shuffle(Object.keys(SHOWS), rnd);
@@ -161,7 +162,7 @@ export function setup(seats, rnd = Math.random) {
   const s = {
     players, troupe, market: troupe.splice(-MARKET), trash: [],
     showDeck, towns, posted: Array(NTOWNS).fill(1), turn: 0, round: 1, last: false, over: false,
-    t: freshTurn(), log: [], logSeq: 0,
+    t: freshTurn(), log: [], logSeq: 0, goal: opts.quick ? QUICK_GOAL : FAME_GOAL, limit: opts.quick ? QUICK_LIMIT : ROUND_LIMIT, quick: !!opts.quick,
   };
   glog(s, { k: 'start', p: 0 });
   return s;
@@ -196,7 +197,7 @@ function playCard(s, p, id, rnd) {
   s.t.coin += c.coin || 0; s.t.retire += c.retire || 0; s.t.freeMoves += c.moves || 0; s.t.fame += c.fame || 0;
   if (c.draw) draw(p, c.draw, rnd);
 }
-function lastRound(s, why, seat) { if (!s.last) { s.last = true; glog(s, { k: 'last', p: seat, why }); } }
+function lastRound(s, why, seat) { if (!s.last) { s.last = true; glog(s, { k: 'last', p: seat, why, g: s.goal || FAME_GOAL }); } }
 
 /**
  * Moves (several per turn, then end):
@@ -265,7 +266,7 @@ export function applyMove(s, seat, m, rnd = Math.random) {
       s.towns[p.town] = s.showDeck.length ? s.showDeck.pop() : null; s.posted[p.town] = s.round;
       glog(s, { k: 'stage', p: seat, s: sh.id, town: p.town, fame, fee, next: s.towns[p.town] });
       if (!s.showDeck.length) lastRound(s, 'shows', seat);
-      if (p.fame >= FAME_GOAL) lastRound(s, 'fame', seat);
+      if (p.fame >= (s.goal || FAME_GOAL)) lastRound(s, 'fame', seat);
       return null;
     }
     case 'retire': {
@@ -311,7 +312,7 @@ function endTurn(s, rnd) {
     const gone = s.towns[old]; s.showDeck.unshift(gone); s.towns[old] = s.showDeck.pop(); s.posted[old] = s.round;
     glog(s, { k: 'fade', p: 0, town: old, s: gone, next: s.towns[old] });
   }
-  if (s.round >= ROUND_LIMIT) lastRound(s, 'limit', 0);
+  if (s.round >= (s.limit || ROUND_LIMIT)) lastRound(s, 'limit', 0);
   return null;
 }
 /** A stuck seat ends its turn. */
