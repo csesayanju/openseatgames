@@ -2,10 +2,10 @@
 // illustrated How to play slides (games/<id>/howto.js, the same ones players see on the board),
 // each one beside the rule on this page that it pictures. Opens by itself the first time a device
 // visits one of these pages; the header Tour button replays it.
-import { startTour, tourSeen } from './tour.js?v=mxnmb0fl';
-import { ART } from './art.js?v=mxnmb0fl';
-import { trackVisit } from './stats.js?v=mxnmb0fl';
-import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=mxnmb0fl';
+import { startTour, tourSeen } from './tour.js?v=mxnnvlt6';
+import { ART } from './art.js?v=mxnnvlt6';
+import { trackVisit } from './stats.js?v=mxnnvlt6';
+import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=mxnnvlt6';
 trackVisit('/' + (location.pathname.split('/').filter(p => p && p !== 'index.html').pop() || '') + '/');
 
 // the site's look colours this page too, and can be changed from the header
@@ -24,10 +24,10 @@ function load() {
   if (ready) return ready;
   if (!ROOT[id]) return (ready = Promise.resolve([]));
   if (!document.querySelector(`link[data-game="${id}"]`)) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxnmb0fl`; l.dataset.game = id;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxnnvlt6`; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  ready = Promise.all([import(`./games/${id}/howto.js?v=mxnmb0fl`), import(`./games/${id}/view.js?v=mxnmb0fl`)]).then(([h, v]) => {
+  ready = Promise.all([import(`./games/${id}/howto.js?v=mxnnvlt6`), import(`./games/${id}/view.js?v=mxnnvlt6`)]).then(([h, v]) => {
     if (v.ICONS && !document.getElementById('pf-howto-icons')) {
       const d = document.createElement('div'); d.id = 'pf-howto-icons'; d.innerHTML = v.ICONS; document.body.appendChild(d);
     }
@@ -48,10 +48,20 @@ async function go() {
 
 // the game's scene illustration in the page banner
 const banner = document.querySelector('.pf-banner');
+// A friend's challenge (?beat=42, from a shared result): say so, and carry it to the table they start
+{
+  const beat = new URLSearchParams(location.search).get('beat'), row = document.querySelector('.pf-ctarow');
+  if (id && row && /^\d{1,4}$/.test(beat || '')) {
+    document.querySelectorAll('.pf-cta, .pf-cta-bots').forEach(a => { a.href += `&beat=${beat}`; });
+    const p = document.createElement('p'); p.className = 'pf-challenge-banner';
+    p.append('🏆 A friend scored ', Object.assign(document.createElement('b'), { textContent: beat }), ` in ${name.trim()}. Can you beat it? Play vs bots now, or start a table and bring friends.`);
+    row.before(p);
+  }
+}
 if (banner && ART[id]) { banner.insertAdjacentHTML('afterbegin', ART[id]); banner.classList.add('has-art'); }
 
 document.getElementById('pf-tour').addEventListener('click', go);
 if (!tourSeen(KEY)) setTimeout(go, 400);
 
 // Installable app and a friendly offline page (see sw.js).
-if ('serviceWorker' in navigator) { const sw = () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxnmb0fl', import.meta.url)).catch(() => {}); }; if (document.readyState === 'complete') sw(); else addEventListener('load', sw); }
+if ('serviceWorker' in navigator) { const sw = () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxnnvlt6', import.meta.url)).catch(() => {}); }; if (document.readyState === 'complete') sw(); else addEventListener('load', sw); }

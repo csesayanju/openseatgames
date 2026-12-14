@@ -523,3 +523,14 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-confirm-bar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;width:min(560px,calc(100% - 24px));box-sizing:border-box;background:var(--pf-surface);color:var(--pf-ink);border:1px solid var(--pf-line);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .pf-confirm-bar p{margin:0 0 10px}
 .pf-confirm-bar .pf-row{align-items:center}
+
+/* game pages: Start a table / Play vs bots side by side; a friend's challenge */
+.pf-ctarow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0}
+.pf-ctarow .pf-btn{margin:0}
+.pf-chline{font-weight:600}
+.pf-chline.won{color:var(--pf-ok)}
+.pf-challenge-banner{margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--pf-line);background:var(--pf-surface);font-size:16px}
+.pf-crew{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--pf-line)}
+.pf-crew .m{display:flex;flex-direction:column;min-width:0}
+.pf-crew .m small{color:var(--pf-muted)}
+.pf-crew .pf-row{margin:0;align-items:center}

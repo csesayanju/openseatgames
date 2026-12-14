@@ -1,12 +1,12 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { META } from './games/meta.js?v=mxnmb0fl'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnmb0fl';
-import { ART } from './art.js?v=mxnmb0fl';
-import { trackVisit, deviceId , track } from './stats.js?v=mxnmb0fl';
-import { qrSVG } from './qr.js?v=mxnmb0fl';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnmb0fl';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnmb0fl';
-import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink } from './core.js?v=mxnmb0fl';
+import { META } from './games/meta.js?v=mxnnvlt6'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnnvlt6';
+import { ART } from './art.js?v=mxnnvlt6';
+import { trackVisit, deviceId , track } from './stats.js?v=mxnnvlt6';
+import { qrSVG } from './qr.js?v=mxnnvlt6';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnnvlt6';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnnvlt6';
+import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew } from './core.js?v=mxnnvlt6';
 
 /* ================= room ================= */
 export function roomView(code) {
@@ -250,13 +250,19 @@ export function roomView(code) {
     // the board's own score details, in the table's words
     const said = f => { try { const t = gameView && gameView[f[0]] ? gameView[f[0]](...f.slice(1)) : ''; return t && gameView.word ? gameView.word(t) : t || ''; } catch { return ''; } };
     const note = said(['note']), dets = rk.map(x => said(['detail', x]));
-    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen]);
+    // a friend's challenge for this game: did you beat it?
+    const ch = !roles && r.you >= 0 ? challengeFor(r.game) : null, myPts = ch ? Math.round(Number((rk.find(x => x.seat === r.you) || {}).points) || 0) : 0;
+    const chLine = ch ? (myPts > ch.score ? W.chWon(ch.score, myPts) : W.chLost(ch.score, myPts)) : '';
+    // your crew: the other people at this table, remembered on this device for "Your crews"
+    const others = r.seats.filter((s, i) => !s.bot && i !== r.you).map(s => s.name);
+    if (r.you >= 0 && others.length) rememberCrew(others, r.game, r.code);
+    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen, chLine]);
     resultHead = head;
     if (key === shownResults) return; shownResults = key;
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
-    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}</div>
+    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
       <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
@@ -266,7 +272,12 @@ export function roomView(code) {
   function shareResult() {
     const r = snap.room, rk = snap.ranking; if (!rk) return;
     const g = GAMES[r.game], game = (lookName(r.game, r.skin) || g.meta.name).replace(/ \(.*\)$/, '');
-    const text = rk.some(x => x.role) ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.resultText(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?', game, rk[0].points), url = gameLink(r.game, 'result'); // the game's own page: its picture, and a Play button
+    // a challenge: your own score (or the winner's when you were watching), and a link to the game's page that
+    // carries it, so whoever opens it can try to beat it. Team games (Fogbound) share who won instead.
+    const mine = rk.find(x => x.seat === r.you), pick = mine || rk[0], who = r.seats[pick.seat] ? r.seats[pick.seat].name : '?';
+    const p = Math.round(Number(pick.points) || 0), roles = rk.some(x => x.role);
+    const text = roles ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.challengeText(who, game, p);
+    const url = gameLink(r.game, 'result') + (roles ? '' : `&beat=${p}`); // the game's own page: its picture, and a Play button
     track('resultshare', r.game);
     if (canShare()) navigator.share({ text, url }).catch(() => {});
     else { try { navigator.clipboard.writeText(`${text} ${url}`).then(() => toast(W.resultCopied), () => toast(text)); } catch { toast(text); } }
@@ -319,7 +330,7 @@ export function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxnmb0fl`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxnnvlt6`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
@@ -482,6 +493,7 @@ export function roomView(code) {
   function renderTurn() {
     const el = $('pf-turnline'); if (!el || !snap) return;
     const r = snap.room, L = r.last, parts = [];
+    { const ch = r.you >= 0 ? challengeFor(r.game) : null; if (ch && r.status === 'playing') parts.push(`<span class="pf-quicktag">🏆 ${esc(W.chBeat(ch.score))}</span>`); }
     if (r.quick) parts.push(`<span class="pf-quicktag" title="${esc(W.quickWhat[r.game] || '')}">⚡ ${W.quickTag}</span>`);
     if (r.status === 'playing' && r.due && r.actor !== null && r.seats[r.actor]) {
       const left = r.due - (Date.now() + clockOff), mine = r.actor === r.you, t = clock(left);

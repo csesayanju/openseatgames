@@ -1,12 +1,12 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=mxnmb0fl'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnmb0fl';
-import { ART } from './art.js?v=mxnmb0fl';
-import { trackVisit, deviceId , track } from './stats.js?v=mxnmb0fl';
-import { qrSVG } from './qr.js?v=mxnmb0fl';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnmb0fl';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnmb0fl';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip } from './core.js?v=mxnmb0fl';
+import { META } from './games/meta.js?v=mxnnvlt6'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnnvlt6';
+import { ART } from './art.js?v=mxnnvlt6';
+import { trackVisit, deviceId , track } from './stats.js?v=mxnnvlt6';
+import { qrSVG } from './qr.js?v=mxnnvlt6';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnnvlt6';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnnvlt6';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew } from './core.js?v=mxnnvlt6';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
@@ -117,6 +117,19 @@ function continueHTML() {
   return `<section class="pf-continue" aria-labelledby="pf-cont-h"><h2 class="pf-h2" id="pf-cont-h">${W.continueH}</h2><div class="pf-row">${l.map(t =>
     `<button class="pf-btn pf-contbtn" type="button" data-join="${t.code}"><b>${t.code}</b><span>${langHTML((lookName(t.game, t.skin) || GAMES[t.game].meta.name).replace(/ \(.*\)$/, ''))} · ${W.status[t.status] || ''}</span></button>`).join('')}</div></section>`;
 }
+/** People you finished a game with on this device: start a new table for them, or go back to the last one. */
+function crewsHTML() {
+  const l = crews(); if (!l.length) return '';
+  const day = 86400e3, today = Math.floor(Date.now() / day);
+  return `<section class="pf-continue pf-crews" aria-labelledby="pf-crews-h"><h2 class="pf-h2" id="pf-crews-h">${W.crewsH}</h2>
+    <p class="pf-note" style="margin:0">${W.crewHint}</p>${l.map(c => {
+      const g = GAMES[c.game], gname = g ? (lookName(c.game, pageLook) || g.meta.name).replace(/ \(.*\)$/, '') : c.game;
+      const names = c.names.map(esc).join(', '), fresh = Date.now() - c.at < 2 * day; // a table is kept 2 days after its last move
+      return `<div class="pf-crew"><span class="m"><b>${names}</b><small>${langHTML(W.crewWhen(gname, today - Math.floor(c.at / day)))}</small></span>
+        <span class="pf-row">${g ? `<button class="pf-btn" type="button" data-create="${c.game}">${W.crewNew}</button>` : ''}${fresh ? `<button class="pf-btn" type="button" data-join="${esc(c.code)}">${W.crewBack(esc(c.code))}</button>` : ''}
+        <button class="pf-linkbtn" type="button" data-forget="${esc(c.key)}" aria-label="${esc(W.crewForget(c.names.join(', ')))}" title="${esc(W.crewForget(c.names.join(', ')))}">✕</button></span></div>`;
+    }).join('')}</section>`;
+}
 export function homeView() {
   const main = $('main');
   const bn = bnOn();
@@ -147,6 +160,7 @@ export function homeView() {
     </section>
     <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
     ${continueHTML()}
+    <div id="pf-crewbox">${crewsHTML()}</div>
     <div class="pf-cols solo" id="pf-cols">
       <section class="pf-card pf-tables" id="pf-tables" hidden><h2 class="pf-h2">${W.waiting}</h2><div class="pf-list" id="pf-open"></div></section>
       <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2" id="pf-games-h">${W.games}</h2>
@@ -188,17 +202,22 @@ export function homeView() {
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join);
+    else if (t.dataset.forget) { forgetCrew(t.dataset.forget); $('pf-crewbox').innerHTML = crewsHTML(); const h = $('pf-crews-h') || $('pf-games-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } } // keep keyboard focus on the page
   }
   main.addEventListener('click', onClick);
   document.title = W.docHome;
 
   // Arriving from a game page's "Start a table" link (?create=<game>)
   const params = new URLSearchParams(location.search);
-  const wanted = params.get('create');
-  if (wanted && GAMES[wanted]) {
-    params.delete('create');
+  // ...or its "Play vs bots" link (?bots=<game>); a friend's challenge (?beat=<score>) is kept for the results
+  const wanted = params.get('create'), botsFor = params.get('bots'), beat = params.get('beat');
+  const forGame = GAMES[wanted] ? wanted : GAMES[botsFor] ? botsFor : '';
+  if (forGame && /^\d{1,4}$/.test(beat || '')) setChallenge(forGame, +beat);
+  if (forGame) {
+    ['create', 'bots', 'beat'].forEach(k => params.delete(k));
     try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { /* ignore */ }
-    create(wanted); // asks for a name first if there isn't one
+    if (wanted === forGame) create(wanted); // asks for a name first if there isn't one
+    else askBots(forGame, (n, side, level, short) => create(forGame, n, side, level, short));
   }
 
   let alive = true, timer = null, fails = 0;
