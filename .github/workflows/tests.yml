@@ -1,0 +1,27 @@
+# Runs on every push and pull request: all tests (with a local game server), then every game played
+# to the end in a hidden Chrome at a Bangla table. Free on GitHub; costs no Claude tokens.
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - name: Tests
+        run: node tools/test.mjs
+      - name: Play every game (Bangla)
+        run: node tools/check.mjs --look bangla
