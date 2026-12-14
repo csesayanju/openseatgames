@@ -1,0 +1,221 @@
+// Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
+import { META } from './games/meta.js?v=mxmycnou'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmycnou';
+import { ART } from './art.js?v=mxmycnou';
+import { trackVisit, deviceId } from './stats.js?v=mxmycnou';
+import { qrSVG } from './qr.js?v=mxmycnou';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmycnou';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmycnou';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour } from './core.js?v=mxmycnou';
+
+export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
+
+/* ================= players picker (the one filter on the home page) ================= */
+function finderHTML() {
+  return `<div class="pf-finder"><div class="pf-pick" role="group" aria-label="${W.howMany}"><span>${W.howMany}</span>
+    ${['', '2', '3', '4', '5'].map(n => `<button type="button" class="pf-chip" data-n="${n}" aria-pressed="${wantPlayers === n}">${n || W.any}</button>`).join('')}</div>
+    <div class="pf-pick"><button type="button" class="pf-chip" data-f="quick" aria-pressed="${wantQuick}">${W.quick}</button><button type="button" class="pf-chip" data-f="easy" aria-pressed="${wantEasy}">${W.easy}</button></div></div>`;
+}
+function applyFinder() {
+  let shown = 0;
+  document.querySelectorAll('#pf-games [data-game]').forEach(a => {
+    const id = a.dataset.game, m = GAMES[id].meta;
+    const ok = (!wantPlayers || (+wantPlayers >= m.minPlayers && +wantPlayers <= m.maxPlayers)) && (!wantQuick || isQuick(id)) && (!wantEasy || isEasy(id));
+    a.hidden = !ok; if (ok) shown++;
+    const tm = a.querySelector('[data-time]'); if (tm) tm.textContent = timeFor(id, ok && wantPlayers ? +wantPlayers : 0);
+  });
+  document.querySelectorAll('.pf-group').forEach(g => { g.hidden = !g.querySelector('[data-game]:not([hidden])'); });
+  document.querySelectorAll('.pf-pick .pf-chip[data-n]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.n === wantPlayers)));
+  document.querySelectorAll('.pf-pick .pf-chip[data-f]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === 'quick' ? wantQuick : wantEasy)));
+  $('pf-games-h').textContent = wantPlayers ? W.gamesFor(shown, wantPlayers) : W.games;
+}
+function wireFinder() {
+  document.querySelector('.pf-finder').addEventListener('click', e => {
+    const c = e.target.closest('.pf-chip'); if (!c) return;
+    if (c.dataset.f === 'quick') wantQuick = !wantQuick;
+    else if (c.dataset.f === 'easy') wantEasy = !wantEasy;
+    else wantPlayers = c.dataset.n;
+    applyFinder();
+  });
+  applyFinder();
+}
+
+/** Play vs bots: pick how many bots (one already chosen), then Play. Calls done(bots). */
+function askBots(id, done) {
+  if ($('pf-ask')) return;
+  const g = GAMES[id], m = g.meta, best = bestBots(id), lo = Math.max(1, m.minPlayers - 1), hi = m.maxPlayers - 1;
+  // start from the players filter if it fits this game, else the last pick for this game, else the best number
+  const fromFilter = wantPlayers && +wantPlayers - 1 >= lo && +wantPlayers - 1 <= hi ? +wantPlayers - 1 : 0;
+  const last = +lsGet('bots-' + id);
+  let pick = fromFilter || (last >= lo && last <= hi ? last : best);
+  let side = SIDES[id] ? lsGet('side-' + id) || '' : '';
+  const name = (lookName(id, pageLook) || m.name).replace(/ \(.*\)$/, ''), time = bnOn() ? TIME_BN(m.time) : m.time;
+  const box = document.createElement('div');
+  box.id = 'pf-ask'; box.className = 'pf-ask';
+  const chips = () => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).map(b => `<button type="button" class="pf-chip pf-botchip" role="radio" aria-checked="${b === pick}" data-bots="${b}" tabindex="${b === pick ? 0 : -1}">
+      <b>${W.botsOpt(b, b + 1)}</b>${b === best ? `<small>★ ${W.recommended}</small>` : ''}</button>`).join('');
+  box.innerHTML = `<form class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-ask-h">
+    <h2 id="pf-ask-h">${langHTML(W.botsH(name))}</h2>
+    <div class="pf-botchips" role="radiogroup" aria-label="${W.botsQ}"><span class="pf-note" style="width:100%">${W.botsQ}</span>${chips()}</div>
+    ${SIDES[id] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(id, side, 'data-side')}</div>` : ''}
+    <p class="pf-note" style="margin:0" id="pf-asktime">${esc(W.timeWith(timeFor(id, pick + 1), pick + 1))}</p>
+    <div class="pf-row"><button class="pf-btn primary" type="submit">${W.play}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div></form>`;
+  document.body.appendChild(box);
+  const back = document.activeElement, group = box.querySelector('.pf-botchips');
+  const redraw = focus => { group.querySelectorAll('[data-bots]').forEach(c => { const on = +c.dataset.bots === pick; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; if (on && focus) c.focus(); }); $('pf-asktime').textContent = W.timeWith(timeFor(id, pick + 1), pick + 1); };
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
+  const onKey = e => {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Tab') { // keep focus inside the dialog
+      const f = [...box.querySelectorAll('button:not([tabindex="-1"])')], i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+    if (group.contains(document.activeElement) && /^Arrow/.test(e.key)) { e.preventDefault(); pick = Math.min(hi, Math.max(lo, pick + (/Right|Down/.test(e.key) ? 1 : -1))); redraw(true); }
+  };
+  document.addEventListener('keydown', onKey);
+  box.addEventListener('click', e => {
+    if (e.target === box || e.target.closest('[data-ask="cancel"]')) { close(); return; }
+    const c = e.target.closest('[data-bots]'); if (c) { pick = +c.dataset.bots; redraw(true); }
+    const sd = e.target.closest('[data-side]'); if (sd) { side = sd.dataset.side; box.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b === sd))); }
+  });
+  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); lsSet('bots-' + id, String(pick)); if (SIDES[id]) lsSet('side-' + id, side); close(); done(pick, side); });
+  setTimeout(() => { const c = group.querySelector('[aria-checked="true"]'); if (c) c.focus(); }, 30);
+}
+/** A small pop-up asking for the player's name. Calls done(name) once they continue. */
+function askName(done, prefill = '') {
+  if ($('pf-ask')) return;
+  const box = document.createElement('div');
+  box.id = 'pf-ask'; box.className = 'pf-ask';
+  box.innerHTML = `<form class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-ask-h">
+    <h2 id="pf-ask-h">${W.askH}</h2><p>${W.askP}</p>
+    <input class="pf-input" id="pf-ask-name" maxlength="20" autocomplete="nickname" placeholder="${W.namePh}" required>
+    <div class="pf-row"><button class="pf-btn primary" type="submit">${W.cont}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div></form>`;
+  document.body.appendChild(box);
+  const input = $('pf-ask-name'), back = document.activeElement;
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-ask="cancel"]')) close(); });
+  box.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = input.value.trim().slice(0, 20); if (!v) { input.focus(); return; }
+    lsSet('name', v); close(); done(v);
+  });
+  input.value = prefill;
+  setTimeout(() => { input.focus(); input.select(); }, 30);
+}
+
+/* ================= home ================= */
+/** Up to 3 tables this player was at lately, to jump back in. */
+function continueHTML() {
+  const l = recentTables(); if (!l.length) return '';
+  return `<section class="pf-continue" aria-labelledby="pf-cont-h"><h2 class="pf-h2" id="pf-cont-h">${W.continueH}</h2><div class="pf-row">${l.map(t =>
+    `<button class="pf-btn pf-contbtn" type="button" data-join="${t.code}"><b>${t.code}</b><span>${langHTML((lookName(t.game, t.skin) || GAMES[t.game].meta.name).replace(/ \(.*\)$/, ''))} · ${W.status[t.status] || ''}</span></button>`).join('')}</div></section>`;
+}
+export function homeView() {
+  const main = $('main');
+  const bn = bnOn();
+  const card = ([id, g]) => {
+    const own = lookName(id, pageLook), title = own ? own.replace(/ \(.*\)$/, '') : g.meta.name, li = LEVELS.indexOf(FIND[id].level);
+    return `
+    <article class="pf-game" data-game="${id}">
+      <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${langHTML(title)}${own ? `<small>${esc(g.meta.name)}</small>` : ''}</b></div>
+      <div class="pf-game-body">
+        <p class="pf-meta">${W.players(g.meta.minPlayers, g.meta.maxPlayers)} · <span data-time="${id}">${esc(bn ? TIME_BN(g.meta.time) : g.meta.time)}</span> · <span class="pf-lvl l${li}">${W.levels[li]}</span></p>
+        <p>${esc(bn && BLURB_BN[id] ? BLURB_BN[id] : g.meta.blurb)}</p>
+        <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button><a class="pf-link" href="${id}/">${W.howto}</a></div>
+      </div>
+    </article>`; };
+  const group = (light, h) => `<section class="pf-group" aria-labelledby="pf-g-${light ? 'l' : 'd'}"><h3 class="pf-grouph" id="pf-g-${light ? 'l' : 'd'}">${h}</h3>
+    <div class="pf-games">${Object.entries(GAMES).filter(([id]) => isLight(id) === light).map(card).join('')}</div></section>`;
+  const gameCards = group(true, W.groupLight) + group(false, W.groupDeep);
+  main.innerHTML = `
+    <section class="pf-hero">
+      <div><h1>${W.h1}</h1>
+        <p>${W.hero}</p></div>
+      <div class="pf-card pf-joinbar">
+        <div class="pf-field"><label for="pf-code">${W.codeLabel}</label>
+          <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="${W.codePh}" aria-label="${W.codeAria}"><button class="pf-btn" type="button" data-act="join">${W.join}</button></div></div>
+        <p class="pf-me" id="pf-me">${meHTML()}</p>
+        ${installHTML()}
+      </div>
+    </section>
+    <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
+    ${continueHTML()}
+    <div class="pf-cols solo" id="pf-cols">
+      <section class="pf-card pf-tables" id="pf-tables" hidden><h2 class="pf-h2">${W.waiting}</h2><div class="pf-list" id="pf-open"></div></section>
+      <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2" id="pf-games-h">${W.games}</h2>
+        ${finderHTML()}
+        <div id="pf-games">${gameCards}</div></section>
+    </div>`;
+  wireFinder();
+  $('pf-code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+
+  /** No name yet? Ask in a small pop-up, then carry on with what the player tapped. */
+  function needName(then) {
+    if (myName()) return false;
+    askName(v => { $('pf-me').innerHTML = meHTML(); then(); });
+    return true;
+  }
+  async function create(game, quick = false, side = '') {
+    if (needName(() => create(game, quick))) return;
+    try {
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1', skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
+      const b = await r.json();
+      if (!r.ok) throw new Error(b.error || 'failed');
+      sessionStorage.setItem('osg-autosit', b.code);
+      if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); sessionStorage.setItem('osg-quickside', side || ''); }
+      location.hash = b.code;
+    } catch { toast(W.createFail); }
+  }
+  function join(code) {
+    code = (code || $('pf-code').value || '').trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(code)) { toast(W.codeBad); return; }
+    if (needName(() => join(code))) return;
+    sessionStorage.setItem('osg-autosit', code);
+    location.hash = code;
+  }
+  function onClick(e) {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.create) create(t.dataset.create);
+    else if (t.dataset.quick) askBots(t.dataset.quick, (n, side) => create(t.dataset.quick, n, side));
+    else if (t.dataset.act === 'join') join();
+    else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
+    else if (t.dataset.join) join(t.dataset.join);
+  }
+  main.addEventListener('click', onClick);
+  document.title = W.docHome;
+
+  // Arriving from a game page's "Start a table" link (?create=<game>)
+  const params = new URLSearchParams(location.search);
+  const wanted = params.get('create');
+  if (wanted && GAMES[wanted]) {
+    params.delete('create');
+    try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { /* ignore */ }
+    create(wanted); // asks for a name first if there isn't one
+  }
+
+  let alive = true, timer = null, fails = 0;
+  async function poll() {
+    if (document.hidden) { if (alive) timer = setTimeout(poll, 5000); return; } // no polling from a background tab
+    try {
+      const r = await fetch(`${API}/api/rooms`); const b = await r.json(); fails = 0; $('pf-down').hidden = true;
+      if (!alive) return;
+      // Only tables someone is actually sitting at, newest few first; hide the panel when there are none.
+      const rooms = (b.rooms || []).filter(t => t.seats > 0 && t.seats < t.max).slice(0, 3);
+      $('pf-tables').hidden = !rooms.length; $('pf-cols').classList.toggle('solo', !rooms.length);
+      $('pf-open').innerHTML = rooms.length ? rooms.map(t => `<div class="pf-trow"><span class="c">${esc(t.code)}</span>
+          <span class="m"><b>${esc(t.hostName || W.someone)}</b> · ${langHTML(bare(lookName(t.game, t.skin) || (GAMES[t.game] && GAMES[t.game].meta.name) || t.game))} · ${W.seatedOf(t.seats, t.max)}${lookName(t.game, t.skin) ? ` · ${langHTML(bare(LOOKS[t.skin].label))}` : ''}${t.hints ? ` · ${W.hintsOn}` : ''}</span>
+          <button class="pf-btn" type="button" data-join="${esc(t.code)}">${W.join}</button></div>`).join('')
+        : '';
+    } catch {
+      fails++;
+      if (alive && fails >= 2) { $('pf-tables').hidden = true; $('pf-cols').classList.add('solo'); $('pf-down').hidden = false; }
+    }
+    if (alive) timer = setTimeout(poll, 5000);
+  }
+  poll();
+  // The tour no longer opens by itself; it runs when asked for (the header Tour button).
+  if (takePendingTour()) { setTimeout(() => { if (alive) tourMod().then(t => t.startTour()).catch(() => {}); }, 300); }
+  return { kind: 'home', destroy() { alive = false; clearTimeout(timer); main.removeEventListener('click', onClick); tourMod().then(t => t.closeTour()).catch(() => {}); } };
+}

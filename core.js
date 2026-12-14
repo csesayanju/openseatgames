@@ -1,0 +1,240 @@
+// Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
+import { META } from './games/meta.js?v=mxmycnou'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmycnou';
+import { ART } from './art.js?v=mxmycnou';
+import { trackVisit, deviceId } from './stats.js?v=mxmycnou';
+import { qrSVG } from './qr.js?v=mxmycnou';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmycnou';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmycnou';
+
+/** Load a game's stylesheet once, then its board module. */
+export function loadGame(id) {
+  const href = `games/${id}/${id}.css?v=mxmycnou`;
+  if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
+    document.head.appendChild(l);
+  }
+  // the rules come with the board; keep them for working out whose turn it is
+  return Promise.all([import(`./games/${id}/view.js?v=mxmycnou`), import(`./games/${id}/engine.js?v=mxmycnou`)])
+    .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
+}
+
+export const GAMES = {
+  glasshouse: { meta: META.glasshouse, engine: null, art: 'linear-gradient(135deg,#2E6B48,#22897F 55%,#C99312)', load: () => loadGame('glasshouse') },
+  tidemark: { meta: META.tidemark, engine: null, art: 'linear-gradient(135deg,#2E5E86,#C2502A 60%,#E0A23A)', load: () => loadGame('tidemark') },
+  fogbound: { meta: META.fogbound, engine: null, art: 'linear-gradient(135deg,#0F2230,#1F6F8B 60%,#A9C4D6)', load: () => loadGame('fogbound') },
+  emberdeep: { meta: META.emberdeep, engine: null, art: 'linear-gradient(135deg,#2B1D16,#8A3A16 55%,#E39A2D)', load: () => loadGame('emberdeep') },
+  kitefall: { meta: META.kitefall, engine: null, art: 'linear-gradient(135deg,#4655D4,#2D7FD3 50%,#F2C04A)', load: () => loadGame('kitefall') },
+  ironvale: { meta: META.ironvale, engine: null, art: 'linear-gradient(135deg,#3B2A22,#A8432A 55%,#D9A441)', load: () => loadGame('ironvale') },
+  steamreach: { meta: META.steamreach, engine: null, art: 'linear-gradient(135deg,#1F3A2E,#2F6F5E 50%,#C9A227)', load: () => loadGame('steamreach') },
+  nightfeast: { meta: META.nightfeast, engine: null, art: 'linear-gradient(135deg,#2B2350,#B8432A 58%,#F0A936)', load: () => loadGame('nightfeast') },
+  loomhall: { meta: META.loomhall, engine: null, art: 'linear-gradient(135deg,#2F4A8A,#7A2E4F 55%,#E0A021)', load: () => loadGame('loomhall') },
+  footlight: { meta: META.footlight, engine: null, art: 'linear-gradient(135deg,#3A1020,#A3242F 55%,#E0A23A)', load: () => loadGame('footlight') },
+};
+
+/** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
+export const FIND = {
+  glasshouse: { themes: ['Nature', 'Cards'], style: 'Engine building', level: 'Medium', words: 'plants garden greenhouse flowers resources set collection' },
+  tidemark: { themes: ['Sea & rivers', 'Trading'], style: 'Market trading', level: 'Easy', words: 'river boats pier prices buy sell market economy' },
+  fogbound: { themes: ['Sea & rivers', 'Mystery'], style: 'Hidden movement', level: 'Medium', words: 'smuggler patrol islands fog deduction one versus many hide seek' },
+  emberdeep: { themes: ['Adventure', 'Mining'], style: 'Push your luck', level: 'Easy', words: 'gems cave mine dig tunnel lantern risk golconda diamonds india desi' },
+  kitefall: { themes: ['Festival', 'Cards'], style: 'Trick-taking', level: 'Easy', words: 'kites tricks bidding wind card game patang uttarayan india desi' },
+  ironvale: { themes: ['Industry & trains', 'Trading', 'History'], style: 'Network building', level: 'Hard', words: 'industrial revolution canals railways coal iron factories mills economic strategy' },
+  steamreach: { themes: ['Industry & trains', 'Trading', 'History'], style: 'Pick up and deliver', level: 'Hard', words: 'railway train track locomotive freight goods shares economic strategy rail gaadi india desi' },
+  nightfeast: { themes: ['Food', 'Cards'], style: 'Set collection', level: 'Easy', words: 'food street food night market dishes feast cards collect kolkata fuchka chaat india desi' },
+  loomhall: { themes: ['Crafts', 'Puzzle'], style: 'Tile drafting', level: 'Medium', words: 'weaving loom textiles tiles pattern colours motifs drafting silk sari banarasi india desi' },
+  footlight: { themes: ['Festival', 'Cards', 'History'], style: 'Deck building', level: 'Hard', words: 'theatre theater drama actors touring company stage plays wagon circuit deck building victorian jatra nautanki parsi theatre india desi bangla' },
+};
+/** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
+export const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
+export const isQuick = g => maxMinutes(g) <= 25, isEasy = g => FIND[g].level === 'Easy', isLight = g => isQuick(g) || isEasy(g);
+export const LEVELS = ['Easy', 'Medium', 'Hard'];
+/** Looks: the same rules with another story, colours and music, picked per table by the host. */
+export const LOOKS = {
+  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)' } },
+  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)' } },
+};
+/** "Playing as Priya ✎": the name, editable, once the player has one. */
+export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
+/** Play vs bots: how many bots suit each game best (long economic games play best head to head; Fogbound wants a full patrol). */
+export const BEST_BOTS = { ironvale: 1, steamreach: 1, footlight: 1, fogbound: 3 };
+export const bestBots = id => { const m = GAMES[id].meta; return Math.min(m.maxPlayers - 1, Math.max(m.minPlayers - 1, BEST_BOTS[id] || 2)); };
+/** Quick reactions at the table (the server knows only their number). */
+/** Drop an English gloss like " (Bagan Bari)" when the page itself is in Bangla or Desi words. */
+export const bare = s => (pageLook && W !== wordsFor('') ? String(s).replace(/ \(.*\)$/, '') : s);
+/* An "Install the app" button: Chrome and Edge say when the site can be installed (beforeinstallprompt);
+   iPhones and iPads can't be asked, so they get a line on how to add it from the Share menu. */
+export let installEvt = null;
+export const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+export const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export function installHTML() {
+  if (standalone()) return '';
+  if (installEvt) return `<p class="pf-install"><button class="pf-btn" type="button" data-act="install">📲 ${W.install}</button></p>`;
+  if (isIOS()) return `<p class="pf-install pf-note">📲 ${W.iosInstall}</p>`;
+  return '<p class="pf-install" hidden></p>';
+}
+export const redrawInstall = () => document.querySelectorAll('.pf-install').forEach(p => { p.outerHTML = installHTML(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; redrawInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; redrawInstall(); });
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-act="install"]') || !installEvt) return;
+  const ev = installEvt; installEvt = null; ev.prompt();
+  try { await ev.userChoice; } catch { /* closed */ }
+  redrawInstall();
+});
+export const REACT = ['😂', '😮', '👏', '😤', '🔥'];
+/** Bengali card blurbs for the home page in the বাংলা look. */
+export const BLURB_BN = {
+  glasshouse: 'রোদ, বৃষ্টি, মাটি, হাওয়া আর জ্যোৎস্না জোগাড় করো। এমন গাছ লাগাও যাতে পরের গাছ সস্তা পড়ে, আর বাগান দেখতে আসা অতিথিদের মন জেতো।',
+  tidemark: 'নৌকা থেকে সস্তায় কেনো, ঘাটে চড়া দামে বেচো। যা বেচবে তার দাম পড়বে, আর হাটের খবরে দাম আবার নড়বে।',
+  fogbound: 'একজন কুয়াশায় লুকোনো চোরাকারবারি, বাকিরা টহলদার। ভোরের আগে চারটে চালান নামাতে পারবে, না তার আগেই ধরা পড়বে?',
+  emberdeep: 'যত গভীরে খুঁড়বে তত দামি রত্ন, কিন্তু চারটে ফাটল ধরলেই সুড়ঙ্গ ধসে পড়বে। ঠিক সময়ে উঠে এসো, আর ৬০-এ পৌঁছোও সবার আগে।',
+  kitefall: 'ঘুড়ির মেলায় তাসের খেলা। গোপনে বলে দাও কটা দান জিতবে, হাওয়ার রং বুঝে খেলো, আর ঠিক ততগুলোই জেতো।',
+  ironvale: 'নদীর উপত্যকা জুড়ে কল, খনি আর লোহার কারখানা গড়ো। খাল আর পরে রেলে শহর জোড়ো, বন্দরে মাল বেচো। বাজার আর দানের ক্রম, দুটোই সব মনে রাখে।',
+  steamreach: 'পাহাড় পেরিয়ে রেললাইন পাতো, যে শহর যে মাল চায় সেখানে পৌঁছে দাও, আর তোমার লাইনে কেউ চড়লেই আয়। শেয়ার বেচে ধার নাও, কিন্তু শেষে প্রতিটা শেয়ারের দাম দিতে হবে।',
+  nightfeast: 'লণ্ঠন-জ্বলা রাতের বাজারে হাত ভরে খাবার তোলো, তারপর থালা সাজাও: এক রান্নার ভোজ, নয়তো পাঁচ রকমের চাখনা। সস্তার দোকান ধরো, শখ মেটাও, আর ঠান্ডা খাবার হাতে নিয়ে বসে থেকো না।',
+  loomhall: 'চাকা ঘিরে মাকু চালাও, যেখানে থামে সেখানকার সুতো তুলে নিজের ৪×৪ কাপড়ে বোনো। এক রঙের সারি, চার নকশার সারি আর তাঁতঘরের নকশায় পয়েন্ট।',
+  footlight: 'দল গড়ো তাসে তাসে: অভিনেতা, বাজিয়ে, নর্তকী। গাড়ি নিয়ে শহরে শহরে ঘোরো, আর অন্য দলের আগে ঠিক শহরে ঠিক পালা নামাও।',
+};
+export const TIME_BN = t => t.replace(/min/, 'মিনিট');
+/** How long a game takes with n players (falls back to the overall range), in the page's words. */
+export const timeFor = (id, n) => { const m = GAMES[id].meta, t = (m.times && m.times[n]) || m.time; return bnOn() ? TIME_BN(t) : t; };
+/** Games with sides a player can ask for (the engine reads seat.side). */
+export const SIDES = { fogbound: ['smuggler', 'patrol'] };
+export const sideChips = (id, cur, attr) => `<span class="pf-note" style="width:100%">${W.sideQ}</span>${['', ...SIDES[id]].map(s => `<button type="button" class="pf-chip" ${attr}="${s}" aria-pressed="${s === cur}">${s ? W.sides[s] : W.sideAny}</button>`).join('')}`;
+/** The look on screen: the player's site look, or at a table the table's own. W holds the app's words in that look. */
+export let pageLook = siteLook(), W = wordsFor(pageLook);
+export function showLook(look) {
+  pageLook = look || ''; W = wordsFor(pageLook); applyLook(pageLook);
+  drawSoundButton(); setTourButton(!!(current && current.kind === 'room' && current.inGame && current.inGame()));
+  if (picker) picker.draw();
+}
+export let picker = null;
+/** Is the page showing Bengali text right now? */
+export const bnOn = () => pageLook === 'bangla' && W !== wordsFor('');
+export const lookName = (game, skin) => (LOOKS[skin] && LOOKS[skin].games[game]) || '';
+export const looksOf = game => Object.keys(LOOKS).filter(k => LOOKS[k].games[game]);
+
+export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+export const API = LOCAL ? `http://${location.hostname}:8787` : ((window.OSG_CONFIG && window.OSG_CONFIG.api) || '').replace(/\/$/, '');
+export const WS_API = API.replace(/^http/, 'ws');
+export const PROFILE = new URLSearchParams(location.search).get('profile') || ''; // lets one browser hold several test players
+export const K = k => `osg-${k}${PROFILE ? '-' + PROFILE : ''}`;
+
+export const $ = id => document.getElementById(id);
+export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** Escape text and mark its Hindi (Devanagari) and Bengali runs with their language, so screen readers switch voice. */
+export const langHTML = t => esc(t)
+  .replace(/[\u0900-\u097F](?:[\u0900-\u097F\u200C\u200D ]*[\u0900-\u097F])?/g, m => `<span lang="hi">${m}</span>`)
+  .replace(/[\u0980-\u09FF](?:[\u0980-\u09FF\u200C\u200D ]*[\u0980-\u09FF])?/g, m => `<span lang="bn">${m}</span>`);
+export function lsGet(k) { try { return localStorage.getItem(K(k)) || ''; } catch { return ''; } }
+export function lsSet(k, v) { try { localStorage.setItem(K(k), v); } catch { /* private mode */ } }
+export function newPid() { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); }
+export let PID = lsGet('pid'); if (!/^[a-z0-9]{16,64}$/.test(PID)) { PID = newPid(); lsSet('pid', PID); }
+export const myName = () => lsGet('name').trim();
+/** Phones and tablets get the system share menu for invites; computers copy the link. */
+export const canShare = () => !!navigator.share && !!window.matchMedia && matchMedia('(pointer: coarse)').matches;
+
+export function toast(msg) {
+  const t = $('toast'); t.innerHTML = `<div>${esc(msg)}</div>`;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.innerHTML = ''; }, 3800);
+}
+/* ---------- tables you were at, for "Continue where you left off" ---------- */
+export const RECENT_MAX = 3, RECENT_DAYS = 3;
+export function recentTables() {
+  let l = []; try { l = JSON.parse(lsGet('recent') || '[]'); } catch { /* bad json */ }
+  return l.filter(t => t && /^[A-Z]{4}$/.test(t.code) && GAMES[t.game] && Date.now() - t.at < RECENT_DAYS * 864e5);
+}
+export function rememberTable(t) { lsSet('recent', JSON.stringify([{ ...t, at: Date.now() }, ...recentTables().filter(x => x.code !== t.code)].slice(0, RECENT_MAX))); }
+export function forgetTable(code) { lsSet('recent', JSON.stringify(recentTables().filter(x => x.code !== code))); }
+
+/* ---------- "your turn" while the tab is in the background: title flash, a dot on the icon, a buzz ---------- */
+export const turnAlert = (() => {
+  let timer = 0, title = '', iconEl = null, iconHref = '';
+  const dot = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#3B47B8"/><circle cx="24" cy="8" r="7" fill="#F03E3E" stroke="#fff" stroke-width="2"/></svg>');
+  function stop() {
+    if (!timer) return; clearInterval(timer); timer = 0; document.title = title;
+    if (iconEl) iconEl.href = iconHref;
+  }
+  function start(text) {
+    if (!document.hidden || timer) return;
+    title = document.title; iconEl = document.querySelector('link[rel="icon"]'); iconHref = iconEl ? iconEl.href : '';
+    if (iconEl) iconEl.href = dot;
+    let on = false; timer = setInterval(() => { on = !on; document.title = on ? `● ${text}` : title; }, 1000);
+    try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch { /* not allowed */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) stop(); });
+  return { start, stop };
+})();
+export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
+
+/* ================= site tour ================= */
+export const tourMod = () => import('./tour.js?v=mxmycnou');
+
+/* ================= sound ================= */
+export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on
+  ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  : '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+export function drawSoundButton() {
+  const b = $('pf-sound'); if (!b) return;
+  const on = !isMuted() || isMusicOn();
+  b.innerHTML = `${SPEAKER(on)}<span class="pf-sndtxt">${on ? W.soundOn : W.muted}</span>`;
+  b.removeAttribute('aria-pressed'); b.title = W.soundTitle;
+}
+// Two channels, each with an on/off tick box and a volume slider: sound effects and music.
+export const CH = {
+  sfx: { label: () => W.sfx, on: () => !isMuted(), setOn: on => setMuted(!on), vol: getVolume, setVol: setVolume, sample: () => play('coin1') },
+  music: { label: () => W.music, on: isMusicOn, setOn: setMusicOn, vol: getMusicVolume, setVol: setMusicVolume, sample: previewMusic },
+};
+/** Turn a channel on or off, and update every control that shows it. */
+export function setChannel(k, on) {
+  CH[k].setOn(on); drawSoundButton();
+  document.querySelectorAll(`input[data-on="${k}"]`).forEach(x => { x.checked = on; });
+  document.querySelectorAll(`input[data-vol="${k}"]`).forEach(x => { x.disabled = !on; });
+  if (on) CH[k].sample();
+}
+export let volPreview = 0;
+/** Set a channel's volume from a slider, update the others, and play a short sample so you can hear the level. */
+export function setVol(k, v) {
+  const c = CH[k]; c.setVol(v);
+  document.querySelectorAll(`input[data-vol="${k}"]`).forEach(x => { x.value = c.vol(); x.setAttribute('aria-valuetext', `${c.vol()} percent`); });
+  document.querySelectorAll(`[data-volout="${k}"]`).forEach(x => { x.textContent = `${c.vol()}%`; });
+  clearTimeout(volPreview); volPreview = setTimeout(c.sample, 120);
+}
+export const channelRow = k => { const c = CH[k]; return `<div class="pf-sfxrow"><label class="pf-check"><input type="checkbox" data-on="${k}" ${c.on() ? 'checked' : ''}> ${c.label()}</label>
+  <label class="pf-vol"><span>${W.volume}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${c.vol()}" aria-label="${c.label()} ${W.volume}"
+  aria-valuetext="${c.vol()} percent" ${c.on() ? '' : 'disabled'}><output data-volout="${k}">${c.vol()}%</output></label></div>`; };
+/** Sound effects and music, each with a tick box and volume slider: for the home card, the lobby and the header panel. */
+export const soundCheck = () => `<div class="pf-sound2">${channelRow('sfx')}${channelRow('music')}</div>`;
+if ($('pf-sound')) {
+  drawSoundButton();
+  // the header button opens a small panel: sound effects and music, each on/off with a volume, reachable during a game too
+  const btn = $('pf-sound'), pop = document.createElement('div');
+  pop.className = 'pf-soundpop'; pop.id = 'pf-soundpop'; pop.hidden = true;
+  pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', W.soundTitle);
+  btn.after(pop); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pf-soundpop');
+  const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', () => {
+    if (!pop.hidden) { close(); return; }
+    pop.innerHTML = soundCheck(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    pop.querySelector('input').focus();
+  });
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { close(); btn.focus(); } });
+}
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.on; if (CH[k] && e.target.type === 'checkbox') setChannel(k, e.target.checked); });
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.vol; if (CH[k]) setVol(k, e.target.value); });
+/** The header button reads "How to play" during a game and "Tour" everywhere else. */
+export function setTourButton(game) {
+  const b = $('pf-tour'); if (!b) return;
+  b.textContent = game ? W.howto : W.tour;
+  b.setAttribute('aria-label', game ? W.howAria : W.tourAria);
+}
+
+/* setters for state other modules change (an imported binding is read-only there) */
+export let pendingTour = false;
+export const setPendingTour = v => { pendingTour = v; };
+export const takePendingTour = () => { const p = pendingTour; pendingTour = false; return p; };
+export const setPicker = p => { picker = p; };
+export let current = null; // the page part on screen: {kind:'home'|'room', destroy(), ...}
+export const setCurrent = v => { current = v; };
