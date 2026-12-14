@@ -11,7 +11,13 @@ export const META = {
       "desi"
     ],
     "blurb": "Dig deeper for brighter gems, but four cracks and the tunnel caves in. Haul out in time, peek with your lantern, and bank 60 first.",
-    "time": "10–20 min"
+    "time": "10–20 min",
+    "times": {
+      "2": "10 min",
+      "3": "15 min",
+      "4": "15–20 min",
+      "5": "20 min"
+    }
   },
   "fogbound": {
     "id": "fogbound",
@@ -21,6 +27,12 @@ export const META = {
     "bots": true,
     "blurb": "One player is a smuggler hidden in the fog; everyone else crews the harbour patrol. Land 4 cargoes before dawn, or catch the smuggler first.",
     "time": "15–25 min",
+    "times": {
+      "2": "15 min",
+      "3": "20 min",
+      "4": "20–25 min",
+      "5": "25 min"
+    },
     "skins": [
       "bangla",
       "desi"
@@ -34,6 +46,11 @@ export const META = {
     "bots": true,
     "blurb": "Lead a touring theatre company round a ring of towns. Hire actors, musicians and dancers, then stage the right play in the right town before a rival troupe does.",
     "time": "40–60 min",
+    "times": {
+      "2": "40 min",
+      "3": "50 min",
+      "4": "60 min"
+    },
     "skins": [
       "bangla",
       "desi"
@@ -47,6 +64,11 @@ export const META = {
     "bots": true,
     "blurb": "Gather sun, rain, soil, wind and moonlight. Grow plants that make the next ones cheaper, and win over visiting naturalists.",
     "time": "30–45 min",
+    "times": {
+      "2": "30 min",
+      "3": "35–40 min",
+      "4": "45 min"
+    },
     "skins": [
       "bangla",
       "desi"
@@ -60,6 +82,11 @@ export const META = {
     "bots": true,
     "blurb": "Build mills, mines and ironworks across a river valley, link the towns by canal and then rail, and sell to the ports. Spend wisely: the market and the turn order both remember.",
     "time": "40–60 min",
+    "times": {
+      "2": "40 min",
+      "3": "50 min",
+      "4": "60 min"
+    },
     "skins": [
       "bangla",
       "desi"
@@ -76,7 +103,12 @@ export const META = {
       "desi"
     ],
     "blurb": "A trick-taking card game at a kite festival. Bid in secret how many tricks you'll win, ride the gust, and hit your bid exactly.",
-    "time": "15–25 min"
+    "time": "15–25 min",
+    "times": {
+      "2": "15 min",
+      "3": "20 min",
+      "4": "25 min"
+    }
   },
   "loomhall": {
     "id": "loomhall",
@@ -86,6 +118,11 @@ export const META = {
     "bots": true,
     "blurb": "Draft thread tiles from a spinning wheel and weave them into your own 4×4 cloth. Rows of one colour, rows of four motifs and the guild patterns score.",
     "time": "25–35 min",
+    "times": {
+      "2": "25 min",
+      "3": "30 min",
+      "4": "35 min"
+    },
     "skins": [
       "bangla",
       "desi"
@@ -99,6 +136,12 @@ export const META = {
     "bots": true,
     "blurb": "Fill your hands at a lantern-lit night market, then serve platters: a feast of one cuisine or a sampler of many. Grab the cheap stalls, chase the cravings, and don’t get caught holding cold food.",
     "time": "10–20 min",
+    "times": {
+      "2": "10 min",
+      "3": "15 min",
+      "4": "15–20 min",
+      "5": "20 min"
+    },
     "skins": [
       "bangla",
       "desi"
@@ -115,7 +158,12 @@ export const META = {
       "desi"
     ],
     "blurb": "Lay track across the hills, haul goods to the cities that want them, and earn every time anyone rides your rails. Borrow with shares, but every share costs you at the end.",
-    "time": "30–45 min"
+    "time": "30–45 min",
+    "times": {
+      "2": "30 min",
+      "3": "35–40 min",
+      "4": "45 min"
+    }
   },
   "tidemark": {
     "id": "tidemark",
@@ -125,6 +173,11 @@ export const META = {
     "bots": true,
     "blurb": "Buy low off the river boats, sell high at the pier. Every sale sinks that price, and the market news moves it again. Trade rice, mangoes, fish, tea and silk.",
     "time": "15–25 min",
+    "times": {
+      "2": "15 min",
+      "3": "20 min",
+      "4": "25 min"
+    },
     "skins": [
       "bangla",
       "desi"

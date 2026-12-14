@@ -1,21 +1,21 @@
 // Open Seat Games website: home (catalog, open tables, join) and table rooms over WebSocket.
-import { META } from './games/meta.js?v=mxma9x7x'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxma9x7x';
-import { ART } from './art.js?v=mxma9x7x';
-import { trackVisit, deviceId } from './stats.js?v=mxma9x7x';
-import { qrSVG } from './qr.js?v=mxma9x7x';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxma9x7x';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxma9x7x';
+import { META } from './games/meta.js?v=mxmwn813'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxmwn813';
+import { ART } from './art.js?v=mxmwn813';
+import { trackVisit, deviceId } from './stats.js?v=mxmwn813';
+import { qrSVG } from './qr.js?v=mxmwn813';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxmwn813';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxmwn813';
 
 /** Load a game's stylesheet once, then its board module. */
 function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxma9x7x`;
+  const href = `games/${id}/${id}.css?v=mxmwn813`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxma9x7x`), import(`./games/${id}/engine.js?v=mxma9x7x`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxmwn813`), import(`./games/${id}/engine.js?v=mxmwn813`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -78,6 +78,11 @@ const BLURB_BN = {
   footlight: 'দল গড়ো তাসে তাসে: অভিনেতা, বাজিয়ে, নর্তকী। গাড়ি নিয়ে শহরে শহরে ঘোরো, আর অন্য দলের আগে ঠিক শহরে ঠিক পালা নামাও।',
 };
 const TIME_BN = t => t.replace(/min/, 'মিনিট');
+/** How long a game takes with n players (falls back to the overall range), in the page's words. */
+const timeFor = (id, n) => { const m = GAMES[id].meta, t = (m.times && m.times[n]) || m.time; return bnOn() ? TIME_BN(t) : t; };
+/** Games with sides a player can ask for (the engine reads seat.side). */
+const SIDES = { fogbound: ['smuggler', 'patrol'] };
+const sideChips = (id, cur, attr) => `<span class="pf-note" style="width:100%">${W.sideQ}</span>${['', ...SIDES[id]].map(s => `<button type="button" class="pf-chip" ${attr}="${s}" aria-pressed="${s === cur}">${s ? W.sides[s] : W.sideAny}</button>`).join('')}`;
 /** The look on screen: the player's site look, or at a table the table's own. W holds the app's words in that look. */
 let pageLook = siteLook(), W = wordsFor(pageLook);
 function showLook(look) {
@@ -157,7 +162,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ================= site tour ================= */
-const tourMod = () => import('./tour.js?v=mxma9x7x');
+const tourMod = () => import('./tour.js?v=mxmwn813');
 function launchTour() {
   const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
   if (current && current.kind === 'home') { go(); return; }
@@ -251,6 +256,7 @@ function applyFinder() {
     const id = a.dataset.game, m = GAMES[id].meta;
     const ok = (!wantPlayers || (+wantPlayers >= m.minPlayers && +wantPlayers <= m.maxPlayers)) && (!wantQuick || isQuick(id)) && (!wantEasy || isEasy(id));
     a.hidden = !ok; if (ok) shown++;
+    const tm = a.querySelector('[data-time]'); if (tm) tm.textContent = timeFor(id, ok && wantPlayers ? +wantPlayers : 0);
   });
   document.querySelectorAll('.pf-group').forEach(g => { g.hidden = !g.querySelector('[data-game]:not([hidden])'); });
   document.querySelectorAll('.pf-pick .pf-chip[data-n]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.n === wantPlayers)));
@@ -276,6 +282,7 @@ function askBots(id, done) {
   const fromFilter = wantPlayers && +wantPlayers - 1 >= lo && +wantPlayers - 1 <= hi ? +wantPlayers - 1 : 0;
   const last = +lsGet('bots-' + id);
   let pick = fromFilter || (last >= lo && last <= hi ? last : best);
+  let side = SIDES[id] ? lsGet('side-' + id) || '' : '';
   const name = (lookName(id, pageLook) || m.name).replace(/ \(.*\)$/, ''), time = bnOn() ? TIME_BN(m.time) : m.time;
   const box = document.createElement('div');
   box.id = 'pf-ask'; box.className = 'pf-ask';
@@ -284,11 +291,12 @@ function askBots(id, done) {
   box.innerHTML = `<form class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-ask-h">
     <h2 id="pf-ask-h">${langHTML(W.botsH(name))}</h2>
     <div class="pf-botchips" role="radiogroup" aria-label="${W.botsQ}"><span class="pf-note" style="width:100%">${W.botsQ}</span>${chips()}</div>
-    <p class="pf-note" style="margin:0">${W.aboutTime(esc(time))}</p>
+    ${SIDES[id] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(id, side, 'data-side')}</div>` : ''}
+    <p class="pf-note" style="margin:0" id="pf-asktime">${esc(W.timeWith(timeFor(id, pick + 1), pick + 1))}</p>
     <div class="pf-row"><button class="pf-btn primary" type="submit">${W.play}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div></form>`;
   document.body.appendChild(box);
   const back = document.activeElement, group = box.querySelector('.pf-botchips');
-  const redraw = focus => { group.querySelectorAll('[data-bots]').forEach(c => { const on = +c.dataset.bots === pick; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; if (on && focus) c.focus(); }); };
+  const redraw = focus => { group.querySelectorAll('[data-bots]').forEach(c => { const on = +c.dataset.bots === pick; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; if (on && focus) c.focus(); }); $('pf-asktime').textContent = W.timeWith(timeFor(id, pick + 1), pick + 1); };
   const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
   const onKey = e => {
     if (e.key === 'Escape') { close(); return; }
@@ -302,8 +310,9 @@ function askBots(id, done) {
   box.addEventListener('click', e => {
     if (e.target === box || e.target.closest('[data-ask="cancel"]')) { close(); return; }
     const c = e.target.closest('[data-bots]'); if (c) { pick = +c.dataset.bots; redraw(true); }
+    const sd = e.target.closest('[data-side]'); if (sd) { side = sd.dataset.side; box.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b === sd))); }
   });
-  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); lsSet('bots-' + id, String(pick)); close(); done(pick); });
+  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); lsSet('bots-' + id, String(pick)); if (SIDES[id]) lsSet('side-' + id, side); close(); done(pick, side); });
   setTimeout(() => { const c = group.querySelector('[aria-checked="true"]'); if (c) c.focus(); }, 30);
 }
 /** A small pop-up asking for the player's name. Calls done(name) once they continue. */
@@ -346,7 +355,7 @@ function homeView() {
     <article class="pf-game" data-game="${id}">
       <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${langHTML(title)}${own ? `<small>${esc(g.meta.name)}</small>` : ''}</b></div>
       <div class="pf-game-body">
-        <p class="pf-meta">${W.players(g.meta.minPlayers, g.meta.maxPlayers)} · ${esc(bn ? TIME_BN(g.meta.time) : g.meta.time)} · <span class="pf-lvl l${li}">${W.levels[li]}</span></p>
+        <p class="pf-meta">${W.players(g.meta.minPlayers, g.meta.maxPlayers)} · <span data-time="${id}">${esc(bn ? TIME_BN(g.meta.time) : g.meta.time)}</span> · <span class="pf-lvl l${li}">${W.levels[li]}</span></p>
         <p>${esc(bn && BLURB_BN[id] ? BLURB_BN[id] : g.meta.blurb)}</p>
         <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button><a class="pf-link" href="${id}/">${W.howto}</a></div>
       </div>
@@ -381,14 +390,14 @@ function homeView() {
     askName(v => { $('pf-me').innerHTML = meHTML(); then(); });
     return true;
   }
-  async function create(game, quick = false) {
+  async function create(game, quick = false, side = '') {
     if (needName(() => create(game, quick))) return;
     try {
       const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1', skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
       if (!r.ok) throw new Error(b.error || 'failed');
       sessionStorage.setItem('osg-autosit', b.code);
-      if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); }
+      if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); sessionStorage.setItem('osg-quickside', side || ''); }
       location.hash = b.code;
     } catch { toast(W.createFail); }
   }
@@ -402,7 +411,7 @@ function homeView() {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.create) create(t.dataset.create);
-    else if (t.dataset.quick) askBots(t.dataset.quick, n => create(t.dataset.quick, n));
+    else if (t.dataset.quick) askBots(t.dataset.quick, (n, side) => create(t.dataset.quick, n, side));
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join);
@@ -460,7 +469,7 @@ function roomView(code) {
   let autosit = sessionStorage.getItem('osg-autosit') === code;
   sessionStorage.removeItem('osg-autosit');
   let quick = sessionStorage.getItem('osg-quick') === code, quickSent = -1; // Play vs bots: add the chosen number of bots and start
-  const quickBots = +sessionStorage.getItem('osg-quickn') || 2; sessionStorage.removeItem('osg-quickn');
+  const quickBots = +sessionStorage.getItem('osg-quickn') || 2, quickSide = sessionStorage.getItem('osg-quickside') || ''; sessionStorage.removeItem('osg-quickn'); sessionStorage.removeItem('osg-quickside');
   sessionStorage.removeItem('osg-quick');
   let shownResults = '', pickOpen = false, settingsOpen = false, resultHead = '';
 
@@ -589,7 +598,7 @@ function roomView(code) {
     if (quick && m.room.status === 'lobby' && m.room.isHost) {
       const n = m.room.seats.length, target = Math.max(m.room.min, Math.min(1 + quickBots, m.room.max));
       if (n < target && quickSent !== n) { quickSent = n; send({ t: 'addBot' }); }
-      else if (n >= target) { quick = false; send({ t: 'start' }); }
+      else if (n >= target) { quick = false; if (quickSide && SIDES[m.room.game]) send({ t: 'side', side: quickSide }); send({ t: 'start' }); }
     }
     if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; lastStatus = m.room.status; renderLobby(); return; }
     if (mode !== 'game') {
@@ -719,7 +728,7 @@ function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxma9x7x`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxmwn813`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
@@ -757,7 +766,7 @@ function roomView(code) {
     const typed = $('pf-name2') ? $('pf-name2').value : null;
     const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;
     const seats = r.seats.map((s, i) => `<div class="pf-seat"><span class="pf-dot ${s.bot ? 'bot' : s.connected ? '' : 'off'}" title="${s.bot ? W.bot : s.connected ? W.online : W.offlineT}" aria-hidden="true"></span>${s.bot ? '' : `<span class="pf-sr">${s.connected ? W.online : W.offlineT}: </span>`}
-        <span class="n">${esc(s.name)}</span>${i === r.you ? `<span class="pf-tag you">${W.you}</span>` : ''}${s.host ? `<span class="pf-tag">${W.host}</span>` : ''}${s.bot ? `<span class="pf-tag">${W.bot}</span>` : ''}
+        <span class="n">${esc(s.name)}</span>${i === r.you ? `<span class="pf-tag you">${W.you}</span>` : ''}${s.host ? `<span class="pf-tag">${W.host}</span>` : ''}${s.bot ? `<span class="pf-tag">${W.bot}</span>` : ''}${s.side && SIDES[r.game] ? `<span class="pf-tag">${esc(W.wants(W.sides[s.side]))}</span>` : ''}
         ${r.isHost && i !== r.you ? `<button class="pf-btn" type="button" data-kick="${i}" aria-label="${W.remove} ${esc(s.name)}">${W.remove}</button>` : ''}</div>`).join('')
       + Array.from({ length: Math.max(0, r.max - n) }, () => `<div class="pf-seat open"><span class="n">${W.openSeat}</span></div>`).join('');
     let actions;
@@ -784,6 +793,8 @@ function roomView(code) {
       <section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>${inviteTools(r)}
         <p class="pf-note">${W.friends} ${g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(bnOn() && BLURB_BN[r.game] ? BLURB_BN[r.game] : g.meta.blurb) : ''}</p>${actions}</section>
       <section class="pf-card"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>
+        ${seated && SIDES[r.game] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(r.game, r.seats[r.you].side || '', 'data-myside')}</div>` : ''}
+        <p class="pf-note">${esc(W.timeWith(timeFor(r.game, Math.max(n, r.min)), Math.max(n, r.min)))}</p>
         ${r.spectators ? `<p class="pf-note">${W.nWatching(r.spectators)}</p>` : ''}${soundCheck()}</section></div>`;
     if (typed !== null && $('pf-name2')) $('pf-name2').value = typed;
     if (keep && $(keep.id)) { const e = $(keep.id); e.focus({ preventScroll: true }); try { if (keep.sel !== null && keep.sel !== undefined) e.setSelectionRange(keep.sel, keep.end); } catch { /* not a text box */ } }
@@ -795,6 +806,7 @@ function roomView(code) {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     const a = t.dataset.act;
+    if (t.dataset.myside !== undefined) { lsSet('side-' + snap.room.game, t.dataset.myside); send({ t: 'side', side: t.dataset.myside }); return; }
     if (a === 'home') { location.hash = ''; return; }
     if (a === 'trycode') { tryCode(); return; }
     if (a === 'newtable') { location.hash = ''; setTimeout(() => { const h = $('pf-games-h'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); return; }
@@ -879,4 +891,4 @@ function roomView(code) {
 }
 
 // Installable app and a friendly offline page (see sw.js).
-if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxma9x7x', import.meta.url)).catch(() => {}); });
+if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxmwn813', import.meta.url)).catch(() => {}); });

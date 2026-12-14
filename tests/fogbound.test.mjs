@@ -27,4 +27,13 @@ if (G.view(s, null).smuggler.at !== null) throw new Error('spectator sees smuggl
 if (G.applyMove(s, pat, { k: 'patrol', to: [] }) === null) throw new Error('out-of-turn move accepted');
 const far = [...Array(G.N).keys()].find(x => G.DIST[s.smuggler.at][x] > 3);
 if (G.applyMove(s, sm, { k: 'sail', to: far }) === null) throw new Error('too-long sail accepted');
+// side wishes: asking for the smuggler always gets it; asking for the patrol never does
+for (let k = 0; k < 50; k++) {
+  const s1 = G.setup([{ side: 'smuggler' }, { bot: true }, { bot: true }]);
+  if (s1.smuggler.seat !== 0) throw new Error('asked for smuggler, did not get it');
+  const s2 = G.setup([{ side: 'patrol' }, { bot: true }, { bot: true }, { bot: true }]);
+  if (s2.smuggler.seat === 0) throw new Error('asked for patrol, got smuggler');
+  const s3 = G.setup([{ side: 'patrol' }, { side: 'patrol' }]);
+  if (![0, 1].includes(s3.smuggler.seat)) throw new Error('everyone patrol still needs a smuggler');
+}
 console.log(`OK fogbound: ${games} bot games, smuggler won ${smug}; fog, hidden-position and legality checks passed`);

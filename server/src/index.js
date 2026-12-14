@@ -211,7 +211,7 @@ export class Room extends DurableObject {
       room: {
         code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '',
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
-        seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host })),
+        seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '' })),
         you, isHost: pid === host,
         spectators: [...conn].filter(p => !r.seats.some(s => s.pid === p)).length,
       },
@@ -333,6 +333,9 @@ export class Room extends DurableObject {
       case 'listed':
         if (!isHost) return;
         r.listed = !!msg.on; changed = lobbyChanged = true; break;
+      case 'side': // the side a player would like in a game with roles (Fogbound): '', 'smuggler' or 'patrol'
+        if (r.status !== 'lobby' || seatIdx < 0 || !['', 'smuggler', 'patrol'].includes(msg.side)) return;
+        r.seats[seatIdx].side = msg.side; changed = true; break;
       case 'hints':
         if (!isHost) return;
         r.hints = !!msg.on; changed = true; break;
@@ -356,7 +359,7 @@ export class Room extends DurableObject {
         if (msg.t === 'start' && r.status !== 'lobby') return;
         if (msg.t === 'rematch' && r.status !== 'over') return;
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
-        r.state = g.setup(r.seats.map(s => ({ bot: s.bot })));
+        r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })));
         r.status = 'playing';
         await this.stat('game', { code: r.code, game: r.game, humans: r.seats.filter(s => !s.bot).length, bots: r.seats.filter(s => s.bot).length });
         changed = lobbyChanged = true; break;

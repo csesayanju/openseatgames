@@ -15,6 +15,7 @@ export const meta = {
   bots: true,
   blurb: 'Fill your hands at a lantern-lit night market, then serve platters: a feast of one cuisine or a sampler of many. Grab the cheap stalls, chase the cravings, and don’t get caught holding cold food.',
   time: '10–20 min',
+  times: { 2: '10 min', 3: '15 min', 4: '15–20 min', 5: '20 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'], // other looks for the same rules (see bangla.js)
 };
 

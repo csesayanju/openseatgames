@@ -9,6 +9,7 @@ export const meta = {
   bots: true,
   blurb: 'Gather sun, rain, soil, wind and moonlight. Grow plants that make the next ones cheaper, and win over visiting naturalists.',
   time: '30–45 min',
+  times: { 2: '30 min', 3: '35–40 min', 4: '45 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'], // other looks for the same rules (see bangla.js)
 };
 

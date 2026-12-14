@@ -15,6 +15,7 @@ export const meta = {
   bots: true,
   blurb: 'Draft thread tiles from a spinning wheel and weave them into your own 4×4 cloth. Rows of one colour, rows of four motifs and the guild patterns score.',
   time: '25–35 min',
+  times: { 2: '25 min', 3: '30 min', 4: '35 min' }, // roughly, by number of players (bots move at once, so less with bots)
   skins: ['bangla', 'desi'],
 };
 
