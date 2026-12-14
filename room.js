@@ -1,12 +1,12 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { META } from './games/meta.js?v=mxn1g6g5'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxn1g6g5';
-import { ART } from './art.js?v=mxn1g6g5';
-import { trackVisit, deviceId } from './stats.js?v=mxn1g6g5';
-import { qrSVG } from './qr.js?v=mxn1g6g5';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxn1g6g5';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxn1g6g5';
-import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet } from './core.js?v=mxn1g6g5';
+import { META } from './games/meta.js?v=mxnmb0fl'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnmb0fl';
+import { ART } from './art.js?v=mxnmb0fl';
+import { trackVisit, deviceId , track } from './stats.js?v=mxnmb0fl';
+import { qrSVG } from './qr.js?v=mxnmb0fl';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnmb0fl';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnmb0fl';
+import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink } from './core.js?v=mxnmb0fl';
 
 /* ================= room ================= */
 export function roomView(code) {
@@ -266,7 +266,8 @@ export function roomView(code) {
   function shareResult() {
     const r = snap.room, rk = snap.ranking; if (!rk) return;
     const g = GAMES[r.game], game = (lookName(r.game, r.skin) || g.meta.name).replace(/ \(.*\)$/, '');
-    const text = rk.some(x => x.role) ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.resultText(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?', game, rk[0].points), url = `${location.origin}${location.pathname}`;
+    const text = rk.some(x => x.role) ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.resultText(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?', game, rk[0].points), url = gameLink(r.game, 'result'); // the game's own page: its picture, and a Play button
+    track('resultshare', r.game);
     if (canShare()) navigator.share({ text, url }).catch(() => {});
     else { try { navigator.clipboard.writeText(`${text} ${url}`).then(() => toast(W.resultCopied), () => toast(text)); } catch { toast(text); } }
   }
@@ -318,7 +319,7 @@ export function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxn1g6g5`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxnmb0fl`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
@@ -344,11 +345,11 @@ export function roomView(code) {
 
   /** WhatsApp and a QR code of the table link, so friends can join from a message or from across the room. */
   function inviteTools(r) {
-    const link = `${location.origin}${location.pathname}#${code}`, g = GAMES[r.game];
+    const g = GAMES[r.game], link = tableLink(r.game, code, 'wa');
     const game = (lookName(r.game, r.skin) || (g ? g.meta.name : r.game)).replace(/ \(.*\)$/, '');
     const text = W.inviteFrom(myName() || W.someone, game, code) + ' ' + link;
-    return `<div class="pf-invite"><a class="pf-btn pf-wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${W.whatsapp}</a>
-      <figure class="pf-qrbox">${qrSVG(link, W.scan)}<figcaption>${W.scan}</figcaption></figure></div>`;
+    return `<div class="pf-invite"><a class="pf-btn pf-wa" data-sent="wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${W.whatsapp}</a>
+      <figure class="pf-qrbox">${qrSVG(tableLink(r.game, code, 'qr'), W.scan)}<figcaption>${W.scan}</figcaption></figure></div>`;
   }
   function renderLobby() {
     // keep what a guest is typing (and where) when someone joins and the lobby redraws
@@ -397,6 +398,7 @@ export function roomView(code) {
   }
 
   function onClick(e) {
+    const sentBy = e.target.closest('a[data-sent]'); if (sentBy && snap) track('invite', snap.room.game, sentBy.dataset.sent);
     const t = e.target.closest('button'); if (!t) return;
     const a = t.dataset.act;
     if (t.dataset.shortgame !== undefined) { const on = t.getAttribute('aria-pressed') !== 'true'; lsSet('quick-' + snap.room.game, on ? '1' : ''); send({ t: 'quick', on }); return; }
@@ -410,7 +412,8 @@ export function roomView(code) {
     if (t.dataset.react !== undefined) { send({ t: 'react', e: +t.dataset.react }); $('pf-reacts').hidden = true; $('pf-reactbtn').setAttribute('aria-expanded', 'false'); return; }
     if (a === 'fillbots') { const r = snap.room; for (let k = r.seats.length; k < r.max; k++) send({ t: 'addBot' }); return; }
     if (a === 'invite') {
-      const link = `${location.origin}${location.pathname}#${code}`;
+      const gid = snap ? snap.room.game : '', link = tableLink(gid, code, canShare() ? 'share' : 'copy');
+      track('invite', gid, canShare() ? 'share' : 'copy');
       const fallback = () => toast(W.inviteIs(link));
       const copy = () => { try { navigator.clipboard.writeText(link).then(() => toast(W.copied), fallback); } catch { fallback(); } };
       if (canShare()) {

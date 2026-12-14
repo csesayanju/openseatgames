@@ -6,8 +6,8 @@
 <title>Admin · Open Seat Games</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../platform.css?v=mxn1g6g5">
-<script src="../config.js?v=mxn1g6g5"></script>
+<link rel="stylesheet" href="../platform.css?v=mxnmb0fl">
+<script src="../config.js?v=mxnmb0fl"></script>
 <style>
   :root { --surf:#ffffff; --ink:#191919; --mut:#666666; --line:#e4e4e7; --bar:#257de0; --bg2:#f6f7f9; }
   @media (prefers-color-scheme: dark) { :root { --surf:#191919; --ink:#efefef; --mut:#9c9c9c; --line:#333338; --bar:#338ced; --bg2:#111113; } }
@@ -39,6 +39,8 @@
   /* horizontal bars */
   .hb { display:grid; grid-template-columns:minmax(80px,140px) 1fr 44px; gap:6px 8px; align-items:center; font-size:13px; }
   .hb .t { height:10px; background:transparent; }
+  .hb.fn { grid-template-columns:minmax(110px,150px) 1fr 84px; }
+  .hb .n small { color:var(--muted, #888); font-weight:400; }
   .hb .t i { display:block; height:100%; background:var(--bar); border-radius:0 4px 4px 0; }
   .hb .n { text-align:right; font-variant-numeric:tabular-nums; color:var(--mut); }
   .hb .l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -69,7 +71,7 @@
     <p class="muted" id="msg" style="margin:10px 0 0">The admin key is the ADMIN_KEY secret set on the game server.</p>
   </section>
   <div id="out" hidden></div>
-  <p class="muted">Counted anonymously: a random ID kept in each browser, browser, system, device type, screen size, language, time zone and the rough location from the connection. No names, accounts or IP addresses are stored, nothing that needs a permission prompt is collected, and browsers that ask not to be tracked are skipped. Raw visits and sessions are deleted after 180 days.</p>
+  <p class="muted">Counted anonymously: a random ID kept in each browser, browser, system, device type, screen size, language, time zone, the rough location from the connection, how a shared link was sent (WhatsApp, QR code, copied, share menu) and funnel steps (made a table, sent an invite, first move, finished a game). No names, accounts or IP addresses are stored, nothing that needs a permission prompt is collected, and browsers that ask not to be tracked are skipped. Raw visits and sessions are deleted after 180 days.</p>
 </main>
 <div class="tip" id="tip" hidden></div>
 <script type="module">
@@ -147,6 +149,18 @@ function hbars(title, rows, nameFn = x => x) {
   return `<div class="card"><h2>${esc(title)}</h2>${rows.length ? `<div class="hb">${rows.map(r => `<span class="l" title="${esc(nameFn(r.k))}">${esc(nameFn(r.k))}</span>
     <span class="t" data-tip="${esc(nameFn(r.k))}: ${fmtN(r.n)} (${Math.round(r.n / total * 100)}%)"><i style="width:${r.n / max * 100}%"></i></span><span class="n">${fmtN(r.n)}</span>`).join('')}</div>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`;
 }
+/** How each shared link was sent (the ?s= tag). */
+const SRC_NAME = { wa: 'WhatsApp', qr: 'QR code', copy: 'Copied link', share: 'Share menu', result: 'Shared result', direct: 'Direct / search', bots: 'Play vs bots', friends: 'Table for friends', other: 'Other' };
+const srcName = k => SRC_NAME[k] || k;
+/** The funnel: each step as a bar, with its share of the step before and of everyone who visited. */
+function funnel(title, steps) {
+  const top = Math.max(1, steps[0] ? steps[0].n : 0);
+  return `<div class="card"><h2>${esc(title)}</h2>${steps[0] && steps[0].n ? `<div class="hb fn">${steps.map((st, i) => {
+    const prev = i ? steps[i - 1].n : 0, pct = i && prev ? Math.round(st.n / prev * 100) : null;
+    return `<span class="l">${esc(st.k)}</span><span class="t" data-tip="${esc(st.k)}: ${fmtN(st.n)} devices (${Math.round(st.n / top * 100)}% of visitors)"><i style="width:${st.n / top * 100}%"></i></span>
+      <span class="n">${fmtN(st.n)}${pct !== null ? `<small> · ${pct}%</small>` : ''}</span>`; }).join('')}</div>
+    <p class="muted" style="margin:8px 0 0">Devices that reached each step; the percentage is of the step above.</p>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`;
+}
 const tile = (k, v, s = '') => `<div class="card tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 
 function render() {
@@ -163,6 +177,10 @@ function render() {
     ${tile('Games started · 7 days', fmtN(s.games7), `${fmtN(s.finished7)} played to the end`)}
     ${tile('Page visits · 7 days', fmtN(s.visits7), '')}
   </div>
+  ${d.funnel7 ? `<div class="grid2">${funnel('Funnel · last 7 days', d.funnel7)}${funnel('Funnel · last 30 days', d.funnel30)}</div>
+  <div class="grid2">${hbars('Arrived by a shared link · 30 days (devices)', d.arrivals, srcName)}${hbars('Invites sent · 30 days', d.invitesSent, srcName)}${hbars('Tables made · 30 days', d.created, srcName)}
+    <div class="card"><h2>By first link · 30 days</h2>${d.bySource.length ? `<div class="tw"><table><thead><tr><th>Came by</th><th class="num">Devices</th><th class="num">Took a seat</th><th class="num">Finished a game</th></tr></thead><tbody>
+      ${d.bySource.map(x => `<tr><td>${esc(srcName(x.k))}</td><td class="num">${fmtN(x.visited)}</td><td class="num">${fmtN(x.seated)}</td><td class="num">${fmtN(x.finished)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div></div>` : ''}
   <div class="grid2">${columns(d.daily, 'devices', 'Active devices per day', 'devices')}${columns(d.daily, 'playMin', 'Minutes played per day', 'minutes')}</div>
   <div class="card"><h2>Playing now</h2>${d.live.length ? `<div class="tw"><table><thead><tr><th>Device</th><th>Game</th><th>Table</th><th>Seat</th><th>Where</th><th>Device ID</th><th class="num">For</th></tr></thead><tbody>
     ${d.live.map(x => `<tr><td>${esc(devLine(x))}</td><td>${esc(GAME(x.game))}</td><td><code>${esc(x.code)}</code></td><td>${x.seated ? 'Playing' : 'Watching'}</td><td>${esc(place(x))}</td><td><code>${short(x.did)}</code></td><td class="num">${dur(d.now - x.start)}</td></tr>`).join('')}
