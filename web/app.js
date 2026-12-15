@@ -1,14 +1,14 @@
 // Open Seat Games website: start-up and routing (home page or a table room). The parts live in core.js, home.js and room.js.
-import { META } from './games/meta.js?v=mxnnvlt6'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnnvlt6';
-import { ART } from './art.js?v=mxnnvlt6';
-import { trackVisit, deviceId } from './stats.js?v=mxnnvlt6';
-import { qrSVG } from './qr.js?v=mxnnvlt6';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnnvlt6';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnnvlt6';
-import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=mxnnvlt6';
-import { homeView } from './home.js?v=mxnnvlt6';
-import { roomView } from './room.js?v=mxnnvlt6';
+import { META } from './games/meta.js?v=mxobblq6'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxobblq6';
+import { ART } from './art.js?v=mxobblq6';
+import { trackVisit, deviceId } from './stats.js?v=mxobblq6';
+import { qrSVG } from './qr.js?v=mxobblq6';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxobblq6';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxobblq6';
+import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=mxobblq6';
+import { homeView } from './home.js?v=mxobblq6';
+import { roomView } from './room.js?v=mxobblq6';
 
 /* ================= routing ================= */
 // current (the page part on screen) lives in core.js, so the look switcher can see it
@@ -29,6 +29,9 @@ function launchTour() {
   setPendingTour(true); location.hash = ''; // back to the home page, where the tour points at things
 }
 document.addEventListener('click', e => { if (e.target.closest('#pf-tour, [data-tour]')) launchTour(); });
+// Arriving from a Bengali or Hindi game page (?look=bangla or desi): show the site in that look
+{ const q = new URLSearchParams(location.search), l = q.get('look');
+  if (l === 'bangla' || l === 'desi') { setSiteLook(l); showLook(l); q.delete('look'); try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch { /* ignore */ } } }
 if (!API) {
   $('main').innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.noServer}</p></div>`; // config.js has no server address
 } else {
@@ -44,6 +47,6 @@ if (!API) {
 
 // Installable app and a friendly offline page (see sw.js). Register now if the page has already loaded.
 if ('serviceWorker' in navigator) {
-  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxnnvlt6', import.meta.url)).catch(() => {});
+  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxobblq6', import.meta.url)).catch(() => {});
   if (document.readyState === 'complete') sw(); else addEventListener('load', sw);
 }

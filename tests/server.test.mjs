@@ -253,5 +253,56 @@ s1.send({ t: 'close' }); await sleep(200);
   check((rep.bySource || []).some(x => x.k === 'wa' && x.finished >= 1), 'a device that came by WhatsApp and finished a game is counted under WhatsApp');
   try { fu.ws.close(); } catch {}
 }
+// Weekly challenge: this week's game, the same deal on every weekly table, and its house rules
+{
+  const wk = (await api('/api/weekly')).body;
+  check(wk && /^w\d+$/.test(wk.week) && wk.ends > wk.now && Array.isArray(wk.top), 'the weekly challenge says its game, end and board');
+  const open = async name => {
+    const code = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ weekly: true, game: 'fogbound' }) })).body.code;
+    const c = await client(code, name).open(); c.send({ t: 'sit' }); await c.until(s => s.room.isHost);
+    const on = c.ws.onmessage; c.ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.t === 'state' && m.room.status === 'playing' && !c.firstView) c.firstView = JSON.stringify(m.view); on(ev); };
+    return c;
+  };
+  const w1 = await open('Wren'), w2 = await open('Wade');
+  check(w1.last.room.game === wk.game && w1.last.room.weekly && w1.last.room.weekly.week === wk.week, "a weekly table plays this week's game, whatever was asked for");
+  w1.send({ t: 'start' }); await sleep(300);
+  check(w1.last.room.status === 'lobby', 'a weekly game needs its bot');
+  for (const c of [w1, w2]) { c.send({ t: 'hints', on: true }); c.send({ t: 'addBot' }); c.send({ t: 'addBot' }); }
+  await w1.until(s => s.room.seats.length === 2); await sleep(300);
+  check(w1.last.room.seats.length === 2 && !w1.last.room.hints, 'one bot only, and no suggested moves');
+  const peer = await client(w1.last.room.code, 'Pat').open(); peer.errors.length = 0; peer.send({ t: 'sit' }); await sleep(300);
+  check(peer.errors.length === 1 && w1.last.room.seats.length === 2, 'nobody else can sit at a weekly table');
+  w1.send({ t: 'start' }); w2.send({ t: 'start' });
+  await w1.until(s => s.room.status === 'playing'); await w2.until(s => s.room.status === 'playing');
+  check(w1.firstView && w1.firstView === w2.firstView, 'two weekly tables get the same deal (their first views match exactly)');
+  for (const c of [w1, w2, peer]) { try { c.send({ t: 'close' }); c.ws.close(); } catch {} }
+  // play one weekly game to the end (the test server's weekly game is Emberdeep): the score lands on the board
+  if (wk.game === 'emberdeep') {
+    const wp = await open('Winnie'); wp.send({ t: 'addBot' }); await wp.until(s => s.room.seats.length === 2);
+    wp.send({ t: 'start' }); await wp.until(s => s.room.status === 'playing');
+    const t0 = Date.now(); let k = 0;
+    while (wp.last.room.status !== 'over' && Date.now() - t0 < 30000) {
+      if (wp.last.room.actor === 0) { const n = wp.last.room.last ? wp.last.room.last.n : 0; wp.send({ t: 'move', move: { k: k++ % 2 ? 'haul' : 'dig' } }); await wp.until(s => !s.room.last || s.room.last.n > n || s.room.status === 'over', 4000).catch(() => {}); }
+      await sleep(30);
+    }
+    const res = wp.last.room.weekly && wp.last.room.weekly.res;
+    check(res && res.rank >= 1 && res.total >= 1 && res.best >= res.score, `a finished weekly game goes on the board (scored ${res && res.score}, #${res && res.rank} of ${res && res.total})`);
+    const board = (await api('/api/weekly')).body;
+    check(board.top.some(x => x.name === 'Winnie' && x.score === res.best), 'the board lists the player and their best');
+    try { wp.send({ t: 'close' }); wp.ws.close(); } catch {}
+  }
+}
+// Rate limits (last: this uses up this address's allowance for making tables)
+{
+  const code6 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).body.code;
+  const spam = await client(code6, 'Spam').open(); await spam.until(s => s.room.code === code6);
+  for (let k = 0; k < 60; k++) spam.send({ t: 'ping' });
+  spam.send({ t: 'sit' }); await sleep(400);
+  check(spam.ws.readyState === 1 && spam.last.room.seats.length === 0, 'a burst of messages is dropped (the connection stays, the extra messages do nothing)');
+  try { spam.ws.close(); } catch {}
+  let status = 0, n = 0;
+  while (n++ < 90 && status !== 429) status = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).status;
+  check(status === 429 && n > 20, `making tables too fast is refused after a while (after ${n})`);
+}
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);

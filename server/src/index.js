@@ -6,6 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { GAMES } from './games.js';
 import { levelMove, BOT_LEVELS } from '../../web/games/levels.js';
 import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
+import { weekOf, seeded, who, saveScore, topScores } from './weekly.js';
 export { Stats };
 
 /** A table's look: '' (classic) or one of the game's skins, such as 'desi'. */
@@ -57,6 +58,24 @@ async function sameKey(a, b) {
   return crypto.subtle.timingSafeEqual(x, y);
 }
 
+/* ---------------- rate limits ----------------
+ * A fixed window per address and kind, kept in this Worker's memory only (addresses are never stored or logged).
+ * Each Cloudflare location runs its own copy, so this stops floods and scripts rather than counting exactly.
+ * Generous on purpose: many phones share one address (carrier NAT), as do schools and offices. */
+const LIMITS = { create: [60, 600e3], join: [120, 60e3], read: [600, 60e3], count: [300, 60e3] };
+const windows = new Map();
+function overLimit(kind, req, env) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'local', [max, span] = LIMITS[kind], now = Date.now();
+  const key = kind + ':' + ip; let w = windows.get(key);
+  if (!w || now - w.t > span) { if (windows.size > 50000) windows.clear(); w = { t: now, n: 0 }; windows.set(key, w); }
+  return ++w.n > max * (Number(env.RATE_SCALE) || 1);
+}
+const tooMany = origin => new Response(JSON.stringify({ error: 'Too many requests from your connection. Please wait a minute and try again.' }),
+  { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '60', ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}) } });
+
+/** This week's challenge (local test servers may set WEEKLY_TEST_GAME to a game that is quick to play through). */
+const thisWeek = env => { const w = weekOf(); if (env.WEEKLY_TEST_GAME && GAMES[env.WEEKLY_TEST_GAME]) w.game = env.WEEKLY_TEST_GAME; return w; };
+
 /* ---------------- worker entry ---------------- */
 export default {
   async fetch(req, env) {
@@ -71,6 +90,11 @@ export default {
     }
     if (url.pathname === '/api/health') return json({ ok: true, games: Object.keys(GAMES) }, 200, origin);
     if (!origin) return json({ error: 'This server only accepts requests from the Open Seat Games website.' }, 403, null);
+    { // which allowance this request uses
+      const p = url.pathname, kind = (p === '/api/hit' || p === '/api/ev') ? 'count' : (p === '/api/rooms' && req.method === 'POST') ? 'create'
+        : /\/ws$/.test(p) ? 'join' : 'read';
+      if (overLimit(kind, req, env)) return kind === 'count' ? json({ ok: false }, 202, origin) : tooMany(origin);
+    }
 
     // POST /api/hit — anonymous page visit (see stats.js for exactly what is kept)
     if (url.pathname === '/api/hit' && req.method === 'POST') {
@@ -105,6 +129,11 @@ export default {
     if (url.pathname === '/api/games' && req.method === 'GET') {
       return json({ games: Object.values(GAMES).map(g => g.meta) }, 200, origin);
     }
+    // GET /api/weekly — this week's challenge: the game, when it ends, and the best scores
+    if (url.pathname === '/api/weekly' && req.method === 'GET') {
+      const wk = thisWeek(env), r = await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/weekly/top?week=' + wk.id);
+      return json({ week: wk.id, game: wk.game, ends: wk.ends, now: Date.now(), ...(await r.json()) }, 200, origin);
+    }
     // GET /api/rooms — open tables
     if (url.pathname === '/api/rooms' && req.method === 'GET') {
       const r = await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/list');
@@ -114,11 +143,13 @@ export default {
     if (url.pathname === '/api/rooms' && req.method === 'POST') {
       let body = {};
       try { body = await req.json(); } catch { /* empty body */ }
+      const wk = body.weekly ? thisWeek(env) : null; // the weekly challenge picks its own game
+      if (wk) body = { game: wk.game, listed: false, hints: false, level: 'hard', quick: !!GAMES[wk.game].meta.quick, skin: body.skin, weekly: wk.id };
       if (!GAMES[body.game]) return json({ error: 'Unknown game.' }, 400, origin);
       for (let i = 0; i < 8; i++) {
         const code = Array.from({ length: 4 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
         const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level, quick: !!body.quick }) });
+        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level, quick: !!body.quick, weekly: body.weekly || '' }) });
         if (r.status === 201) return json({ code }, 201, origin);
       }
       return json({ error: 'Could not find a free table code. Try again.' }, 503, origin);
@@ -154,6 +185,15 @@ export class Room extends DurableObject {
   /** The game just ended: mark the table and count a finished game for each player at it (funnel step). */
   async ended() {
     const r = this.room; r.status = 'over';
+    if (r.weekly) { // the player's score goes on this week's board (worked out here, so it can't be faked)
+      try {
+        const i = r.seats.findIndex(x => !x.bot), row = this.game().ranking(r.state).find(x => x.seat === i);
+        if (i >= 0 && row) {
+          const res = await this.lobby().fetch('https://lobby/weekly/score', { method: 'POST', body: JSON.stringify({ week: r.weekly, tag: await who(r.seats[i].pid), name: r.seats[i].name, score: Math.round(Number(row.points) || 0) }) });
+          r.weeklyRes = await res.json();
+        }
+      } catch { /* the board is best effort */ }
+    }
     await this.stat('game', { code: r.code, end: true });
     for (const ws of this.openSockets()) {
       const a = ws.deserializeAttachment() || {};
@@ -176,8 +216,8 @@ export class Room extends DurableObject {
     await this.load();
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
-      const { code, game, listed, hints, skin, level, quick } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
+      const { code, game, listed, hints, skin, level, quick, weekly } = await req.json();
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -186,6 +226,7 @@ export class Room extends DurableObject {
     // WebSocket join
     const pid = url.searchParams.get('pid') || '';
     if (!PID_RE.test(pid)) return new Response('bad player id', { status: 400 });
+    if (this.ctx.getWebSockets().length >= 60) return new Response('This table has too many people connected.', { status: 429 }); // players plus watchers
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -234,7 +275,7 @@ export class Room extends DurableObject {
     return {
       t: 'state',
       room: {
-        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0, quick: !!(r.quick && g.meta.quick),
+        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0, quick: !!(r.quick && g.meta.quick), weekly: r.weekly ? { week: r.weekly, res: r.weeklyRes || null } : null,
         due: this.humanDue(), now: Date.now(), actor: r.status === 'playing' && r.state && !g.isOver(r.state) ? g.actor(r.state) : null, last: r.last || null,
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '', away: !!s.auto })),
@@ -336,6 +377,10 @@ export class Room extends DurableObject {
   }
 
   async webSocketMessage(ws, raw) {
+    // at most 40 messages per 10 seconds from one connection (a real player sends a few); a flood is closed
+    { const now = Date.now(), m = this.msgRate || (this.msgRate = new WeakMap()); let w = m.get(ws);
+      if (!w || now - w.t > 10e3) { w = { t: now, n: 0 }; m.set(ws, w); }
+      if (++w.n > 40) { if (w.n > 400) { try { ws.close(4429, 'Too many messages'); } catch {} } return; } }
     await this.load();
     const r = this.room;
     if (!r) { try { ws.send(JSON.stringify({ t: 'missing' })); } catch {} return; }
@@ -363,6 +408,7 @@ export class Room extends DurableObject {
         return;
       }
       case 'sit':
+        if (r.weekly && r.seats.some(x => !x.bot)) return fail('The weekly challenge is one player against one bot. You can watch this one.');
         if (r.status !== 'lobby') return fail('This game has already started. You can watch it.');
         if (seatIdx >= 0) return;
         if (r.seats.length >= g.meta.maxPlayers) return fail('This table is full.');
@@ -377,7 +423,7 @@ export class Room extends DurableObject {
       case 'addBot': {
         if (!isHost || r.status !== 'lobby') return;
         if (!g.meta.bots) return fail("This game doesn't have bots.");
-        if (r.seats.length >= g.meta.maxPlayers) return fail('This table is full.');
+        if (r.seats.length >= g.meta.maxPlayers || (r.weekly && r.seats.length >= 2)) return fail('This table is full.');
         r.seats.push({ pid: 'bot-' + crypto.randomUUID(), name: botName(r), bot: true });
         changed = lobbyChanged = true; break;
       }
@@ -395,6 +441,7 @@ export class Room extends DurableObject {
         if (r.status !== 'lobby' || seatIdx < 0 || !['', 'smuggler', 'patrol'].includes(msg.side)) return;
         r.seats[seatIdx].side = msg.side; changed = true; break;
       case 'level': // how well the bots play: 'easy', 'medium' or 'hard' (the host can change it any time)
+        if (r.weekly) return; // the weekly challenge is always against a Hard bot
         if (!isHost || !BOT_LEVELS.includes(msg.level)) return;
         r.level = msg.level; changed = true; break;
       case 'preview': { // "confirm each move": check a move on a copy and describe it, without playing it
@@ -406,12 +453,14 @@ export class Room extends DurableObject {
         return;
       }
       case 'quick': // a shorter version of a long game (games with meta.quick)
+        if (r.weekly) return;
         if (!isHost || r.status !== 'lobby') return;
         r.quick = !!msg.on; changed = true; break;
       case 'timer': // seconds per move, or 0 for no timer
         if (!isHost || !TIMERS.includes(msg.sec)) return;
         r.timer = msg.sec; if (r.status === 'playing') r.moveAt = Date.now(); changed = true; break;
       case 'hints':
+        if (r.weekly) return; // suggested moves would play the challenge for you
         if (!isHost) return;
         r.hints = !!msg.on; changed = true; break;
       case 'skin': // look and story only (e.g. 'desi'); the rules never change
@@ -420,6 +469,7 @@ export class Room extends DurableObject {
         { const bots = r.seats.filter(x => x.bot); bots.forEach(b => { b.name = ''; }); bots.forEach(b => { b.name = botName(r); }); } // bots take names to match
         changed = lobbyChanged = true; break;
       case 'switch': { // same friends, another game: back to the lobby with everyone still seated
+        if (r.weekly) return;
         if (!isHost || (r.status !== 'over' && r.status !== 'lobby')) return;
         const ng = GAMES[msg.game];
         if (!ng) return fail('Unknown game.');
@@ -434,7 +484,10 @@ export class Room extends DurableObject {
         if (msg.t === 'start' && r.status !== 'lobby') return;
         if (msg.t === 'rematch' && r.status !== 'over') return;
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
-        r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })), undefined, { quick: !!(r.quick && g.meta.quick) });
+        if (r.weekly && (r.seats.length !== 2 || r.seats.filter(x => x.bot).length !== 1)) return fail('The weekly challenge is one player against one bot.');
+        // the weekly challenge deals the same cards to everyone this week (a rematch replays the same deal)
+        r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })), r.weekly ? seeded(`${r.weekly}:${r.game}`) : undefined, { quick: !!(r.quick && g.meta.quick) });
+        r.weeklyRes = null;
         r.status = 'playing'; r.moveAt = Date.now(); r.last = null;
         r.seats.forEach(x => { x.auto = false; });
         await this.stat('game', { code: r.code, game: r.game, humans: r.seats.filter(s => !s.bot).length, bots: r.seats.filter(s => s.bot).length });
@@ -502,6 +555,8 @@ export class Lobby extends DurableObject {
       await this.ctx.storage.delete('r:' + code);
       return new Response('ok');
     }
+    if (url.pathname === '/weekly/score') return Response.json(await saveScore(this.ctx.storage, await req.json()));
+    if (url.pathname === '/weekly/top') return Response.json(await topScores(this.ctx.storage, url.searchParams.get('week') || ''));
     if (url.pathname === '/list') {
       const all = await this.ctx.storage.list({ prefix: 'r:' });
       const now = Date.now(), rooms = [], stale = [];

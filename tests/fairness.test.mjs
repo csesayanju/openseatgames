@@ -33,7 +33,8 @@ for (const id of ids) {
     const done = played - stuck, share = wins.map(w => w / Math.max(1, done)), fair = 1 / n;
     // allowed spread: 3.5 standard errors around a fair share, plus 3 points of slack
     const tol = 3.5 * Math.sqrt(fair * (1 - fair) / Math.max(1, done)) + 0.03;
-    const worst = id === 'fogbound' ? (share[0] < 0.25 || share[0] > 0.75 ? 1 : 0) : Math.max(...share.map(x => Math.abs(x - fair)));
+    // Fogbound: Medium bots hide the smuggler less well; side balance itself is checked with Hard bots in fogbound.test
+    const worst = id === 'fogbound' ? (share[0] < 0.15 || share[0] > 0.85 ? 1 : 0) : Math.max(...share.map(x => Math.abs(x - fair)));
     const ok = !refused && !stuck && worst <= tol;
     if (!ok) bad++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${id.padEnd(11)} ${n}p${quick ? ' quick' : ''}  ${id === 'fogbound' ? `smuggler wins ${Math.round(share[0] * 100)}%` : share.map(x => `${Math.round(x * 100)}%`).join(' ')}`

@@ -4,8 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeMeta } from './meta.mjs';
+import { writeLangPages } from './langpages.mjs';
 
 await writeMeta(); // the home page's game list, refreshed from the engines
+await writeLangPages(); // the Bengali and Hindi game pages, rebuilt from tools/langpages.mjs
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'web');
 const version = process.argv[2] || Date.now().toString(36);
