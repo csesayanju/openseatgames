@@ -60,7 +60,14 @@ else {
   console.log(sh('git log --oneline -1').trim());
 }
 sh('git push -q origin HEAD');
-try { const run = sh('gh run list -w tests -L 1 --json url --jq ".[0].url"').trim(); if (run) console.log('GitHub tests:', run); } catch { /* gh missing */ }
+{ // the GitHub test run for this exact commit (it can take a few seconds to appear)
+  const head = sh('git rev-parse HEAD').trim();
+  for (let i = 0; i < 10; i++) {
+    let run = ''; try { run = sh(`gh run list -w tests -L 5 --json url,headSha --jq '[.[] | select(.headSha == "${head}")][0].url // ""'`).trim(); } catch { break; } // gh missing
+    if (run) { console.log('GitHub tests:', run); break; }
+    await new Promise(r => setTimeout(r, 3000));
+  }
+}
 
 step('Publish the site');
 console.log(sh('git subtree push --prefix web origin gh-pages 2>&1').trim().split('\n').pop());
