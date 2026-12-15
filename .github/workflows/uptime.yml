@@ -1,0 +1,42 @@
+# Every 30 minutes: is the site up, and can a table be made and joined on the game server?
+# If not, open an issue labelled "uptime" (GitHub emails the repository owner about new issues); when it
+# recovers, close that issue. Run it by hand from the Actions tab with "Run workflow".
+name: uptime
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: uptime
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the site and the game server
+        id: check
+        run: |
+          set +e
+          node tools/uptime.mjs | tee report.txt
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Open or update the issue when something is down, close it when all is well
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          gh label create uptime --color B60205 --description "Opened by the uptime check" --force >/dev/null 2>&1 || true
+          open=$(gh issue list --label uptime --state open --json number --jq '.[0].number')
+          run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ "$CODE" != "0" ]; then
+            body=$(printf 'The uptime check failed at %s UTC.\n\n```\n%s\n```\n\nRun: %s' "$(date -u '+%Y-%m-%d %H:%M')" "$(cat report.txt)" "$run")
+            if [ -z "$open" ]; then gh issue create --title "Open Seat Games: something is down" --label uptime --body "$body"; else gh issue comment "$open" --body "$body"; fi
+            exit 1
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Back up at $(date -u '+%Y-%m-%d %H:%M') UTC. $run"
+          fi

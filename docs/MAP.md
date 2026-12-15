@@ -39,7 +39,9 @@ Games: tidemark, fogbound, emberdeep, kitefall, nightfeast, glasshouse, ironvale
 |---|---|
 | `src/index.js` | HTTP API (`/api/rooms`, `/api/health`, `/api/hit`, admin), the Room (one per table: seats, moves, bots and bot `level`, move `timer`, stand-in bots for dropped players (`dueAt`, `noteGone`), last move, rematch, `switch`, `react`, `side`), the Lobby of open tables |
 | `src/games.js` | Which engines the server runs (imports `web/games/<id>/engine.js`) |
-| `src/weekly.js` | Weekly challenge: week and game (`weekOf`), seeded deal (`seeded`), best scores kept in the Lobby (`saveScore`, `topScores`) |
+| `src/names.js` | Public names: `cleanName` / `badName` (abusive words in English, Hindi, Bengali; whole-word list for short ones) |
+| `src/guard.js` | Game-loop guards: moves tried on a copy (`tryMove`), bot turn with fallbacks (`botTurn`), `safely`, stall detection |
+| `src/weekly.js` | Weekly challenge: week and game (`weekOf`), seeded deal (`seeded`), best scores kept in the Lobby (`saveScore`, `topScores`), reports and admin hide (`reportScore`, `boardFor`, `hideScore`) |
 | `src/stats.js` | Anonymous visits, play time, link sources and the funnel (`events` table; `report()` feeds `web/admin/`) |
 | rate limits | `overLimit` in `src/index.js`: per-address windows in memory (make tables, join, read, counts); 40 messages per 10 s per connection |
 | `wrangler.jsonc` | Worker settings; `ALLOWED_ORIGINS`. Local tests run with `BOT_DELAY_MS=40`, `AWAY_MS=2000`, `TIMER_UNIT_MS=50` |
@@ -52,6 +54,7 @@ Games: tidemark, fogbound, emberdeep, kitefall, nightfeast, glasshouse, ironvale
 | `tools/release.mjs` | Test, stamp, commit, push, publish, wait until live (`--server` deploys the Worker too) |
 | `tools/langpages.mjs` | Writes the Bengali and Hindi game pages (`web/bn/`, `web/hi/`), hreflang links and sitemap entries; the words live in this file (stamp runs it) |
 | `tools/stamp.mjs`, `tools/meta.mjs` | Cache-busting `?v=` stamps; regenerate `games/meta.js` |
+| `tools/uptime.mjs` | Live check (site, game page, deep health, a real table); run by `.github/workflows/uptime.yml` every 30 min, which opens/closes an `uptime` issue |
 | `tools/devserver.mjs` | Start/stop the local game server for scripts |
 | `tests/<id>.test.mjs` | Bot-vs-bot rule tests per game (`engine.test.mjs` is Glasshouse) |
 | `tests/fairness.test.mjs` | Every seat wins its fair share (Medium bots), bots never make illegal moves, games never stall (full and quick) |

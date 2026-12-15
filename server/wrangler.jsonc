@@ -3,6 +3,8 @@
   "name": "open-seat-games",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
+  // Workers Logs: the server's console.error lines (problems in the game loop) can be read in the Cloudflare dashboard
+  "observability": { "enabled": true },
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "Room" },

@@ -29,7 +29,7 @@ const MAX_ENTRIES = 3000;
 export async function saveScore(storage, { week, tag, name, score }) {
   const key = 'wk:' + week, all = (await storage.get(key)) || {};
   const prev = all[tag];
-  if (!prev || score > prev.score) all[tag] = { name, score, ts: Date.now() };
+  if (!prev || score > prev.score) all[tag] = { ...prev, name, score, ts: Date.now() }; // reports and hidden stay
   else if (prev) prev.name = name;
   const list = Object.entries(all);
   if (list.length > MAX_ENTRIES) { list.sort((a, b) => b[1].score - a[1].score); for (const [k] of list.slice(MAX_ENTRIES)) delete all[k]; }
@@ -38,8 +38,33 @@ export async function saveScore(storage, { week, tag, name, score }) {
   const best = all[tag].score;
   return { score, best, rank: 1 + Object.values(all).filter(x => x.score > best).length, total: Object.keys(all).length };
 }
-/** The top of a week's board: best score first, earlier first on a tie. */
+/** The top of a week's board: best score first, earlier first on a tie. Hidden names show as "Player". Each row has
+ *  a short id (the start of the player's one-way tag) so it can be reported. */
 export async function topScores(storage, week, n = 10) {
   const all = (await storage.get('wk:' + week)) || {};
-  return { total: Object.keys(all).length, top: Object.values(all).sort((a, b) => b.score - a.score || a.ts - b.ts).slice(0, n).map(x => ({ name: x.name, score: x.score })) };
+  return { total: Object.keys(all).length, top: Object.entries(all).sort(([, a], [, b]) => b.score - a.score || a.ts - b.ts).slice(0, n)
+    .map(([tag, x]) => ({ id: tag.slice(0, 10), name: x.hidden ? 'Player' : x.name, score: x.score })) };
+}
+const REPORTS_TO_HIDE = 3;
+/** Someone reported a name: count each reporter once; enough reports hide the name until the admin looks. */
+export async function reportScore(storage, { week, id, by }) {
+  const key = 'wk:' + week, all = (await storage.get(key)) || {};
+  const tag = Object.keys(all).find(t => t.startsWith(id)); if (!tag) return { ok: false };
+  const e = all[tag]; e.reports = [...new Set([...(e.reports || []), by])].slice(0, 50);
+  if (e.reports.length >= REPORTS_TO_HIDE && e.hidden === undefined) e.hidden = true; // an admin's unhide (false) sticks
+  await storage.put(key, all);
+  return { ok: true };
+}
+/** Everything on a week's board for the admin page, reported names first. */
+export async function boardFor(storage, week) {
+  const all = (await storage.get('wk:' + week)) || {};
+  return { rows: Object.entries(all).map(([tag, x]) => ({ id: tag.slice(0, 10), name: x.name, score: x.score, reports: (x.reports || []).length, hidden: !!x.hidden }))
+    .sort((a, b) => b.reports - a.reports || b.score - a.score).slice(0, 200) };
+}
+/** The admin hides or shows a name on the board. */
+export async function hideScore(storage, { week, id, hide }) {
+  const key = 'wk:' + week, all = (await storage.get(key)) || {};
+  const tag = Object.keys(all).find(t => t.startsWith(String(id || ''))); if (!tag || !id) return { ok: false };
+  all[tag].hidden = !!hide; await storage.put(key, all);
+  return { ok: true };
 }

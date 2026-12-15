@@ -1,12 +1,12 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { META } from './games/meta.js?v=mxobblq6'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxobblq6';
-import { ART } from './art.js?v=mxobblq6';
-import { trackVisit, deviceId , track } from './stats.js?v=mxobblq6';
-import { qrSVG } from './qr.js?v=mxobblq6';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxobblq6';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxobblq6';
-import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew } from './core.js?v=mxobblq6';
+import { META } from './games/meta.js?v=mxoca57a'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxoca57a';
+import { ART } from './art.js?v=mxoca57a';
+import { trackVisit, deviceId , track } from './stats.js?v=mxoca57a';
+import { qrSVG } from './qr.js?v=mxoca57a';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxoca57a';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxoca57a';
+import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew } from './core.js?v=mxoca57a';
 
 /* ================= room ================= */
 export function roomView(code) {
@@ -44,6 +44,7 @@ export function roomView(code) {
       if (ev.data === 'pong') return;
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'state') onState(m);
+      else if (m.t === 'error' && m.code === 'name') toast(W.nameHidden);
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'react') showReaction(m);
       else if (m.t === 'preview') askConfirm(m);
@@ -240,6 +241,12 @@ export function roomView(code) {
   function renderResults() {
     const el = $('pf-results'); if (!el) return;
     const r = snap.room, rk = snap.ranking;
+    if (r.stopped && r.status === 'over' && (!rk || !rk.length)) { // the game had to stop and has no result to show
+      if (shownResults === 'stopped') return; shownResults = 'stopped'; el.hidden = false;
+      el.innerHTML = `<div class="pf-res-head"><h2>${W.stoppedH}</h2><p class="pf-res-note">${W.stoppedText}</p></div>
+        <div class="pf-row">${r.you >= 0 ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}<button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div>`;
+      return;
+    }
     if (!rk || !rk.length) { el.hidden = true; el.innerHTML = ''; shownResults = ''; pickOpen = false; return; }
     const name = i => (r.seats[i] ? r.seats[i].name : '?'), top = rk[0].points;
     // the engine's order already applies its tie-breaks; only games that mark winners (shared wins, teams) can have several
@@ -258,13 +265,13 @@ export function roomView(code) {
     // your crew: the other people at this table, remembered on this device for "Your crews"
     const others = r.seats.filter((s, i) => !s.bot && i !== r.you).map(s => s.name);
     if (r.you >= 0 && others.length) rememberCrew(others, r.game, r.code);
-    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen, chLine, wkLine]);
+    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen, chLine, wkLine, r.stopped]);
     resultHead = head;
     if (key === shownResults) return; shownResults = key;
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
-    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">🗓 ${esc(wkLine)}</p>` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
+    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">🗓 ${esc(wkLine)}</p>` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
       <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
@@ -332,7 +339,7 @@ export function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxobblq6`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxoca57a`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))

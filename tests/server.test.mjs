@@ -292,6 +292,29 @@ s1.send({ t: 'close' }); await sleep(200);
     try { wp.send({ t: 'close' }); wp.ws.close(); } catch {}
   }
 }
+// Names, reports, problems and health
+{
+  const admin = (p, o = {}) => fetch(BASE + p, { ...o, headers: { Origin: ORIGIN, Authorization: 'Bearer local-test-only', 'Content-Type': 'application/json' } }).then(r => r.json());
+  const code7 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).body.code;
+  const rude = await client(code7, 'Chutiya123').open(); rude.send({ t: 'sit' }); await rude.until(s => s.room.seats.length === 1);
+  check(rude.last.room.seats[0].name === 'Player', 'an abusive name is replaced at the table');
+  try { rude.send({ t: 'close' }); rude.ws.close(); } catch {}
+  const deep = (await fetch(BASE + '/api/health?deep=1').then(r => r.json()));
+  check(deep.ok && deep.lobby && deep.stats, 'the deep health check asks the open-tables list and the stats store');
+  check((await api('/api/err', { method: 'POST', body: JSON.stringify({ kind: 'error', msg: 'test crash @ /room.js:1' }) })).status === 200, 'the website can report a crash');
+  const rep = await admin('/api/admin/stats');
+  check((rep.problems || []).some(x => x.src === 'browser' && /test crash/.test(x.msg)), 'crashes show on the admin page');
+  const board = await admin('/api/admin/weekly'), row = (board.rows || []).find(x => x.name === 'Winnie' && !x.reports); // one nobody has reported (an admin's Show sticks)
+  if (row) {
+    for (const k of [1, 2, 3]) await api('/api/report', { method: 'POST', body: JSON.stringify({ week: board.week, id: row.id, did: 'reporter' + k + 'abcdefghijkl' }) });
+    let top = (await api('/api/weekly')).body.top;
+    check(top.some(x => x.id === row.id && x.name === 'Player') || !top.some(x => x.id === row.id), 'three reports hide a name on the weekly board');
+    await admin('/api/admin/weekly/hide', { method: 'POST', body: JSON.stringify({ week: board.week, id: row.id, hide: false }) });
+    top = (await api('/api/weekly')).body.top;
+    check(!top.some(x => x.id === row.id) || top.some(x => x.id === row.id && x.name === 'Winnie'), 'the admin can show it again');
+  }
+  check((await fetch(BASE + '/api/admin/weekly', { headers: { Origin: ORIGIN } })).status === 401, 'the weekly board admin needs the admin key');
+}
 // Rate limits (last: this uses up this address's allowance for making tables)
 {
   const code6 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).body.code;

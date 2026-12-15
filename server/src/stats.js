@@ -46,6 +46,8 @@ export class Stats extends DurableObject {
       CREATE INDEX IF NOT EXISTS sessions_start ON sessions(start);
       CREATE TABLE IF NOT EXISTS games(code TEXT, game TEXT, start INTEGER, end INTEGER, humans INTEGER, bots INTEGER);
       CREATE INDEX IF NOT EXISTS games_start ON games(start);
+      CREATE TABLE IF NOT EXISTS errors(ts INTEGER, src TEXT, kind TEXT, game TEXT, msg TEXT);
+      CREATE INDEX IF NOT EXISTS errors_ts ON errors(ts);
       CREATE TABLE IF NOT EXISTS events(ts INTEGER, did TEXT, ev TEXT, game TEXT, kind TEXT);
       CREATE INDEX IF NOT EXISTS events_ts ON events(ts);`);
     // columns added after launch (ALTER fails harmlessly once they exist)
@@ -64,6 +66,7 @@ export class Stats extends DurableObject {
     this.sql.exec('DELETE FROM sessions WHERE start < ?', cut);
     this.sql.exec('DELETE FROM games WHERE start < ?', cut);
     this.sql.exec('DELETE FROM events WHERE ts < ?', cut);
+    this.sql.exec('DELETE FROM errors WHERE ts < ?', now - 30 * DAY);
     this.sql.exec('DELETE FROM devices WHERE last < ?', now - 400 * DAY);
   }
 
@@ -109,6 +112,12 @@ export class Stats extends DurableObject {
         this.sql.exec('INSERT INTO events(ts, did, ev, game, kind) VALUES(?, ?, ?, ?, ?)', now, body.did, body.ev, clip(body.game, 20), clip(body.kind, 12));
         return new Response('ok');
       }
+      case '/err': { // a problem on the game server or in a browser (no device id, no names)
+        this.sql.exec('INSERT INTO errors(ts, src, kind, game, msg) VALUES(?, ?, ?, ?, ?)', now, clip(body.src, 10), clip(body.kind, 20), clip(body.game, 20), clip(body.msg, 300));
+        this.prune(now);
+        return new Response('ok');
+      }
+      case '/ping': return new Response('ok');
       case '/report': return Response.json(this.report(now));
     }
     return new Response('not found', { status: 404 });
@@ -166,6 +175,8 @@ export class Stats extends DurableObject {
     const created = this.q("SELECT COALESCE(NULLIF(kind, ''), 'other') k, COUNT(*) n FROM events WHERE ev = 'create' AND ts >= ? GROUP BY k ORDER BY n DESC", d30);
     return {
       now, summary, daily: Object.values(byDay), byGame, live: liveRows,
+      errors7: this.one('SELECT COUNT(*) n FROM errors WHERE ts >= ?', d7).n,
+      problems: this.q('SELECT src, kind, game, msg, COUNT(*) n, MAX(ts) last FROM errors WHERE ts >= ? GROUP BY src, kind, game, msg ORDER BY last DESC LIMIT 40', d7),
       funnel7: funnel(d7), funnel30: funnel(d30), bySource, invitesSent: sent, arrivals, created,
       browsers: breakdown('browser'), os: breakdown('os'), kinds: breakdown('kind'), countries: breakdown('country'),
       pages: this.q('SELECT page k, COUNT(*) n FROM hits WHERE ts >= ? GROUP BY page ORDER BY n DESC LIMIT 12', d30),

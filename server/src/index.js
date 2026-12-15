@@ -6,7 +6,9 @@ import { DurableObject } from 'cloudflare:workers';
 import { GAMES } from './games.js';
 import { levelMove, BOT_LEVELS } from '../../web/games/levels.js';
 import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
-import { weekOf, seeded, who, saveScore, topScores } from './weekly.js';
+import { weekOf, seeded, who, saveScore, topScores, reportScore, boardFor, hideScore } from './weekly.js';
+import { cleanName, badName } from './names.js';
+import { tryMove, botTurn, safely, stalled, MOVE_LIMIT } from './guard.js';
 export { Stats };
 
 /** A table's look: '' (classic) or one of the game's skins, such as 'desi'. */
@@ -32,9 +34,6 @@ const LOBBY_TTL_MS = 6 * 3600e3;      // open-table listings older than this are
 const PID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
 /* ---------------- helpers ---------------- */
-function cleanName(s) {
-  return String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 20) || 'Player';
-}
 function allowedOrigin(req, env) {
   const o = req.headers.get('Origin');
   if (!o) return null;
@@ -88,10 +87,19 @@ export default {
         'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' } });
     }
-    if (url.pathname === '/api/health') return json({ ok: true, games: Object.keys(GAMES) }, 200, origin);
+    // GET /api/health — up? ?deep=1 also asks the open-tables list and the stats store (for the uptime monitor)
+    if (url.pathname === '/api/health') {
+      if (!url.searchParams.has('deep')) return json({ ok: true, games: Object.keys(GAMES) }, 200, origin);
+      const t0 = Date.now(), parts = {};
+      for (const [k, f] of [['lobby', () => env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/list')], ['stats', () => statsStub(env).fetch('https://stats/ping')]]) {
+        try { parts[k] = (await f()).status < 500; } catch { parts[k] = false; }
+      }
+      const ok = Object.values(parts).every(Boolean);
+      return json({ ok, ...parts, games: Object.keys(GAMES).length, ms: Date.now() - t0, week: thisWeek(env).id }, ok ? 200 : 503, origin);
+    }
     if (!origin) return json({ error: 'This server only accepts requests from the Open Seat Games website.' }, 403, null);
     { // which allowance this request uses
-      const p = url.pathname, kind = (p === '/api/hit' || p === '/api/ev') ? 'count' : (p === '/api/rooms' && req.method === 'POST') ? 'create'
+      const p = url.pathname, kind = (p === '/api/hit' || p === '/api/ev' || p === '/api/err') ? 'count' : (p === '/api/rooms' && req.method === 'POST') ? 'create'
         : /\/ws$/.test(p) ? 'join' : 'read';
       if (overLimit(kind, req, env)) return kind === 'count' ? json({ ok: false }, 202, origin) : tooMany(origin);
     }
@@ -108,6 +116,13 @@ export default {
       await statsStub(env).fetch('https://stats/hit', { method: 'POST', body: JSON.stringify({
         did: b.did, page: String(b.page || '/').slice(0, 40), ref, src: SRC_RE.test(b.src || '') ? b.src : '', screen: b.screen, lang: b.lang, tz: b.tz, ...ua,
         country: cf.country || '', region: cf.region || '', city: cf.city || '' }) });
+      return json({ ok: true }, 200, origin);
+    }
+    // POST /api/err — a crash in the website (message, file and line only; no device id or names)
+    if (url.pathname === '/api/err' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch { /* empty */ }
+      if (!parseUA(req.headers.get('User-Agent'))) return json({ ok: false }, 202, origin);
+      await statsStub(env).fetch('https://stats/err', { method: 'POST', body: JSON.stringify({ src: 'browser', kind: String(b.kind || 'error').slice(0, 20), game: GAMES[b.game] ? b.game : '', msg: String(b.msg || '').slice(0, 300) }) });
       return json({ ok: true }, 200, origin);
     }
     // POST /api/ev — a funnel step from the website: made a table, sent an invite, shared a result
@@ -133,6 +148,22 @@ export default {
     if (url.pathname === '/api/weekly' && req.method === 'GET') {
       const wk = thisWeek(env), r = await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/weekly/top?week=' + wk.id);
       return json({ week: wk.id, game: wk.game, ends: wk.ends, now: Date.now(), ...(await r.json()) }, 200, origin);
+    }
+    // POST /api/report {week, id, did} — report a name on the weekly board (three different reporters hide it)
+    if (url.pathname === '/api/report' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch { /* empty */ }
+      if (!DID_RE.test(b.did || '') || !/^[0-9a-f]{10}$/.test(b.id || '') || !/^w\d+$/.test(b.week || '')) return json({ ok: false }, 400, origin);
+      const r = await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/weekly/report', { method: 'POST', body: JSON.stringify({ week: b.week, id: b.id, by: await who('report:' + b.did) }) });
+      return json(await r.json(), 200, origin);
+    }
+    // GET /api/admin/weekly and POST /api/admin/weekly/hide {week, id, hide} — the weekly board with reports (admin key)
+    if (url.pathname.startsWith('/api/admin/weekly')) {
+      if (!env.ADMIN_KEY) return json({ error: 'The ADMIN_KEY secret is not set on the server yet.' }, 503, origin);
+      if (!(await sameKey(req.headers.get('Authorization') || '', 'Bearer ' + env.ADMIN_KEY))) return json({ error: 'Wrong admin key.' }, 401, origin);
+      const lobby = env.LOBBY.get(env.LOBBY.idFromName('main'));
+      if (req.method === 'POST') { const r = await lobby.fetch('https://lobby/weekly/hide', { method: 'POST', body: await req.text() }); return json(await r.json(), 200, origin); }
+      const wk = thisWeek(env), r = await lobby.fetch('https://lobby/weekly/board?week=' + wk.id);
+      return json({ week: wk.id, game: wk.game, ...(await r.json()) }, 200, origin);
     }
     // GET /api/rooms — open tables
     if (url.pathname === '/api/rooms' && req.method === 'GET') {
@@ -183,11 +214,24 @@ export class Room extends DurableObject {
   lobby() { return this.env.LOBBY.get(this.env.LOBBY.idFromName('main')); }
   /** Best-effort report to the stats store; never blocks or breaks the game. */
   /** The game just ended: mark the table and count a finished game for each player at it (funnel step). */
+  /** Something went wrong in the rules or the server: to the Worker's logs and the admin page (a few per table). */
+  async logError(kind, detail = {}) {
+    const r = this.room || {};
+    console.error(JSON.stringify({ problem: kind, game: r.game, code: r.code, ...detail }));
+    this.errs = (this.errs || 0) + 1;
+    if (this.errs <= 20) await this.stat('err', { src: 'server', kind, game: r.game || '', msg: String(detail.msg || detail.crash || JSON.stringify(detail)).slice(0, 300) });
+  }
+  /** The game can't go on (the rules keep failing, or it stopped making progress): end it and say so. */
+  async stopGame(why) {
+    const r = this.room; r.status = 'over'; r.stopped = why;
+    await this.logError('stopped', { msg: why, moves: r.moves || 0 });
+    await this.stat('game', { code: r.code, end: true });
+  }
   async ended() {
     const r = this.room; r.status = 'over';
     if (r.weekly) { // the player's score goes on this week's board (worked out here, so it can't be faked)
       try {
-        const i = r.seats.findIndex(x => !x.bot), row = this.game().ranking(r.state).find(x => x.seat === i);
+        const i = r.seats.findIndex(x => !x.bot), row = (safely(() => this.game().ranking(r.state), []) || []).find(x => x.seat === i);
         if (i >= 0 && row) {
           const res = await this.lobby().fetch('https://lobby/weekly/score', { method: 'POST', body: JSON.stringify({ week: r.weekly, tag: await who(r.seats[i].pid), name: r.seats[i].name, score: Math.round(Number(row.points) || 0) }) });
           r.weeklyRes = await res.json();
@@ -235,7 +279,8 @@ export class Room extends DurableObject {
       server.close(4404, 'No such table');
       return new Response(null, { status: 101, webSocket: client });
     }
-    const name = cleanName(url.searchParams.get('name'));
+    const asked = url.searchParams.get('name') || '', name = cleanName(asked);
+    if (badName(asked)) { try { server.send(JSON.stringify({ t: 'error', code: 'name', msg: "That name can't be shown here, so you're playing as Player. You can change it on the home page." })); } catch {} }
     const did = url.searchParams.get('did') || '';
     const sid = DID_RE.test(did) ? crypto.randomUUID() : null;
     server.serializeAttachment({ pid, name, sid, did: sid ? did : '' });
@@ -270,20 +315,20 @@ export class Room extends DurableObject {
     const host = this.effectiveHost(conn);
     let hints = null;
     if (r.hints && r.status === 'playing' && r.state && you >= 0 && !r.seats[you].bot && typeof g.suggest === 'function') {
-      try { if (!g.isOver(r.state) && g.actor(r.state) === you) hints = g.suggest(r.state, you); } catch { hints = null; }
+      hints = safely(() => (!g.isOver(r.state) && g.actor(r.state) === you ? g.suggest(r.state, you) : null), null);
     }
     return {
       t: 'state',
       room: {
         code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0, quick: !!(r.quick && g.meta.quick), weekly: r.weekly ? { week: r.weekly, res: r.weeklyRes || null } : null,
-        due: this.humanDue(), now: Date.now(), actor: r.status === 'playing' && r.state && !g.isOver(r.state) ? g.actor(r.state) : null, last: r.last || null,
+        due: this.humanDue(), now: Date.now(), actor: r.status === 'playing' && r.state ? safely(() => (g.isOver(r.state) ? null : g.actor(r.state)), null) : null, stopped: r.stopped || '', last: r.last || null,
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '', away: !!s.auto })),
         you, isHost: pid === host,
         spectators: [...conn].filter(p => !r.seats.some(s => s.pid === p)).length,
       },
-      view: r.state ? g.view(r.state, you >= 0 ? you : null) : null,
-      ranking: r.state && g.isOver(r.state) ? g.ranking(r.state) : null,
+      view: r.state ? safely(() => g.view(r.state, you >= 0 ? you : null), null, e => this.logError('view', { crash: e })) : null,
+      ranking: r.state && (r.status === 'over' || safely(() => g.isOver(r.state), false)) ? safely(() => g.ranking(r.state), null) : null,
       hints,
     };
   }
@@ -312,8 +357,8 @@ export class Room extends DurableObject {
    *  AWAY_MS (then at bot speed while still away); everyone else only when the table has a move timer. */
   dueAt() {
     const r = this.room, g = this.game();
-    if (r.status !== 'playing' || !r.state || g.isOver(r.state)) return null;
-    const a = g.actor(r.state), seat = a === null ? null : r.seats[a];
+    if (r.status !== 'playing' || !r.state || safely(() => g.isOver(r.state), true)) return null;
+    const a = safely(() => g.actor(r.state), null), seat = a === null ? null : r.seats[a];
     if (!seat) return null;
     const at = r.moveAt || r.updated || Date.now(), pause = Number(this.env.BOT_DELAY_MS) || BOT_DELAY_MS;
     if (seat.bot) return at + pause;
@@ -342,6 +387,12 @@ export class Room extends DurableObject {
     r.last = { seat, n: ((r.last && r.last.n) || 0) + 1, auto };
   }
   async alarm() {
+    try { await this.alarmTurn(); } catch (e) { // never let an alarm throw (Cloudflare would retry it again and again)
+      await this.logError('alarm', { crash: String((e && e.stack) || e).slice(0, 400) });
+      try { await this.ctx.storage.setAlarm(Date.now() + 30e3); } catch { /* storage gone */ }
+    }
+  }
+  async alarmTurn() {
     await this.load();
     const r = this.room;
     if (!r) return;
@@ -353,13 +404,16 @@ export class Room extends DurableObject {
         // a stand-in for a person plays the bot's best move; it keeps playing for them while they're away
         if (standIn) seat.auto = !this.connectedPids().has(seat.pid);
         // an easier bot sometimes picks a weaker move from its own ranking; if that move is refused, play the best one
-        const mv = standIn ? g.botMove(r.state, a) : levelMove(g, r.state, a, r.level || 'hard');
-        let err = g.applyMove(r.state, a, mv);
-        if (err) { const best = g.botMove(r.state, a); if (JSON.stringify(best) !== JSON.stringify(mv)) err = g.applyMove(r.state, a, best); }
-        if (err) console.warn(JSON.stringify({ botMoveRefused: r.game, code: r.code, seat: a, move: mv, err })); // shows in the Worker's logs
-        if (err && g.pass) g.pass(r.state);
-        this.moved(a, standIn);
-        if (g.isOver(r.state)) { await this.ended(); }
+        // every try runs on a copy (see guard.js): the level's pick, then the bot's best move, then a pass
+        const { state: next, problems } = botTurn(g, r.state, a, () => (standIn ? g.botMove(r.state, a) : levelMove(g, r.state, a, r.level || 'hard')));
+        if (problems.length) await this.logError('bot', { seat: a, msg: JSON.stringify(problems).slice(0, 300) });
+        r.moves = (r.moves || 0) + 1;
+        if (!next || r.moves > MOVE_LIMIT || stalled(this.history || (this.history = []), JSON.stringify(next))) await this.stopGame(!next ? 'rules' : r.moves > MOVE_LIMIT ? 'too-long' : 'stuck');
+        else {
+          r.state = next;
+          this.moved(a, standIn);
+          if (safely(() => g.isOver(r.state), false)) { await this.ended(); }
+        }
         await this.save();
         this.broadcast();
         await this.scheduleBots();
@@ -446,8 +500,8 @@ export class Room extends DurableObject {
         r.level = msg.level; changed = true; break;
       case 'preview': { // "confirm each move": check a move on a copy and describe it, without playing it
         if (r.status !== 'playing' || !r.state || seatIdx < 0) return;
-        const err = g.applyMove(structuredClone(r.state), seatIdx, msg.move);
-        if (err) return fail(err);
+        const pv = tryMove(g, r.state, seatIdx, msg.move);
+        if (pv.err) return fail(pv.crash ? "That move can't be checked right now." : pv.err);
         let text = ''; try { text = typeof g.describe === 'function' ? String(g.describe(r.state, seatIdx, msg.move) || '') : ''; } catch { text = ''; }
         try { ws.send(JSON.stringify({ t: 'preview', move: msg.move, text })); } catch {}
         return;
@@ -486,7 +540,8 @@ export class Room extends DurableObject {
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
         if (r.weekly && (r.seats.length !== 2 || r.seats.filter(x => x.bot).length !== 1)) return fail('The weekly challenge is one player against one bot.');
         // the weekly challenge deals the same cards to everyone this week (a rematch replays the same deal)
-        r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })), r.weekly ? seeded(`${r.weekly}:${r.game}`) : undefined, { quick: !!(r.quick && g.meta.quick) });
+        try { r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })), r.weekly ? seeded(`${r.weekly}:${r.game}`) : undefined, { quick: !!(r.quick && g.meta.quick) }); } catch (e) { await this.logError('setup', { crash: String((e && e.stack) || e).slice(0, 400) }); return fail('This game could not start. Please try again.'); }
+        r.stopped = ''; r.moves = 0; this.history = [];
         r.weeklyRes = null;
         r.status = 'playing'; r.moveAt = Date.now(); r.last = null;
         r.seats.forEach(x => { x.auto = false; });
@@ -495,11 +550,13 @@ export class Room extends DurableObject {
       case 'move': {
         if (r.status !== 'playing' || !r.state) return fail('The game is not in play.');
         if (seatIdx < 0) return fail("You're watching this game.");
-        const err = g.applyMove(r.state, seatIdx, msg.move);
-        if (err) return fail(err);
+        const res = tryMove(g, r.state, seatIdx, msg.move);
+        if (res.crash) { await this.logError('move', { seat: seatIdx, crash: res.crash, msg: JSON.stringify(msg.move).slice(0, 200) }); return fail("Something went wrong with that move, so it wasn't played. Please try another move."); }
+        if (res.err) return fail(res.err);
+        r.state = res.state; r.moves = (r.moves || 0) + 1; this.history = [];
         r.seats[seatIdx].auto = false; this.moved(seatIdx);
         { const at = ws.deserializeAttachment() || {}; if (at.did && !at.moved) { at.moved = true; try { ws.serializeAttachment(at); } catch {} await this.stat('ev', { did: at.did, ev: 'move', game: r.game }); } } // funnel: first move this visit
-        if (g.isOver(r.state)) { await this.ended(); }
+        if (safely(() => g.isOver(r.state), false)) { await this.ended(); }
         changed = true; break;
       }
       case 'close':
@@ -557,6 +614,9 @@ export class Lobby extends DurableObject {
     }
     if (url.pathname === '/weekly/score') return Response.json(await saveScore(this.ctx.storage, await req.json()));
     if (url.pathname === '/weekly/top') return Response.json(await topScores(this.ctx.storage, url.searchParams.get('week') || ''));
+    if (url.pathname === '/weekly/report') return Response.json(await reportScore(this.ctx.storage, await req.json()));
+    if (url.pathname === '/weekly/board') return Response.json(await boardFor(this.ctx.storage, url.searchParams.get('week') || ''));
+    if (url.pathname === '/weekly/hide') return Response.json(await hideScore(this.ctx.storage, await req.json()));
     if (url.pathname === '/list') {
       const all = await this.ctx.storage.list({ prefix: 'r:' });
       const now = Date.now(), rooms = [], stale = [];
