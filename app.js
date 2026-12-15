@@ -1,24 +1,24 @@
 // Open Seat Games website: start-up and routing (home page or a table room). The parts live in core.js, home.js and room.js.
-import { META } from './games/meta.js?v=mxoca57a'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxoca57a';
-import { ART } from './art.js?v=mxoca57a';
-import { trackVisit, deviceId } from './stats.js?v=mxoca57a';
-import { qrSVG } from './qr.js?v=mxoca57a';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxoca57a';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxoca57a';
-import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=mxoca57a';
-import { homeView } from './home.js?v=mxoca57a';
-import { roomView } from './room.js?v=mxoca57a';
+import { META } from './games/meta.js?v=mxod1pzp'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxod1pzp';
+import { ART } from './art.js?v=mxod1pzp';
+import { trackVisit, deviceId } from './stats.js?v=mxod1pzp';
+import { qrSVG } from './qr.js?v=mxod1pzp';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxod1pzp';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxod1pzp';
+import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=mxod1pzp';
+import { homeView } from './home.js?v=mxod1pzp';
+import { roomView } from './room.js?v=mxod1pzp';
 
 /* ================= routing ================= */
 // current (the page part on screen) lives in core.js, so the look switcher can see it
 function route() {
-  const code = (location.hash || '').replace('#', '').toUpperCase();
+  // #ABCD is a table; #ABCD-K3X9Q2 is a private table's invite (the code, then its key)
+  const m = (location.hash || '').replace('#', '').toUpperCase().match(/^([A-Z]{4})(?:-([A-Z0-9]{6}))?$/);
   if (current) { current.destroy(); setCurrent(null); }
   setConn('');
-  const room = /^[A-Z]{4}$/.test(code);
-  trackVisit(room ? '/table' : '/');
-  setCurrent(room ? roomView(code) : homeView());
+  trackVisit(m ? '/table' : '/');
+  setCurrent(m ? roomView(m[1], m[2] || '') : homeView());
 }
 window.addEventListener('hashchange', route);
 
@@ -47,6 +47,6 @@ if (!API) {
 
 // Installable app and a friendly offline page (see sw.js). Register now if the page has already loaded.
 if ('serviceWorker' in navigator) {
-  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxoca57a', import.meta.url)).catch(() => {});
+  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxod1pzp', import.meta.url)).catch(() => {});
   if (document.readyState === 'complete') sw(); else addEventListener('load', sw);
 }

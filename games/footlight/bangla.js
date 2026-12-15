@@ -2,8 +2,8 @@
 // season that begins at রথযাত্রা. Same rules and numbers; the board is reworded into Bengali by ../reword.js
 // (whole texts, then sentence patterns, then words). Natural চলিত Bengali: দান = a turn, দফা = a round,
 // পালা = a play, অধিকারী = the company owner, বিবেক = the singer-conscience of jatra.
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxoca57a';
-import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL } from './engine.js?v=mxoca57a';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxod1pzp';
+import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL } from './engine.js?v=mxod1pzp';
 
 const TOWNS = { // classic → [Bengali town, a true line]
   Ashcombe: ['চিৎপুর', 'কলকাতার চিৎপুর রোড যাত্রাপাড়া নামে খ্যাত। এখানে বহু যাত্রাদলের গদিঘর, আর রথযাত্রার দিন থেকে নতুন মরসুমের বায়না শুরু হয়।'],
