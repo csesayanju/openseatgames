@@ -55,3 +55,24 @@ export function track(ev, game = '', kind = '') {
   if (!did || !API) return;
   try { fetch(`${API}/api/ev`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ did, ev, game, kind }), keepalive: true }).catch(() => {}); } catch { /* offline */ }
 }
+
+/* Crashes in the site's own scripts go to the admin page's Problems list: the message, file and line only
+   (no device id, no names), at most three per page, and none from browser extensions or other sites. */
+{
+  let sent = 0;
+  const report = (kind, msg, file, line) => {
+    if (!API || sent >= 3) return;
+    const f = String(file || '');
+    if (f && !f.startsWith(location.origin)) return; // an extension or another site's script
+    sent++;
+    const where = f ? ` @ ${f.slice(location.origin.length).split('?')[0]}:${line || 0}` : '';
+    try { fetch(`${API}/api/err`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, msg: String(msg || '').slice(0, 200) + where }), keepalive: true }).catch(() => {}); } catch { /* offline */ }
+  };
+  addEventListener('error', e => { if (e.message) report('error', e.message, e.filename, e.lineno); });
+  addEventListener('unhandledrejection', e => {
+    const r = e.reason, m = (r && (r.message || r)) || 'rejected';
+    if (/Failed to fetch|NetworkError|Load failed|AbortError/i.test(String(m))) return; // just offline
+    const at = r && r.stack && String(r.stack).match(/(https?:\/\/[^\s)]+):(\d+):\d+/);
+    report('promise', m, at ? at[1] : '', at ? at[2] : 0);
+  });
+}

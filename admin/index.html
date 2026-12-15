@@ -6,8 +6,8 @@
 <title>Admin · Open Seat Games</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../platform.css?v=mxobblq6">
-<script src="../config.js?v=mxobblq6"></script>
+<link rel="stylesheet" href="../platform.css?v=mxoca57a">
+<script src="../config.js?v=mxoca57a"></script>
 <style>
   :root { --surf:#ffffff; --ink:#191919; --mut:#666666; --line:#e4e4e7; --bar:#257de0; --bg2:#f6f7f9; }
   @media (prefers-color-scheme: dark) { :root { --surf:#191919; --ink:#efefef; --mut:#9c9c9c; --line:#333338; --bar:#338ced; --bg2:#111113; } }
@@ -116,6 +116,8 @@ async function load() {
     const r = await fetch(`${API}/api/admin/stats`, { headers: { Authorization: 'Bearer ' + KEY }, cache: 'no-store' });
     const b = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(b.error || `Server error ${r.status}`);
+    // the weekly board with reports (a second call; the page still works if it fails)
+    try { const w = await fetch(`${API}/api/admin/weekly`, { headers: { Authorization: 'Bearer ' + KEY }, cache: 'no-store' }); b.weeklyBoard = w.ok ? await w.json() : null; } catch { b.weeklyBoard = null; }
     data = b; $('login').hidden = true; $('out').hidden = false; render(); bar();
     $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     clearInterval(timer); timer = setInterval(load, 30000);
@@ -150,7 +152,7 @@ function hbars(title, rows, nameFn = x => x) {
     <span class="t" data-tip="${esc(nameFn(r.k))}: ${fmtN(r.n)} (${Math.round(r.n / total * 100)}%)"><i style="width:${r.n / max * 100}%"></i></span><span class="n">${fmtN(r.n)}</span>`).join('')}</div>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`;
 }
 /** How each shared link was sent (the ?s= tag). */
-const SRC_NAME = { wa: 'WhatsApp', qr: 'QR code', copy: 'Copied link', share: 'Share menu', result: 'Shared result', direct: 'Direct / search', bots: 'Play vs bots', friends: 'Table for friends', other: 'Other' };
+const SRC_NAME = { wa: 'WhatsApp', qr: 'QR code', copy: 'Copied link', share: 'Share menu', result: 'Shared result', direct: 'Direct / search', bots: 'Play vs bots', friends: 'Table for friends', weekly: 'Weekly challenge', other: 'Other' };
 const srcName = k => SRC_NAME[k] || k;
 /** The funnel: each step as a bar, with its share of the step before and of everyone who visited. */
 function funnel(title, steps) {
@@ -161,8 +163,28 @@ function funnel(title, steps) {
       <span class="n">${fmtN(st.n)}${pct !== null ? `<small> · ${pct}%</small>` : ''}</span>`; }).join('')}</div>
     <p class="muted" style="margin:8px 0 0">Devices that reached each step; the percentage is of the step above.</p>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`;
 }
+/** Problems: crashes and refused moves on the game server, and crashes in players' browsers, last 7 days. */
+function problems(rows) {
+  return `<div class="card"><h2>Problems · last 7 days</h2>${rows && rows.length ? `<div class="tw" style="max-height:340px"><table><thead><tr><th>Where</th><th>What</th><th>Game</th><th>Message</th><th class="num">Times</th><th class="num">Last</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td>${esc(x.src === 'browser' ? 'Browser' : 'Server')}</td><td>${esc(x.kind)}</td><td>${esc(x.game ? GAME(x.game) : '')}</td><td><code style="white-space:pre-wrap;word-break:break-word">${esc(x.msg)}</code></td><td class="num">${fmtN(x.n)}</td><td class="num">${ago(x.last)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="muted" style="margin:0">No problems recorded. 🎉</p>'}</div>`;
+}
+/** This week's challenge board: reported names first, with Hide / Show. */
+function weeklyBoard(b) {
+  if (!b) return '';
+  return `<div class="card"><h2>Weekly board · ${esc(GAME(b.game))} (${esc(b.week)})</h2>${b.rows && b.rows.length ? `<div class="tw" style="max-height:340px"><table><thead><tr><th>Name</th><th class="num">Score</th><th class="num">Reports</th><th>Shown as</th><th></th></tr></thead><tbody>
+    ${b.rows.map(x => `<tr><td>${esc(x.name)}</td><td class="num">${fmtN(x.score)}</td><td class="num">${x.reports ? `<b>${fmtN(x.reports)}</b>` : '0'}</td><td>${x.hidden ? 'Player (hidden)' : esc(x.name)}</td>
+      <td><button class="pf-btn" type="button" data-hide="${esc(x.id)}" data-week="${esc(b.week)}" data-on="${x.hidden ? '0' : '1'}">${x.hidden ? 'Show' : 'Hide'}</button></td></tr>`).join('')}
+    </tbody></table></div><p class="muted" style="margin:8px 0 0">A name is hidden by itself once 3 different players report it. Show puts it back and keeps it shown.</p>` : '<p class="muted" style="margin:0">No scores this week yet.</p>'}</div>`;
+}
 const tile = (k, v, s = '') => `<div class="card tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-hide]'); if (!b) return;
+  b.disabled = true;
+  try { await fetch(`${API}/api/admin/weekly/hide`, { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ week: b.dataset.week, id: b.dataset.hide, hide: b.dataset.on === '1' }) }); } catch { /* shown on refresh */ }
+  load();
+});
 function render() {
   const d = data, s = d.summary;
   const q = ($('q') && $('q').value || '').toLowerCase();
@@ -176,11 +198,13 @@ function render() {
     ${tile('Average session', dur(s.avgSessionMs), 'time at a table, last 30 days')}
     ${tile('Games started · 7 days', fmtN(s.games7), `${fmtN(s.finished7)} played to the end`)}
     ${tile('Page visits · 7 days', fmtN(s.visits7), '')}
+    ${tile('Problems · 7 days', fmtN(d.errors7 || 0), d.errors7 ? 'see the list below' : 'none recorded')}
   </div>
   ${d.funnel7 ? `<div class="grid2">${funnel('Funnel · last 7 days', d.funnel7)}${funnel('Funnel · last 30 days', d.funnel30)}</div>
   <div class="grid2">${hbars('Arrived by a shared link · 30 days (devices)', d.arrivals, srcName)}${hbars('Invites sent · 30 days', d.invitesSent, srcName)}${hbars('Tables made · 30 days', d.created, srcName)}
     <div class="card"><h2>By first link · 30 days</h2>${d.bySource.length ? `<div class="tw"><table><thead><tr><th>Came by</th><th class="num">Devices</th><th class="num">Took a seat</th><th class="num">Finished a game</th></tr></thead><tbody>
       ${d.bySource.map(x => `<tr><td>${esc(srcName(x.k))}</td><td class="num">${fmtN(x.visited)}</td><td class="num">${fmtN(x.seated)}</td><td class="num">${fmtN(x.finished)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div></div>` : ''}
+  <div class="grid2">${problems(d.problems)}${weeklyBoard(d.weeklyBoard)}</div>
   <div class="grid2">${columns(d.daily, 'devices', 'Active devices per day', 'devices')}${columns(d.daily, 'playMin', 'Minutes played per day', 'minutes')}</div>
   <div class="card"><h2>Playing now</h2>${d.live.length ? `<div class="tw"><table><thead><tr><th>Device</th><th>Game</th><th>Table</th><th>Seat</th><th>Where</th><th>Device ID</th><th class="num">For</th></tr></thead><tbody>
     ${d.live.map(x => `<tr><td>${esc(devLine(x))}</td><td>${esc(GAME(x.game))}</td><td><code>${esc(x.code)}</code></td><td>${x.seated ? 'Playing' : 'Watching'}</td><td>${esc(place(x))}</td><td><code>${short(x.did)}</code></td><td class="num">${dur(d.now - x.start)}</td></tr>`).join('')}

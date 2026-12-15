@@ -1,12 +1,12 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=mxobblq6'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxobblq6';
-import { ART } from './art.js?v=mxobblq6';
-import { trackVisit, deviceId , track } from './stats.js?v=mxobblq6';
-import { qrSVG } from './qr.js?v=mxobblq6';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxobblq6';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxobblq6';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew } from './core.js?v=mxobblq6';
+import { META } from './games/meta.js?v=mxoca57a'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxoca57a';
+import { ART } from './art.js?v=mxoca57a';
+import { trackVisit, deviceId , track } from './stats.js?v=mxoca57a';
+import { qrSVG } from './qr.js?v=mxoca57a';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxoca57a';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxoca57a';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid } from './core.js?v=mxoca57a';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
@@ -204,6 +204,11 @@ export function homeView() {
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join);
+    else if (t.dataset.report) { // report a name on the weekly board (once per name from this device)
+      const did = deviceId() || lsGet('rid') || (lsSet('rid', newPid().slice(0, 24)), lsGet('rid')), done = lsGet('reported').split(',');
+      if (!done.includes(t.dataset.report)) { fetch(`${API}/api/report`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ week: t.dataset.week, id: t.dataset.report, did }) }).catch(() => {}); lsSet('reported', [...done, t.dataset.report].slice(-50).join(',')); }
+      t.disabled = true; toast(W.reported);
+    }
     else if (t.dataset.weekly) create(t.dataset.weekly, 1, '', 'hard', false, true);
     else if (t.dataset.forget) { forgetCrew(t.dataset.forget); $('pf-crewbox').innerHTML = crewsHTML(); const h = $('pf-crews-h') || $('pf-games-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } } // keep keyboard focus on the page
   }
@@ -231,7 +236,7 @@ export function homeView() {
     box.innerHTML = `<h2 class="pf-h2" id="pf-weekly-h">🗓 ${W.weeklyH}</h2>
       <p style="margin:0">${langHTML(W.weeklyWhat(name, W.weeklyLeft(left)))}</p>
       <div class="pf-row"><button class="pf-btn primary" type="button" data-weekly="${wk.game}">${W.weeklyPlay}</button>${mine ? `<span class="pf-note">${W.weeklyYours(esc(mine))}</span>` : ''}</div>
-      <h3 class="pf-wk-h">${W.weeklyTop}</h3>${wk.top && wk.top.length ? `<ol class="pf-wk-top">${wk.top.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b></li>`).join('')}</ol>` : `<p class="pf-note" style="margin:0">${W.weeklyNone}</p>`}
+      <h3 class="pf-wk-h">${W.weeklyTop}</h3>${wk.top && wk.top.length ? `<ol class="pf-wk-top">${wk.top.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(wk.week)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol>` : `<p class="pf-note" style="margin:0">${W.weeklyNone}</p>`}
       <p class="pf-note" style="margin:0">${W.weeklyOnline}</p>`;
     box.hidden = false;
   }).catch(() => {});

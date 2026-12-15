@@ -2,10 +2,10 @@
 // illustrated How to play slides (games/<id>/howto.js, the same ones players see on the board),
 // each one beside the rule on this page that it pictures. Opens by itself the first time a device
 // visits one of these pages; the header Tour button replays it.
-import { startTour, tourSeen } from './tour.js?v=mxobblq6';
-import { ART } from './art.js?v=mxobblq6';
-import { trackVisit } from './stats.js?v=mxobblq6';
-import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=mxobblq6';
+import { startTour, tourSeen } from './tour.js?v=mxoca57a';
+import { ART } from './art.js?v=mxoca57a';
+import { trackVisit } from './stats.js?v=mxoca57a';
+import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=mxoca57a';
 trackVisit('/' + (location.pathname.split('/').filter(p => p && p !== 'index.html').pop() || '') + '/');
 
 // the site's look colours this page too, and can be changed from the header
@@ -24,10 +24,10 @@ function load() {
   if (ready) return ready;
   if (!ROOT[id]) return (ready = Promise.resolve([]));
   if (!document.querySelector(`link[data-game="${id}"]`)) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxobblq6`; l.dataset.game = id;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxoca57a`; l.dataset.game = id;
     document.head.appendChild(l);
   }
-  ready = Promise.all([import(`./games/${id}/howto.js?v=mxobblq6`), import(`./games/${id}/view.js?v=mxobblq6`)]).then(([h, v]) => {
+  ready = Promise.all([import(`./games/${id}/howto.js?v=mxoca57a`), import(`./games/${id}/view.js?v=mxoca57a`)]).then(([h, v]) => {
     if (v.ICONS && !document.getElementById('pf-howto-icons')) {
       const d = document.createElement('div'); d.id = 'pf-howto-icons'; d.innerHTML = v.ICONS; document.body.appendChild(d);
     }
@@ -64,4 +64,4 @@ document.getElementById('pf-tour').addEventListener('click', go);
 if (!tourSeen(KEY)) setTimeout(go, 400);
 
 // Installable app and a friendly offline page (see sw.js).
-if ('serviceWorker' in navigator) { const sw = () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxobblq6', import.meta.url)).catch(() => {}); }; if (document.readyState === 'complete') sw(); else addEventListener('load', sw); }
+if ('serviceWorker' in navigator) { const sw = () => { navigator.serviceWorker.register(new URL('./sw.js?v=mxoca57a', import.meta.url)).catch(() => {}); }; if (document.readyState === 'complete') sw(); else addEventListener('load', sw); }
