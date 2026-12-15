@@ -1,6 +1,8 @@
 // One-command release: test, stamp, commit, push, publish the site (gh-pages) and wait until the new
 // version is live. With --server, also deploy the game server (wrangler deploy) before publishing.
-// Usage: node tools/release.mjs "Short summary" [--body "more lines"] [--server] [--skip-tests] [--no-wait]
+// Usage: node tools/release.mjs "Short summary" [--body "more lines"] [--server] [--skip-tests] [--skip-check] [--no-wait]
+// It refuses to commit files that look like secrets (.dev.vars, .env, keys), and plays every game at a Bangla table
+// (tools/check.mjs) after the tests unless --skip-check.
 import { execSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,13 +13,29 @@ import { runTests } from './test.mjs';
 const args = process.argv.slice(2), flag = f => args.includes(f);
 const opt = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : ''; };
 const title = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--body');
-if (!title) { console.log('Usage: node tools/release.mjs "Short summary" [--body "..."] [--server] [--skip-tests] [--no-wait]'); process.exit(1); }
+if (!title) { console.log('Usage: node tools/release.mjs "Short summary" [--body "..."] [--server] [--skip-tests] [--skip-check] [--no-wait]'); process.exit(1); }
 const SITE = 'https://csesayanju.github.io/openseatgames';
 const sh = (cmd, o = {}) => execSync(cmd, { cwd: ROOT, encoding: 'utf8', stdio: o.show ? 'inherit' : 'pipe', ...o });
 const step = s => console.log(`\n== ${s}`);
 
 step('Tests');
 if (!flag('--skip-tests') && !(await runTests())) { console.log('Stopped: fix the failing tests first.'); process.exit(1); }
+
+step('Secrets');
+{ // never commit something that looks like a secret, even if .gitignore misses it
+  const risky = sh('git status --porcelain --untracked-files=all').split('\n').map(l => l.slice(3).trim()).filter(Boolean)
+    .filter(f => /(^|\/)(\.dev\.vars|\.env(\..*)?|.*\.pem|.*\.p12|.*\.key|credentials.*\.json|secrets?\..*)$/i.test(f));
+  if (risky.length) { console.log('Stopped: these look like secrets and must not be committed:\n  ' + risky.join('\n  ') + '\nMove them or add them to .gitignore.'); process.exit(1); }
+  console.log('no secret files in the change');
+}
+
+if (!flag('--skip-tests') && !flag('--skip-check')) {
+  step('Play every game (Bangla)');
+  const c = spawnSync(process.execPath, ['tools/check.mjs', '--look', 'bangla'], { cwd: ROOT, encoding: 'utf8' });
+  const out = (c.stdout || '') + (c.stderr || '');
+  console.log(out.trim().split('\n').filter(l => /^(ok|FAIL)|played through|problem/.test(l)).join('\n'));
+  if (c.status !== 0) { console.log('Stopped: a game did not play through cleanly.'); process.exit(1); }
+}
 
 step('Stamp');
 console.log(sh('node tools/stamp.mjs').trim().split('\n').pop());
@@ -42,6 +60,7 @@ else {
   console.log(sh('git log --oneline -1').trim());
 }
 sh('git push -q origin HEAD');
+try { const run = sh('gh run list -w tests -L 1 --json url --jq ".[0].url"').trim(); if (run) console.log('GitHub tests:', run); } catch { /* gh missing */ }
 
 step('Publish the site');
 console.log(sh('git subtree push --prefix web origin gh-pages 2>&1').trim().split('\n').pop());

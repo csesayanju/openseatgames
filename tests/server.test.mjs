@@ -315,6 +315,35 @@ s1.send({ t: 'close' }); await sleep(200);
   }
   check((await fetch(BASE + '/api/admin/weekly', { headers: { Origin: ORIGIN } })).status === 401, 'the weekly board admin needs the admin key');
 }
+// Private tables, forgetting a device, and what the admin page gets
+{
+  const code8 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark' }) })).body.code;
+  const host = await client(code8, 'Hana').open(); host.send({ t: 'sit' }); await host.until(s => s.room.isHost);
+  host.send({ t: 'private', on: true }); await host.until(s => s.room.private && s.room.key);
+  check(/^[A-Z0-9]{6}$/.test(host.last.room.key) && !host.last.room.listed, 'a private table has an invite key and is not listed');
+  const knock = key => new Promise(res => {
+    const ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${code8}/ws?pid=${rid()}&name=Guest${key ? '&key=' + key : ''}`, { headers: { Origin: ORIGIN } });
+    ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.t === 'private' || m.t === 'state') { res(m.t); try { ws.close(); } catch {} } };
+    setTimeout(() => res('timeout'), 4000);
+  });
+  check(await knock('') === 'private', 'the code alone does not open a private table');
+  check(await knock('WRONG1') === 'private', 'nor does a wrong key');
+  check(await knock(host.last.room.key) === 'state', 'the invite key does');
+  host.ws.close(); await sleep(200);
+  const back = await client(code8, 'Hana', host.pid).open(); await back.until(s => s.room.you === 0);
+  check(back.last.room.you === 0, 'a seated player gets back in without the key');
+  try { back.send({ t: 'close' }); back.ws.close(); } catch {}
+
+  const did = rid().slice(0, 24);
+  await api('/api/hit', { method: 'POST', body: JSON.stringify({ did, page: '/forget-test' }) });
+  const admin = p => fetch(BASE + p, { headers: { Origin: ORIGIN, Authorization: 'Bearer local-test-only' } }).then(r => r.json());
+  let rep = await admin('/api/admin/stats');
+  check(rep.devices.every(d => d.did.length <= 8) && rep.devices.some(d => did.startsWith(d.did)), 'the admin page gets short device ids only');
+  check(rep.usage && rep.usage.rows >= 0 && rep.usage.requestsPct >= 0, 'the admin page gets a free-plan usage estimate');
+  check((await api('/api/forget', { method: 'POST', body: JSON.stringify({ did }) })).status === 200, 'a device can ask to be forgotten');
+  rep = await admin('/api/admin/stats');
+  check(!rep.devices.some(d => did.startsWith(d.did)) && !rep.pages.some(p => p.k === '/forget-test'), 'and then nothing is kept under its id');
+}
 // Rate limits (last: this uses up this address's allowance for making tables)
 {
   const code6 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).body.code;

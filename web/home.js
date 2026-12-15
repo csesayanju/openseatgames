@@ -1,12 +1,12 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=mxoca57a'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxoca57a';
-import { ART } from './art.js?v=mxoca57a';
-import { trackVisit, deviceId , track } from './stats.js?v=mxoca57a';
-import { qrSVG } from './qr.js?v=mxoca57a';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxoca57a';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxoca57a';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid } from './core.js?v=mxoca57a';
+import { META } from './games/meta.js?v=mxod1pzp'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxod1pzp';
+import { ART } from './art.js?v=mxod1pzp';
+import { trackVisit, deviceId , track } from './stats.js?v=mxod1pzp';
+import { qrSVG } from './qr.js?v=mxod1pzp';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxod1pzp';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxod1pzp';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid } from './core.js?v=mxod1pzp';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
@@ -192,9 +192,9 @@ export function homeView() {
   }
   function join(code) {
     code = (code || $('pf-code').value || '').trim().toUpperCase();
-    if (!/^[A-Z]{4}$/.test(code)) { toast(W.codeBad); return; }
+    if (!/^[A-Z]{4}(-[A-Z0-9]{6})?$/.test(code)) { toast(W.codeBad); return; } // a private table's code comes with its key
     if (needName(() => join(code))) return;
-    sessionStorage.setItem('osg-autosit', code);
+    sessionStorage.setItem('osg-autosit', code.slice(0, 4));
     location.hash = code;
   }
   function onClick(e) {
@@ -241,9 +241,16 @@ export function homeView() {
     box.hidden = false;
   }).catch(() => {});
 
-  let alive = true, timer = null, fails = 0;
+  // The open-tables list refreshes every 15 s while you're looking, once a minute after 3 idle minutes, and stops
+  // after 15 (any tap, key or return to the tab wakes it): each refresh costs the free game server a request.
+  let alive = true, timer = null, fails = 0, lastActive = Date.now();
+  const nextIn = () => { const idle = Date.now() - lastActive; return idle > 15 * 60e3 ? 0 : idle > 3 * 60e3 ? 60e3 : 15e3; };
+  const wake = () => { const sleeping = !nextIn(); lastActive = Date.now(); if (sleeping && alive && !document.hidden) { clearTimeout(timer); poll(); } };
+  ['pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+  const onVis = () => { if (!document.hidden) wake(); }; document.addEventListener('visibilitychange', onVis);
+  const schedule = () => { const t = nextIn(); if (alive && t) timer = setTimeout(poll, t); };
   async function poll() {
-    if (document.hidden) { if (alive) timer = setTimeout(poll, 5000); return; } // no polling from a background tab
+    if (document.hidden) { schedule(); return; } // no polling from a background tab
     try {
       const r = await fetch(`${API}/api/rooms`); const b = await r.json(); fails = 0; $('pf-down').hidden = true;
       if (!alive) return;
@@ -258,10 +265,10 @@ export function homeView() {
       fails++;
       if (alive && fails >= 2) { $('pf-tables').hidden = true; $('pf-cols').classList.add('solo'); $('pf-down').hidden = false; }
     }
-    if (alive) timer = setTimeout(poll, 5000);
+    schedule();
   }
   poll();
   // The tour no longer opens by itself; it runs when asked for (the header Tour button).
   if (takePendingTour()) { setTimeout(() => { if (alive) tourMod().then(t => t.startTour()).catch(() => {}); }, 300); }
-  return { kind: 'home', destroy() { alive = false; clearTimeout(timer); main.removeEventListener('click', onClick); tourMod().then(t => t.closeTour()).catch(() => {}); } };
+  return { kind: 'home', destroy() { alive = false; clearTimeout(timer); ['pointerdown', 'keydown', 'scroll'].forEach(ev => removeEventListener(ev, wake)); document.removeEventListener('visibilitychange', onVis); main.removeEventListener('click', onClick); tourMod().then(t => t.closeTour()).catch(() => {}); } };
 }

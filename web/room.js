@@ -1,15 +1,15 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { META } from './games/meta.js?v=mxoca57a'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxoca57a';
-import { ART } from './art.js?v=mxoca57a';
-import { trackVisit, deviceId , track } from './stats.js?v=mxoca57a';
-import { qrSVG } from './qr.js?v=mxoca57a';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxoca57a';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxoca57a';
-import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew } from './core.js?v=mxoca57a';
+import { META } from './games/meta.js?v=mxod1pzp'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxod1pzp';
+import { ART } from './art.js?v=mxod1pzp';
+import { trackVisit, deviceId , track } from './stats.js?v=mxod1pzp';
+import { qrSVG } from './qr.js?v=mxod1pzp';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxod1pzp';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxod1pzp';
+import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew } from './core.js?v=mxod1pzp';
 
 /* ================= room ================= */
-export function roomView(code) {
+export function roomView(code, key = '') {
   const main = $('main');
   main.innerHTML = `<div class="pf-tablebar"><span class="code">${esc(code)}</span><span class="game" id="pf-gname"></span><span class="sp"></span>
       <span class="pf-reactwrap" id="pf-reactwrap" hidden><button class="pf-btn pf-iconbtn" type="button" data-act="reactmenu" id="pf-reactbtn" aria-expanded="false" aria-controls="pf-reacts" aria-label="${W.react}">😊</button>
@@ -34,7 +34,7 @@ export function roomView(code) {
   function connect() {
     if (!alive) return;
     const name = myName() || 'Guest';
-    try { ws = new WebSocket(`${WS_API}/api/rooms/${code}/ws?pid=${PID}&name=${encodeURIComponent(name)}${deviceId() ? `&did=${deviceId()}` : ''}`); }
+    try { ws = new WebSocket(`${WS_API}/api/rooms/${code}/ws?pid=${PID}&name=${encodeURIComponent(name)}${deviceId() ? `&did=${deviceId()}` : ''}${key ? `&key=${key}` : ''}`); }
     catch { scheduleRetry(); return; }
     ws.onopen = () => {
       retry = 0; setConn('');
@@ -48,6 +48,7 @@ export function roomView(code) {
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'react') showReaction(m);
       else if (m.t === 'preview') askConfirm(m);
+      else if (m.t === 'private') { alive = false; showPrivate(); }
       else if (m.t === 'missing') { alive = false; forgetTable(code); showMissing(); }
       else if (m.t === 'closed') { alive = false; forgetTable(code); toast(W.closed(code)); location.hash = ''; }
     };
@@ -160,6 +161,14 @@ export function roomView(code) {
   }
 
   /** A code with no table: try another code right here, or start a new table. */
+  /** A private table refused us: we need the invite link, not just the code. */
+  function showPrivate() {
+    { const inv = main.querySelector('[data-act="invite"]'); if (inv) inv.hidden = true; } // we have no key to share
+    roomEl.innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.privateTable(esc(code))}</p>
+      <div class="pf-row"><button class="pf-btn primary" type="button" data-act="newtable">${W.newTable}</button><button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div></div>`;
+  }
+  /** The code to put in invite links: with the key when the table is private. */
+  const linkCode = r => (r && r.private && r.key ? `${code}-${r.key}` : code);
   function showMissing() {
     roomEl.innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.noTable(esc(code))}</p>
       <p class="pf-note">${W.typo}</p>
@@ -339,7 +348,7 @@ export function roomView(code) {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxoca57a`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxod1pzp`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
@@ -365,11 +374,11 @@ export function roomView(code) {
 
   /** WhatsApp and a QR code of the table link, so friends can join from a message or from across the room. */
   function inviteTools(r) {
-    const g = GAMES[r.game], link = tableLink(r.game, code, 'wa');
+    const g = GAMES[r.game], link = tableLink(r.game, linkCode(r), 'wa');
     const game = (lookName(r.game, r.skin) || (g ? g.meta.name : r.game)).replace(/ \(.*\)$/, '');
     const text = W.inviteFrom(myName() || W.someone, game, code) + ' ' + link;
     return `<div class="pf-invite"><a class="pf-btn pf-wa" data-sent="wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${W.whatsapp}</a>
-      <figure class="pf-qrbox">${qrSVG(tableLink(r.game, code, 'qr'), W.scan)}<figcaption>${W.scan}</figcaption></figure></div>`;
+      <figure class="pf-qrbox">${qrSVG(tableLink(r.game, linkCode(r), 'qr'), W.scan)}<figcaption>${W.scan}</figcaption></figure></div>`;
   }
   function renderLobby() {
     // keep what a guest is typing (and where) when someone joins and the lobby redraws
@@ -391,7 +400,8 @@ export function roomView(code) {
         <div class="pf-botchips pf-timers" role="group" aria-label="${W.timerQ}"><span class="pf-note" style="width:100%;max-width:none">${W.timerQ}</span>${[0, 30, 60, 120].map(t => `<button type="button" class="pf-chip" data-tmr="${t}" aria-pressed="${t === (r.timer || 0)}">${t ? W.tSec(t) : W.tOff}</button>`).join('')}</div>
         <details class="pf-settings" id="pf-settings" ${settingsOpen ? 'open' : ''}><summary>${W.settings}</summary>
           ${skinPicker(r, g)}
-          <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''}> ${W.listed}</label>
+          ${r.weekly ? '' : `<label class="pf-check"><input type="checkbox" id="pf-private" ${r.private ? 'checked' : ''}> ${W.privateOpt}</label>`}
+          <label class="pf-check"><input type="checkbox" id="pf-listed" ${r.listed ? 'checked' : ''} ${r.private ? 'disabled' : ''}> ${W.listed}</label>
           <label class="pf-check"><input type="checkbox" id="pf-hintsopt" ${r.hints ? 'checked' : ''}> ${W.hintsOpt}</label>
           ${confirmClose ? `<div class="pf-confirm"><span>${W.closeAsk(esc(r.code))}</span>
               <div class="pf-row"><button class="pf-btn danger" type="button" data-act="closeyes">${W.closeYes}</button><button class="pf-btn" type="button" data-act="closeno">${W.keepOpen}</button></div></div>`
@@ -404,7 +414,7 @@ export function roomView(code) {
         ${n >= r.max ? `<p class="pf-note">${W.full}</p>` : ''}`;
     }
     roomEl.innerHTML = `<div class="pf-cols">
-      <section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>${inviteTools(r)}
+      <section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>${r.private ? `<p class="pf-note">🔒 ${W.privateNote}</p>` : ""}${inviteTools(r)}
         <p class="pf-note">${W.friends} ${g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(bnOn() && BLURB_BN[r.game] ? BLURB_BN[r.game] : g.meta.blurb) : ''}</p>${actions}</section>
       <section class="pf-card"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>
         ${seated && SIDES[r.game] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(r.game, r.seats[r.you].side || '', 'data-myside')}</div>` : ''}
@@ -412,6 +422,7 @@ export function roomView(code) {
         ${r.spectators ? `<p class="pf-note">${W.nWatching(r.spectators)}</p>` : ''}${soundCheck()}</section></div>`;
     if (typed !== null && $('pf-name2')) $('pf-name2').value = typed;
     if (keep && $(keep.id)) { const e = $(keep.id); e.focus({ preventScroll: true }); try { if (keep.sel !== null && keep.sel !== undefined) e.setSelectionRange(keep.sel, keep.end); } catch { /* not a text box */ } }
+    const prv = $('pf-private'); if (prv) prv.addEventListener('change', () => send({ t: 'private', on: prv.checked }));
     const lst = $('pf-listed'); if (lst) lst.addEventListener('change', () => send({ t: 'listed', on: lst.checked }));
     const hn = $('pf-hintsopt'); if (hn) hn.addEventListener('change', () => send({ t: 'hints', on: hn.checked }));
     const st = $('pf-settings'); if (st) st.addEventListener('toggle', () => { settingsOpen = st.open; });
@@ -432,7 +443,7 @@ export function roomView(code) {
     if (t.dataset.react !== undefined) { send({ t: 'react', e: +t.dataset.react }); $('pf-reacts').hidden = true; $('pf-reactbtn').setAttribute('aria-expanded', 'false'); return; }
     if (a === 'fillbots') { const r = snap.room; for (let k = r.seats.length; k < r.max; k++) send({ t: 'addBot' }); return; }
     if (a === 'invite') {
-      const gid = snap ? snap.room.game : '', link = tableLink(gid, code, canShare() ? 'share' : 'copy');
+      const gid = snap ? snap.room.game : '', link = tableLink(gid, linkCode(snap && snap.room), canShare() ? 'share' : 'copy');
       track('invite', gid, canShare() ? 'share' : 'copy');
       const fallback = () => toast(W.inviteIs(link));
       const copy = () => { try { navigator.clipboard.writeText(link).then(() => toast(W.copied), fallback); } catch { fallback(); } };

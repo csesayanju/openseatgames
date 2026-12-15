@@ -10,7 +10,7 @@ Work rules
 - Change only the files your brief names, or that the map says own the behaviour. If you need another
   area, stop and report instead of editing it (another builder may own it).
 - Every visible word must exist in English, Desi and Bangla (`web/looks.js`, or the game's desi.js/bangla.js).
-- Keep line endings; check every edited JS file with `node --check`.
+- Keep line endings; check syntax with `node tests/syntax.test.mjs` (plain `node --check` misses errors in module files).
 - Prove it works: `node tools/test.mjs`, and `node tools/check.mjs --game <id>` for anything a player sees
   in a game. Use the browser pane only to judge how something looks.
 - Do not commit, push, publish or deploy. Do not handle secrets.

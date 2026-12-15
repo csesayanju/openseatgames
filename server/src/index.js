@@ -9,6 +9,7 @@ import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
 import { weekOf, seeded, who, saveScore, topScores, reportScore, boardFor, hideScore } from './weekly.js';
 import { cleanName, badName } from './names.js';
 import { tryMove, botTurn, safely, stalled, MOVE_LIMIT } from './guard.js';
+import { lockout } from './lockout.js';
 export { Stats };
 
 /** A table's look: '' (classic) or one of the game's skins, such as 'desi'. */
@@ -34,6 +35,8 @@ const LOBBY_TTL_MS = 6 * 3600e3;      // open-table listings older than this are
 const PID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
 /* ---------------- helpers ---------------- */
+/** A private table's invite key: 6 letters and digits, in the invite link after the code (#ABCD-K3X9Q2). */
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 function allowedOrigin(req, env) {
   const o = req.headers.get('Origin');
   if (!o) return null;
@@ -74,6 +77,28 @@ const tooMany = origin => new Response(JSON.stringify({ error: 'Too many request
 
 /** This week's challenge (local test servers may set WEEKLY_TEST_GAME to a game that is quick to play through). */
 const thisWeek = env => { const w = weekOf(); if (env.WEEKLY_TEST_GAME && GAMES[env.WEEKLY_TEST_GAME]) w.game = env.WEEKLY_TEST_GAME; return w; };
+
+/** The admin key check, with a lockout: 5 wrong keys from one address in 15 minutes lock that address out for an
+ *  hour; 100 wrong keys in an hour from anywhere lock the admin API for an hour. Counted in the Lobby, so every
+ *  Cloudflare location sees the same count (addresses are kept only as a one-way code, and only for the lockout). */
+async function adminCheck(req, env, origin) {
+  if (!env.ADMIN_KEY) return json({ error: 'The ADMIN_KEY secret is not set on the server yet.' }, 503, origin);
+  const lobby = env.LOBBY.get(env.LOBBY.idFromName('main')), ip = await who('ip:' + (req.headers.get('CF-Connecting-IP') || 'local'));
+  const guard = async op => (await lobby.fetch('https://lobby/adminguard', { method: 'POST', body: JSON.stringify({ op, ip }) })).json();
+  const st = await guard('check');
+  if (st.locked) return json({ error: `Too many wrong admin keys. Try again in ${Math.ceil(st.locked / 60000)} minutes.` }, 429, origin);
+  const auth = req.headers.get('Authorization') || '';
+  if (!(await sameKey(auth, 'Bearer ' + env.ADMIN_KEY))) {
+    if (!/^Bearer \S/.test(auth)) return json({ error: 'Wrong admin key.' }, 401, origin); // no key given: not a guess
+    const f = await guard('fail');
+    return json({ error: f.locked ? 'Too many wrong admin keys. The admin page is locked for an hour.' : `Wrong admin key. ${f.left} tries left before a lockout.` }, f.locked ? 429 : 401, origin);
+  }
+  await guard('ok'); // the right key clears this address's count
+  return null;
+}
+
+/** Short-lived copies of the open-tables list and the weekly board, per Worker instance. */
+let listCache = null, weeklyCache = null;
 
 /* ---------------- worker entry ---------------- */
 export default {
@@ -118,6 +143,14 @@ export default {
         country: cf.country || '', region: cf.region || '', city: cf.city || '' }) });
       return json({ ok: true }, 200, origin);
     }
+    // POST /api/forget {did, pid} — "Forget this device" on the privacy page: its visits, sessions and funnel steps,
+    // and its scores on the current weekly boards
+    if (url.pathname === '/api/forget' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch { /* empty */ }
+      if (DID_RE.test(b.did || '')) await statsStub(env).fetch('https://stats/forget', { method: 'POST', body: JSON.stringify({ did: b.did }) });
+      if (PID_RE.test(b.pid || '')) { const n = thisWeek(env).n; await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/weekly/forget', { method: 'POST', body: JSON.stringify({ weeks: ['w' + n, 'w' + (n - 1)], tag: await who(b.pid) }) }); }
+      return json({ ok: true }, 200, origin);
+    }
     // POST /api/err — a crash in the website (message, file and line only; no device id or names)
     if (url.pathname === '/api/err' && req.method === 'POST') {
       let b = {}; try { b = await req.json(); } catch { /* empty */ }
@@ -135,8 +168,7 @@ export default {
     }
     // GET /api/admin/stats — usage report for the admin page (needs the ADMIN_KEY secret)
     if (url.pathname === '/api/admin/stats' && req.method === 'GET') {
-      if (!env.ADMIN_KEY) return json({ error: 'The ADMIN_KEY secret is not set on the server yet.' }, 503, origin);
-      if (!(await sameKey(req.headers.get('Authorization') || '', 'Bearer ' + env.ADMIN_KEY))) return json({ error: 'Wrong admin key.' }, 401, origin);
+      { const no = await adminCheck(req, env, origin); if (no) return no; }
       const r = await statsStub(env).fetch('https://stats/report');
       return json(await r.json(), 200, origin);
     }
@@ -146,8 +178,9 @@ export default {
     }
     // GET /api/weekly — this week's challenge: the game, when it ends, and the best scores
     if (url.pathname === '/api/weekly' && req.method === 'GET') {
-      const wk = thisWeek(env), r = await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/weekly/top?week=' + wk.id);
-      return json({ week: wk.id, game: wk.game, ends: wk.ends, now: Date.now(), ...(await r.json()) }, 200, origin);
+      const wk = thisWeek(env);
+      if (!weeklyCache || weeklyCache.week !== wk.id || Date.now() - weeklyCache.t > (env.LIST_CACHE_MS !== undefined ? Number(env.LIST_CACHE_MS) : 20000)) weeklyCache = { t: Date.now(), week: wk.id, body: await (await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/weekly/top?week=' + wk.id)).json() };
+      return json({ week: wk.id, game: wk.game, ends: wk.ends, now: Date.now(), ...weeklyCache.body }, 200, origin);
     }
     // POST /api/report {week, id, did} — report a name on the weekly board (three different reporters hide it)
     if (url.pathname === '/api/report' && req.method === 'POST') {
@@ -158,8 +191,7 @@ export default {
     }
     // GET /api/admin/weekly and POST /api/admin/weekly/hide {week, id, hide} — the weekly board with reports (admin key)
     if (url.pathname.startsWith('/api/admin/weekly')) {
-      if (!env.ADMIN_KEY) return json({ error: 'The ADMIN_KEY secret is not set on the server yet.' }, 503, origin);
-      if (!(await sameKey(req.headers.get('Authorization') || '', 'Bearer ' + env.ADMIN_KEY))) return json({ error: 'Wrong admin key.' }, 401, origin);
+      { const no = await adminCheck(req, env, origin); if (no) return no; }
       const lobby = env.LOBBY.get(env.LOBBY.idFromName('main'));
       if (req.method === 'POST') { const r = await lobby.fetch('https://lobby/weekly/hide', { method: 'POST', body: await req.text() }); return json(await r.json(), 200, origin); }
       const wk = thisWeek(env), r = await lobby.fetch('https://lobby/weekly/board?week=' + wk.id);
@@ -167,8 +199,9 @@ export default {
     }
     // GET /api/rooms — open tables
     if (url.pathname === '/api/rooms' && req.method === 'GET') {
-      const r = await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/list');
-      return json(await r.json(), 200, origin);
+      // the same answer for a few seconds (each ask of the Lobby counts against the free plan's daily requests)
+      if (!listCache || Date.now() - listCache.t > (env.LIST_CACHE_MS !== undefined ? Number(env.LIST_CACHE_MS) : 4000)) listCache = { t: Date.now(), body: await (await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/list')).json() };
+      return json(listCache.body, 200, origin);
     }
     // POST /api/rooms {game, listed} — create a table
     if (url.pathname === '/api/rooms' && req.method === 'POST') {
@@ -225,7 +258,7 @@ export class Room extends DurableObject {
   async stopGame(why) {
     const r = this.room; r.status = 'over'; r.stopped = why;
     await this.logError('stopped', { msg: why, moves: r.moves || 0 });
-    await this.stat('game', { code: r.code, end: true });
+    await this.stat('game', { code: r.code, end: true, moves: r.moves || 0 });
   }
   async ended() {
     const r = this.room; r.status = 'over';
@@ -238,7 +271,7 @@ export class Room extends DurableObject {
         }
       } catch { /* the board is best effort */ }
     }
-    await this.stat('game', { code: r.code, end: true });
+    await this.stat('game', { code: r.code, end: true, moves: r.moves || 0 });
     for (const ws of this.openSockets()) {
       const a = ws.deserializeAttachment() || {};
       if (a.did && r.seats.some(x => !x.bot && x.pid === a.pid)) await this.stat('ev', { did: a.did, ev: 'finish', game: r.game });
@@ -261,7 +294,7 @@ export class Room extends DurableObject {
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
       const { code, game, listed, hints, skin, level, quick, weekly } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', private: false, key: newKey(), status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -277,6 +310,12 @@ export class Room extends DurableObject {
     if (!this.room) {
       server.send(JSON.stringify({ t: 'missing' }));
       server.close(4404, 'No such table');
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    // a private table lets in only people with the invite key, and players already seated (coming back)
+    if (this.room.private && !this.room.seats.some(s => s.pid === pid) && (url.searchParams.get('key') || '').toUpperCase() !== this.room.key) {
+      server.send(JSON.stringify({ t: 'private' }));
+      server.close(4403, 'Private table');
       return new Response(null, { status: 101, webSocket: client });
     }
     const asked = url.searchParams.get('name') || '', name = cleanName(asked);
@@ -320,7 +359,7 @@ export class Room extends DurableObject {
     return {
       t: 'state',
       room: {
-        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0, quick: !!(r.quick && g.meta.quick), weekly: r.weekly ? { week: r.weekly, res: r.weeklyRes || null } : null,
+        code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0, private: !!r.private, key: r.private ? r.key || '' : '', quick: !!(r.quick && g.meta.quick), weekly: r.weekly ? { week: r.weekly, res: r.weeklyRes || null } : null,
         due: this.humanDue(), now: Date.now(), actor: r.status === 'playing' && r.state ? safely(() => (g.isOver(r.state) ? null : g.actor(r.state)), null) : null, stopped: r.stopped || '', last: r.last || null,
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '', away: !!s.auto })),
@@ -378,7 +417,10 @@ export class Room extends DurableObject {
   }
   async scheduleBots() {
     const due = this.dueAt();
-    await this.ctx.storage.setAlarm(due !== null ? due : Date.now() + ROOM_TTL_MS);
+    if (due !== null) { await this.ctx.storage.setAlarm(due); return; }
+    // nothing due: only make sure the clean-up alarm exists (each setAlarm is a row written on the free plan); when it
+    // fires, alarm() checks the last activity and sets the next one
+    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm((this.room.updated || Date.now()) + ROOM_TTL_MS);
   }
   /** Note who just moved (players see it highlighted) and start the clock for the next move. */
   moved(seat, auto = false) {
@@ -488,8 +530,12 @@ export class Room extends DurableObject {
         r.seats.splice(msg.i, 1);
         changed = lobbyChanged = true; break;
       }
+      case 'private': // only people with the invite link can join or watch; a private table is never listed
+        if (!isHost || r.weekly) return;
+        r.private = !!msg.on; if (!r.key) r.key = newKey(); if (r.private) r.listed = false;
+        changed = lobbyChanged = true; break;
       case 'listed':
-        if (!isHost) return;
+        if (!isHost || (r.private && msg.on)) return;
         r.listed = !!msg.on; changed = lobbyChanged = true; break;
       case 'side': // the side a player would like in a game with roles (Fogbound): '', 'smuggler' or 'patrol'
         if (r.status !== 'lobby' || seatIdx < 0 || !['', 'smuggler', 'patrol'].includes(msg.side)) return;
@@ -612,8 +658,14 @@ export class Lobby extends DurableObject {
       await this.ctx.storage.delete('r:' + code);
       return new Response('ok');
     }
+    if (url.pathname === '/adminguard') { // wrong admin keys: per address and in total (see lockout.js)
+      const { op, ip } = await req.json(), r = lockout(await this.ctx.storage.get('adminguard'), op, ip, Date.now());
+      await this.ctx.storage.put('adminguard', r.g);
+      return Response.json({ locked: r.locked, left: r.left });
+    }
     if (url.pathname === '/weekly/score') return Response.json(await saveScore(this.ctx.storage, await req.json()));
     if (url.pathname === '/weekly/top') return Response.json(await topScores(this.ctx.storage, url.searchParams.get('week') || ''));
+    if (url.pathname === '/weekly/forget') { const b = await req.json(); for (const w of b.weeks || []) { const all = (await this.ctx.storage.get('wk:' + w)) || {}; if (all[b.tag]) { delete all[b.tag]; await this.ctx.storage.put('wk:' + w, all); } } return Response.json({ ok: true }); }
     if (url.pathname === '/weekly/report') return Response.json(await reportScore(this.ctx.storage, await req.json()));
     if (url.pathname === '/weekly/board') return Response.json(await boardFor(this.ctx.storage, url.searchParams.get('week') || ''));
     if (url.pathname === '/weekly/hide') return Response.json(await hideScore(this.ctx.storage, await req.json()));

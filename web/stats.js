@@ -38,6 +38,8 @@ export function deviceId() {
 export function trackVisit(page) {
   const did = deviceId();
   if (!did || !API) return;
+  // the same page again within 30 minutes isn't counted again (each count is a write on the free game server)
+  if (!SRC) { try { const seen = JSON.parse(sessionStorage.getItem('osg-seen') || '{}'); if (Date.now() - (seen[page] || 0) < 30 * 60e3) return; seen[page] = Date.now(); sessionStorage.setItem('osg-seen', JSON.stringify(seen)); } catch { /* private mode */ } }
   let tz = '';
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* old browser */ }
   const body = JSON.stringify({

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy | Open Seat Games</title>
+<meta name="description" content="What Open Seat Games counts, what it never keeps, how long anything is kept, and how to switch counting off or make the site forget your device.">
+<link rel="canonical" href="https://csesayanju.github.io/openseatgames/privacy/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#3B47B8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F131B" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../platform.css?v=mxod1pzp">
+<style>
+  .pv-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .pv-table th, .pv-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--pf-line); vertical-align: top; }
+  .pv-box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--pf-line); border-radius: 14px; background: var(--pf-surface); margin: 12px 0; }
+  .pv-box .pf-row { margin: 0; align-items: center; }
+</style>
+</head>
+<body>
+<header class="pf-top"><div class="pf-top-in"><a class="pf-brand" href="../">Open Seat Games</a></div></header>
+<main class="pf-main">
+  <article class="pf-article">
+    <h1>Privacy</h1>
+    <p>Open Seat Games has no accounts and keeps no names, emails, phone numbers or IP addresses. To see which games people enjoy and where they get stuck, it counts visits anonymously. You can switch that off, or make the site forget your device, at the bottom of this page.</p>
+
+    <h2>What is counted</h2>
+    <ul>
+      <li>A random ID made by your browser (not your name, not tied to anything else). It stays in this browser only.</li>
+      <li>Browser, system and device type (worked out from what your browser sends), screen size, language and time zone.</li>
+      <li>A rough location from the connection: country, region and city. Your IP address itself is never stored.</li>
+      <li>Pages visited, and how a shared link was sent (for example "WhatsApp" or "QR code").</li>
+      <li>Steps in a game: making a table, sending an invite, a first move, finishing a game, and time spent at tables.</li>
+      <li>Problems: when the site crashes, the error message, file and line (no ID, no names).</li>
+    </ul>
+
+    <h2>What is shown to other players</h2>
+    <p>The name you play under is shown at your table, on the open-tables list when you host a listed table, and on the weekly challenge board. Abusive names are replaced by "Player", and other players can report a name on the weekly board. Scores on the weekly board are kept under a one-way code made from your player ID, not the ID itself.</p>
+
+    <h2>How long it is kept</h2>
+    <table class="pv-table">
+      <thead><tr><th>What</th><th>Kept for</th></tr></thead>
+      <tbody>
+        <tr><td>Visits, table sessions, games and game steps</td><td>90 days</td></tr>
+        <tr><td>A device's summary (type, rough location, totals)</td><td>180 days after it was last seen</td></tr>
+        <tr><td>Problem reports</td><td>30 days</td></tr>
+        <tr><td>Weekly challenge scores</td><td>3 weeks</td></tr>
+        <tr><td>A table and its game</td><td>2 days after the last move</td></tr>
+        <tr><td>Wrong keys typed into the admin page: a one-way code of the connection's address (to stop guessing)</td><td>1 hour</td></tr>
+      </tbody>
+    </table>
+    <p>Only the site's maker can see the counts, on a page protected by a secret key. Nothing is sold or shared, and there are no ads or third-party trackers. Fonts come from Google Fonts.</p>
+
+    <h2>Your choices</h2>
+    <p>Browsers that send "Do Not Track" or "Global Privacy Control" are never counted.</p>
+    <div class="pv-box">
+      <label class="pf-check"><input type="checkbox" id="pv-off"> Don't count my visits on this device</label>
+      <div class="pf-row"><button class="pf-btn" type="button" id="pv-forget">Forget this device</button><span class="pf-note" id="pv-forget-note">Deletes everything counted under this browser's ID, and your scores on this week's and last week's boards.</span></div>
+      <div class="pf-row"><button class="pf-btn" type="button" id="pv-clear">Clear what this browser remembers</button><span class="pf-note">Your name, crews, recent tables and settings, stored only in this browser.</span></div>
+      <p class="pf-note" id="pv-msg" role="status" aria-live="polite" style="margin:0"></p>
+    </div>
+    <p>Questions? <a href="https://github.com/csesayanju/openseatgames/issues" rel="noopener">Open an issue on GitHub</a>.</p>
+  </article>
+</main>
+<footer class="pf-foot"><div class="pf-foot-in"><p><b>Open Seat Games</b>: free online board games with friends. <a href="../">All games</a>.</p></div></footer>
+<script src="../config.js?v=mxod1pzp" defer></script>
+<script type="module">
+import { optedOut } from '../stats.js?v=mxod1pzp';
+const $ = id => document.getElementById(id), msg = t => { $('pv-msg').textContent = t; };
+const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const api = () => (LOCAL ? `http://${location.hostname}:8787` : ((window.OSG_CONFIG && window.OSG_CONFIG.api) || '').replace(/\/$/, ''));
+$('pv-off').checked = optedOut();
+$('pv-off').disabled = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
+$('pv-off').addEventListener('change', e => {
+  try { e.target.checked ? localStorage.setItem('osg-noanalytics', '1') : localStorage.removeItem('osg-noanalytics'); } catch { /* private mode */ }
+  msg(e.target.checked ? 'Done: this device is no longer counted.' : 'Counting is on again for this device.');
+});
+$('pv-forget').addEventListener('click', async () => {
+  const did = get('osg-did'), pid = get('osg-pid');
+  if (!did && !pid) { msg('Nothing is stored for this device.'); return; }
+  $('pv-forget').disabled = true;
+  try {
+    const r = await fetch(`${api()}/api/forget`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ did, pid }) });
+    if (!r.ok) throw new Error();
+    try { localStorage.removeItem('osg-did'); } catch { /* private mode */ }
+    msg('Done: everything counted for this device has been deleted. A new random ID is made next time unless counting is off.');
+  } catch { msg("Couldn't reach the game server. Please try again later."); $('pv-forget').disabled = false; }
+});
+$('pv-clear').addEventListener('click', () => {
+  try { Object.keys(localStorage).filter(k => /^osg[-.]/.test(k) && k !== 'osg-noanalytics').forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch { /* private mode */ }
+  msg('Done: this browser no longer remembers your name, crews, tables or settings.');
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Open Seat Games
 
+[![tests](https://github.com/csesayanju/openseatgames/actions/workflows/tests.yml/badge.svg)](https://github.com/csesayanju/openseatgames/actions/workflows/tests.yml) [![uptime](https://github.com/csesayanju/openseatgames/actions/workflows/uptime.yml/badge.svg)](https://github.com/csesayanju/openseatgames/actions/workflows/uptime.yml)
+
 Original board games with friends, in the browser. Start a table, share the 4-letter code, and everyone plays from their own phone or computer. No accounts.
 
 **Play:** https://csesayanju.github.io/openseatgames/

@@ -9,7 +9,9 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const DAY = 86400e3;
-const RETAIN_DAYS = 180;
+// How long things are kept (also on the privacy page, web/privacy/): visits, table sessions, games and funnel steps
+// 90 days; a device's summary row 180 days after it was last seen; problems 30 days.
+export const RETAIN_DAYS = 90, DEVICE_DAYS = 180, ERROR_DAYS = 30;
 const LIVE_WINDOW = 6 * 3600e3;          // an open session older than this is treated as abandoned
 export const DID_RE = /^[a-z0-9]{16,40}$/;
 /** Where a shared link was sent from: ?s= on links the site makes (WhatsApp, QR code, copy, share menu, result). */
@@ -51,7 +53,7 @@ export class Stats extends DurableObject {
       CREATE TABLE IF NOT EXISTS events(ts INTEGER, did TEXT, ev TEXT, game TEXT, kind TEXT);
       CREATE INDEX IF NOT EXISTS events_ts ON events(ts);`);
     // columns added after launch (ALTER fails harmlessly once they exist)
-    for (const sql of ['ALTER TABLE devices ADD COLUMN src TEXT', 'ALTER TABLE hits ADD COLUMN src TEXT']) { try { this.sql.exec(sql); } catch { /* already there */ } }
+    for (const sql of ['ALTER TABLE devices ADD COLUMN src TEXT', 'ALTER TABLE hits ADD COLUMN src TEXT', 'ALTER TABLE games ADD COLUMN moves INTEGER']) { try { this.sql.exec(sql); } catch { /* already there */ } }
   }
   q(sql, ...args) { return this.sql.exec(sql, ...args).toArray(); }
   one(sql, ...args) { return this.q(sql, ...args)[0] || {}; }
@@ -66,8 +68,8 @@ export class Stats extends DurableObject {
     this.sql.exec('DELETE FROM sessions WHERE start < ?', cut);
     this.sql.exec('DELETE FROM games WHERE start < ?', cut);
     this.sql.exec('DELETE FROM events WHERE ts < ?', cut);
-    this.sql.exec('DELETE FROM errors WHERE ts < ?', now - 30 * DAY);
-    this.sql.exec('DELETE FROM devices WHERE last < ?', now - 400 * DAY);
+    this.sql.exec('DELETE FROM errors WHERE ts < ?', now - ERROR_DAYS * DAY);
+    this.sql.exec('DELETE FROM devices WHERE last < ?', now - DEVICE_DAYS * DAY);
   }
 
   async fetch(req) {
@@ -102,7 +104,7 @@ export class Stats extends DurableObject {
         return new Response('ok');
       }
       case '/game': {
-        if (body.end) this.sql.exec('UPDATE games SET end = ? WHERE code = ? AND end IS NULL', now, clip(body.code, 4));
+        if (body.end) this.sql.exec('UPDATE games SET end = ?, moves = ? WHERE code = ? AND end IS NULL', now, body.moves | 0, clip(body.code, 4));
         else this.sql.exec('INSERT INTO games(code, game, start, humans, bots) VALUES(?, ?, ?, ?, ?)', clip(body.code, 4), clip(body.game, 20), now, body.humans | 0, body.bots | 0);
         return new Response('ok');
       }
@@ -118,12 +120,33 @@ export class Stats extends DurableObject {
         return new Response('ok');
       }
       case '/ping': return new Response('ok');
+      case '/forget': { // "Forget this device": everything kept under its id goes
+        if (!DID_RE.test(body.did || '')) return new Response('bad', { status: 400 });
+        for (const t of ['devices', 'hits', 'sessions', 'events']) this.sql.exec(`DELETE FROM ${t} WHERE did = ?`, body.did);
+        return new Response('ok');
+      }
       case '/report': return Response.json(this.report(now));
     }
     return new Response('not found', { status: 404 });
   }
 
+  /** A rough estimate of today's use of the free plan's daily limits (100,000 Durable Object requests and 100,000
+   *  rows written; reset at 00:00 UTC). From the site's own counts: page views, table sessions, games, moves and
+   *  events. It can't see everything (open-table refreshes, watchers), so it is a guide, not a meter. */
+  usage(now) {
+    const day0 = Math.floor(now / DAY) * DAY, n = sql => this.one(sql, day0).n || 0;
+    const hits = n('SELECT COUNT(*) n FROM hits WHERE ts >= ?'), sessions = n('SELECT COUNT(*) n FROM sessions WHERE start >= ?');
+    const games = n('SELECT COUNT(*) n FROM games WHERE start >= ?'), events = n('SELECT COUNT(*) n FROM events WHERE ts >= ?');
+    const errors = n('SELECT COUNT(*) n FROM errors WHERE ts >= ?'), moves = n('SELECT COALESCE(SUM(moves), 0) n FROM games WHERE end >= ?');
+    const rows = hits * 3 + sessions * 5 + games * 4 + events * 2 + errors * 2 + moves * 2;   // a save and an alarm per move, index rows
+    const requests = hits + events + errors + sessions * 2 + games * 3 + Math.round(moves * 1.3); // bot alarms, messages (1/20 each), lobby syncs
+    return { hits, sessions, games, moves, rows, requests, rowsPct: Math.round(rows / 1000), requestsPct: Math.round(requests / 1000) };
+  }
   report(now) {
+    const r = this.fullReport(now), cut = x => ({ ...x, did: String(x.did || '').slice(0, 8) }); // the admin page only needs a short id
+    return { ...r, live: r.live.map(cut), devices: r.devices.map(cut), sessions: r.sessions.map(cut) };
+  }
+  fullReport(now) {
     const d1 = now - DAY, d7 = now - 7 * DAY, d30 = now - 30 * DAY, live = now - LIVE_WINDOW;
     const active = since => this.one(`SELECT COUNT(*) n FROM (SELECT did FROM hits WHERE ts >= ? UNION SELECT did FROM sessions WHERE start >= ?)`, since, since).n;
     const liveRows = this.q(`SELECT s.did, s.game, s.code, s.start, s.seated, d.browser, d.os, d.kind, d.country, d.city FROM sessions s LEFT JOIN devices d ON d.did = s.did
@@ -175,6 +198,7 @@ export class Stats extends DurableObject {
     const created = this.q("SELECT COALESCE(NULLIF(kind, ''), 'other') k, COUNT(*) n FROM events WHERE ev = 'create' AND ts >= ? GROUP BY k ORDER BY n DESC", d30);
     return {
       now, summary, daily: Object.values(byDay), byGame, live: liveRows,
+      usage: this.usage(now),
       errors7: this.one('SELECT COUNT(*) n FROM errors WHERE ts >= ?', d7).n,
       problems: this.q('SELECT src, kind, game, msg, COUNT(*) n, MAX(ts) last FROM errors WHERE ts >= ? GROUP BY src, kind, game, msg ORDER BY last DESC LIMIT 40', d7),
       funnel7: funnel(d7), funnel30: funnel(d30), bySource, invitesSent: sent, arrivals, created,

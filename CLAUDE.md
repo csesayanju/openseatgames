@@ -10,7 +10,7 @@ Read `docs/MAP.md` before searching the code: it says which file does what.
   `git -c user.name=csesayanju -c user.email=30983416+csesayanju@users.noreply.github.com commit -F <msgfile>`
 - Do not `npm install` new packages; there are no build tools. Plain ES modules, no framework.
 - Games are original. Never copy an existing commercial game's name, art or rules text.
-- Keep line endings as they are (some files are CRLF). Edit with exact anchors; check with `node --check`.
+- Keep line endings as they are (some files are CRLF). Edit with exact anchors; check syntax with `node tests/syntax.test.mjs` (plain `node --check` misses errors in these module files).
 - Every visible word lives in three looks: English, Desi (Hinglish) and Bangla.
   Site words: `web/looks.js` (EN, DESI, BN). Game words: `web/games/<id>/desi.js` and `bangla.js`.
 
