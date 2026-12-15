@@ -1,12 +1,12 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=mxnnvlt6'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxnnvlt6';
-import { ART } from './art.js?v=mxnnvlt6';
-import { trackVisit, deviceId , track } from './stats.js?v=mxnnvlt6';
-import { qrSVG } from './qr.js?v=mxnnvlt6';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxnnvlt6';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxnnvlt6';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew } from './core.js?v=mxnnvlt6';
+import { META } from './games/meta.js?v=mxobblq6'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxobblq6';
+import { ART } from './art.js?v=mxobblq6';
+import { trackVisit, deviceId , track } from './stats.js?v=mxobblq6';
+import { qrSVG } from './qr.js?v=mxobblq6';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxobblq6';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxobblq6';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew } from './core.js?v=mxobblq6';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
@@ -161,6 +161,7 @@ export function homeView() {
     <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
     ${continueHTML()}
     <div id="pf-crewbox">${crewsHTML()}</div>
+    <section class="pf-weekly" id="pf-weekly" aria-labelledby="pf-weekly-h" hidden></section>
     <div class="pf-cols solo" id="pf-cols">
       <section class="pf-card pf-tables" id="pf-tables" hidden><h2 class="pf-h2">${W.waiting}</h2><div class="pf-list" id="pf-open"></div></section>
       <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2" id="pf-games-h">${W.games}</h2>
@@ -176,13 +177,14 @@ export function homeView() {
     askName(v => { $('pf-me').innerHTML = meHTML(); then(); });
     return true;
   }
-  async function create(game, quick = false, side = '', level = botLevel(), short = false) {
-    if (needName(() => create(game, quick, side, level, short))) return;
+  async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false) {
+    if (needName(() => create(game, quick, side, level, short, weekly))) return;
     try {
-      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly, hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
+      if (r.status === 429) { toast(W.tooMany); return; }
       if (!r.ok) throw new Error(b.error || 'failed');
-      track('create', game, quick ? 'bots' : 'friends');
+      track('create', game, weekly ? 'weekly' : quick ? 'bots' : 'friends');
       sessionStorage.setItem('osg-autosit', b.code);
       if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); sessionStorage.setItem('osg-quickside', side || ''); }
       location.hash = b.code;
@@ -202,6 +204,7 @@ export function homeView() {
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join);
+    else if (t.dataset.weekly) create(t.dataset.weekly, 1, '', 'hard', false, true);
     else if (t.dataset.forget) { forgetCrew(t.dataset.forget); $('pf-crewbox').innerHTML = crewsHTML(); const h = $('pf-crews-h') || $('pf-games-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } } // keep keyboard focus on the page
   }
   main.addEventListener('click', onClick);
@@ -219,6 +222,19 @@ export function homeView() {
     if (wanted === forGame) create(wanted); // asks for a name first if there isn't one
     else askBots(forGame, (n, side, level, short) => create(forGame, n, side, level, short));
   }
+
+  // This week's challenge: the game, time left, the best scores, and your own best (kept on this device)
+  fetch(`${API}/api/weekly`).then(r => r.json()).then(wk => {
+    const box = $('pf-weekly'); if (!box || !GAMES[wk.game]) return;
+    const g = GAMES[wk.game], name = (lookName(wk.game, pageLook) || g.meta.name).replace(/ \(.*\)$/, '');
+    const left = Math.floor((wk.ends - wk.now) / 86400e3), mine = lsGet('weekly-' + wk.week);
+    box.innerHTML = `<h2 class="pf-h2" id="pf-weekly-h">🗓 ${W.weeklyH}</h2>
+      <p style="margin:0">${langHTML(W.weeklyWhat(name, W.weeklyLeft(left)))}</p>
+      <div class="pf-row"><button class="pf-btn primary" type="button" data-weekly="${wk.game}">${W.weeklyPlay}</button>${mine ? `<span class="pf-note">${W.weeklyYours(esc(mine))}</span>` : ''}</div>
+      <h3 class="pf-wk-h">${W.weeklyTop}</h3>${wk.top && wk.top.length ? `<ol class="pf-wk-top">${wk.top.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b></li>`).join('')}</ol>` : `<p class="pf-note" style="margin:0">${W.weeklyNone}</p>`}
+      <p class="pf-note" style="margin:0">${W.weeklyOnline}</p>`;
+    box.hidden = false;
+  }).catch(() => {});
 
   let alive = true, timer = null, fails = 0;
   async function poll() {
