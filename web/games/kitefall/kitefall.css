@@ -180,3 +180,19 @@
 /* the board's name in Bangla type (Tiro Bangla), with an alpana-style dotted rule under it */
 .kf.bangla .kf-left::before{content:"ভোকাট্টা";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* phone pass: on touch screens every control is at least 44px to tap (bigger box, or an invisible hit area
+   where the board can't grow); on phones no print is under 12px; reduced motion stops the board's animations */
+@media (pointer:coarse){
+  .kf .kf-btn{min-height:44px}
+  .kf button.lore-btn,.kf button.lore-link{position:relative}
+  .kf button.lore-btn::after,.kf button.lore-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .kf details.rules>summary{padding-block:12px;margin-block:-12px}
+  .kf .kf-bidn{width:44px;height:44px}
+}
+@media (max-width:900px),(pointer:coarse){
+  .kf .kf-label,.kf .kf-tag,.kf .kf-table th,.kf .kf-pn{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .kf *,.kf *::before,.kf *::after{animation:none!important;transition:none!important}
+}

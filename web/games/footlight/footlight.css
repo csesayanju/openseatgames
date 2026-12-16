@@ -176,3 +176,18 @@
 .fl.desi .fl-left::before{content:"नाटक कंपनी";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
 @media (prefers-reduced-motion: reduce){.fl *{transition:none!important;animation:none!important}}
+
+/* phone pass: on touch screens every control is at least 44px to tap (bigger box, or an invisible hit area
+   where the board can't grow); on phones no print is under 12px; reduced motion stops the board's animations */
+@media (pointer:coarse){
+  .fl .fl-btn{min-height:44px}
+  .fl button.lore-btn,.fl button.lore-link{position:relative}
+  .fl button.lore-btn::after,.fl button.lore-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .fl details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (max-width:900px),(pointer:coarse){
+  .fl .fl-label,.fl .fl-tagx,.fl .fl-tname,.fl .fl-cab,.fl .fl-fade,.fl .fl-plf small,.fl .fl-pv small,.fl .fl-mid .fl-hint,.fl.bangla .fl-tname{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fl *,.fl *::before,.fl *::after{animation:none!important;transition:none!important}
+}
