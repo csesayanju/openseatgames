@@ -106,7 +106,7 @@ const DRIVER = (id, bots) => `(async () => {
   const ask = document.getElementById('pf-ask'); if (!ask) return { error: 'bot picker did not open' };
   const chip = ask.querySelector('[data-bots="${bots}"]'); if (chip) chip.click();
   ask.querySelector('.pf-btn.primary').click();
-  const t0 = Date.now(); let moves = 0, started = false;
+  const t0 = Date.now(); let moves = 0, started = false, lastTap = null, tapAt = 0;
   while (Date.now() - t0 < 240000) {
     const rs = document.getElementById('pf-results');
     if (rs && !rs.hidden) { await sleep(600); scan();
@@ -115,7 +115,10 @@ const DRIVER = (id, bots) => `(async () => {
       out.rows = [...rs.querySelectorAll('.pf-podium li')].map(li => ({ name: li.querySelector('.nm').firstChild.textContent.trim(), detail: (li.querySelector('.dt') || {}).textContent || '', score: li.querySelector('b').textContent }));
       out.moves = moves; out.secs = Math.round((Date.now() - t0) / 1000); out.code = location.hash; return out; }
     if (!started && document.querySelector('[data-r]')) { started = true; scan(); }
-    const b = document.querySelector('button[data-hint="0"]'); if (b) { b.click(); moves++; if (moves % 4 === 1) scan(); }
+    // tap a suggestion once per board: the panel is redrawn when the server answers. Tapping the same button again every 250 ms
+    // on a slow machine passes the server's 40-messages-per-10-s limit, and then real moves are dropped too (a CI flake).
+    const b = document.querySelector('button[data-hint="0"]');
+    if (b && (b !== lastTap || Date.now() - tapAt > 3000)) { lastTap = b; tapAt = Date.now(); b.click(); moves++; if (moves % 4 === 1) scan(); }
     await sleep(250);
   }
   out.error = started ? 'did not finish in 4 minutes' : 'game did not start'; out.moves = moves; return out;
