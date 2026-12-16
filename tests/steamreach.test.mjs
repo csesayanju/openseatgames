@@ -40,4 +40,23 @@ for (const n of [2, 3, 4, 2, 3, 4, 2, 3, 4, 4]) {
   if (G.applyMove(s, mover, { k: 'deliver', node: 0, color: 'y', path: [0, 10, 5] }) !== null) throw new Error('delivery refused');
   if (s.players[a].income !== inc + 2) throw new Error('track owner not paid');
 }
+// seeded play (the weekly challenge): the same seed and the same moves give the same state at every step, another
+// seed can give another game, the draws during play come from the seed kept in the state (s.rng),
+// unseeded games carry no seed, and no player's view shows it
+{
+  const { seeded } = await import('../server/src/weekly.js');
+  const runSeeded = seed => {
+    const st = G.setup([{ bot: true }, { bot: true }], seeded(seed), { quick: !!G.meta.quick }), mv = seeded('moves'), steps = [JSON.stringify(st)];
+    for (let k = 0; !G.isOver(st) && k < 3000; k++) { const a = G.actor(st); if (G.applyMove(st, a, G.botMove(st, a, mv)) && G.pass) G.pass(st); steps.push(JSON.stringify(st)); }
+    if (!G.isOver(st)) throw new Error('seeded game did not finish');
+    return steps;
+  };
+  const one = runSeeded('w1:steamreach'), two = runSeeded('w1:steamreach'), other = runSeeded('w2:steamreach');
+  one.forEach((x, i) => { if (x !== two[i]) throw new Error(`seeded game went another way at step ${i}`); });
+  if (one.length !== two.length) throw new Error('seeded game lasted another length');
+  if (one.join() === other.join()) throw new Error('two seeds gave the same game');
+  if (typeof JSON.parse(one[0]).rng !== 'number' || JSON.parse(one[0]).rng === JSON.parse(one.at(-1)).rng) throw new Error('seeded game did not draw from its seed');
+  if ('rng' in G.setup([{}, {}])) throw new Error('unseeded game carries a seed');
+  if ([0, 1].some(seat => 'rng' in G.view(JSON.parse(one[1]), seat))) throw new Error('a view shows the seed');
+}
 console.log(`OK steamreach: ${games} bot games, avg ${Math.round(moves / games)} moves, slowest bot move ${worst.toFixed(1)}ms; scores ${res.join(' | ')}; moves`, kinds);

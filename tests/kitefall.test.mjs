@@ -41,4 +41,23 @@ if (G.roundPoints(2, 2) !== 11 || G.roundPoints(0, 0) !== 5 || G.roundPoints(3, 
   if (h.some(c => G.colorOf(c) === G.colorOf(card)) && off && G.applyMove(s, nx, { k: 'play', card: off }) === null) throw new Error('renege accepted');
   if (!G.suggest(s, nx).length) throw new Error('no suggestions');
 }
+// seeded play (the weekly challenge): the same seed and the same moves give the same state at every step, another
+// seed can give another game, the draws during play come from the seed kept in the state (s.rng),
+// unseeded games carry no seed, and no player's view shows it
+{
+  const { seeded } = await import('../server/src/weekly.js');
+  const runSeeded = seed => {
+    const st = G.setup([{ bot: true }, { bot: true }], seeded(seed), { quick: !!G.meta.quick }), mv = seeded('moves'), steps = [JSON.stringify(st)];
+    for (let k = 0; !G.isOver(st) && k < 3000; k++) { const a = G.actor(st); if (G.applyMove(st, a, G.botMove(st, a, mv)) && G.pass) G.pass(st); steps.push(JSON.stringify(st)); }
+    if (!G.isOver(st)) throw new Error('seeded game did not finish');
+    return steps;
+  };
+  const one = runSeeded('w1:kitefall'), two = runSeeded('w1:kitefall'), other = runSeeded('w2:kitefall');
+  one.forEach((x, i) => { if (x !== two[i]) throw new Error(`seeded game went another way at step ${i}`); });
+  if (one.length !== two.length) throw new Error('seeded game lasted another length');
+  if (one.join() === other.join()) throw new Error('two seeds gave the same game');
+  if (typeof JSON.parse(one[0]).rng !== 'number' || JSON.parse(one[0]).rng === JSON.parse(one.at(-1)).rng) throw new Error('seeded game did not draw from its seed');
+  if ('rng' in G.setup([{}, {}])) throw new Error('unseeded game carries a seed');
+  if ([0, 1].some(seat => 'rng' in G.view(JSON.parse(one[1]), seat))) throw new Error('a view shows the seed');
+}
 console.log(`OK kitefall: ${games} bot games, avg ${Math.round(turns / games)} moves; tricks, scoring, sealed bids and hidden hands checks passed`);

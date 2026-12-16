@@ -5,14 +5,16 @@ let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok 
 const mon = Date.UTC(2026, 11, 14), sun = Date.UTC(2026, 11, 20, 23, 59), next = Date.UTC(2026, 11, 21);
 check(weekOf(mon).id === weekOf(sun).id && weekOf(next).n === weekOf(mon).n + 1, 'a week runs Monday to Sunday (UTC)');
 check(weekOf(mon).ends === next, 'the week ends at the next Monday');
-check(new Set(Array.from({ length: 5 }, (_, i) => weekOf(mon + i * 7 * 86400e3).game)).size === WEEKLY_GAMES.length, 'five weeks in a row bring five different games');
+check(WEEKLY_GAMES.length === 10 && new Set(Array.from({ length: 10 }, (_, i) => weekOf(mon + i * 7 * 86400e3).game)).size === WEEKLY_GAMES.length, 'all 10 games take a turn: ten weeks in a row bring ten different games');
+check(weekOf(mon).n === 154 && weekOf(mon).game === 'loomhall' && WEEKLY_GAMES.slice(0, 5).join() === 'tidemark,glasshouse,nightfeast,ironvale,loomhall', 'adding games kept the old order and this week (w154) on Loomhall');
 
 for (const id of WEEKLY_GAMES) {
   const g = await import(`../web/games/${id}/engine.js`);
   const play = () => { // the same deal and the same (seeded) bot moves give the same game, start to end
     const s = g.setup([{ bot: true }, { bot: true }], seeded('w1:' + id), { quick: !!g.meta.quick }), r = seeded('moves');
-    let m = 0; while (!g.isOver(s) && m++ < 3000) { const a = g.actor(s); const e = g.applyMove(s, a, g.botMove(s, a, r)); if (e && g.pass) g.pass(s); }
-    return JSON.stringify(g.ranking(s));
+    const steps = []; // the whole state after every move, so a draw during play that isn't seeded shows up
+    let m = 0; while (!g.isOver(s) && m++ < 3000) { const a = g.actor(s); const e = g.applyMove(s, a, g.botMove(s, a, r)); if (e && g.pass) g.pass(s); steps.push(JSON.stringify(s)); }
+    return JSON.stringify(g.ranking(s)) + steps.join('');
   };
   // Ironvale has no shuffled cards (only who goes first), so different weeks only need to be able to differ
   const deals = new Set(Array.from({ length: 10 }, (_, k) => JSON.stringify(g.setup([{ bot: true }, { bot: true }], seeded(`w${k}:${id}`)))));
