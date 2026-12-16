@@ -1,8 +1,8 @@
 // Desi Tadka look for Footlight: "Natak Company", a Parsi theatre company of the 1890s touring the towns of
 // north and west India with painted curtains, harmoniums and a nagara drum. Same rules and numbers;
 // ../reword.js re-themes the English board (names, stories and a few labels). Facts are true; money is in rupees.
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxqazwll';
-import { CARDS as KINDS } from './engine.js?v=mxqazwll';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxqdwxud';
+import { CARDS as KINDS } from './engine.js?v=mxqdwxud';
 
 const TOWNS = { // classic → [real town, a true line about it]
   Ashcombe: ['Bombay', 'In 1853 the Parsi Natak Mandali staged Rustam and Sohrab at the Grant Road Theatre, Bombay: the start of Parsi theatre.'],
