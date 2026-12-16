@@ -1,10 +1,10 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxq4wi7u';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxq4wi7u';
-import { BANGLA } from './bangla.js?v=mxq4wi7u';
-import { DESI } from './desi.js?v=mxq4wi7u';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxq4wi7u';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=mxq63iz8';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxq63iz8';
+import { BANGLA } from './bangla.js?v=mxq63iz8';
+import { DESI } from './desi.js?v=mxq63iz8';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxq63iz8';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
