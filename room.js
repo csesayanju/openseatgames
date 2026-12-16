@@ -1,13 +1,13 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { META } from './games/meta.js?v=mxq69p8b'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxq69p8b';
-import { ART } from './art.js?v=mxq69p8b';
-import { trackVisit, deviceId , track } from './stats.js?v=mxq69p8b';
-import { qrSVG } from './qr.js?v=mxq69p8b';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxq69p8b';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxq69p8b';
-import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew , API, busyHTML } from './core.js?v=mxq69p8b';
-import { busyAt, busyRecheck } from './busy.js?v=mxq69p8b';
+import { META } from './games/meta.js?v=mxqazwll'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxqazwll';
+import { ART } from './art.js?v=mxqazwll';
+import { trackVisit, deviceId , track } from './stats.js?v=mxqazwll';
+import { qrSVG } from './qr.js?v=mxqazwll';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxqazwll';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxqazwll';
+import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew , API, busyHTML } from './core.js?v=mxqazwll';
+import { busyAt, busyRecheck } from './busy.js?v=mxqazwll';
 
 /* ================= room ================= */
 export function roomView(code, key = '') {
@@ -380,7 +380,7 @@ export function roomView(code, key = '') {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxq69p8b`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxqazwll`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
