@@ -1,7 +1,9 @@
 // The weekly challenge: one game a week, the same deal for everyone (a seeded shuffle), played against one
-// Hard bot. Only games whose whole play follows from the deal and the moves are in the rotation, so a
-// replay of the same deal with the same moves is the same game.
-export const WEEKLY_GAMES = ['tidemark', 'glasshouse', 'nightfeast', 'ironvale', 'loomhall'];
+// Hard bot. A replay of the same deal with the same moves is the same game: games that shuffle or draw during play
+// keep their seeded random state in the game state (s.rng), so all 10 games can take a turn.
+// The first five keep their places (week 154, Dec 2026, is Loomhall either way); new games only ever append.
+export const WEEKLY_GAMES = ['tidemark', 'glasshouse', 'nightfeast', 'ironvale', 'loomhall',
+  'emberdeep', 'kitefall', 'steamreach', 'footlight', 'fogbound'];
 const WEEK = 7 * 86400e3, MONDAY0 = Date.UTC(2024, 0, 1); // weeks start on Monday 00:00 UTC
 
 /** This week's number, id, game and when it ends. */

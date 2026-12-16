@@ -66,7 +66,7 @@ const mk = (n = 2) => G.setup(Array.from({ length: n }, () => ({})), rnd);
 }
 { // staging: talent check, competition fee, one play per turn, reward
   const s = mk(); const p = s.players[0]; p.town = 3; s.players[1].town = 5;
-  s.towns[3] = 's0'; // Box and Cox: Drama 2, 3 fame, +2 coins
+  s.towns[3] = 's0'; s.showDeck = s.showDeck.filter(id => id !== 's0'); // Box and Cox: Drama 2, 3 fame, +2 coins (and not next in the deck)
   p.hand = ['actor#x1', 'hopeful#x2']; p.deck = []; p.discard = []; // test cards (not counted for conservation here)
   G.applyMove(s, 0, { k: 'playall' });
   if (!G.applyMove(s, 0, { k: 'stage' }).includes('need 1 more Drama')) fail('staged without talent');
@@ -144,5 +144,24 @@ const mk = (n = 2) => G.setup(Array.from({ length: n }, () => ({})), rnd);
 for (const n of [2, 3, 4]) {
   const st = stats[n];
   console.log(`  ${n}p: ${st.games} games, avg ${(st.rounds / st.games).toFixed(1)} rounds, ${(st.moves / st.turns).toFixed(1)} steps/turn, winner fame ${(st.fame / st.games).toFixed(1)}, wins by seat ${st.wins.join('/')}, ends ${JSON.stringify(st.ends)}`);
+}
+// seeded play (the weekly challenge): the same seed and the same moves give the same state at every step, another
+// seed can give another game, the draws during play come from the seed kept in the state (s.rng),
+// unseeded games carry no seed, and no player's view shows it
+{
+  const { seeded } = await import('../server/src/weekly.js');
+  const runSeeded = seed => {
+    const st = G.setup([{ bot: true }, { bot: true }], seeded(seed), { quick: !!G.meta.quick }), mv = seeded('moves'), steps = [JSON.stringify(st)];
+    for (let k = 0; !G.isOver(st) && k < 3000; k++) { const a = G.actor(st); if (G.applyMove(st, a, G.botMove(st, a, mv)) && G.pass) G.pass(st); steps.push(JSON.stringify(st)); }
+    if (!G.isOver(st)) throw new Error('seeded game did not finish');
+    return steps;
+  };
+  const one = runSeeded('w1:footlight'), two = runSeeded('w1:footlight'), other = runSeeded('w2:footlight');
+  one.forEach((x, i) => { if (x !== two[i]) throw new Error(`seeded game went another way at step ${i}`); });
+  if (one.length !== two.length) throw new Error('seeded game lasted another length');
+  if (one.join() === other.join()) throw new Error('two seeds gave the same game');
+  if (typeof JSON.parse(one[0]).rng !== 'number' || JSON.parse(one[0]).rng === JSON.parse(one.at(-1)).rng) throw new Error('seeded game did not draw from its seed');
+  if ('rng' in G.setup([{}, {}])) throw new Error('unseeded game carries a seed');
+  if ([0, 1].some(seat => 'rng' in G.view(JSON.parse(one[1]), seat))) throw new Error('a view shows the seed');
 }
 console.log('OK footlight: bot games at 2-4 players, card/play conservation, hidden info, movement, staging, buying, retiring, ending, ties and suggestions checked');

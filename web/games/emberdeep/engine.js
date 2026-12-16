@@ -35,6 +35,14 @@ export const cardOf = id => ({ kind: { g: 'gem', c: 'crack', t: 'timber' }[id[0]
 export const FULL = CAVE.flatMap(([k, v, n]) => Array(n).fill(k[0] + v));
 
 function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// A seeded game (the weekly challenge) keeps its random state in the game itself (s.rng, a whole number), so every
+// shuffle and draw during play follows from the deal and the moves, and everyone gets the same game. Unseeded games
+// have no s.rng and keep using Math.random (or the rnd passed in).
+const seedFrom = rnd => (rnd === Math.random ? undefined : Math.floor(rnd() * 4294967296) | 0);
+function rngOf(s, rnd = Math.random) {
+  if (typeof s.rng !== 'number') return rnd;
+  return () => { s.rng = (s.rng + 0x6D2B79F5) | 0; let t = Math.imul(s.rng ^ (s.rng >>> 15), 1 | s.rng); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 
 /* ---------- queries ---------- */
 /** Value of a dig's cart: gems, doubled from the DEEP-th card on. */
@@ -53,12 +61,14 @@ export const ranking = s => s.players.map((p, seat) => ({ seat, points: p.banked
 /* ---------- lifecycle ---------- */
 export function setup(seats, rnd = Math.random) {
   const first = Math.floor(rnd() * seats.length);
-  return {
+  const s = {
     players: seats.map(sx => ({ bot: !!sx.bot, banked: 0, lanterns: LANTERNS, best: 0, digs: 0, caveins: 0 })),
     deck: shuffle(FULL.slice(), rnd), discard: [], cart: [], peek: null,
     first, turn: first, round: 1, lastRound: false, over: false,
     log: [{ k: 'start', p: first }],
   };
+  { const seed = seedFrom(rnd); if (seed !== undefined) s.rng = seed; }
+  return s;
 }
 export const actor = s => (s.over ? null : s.turn);
 export const isOver = s => !!s.over;
@@ -66,6 +76,7 @@ export const isOver = s => !!s.over;
 /** What one seat may see: the deck's order stays hidden; the peeked card only for the peeker. */
 export function view(s, seat) {
   const v = JSON.parse(JSON.stringify(s));
+  delete v.rng;
   v.deckCount = s.deck.length;
   v.left = {}; FULL.forEach(id => { v.left[id] = 0; }); s.deck.forEach(id => { v.left[id]++; });
   delete v.deck;
@@ -103,6 +114,7 @@ function endTurn(s) {
  */
 export function applyMove(s, seat, m, rnd = Math.random) {
   if (s.over) return 'The mine has closed.';
+  rnd = rngOf(s, rnd);
   if (seat !== s.turn) return "It isn't your turn.";
   if (!m || typeof m !== 'object') return 'Unknown move.';
   const p = s.players[seat];

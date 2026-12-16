@@ -36,4 +36,19 @@ for (let k = 0; k < 50; k++) {
   const s3 = G.setup([{ side: 'patrol' }, { side: 'patrol' }]);
   if (![0, 1].includes(s3.smuggler.seat)) throw new Error('everyone patrol still needs a smuggler');
 }
+// seeded play (the weekly challenge): the same seed and the same moves give the same state at every step, another
+// seed can give another game (Fogbound draws nothing after the deal)
+{
+  const { seeded } = await import('../server/src/weekly.js');
+  const runSeeded = seed => {
+    const st = G.setup([{ bot: true }, { bot: true }], seeded(seed), { quick: !!G.meta.quick }), mv = seeded('moves'), steps = [JSON.stringify(st)];
+    for (let k = 0; !G.isOver(st) && k < 3000; k++) { const a = G.actor(st); if (G.applyMove(st, a, G.botMove(st, a, mv)) && G.pass) G.pass(st); steps.push(JSON.stringify(st)); }
+    if (!G.isOver(st)) throw new Error('seeded game did not finish');
+    return steps;
+  };
+  const one = runSeeded('w1:fogbound'), two = runSeeded('w1:fogbound'), other = runSeeded('w2:fogbound');
+  one.forEach((x, i) => { if (x !== two[i]) throw new Error(`seeded game went another way at step ${i}`); });
+  if (one.length !== two.length) throw new Error('seeded game lasted another length');
+  if (one.join() === other.join()) throw new Error('two seeds gave the same game');
+}
 console.log(`OK fogbound: ${games} bot games, smuggler won ${smug}; fog, hidden-position and legality checks passed`);

@@ -202,7 +202,7 @@ async function playWeekly(b, g, id, seeded, base) {
     if (x && !document.getElementById('pf-weekly').hidden) { const game = x.dataset.weekly; x.click(); return game; } await new Promise(r => setTimeout(r, 250)); } return null; })()`);
   if (!card) return fail('no weekly card on the home page');
   if (card !== id) return fail(`the weekly card offers ${card}, not ${id}`);
-  let s = null, you = -1, last = null, sent = false;
+  let s = null, you = -1, last = null, sent = false, sentAt = 0;
   const view = st => g.view(st, you);
   const botStep = (st, a, want) => { // the bot's move that turns our copy into the board the server sent
     const seen = new Set(), tries = [...((g.rankMoves && g.rankMoves(st, a)) || []).map(x => x.m)];
@@ -235,11 +235,13 @@ async function playWeekly(b, g, id, seeded, base) {
       s = next; out.botMoves++; sent = false;
     }
     if (s && last && last.ranking) break;
-    if (s && !g.isOver(s) && g.actor(s) === you && last && last.room.actor === you && same(view(s), last.view) && !sent) {
+    // at most one move per 300ms: the server drops (silently) more than 40 messages in 10 seconds from one connection,
+    // and a game with many small steps a turn (Footlight) would otherwise run into it
+    if (s && !g.isOver(s) && g.actor(s) === you && last && last.room.actor === you && same(view(s), last.view) && !sent && Date.now() - sentAt >= 300) {
       const move = g.botMove(s, you), c = structuredClone(s), err = g.applyMove(c, you, move);
       if (err) return fail(`the engine's own move was refused on the copy: ${err}`);
       await b.evaluate(`window.__osg.ws.send(${JSON.stringify(JSON.stringify({ t: 'move', move }))})`);
-      s = c; out.moves++; sent = true; // the server's next board must match this
+      s = c; out.moves++; sent = true; sentAt = Date.now(); // the server's next board must match this
     } else sent = false;
     await sleep(120);
   }
