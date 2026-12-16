@@ -172,3 +172,21 @@
 .tm.desi .tm-pane{border-top:3px solid var(--gold)}
 .tm.desi .tm-left::before{content:"कोच्चि बाज़ार";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* phone pass: on touch screens every control is at least 44px to tap (bigger box, or an invisible hit area
+   where the board can't grow); on phones no print is under 12px; reduced motion stops the board's animations */
+@media (pointer:coarse){
+  .tm .tm-btn{min-height:44px}
+  .tm button.lore-btn,.tm button.lore-link{position:relative}
+  .tm button.lore-btn::after,.tm button.lore-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .tm details.rules>summary{padding-block:12px;margin-block:-12px}
+  .tm .tm-pg{min-height:44px}
+  .tm .tm-step .tm-btn{width:44px;height:44px}
+}
+@media (max-width:900px),(pointer:coarse){
+  .tm .tm-label,.tm .tm-tag,.tm .tm-hl,.tm .tm-next,.tm .tm-nk,.tm .tm-boat-n,.tm .tm-boat-p s,.tm .tm-drift{font-size:12px}
+  .tm .tm-drift{top:-10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tm *,.tm *::before,.tm *::after{animation:none!important;transition:none!important}
+}

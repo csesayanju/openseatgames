@@ -225,3 +225,25 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
 .gh.desi .pane{border-top:3px solid var(--accent)}
 .gh.desi .left::before{content:"लालबाग";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--frame);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* phone pass: on touch screens every control is at least 44px to tap (bigger box, or an invisible hit area
+   where the board can't grow); on phones no print is under 12px; reduced motion stops the board's animations */
+@media (pointer:coarse){
+  .gh .btn,.gh .deck,.gh .mini,.gh .inv button.tcell{min-height:44px}
+  .gh button.lore-btn,.gh button.lore-link,.gh .tokbtn{position:relative}
+  .gh button.lore-btn::after,.gh button.lore-link::after,.gh .tokbtn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .gh details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (max-width:900px),(pointer:coarse){
+  .gh .label,.gh .tag,.gh .nat-ep,.gh .c-name,.gh .cost,.gh .deck .tn,.gh .deck .pips,.gh .inv .rl,.gh .tok .badge,.gh .tokl,.gh .pl-pts small,.gh .deck .dc::after{font-size:12px}
+  .gh .deck .tn{white-space:nowrap;letter-spacing:.04em}
+  .gh .inv .rl{grid-column:1/-1}
+  .gh .inv{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* a phone on its side: the docked supply would cover most of the screen, so it scrolls with the page */
+@media (max-width:900px) and (max-height:500px){
+  .gh #supply-pane{position:static;box-shadow:none;border-radius:12px;border-bottom:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){
+  .gh *,.gh *::before,.gh *::after{animation:none!important;transition:none!important}
+}

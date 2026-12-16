@@ -166,3 +166,19 @@
 .nf.desi .nf-pane{border-top:3px solid var(--gold)}
 .nf.desi .nf-left::before{content:"खाऊ गली";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* phone pass: on touch screens every control is at least 44px to tap (bigger box, or an invisible hit area
+   where the board can't grow); on phones no print is under 12px; reduced motion stops the board's animations */
+@media (pointer:coarse){
+  .nf .nf-btn,.nf .nf-crave,.nf .nf-mini{min-height:44px}
+  .nf button.lore-btn,.nf button.lore-link{position:relative}
+  .nf button.lore-btn::after,.nf button.lore-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .nf details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (max-width:900px),(pointer:coarse){
+  .nf .nf-label,.nf .nf-tag,.nf .nf-cc,.nf .nf-cd,.nf .nf-cold{font-size:12px}
+  .nf .nf-cold{top:-12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nf *,.nf *::before,.nf *::after{animation:none!important;transition:none!important}
+}

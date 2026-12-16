@@ -193,3 +193,27 @@
 .iv.bangla .iv-left::before{content:"চিমনির দেশ";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
 .iv.bangla .iv-label,.iv.bangla .iv-label .lore-btn{font-size:12px;letter-spacing:.02em}
+
+/* phone pass: on touch screens every control is at least 44px to tap (bigger box, or an invisible hit area
+   where the board can't grow); on phones no print is under 12px; reduced motion stops the board's animations */
+@media (pointer:coarse){
+  .iv .iv-btn,.iv .iv-tbtn,.iv .iv-check{min-height:44px}
+  .iv button.lore-btn:not(.iv-portrow):not(.iv-stack),.iv button.lore-link{position:relative}
+  .iv button.lore-btn:not(.iv-portrow):not(.iv-stack)::after,.iv button.lore-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .iv details.rules>summary{padding-block:12px;margin-block:-12px}
+  .iv .iv-fold>summary{padding-block:14px;margin-block:-14px;min-height:44px}
+  .iv .iv-portrow,.iv .iv-stack{min-height:44px}
+  .iv .iv-hitline{stroke-width:84}
+  .iv .iv-check input{width:20px;height:20px}
+}
+@media (max-width:900px),(pointer:coarse){
+  .iv .iv-label,.iv .iv-tag,.iv .iv-tile,.iv .iv-slots i{font-size:12px}
+}
+/* the map is drawn at about half size on a phone: its print is scaled up in map units so it reads at 12px */
+@media (max-width:520px){
+  .iv .iv-map{overflow:visible}
+  .iv .iv-name{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){
+  .iv *,.iv *::before,.iv *::after{animation:none!important;transition:none!important}
+}

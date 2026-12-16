@@ -162,3 +162,29 @@
 /* the board's name in Bangla type, with an alpana-style dotted rule under it */
 .sr.bangla .sr-left::before{content:"কু ঝিক ঝিক";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* phone pass: on touch screens every control is at least 44px to tap (bigger box, or an invisible hit area
+   where the board can't grow); on phones no print is under 12px; reduced motion stops the board's animations */
+@media (pointer:coarse){
+  .sr .sr-btn,.sr .sr-check,.sr .sr-good{min-height:44px}
+  .sr button.lore-btn:not(.sr-good),.sr button.lore-link{position:relative}
+  .sr button.lore-btn:not(.sr-good)::after,.sr button.lore-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .sr details.rules>summary{padding-block:12px;margin-block:-12px}
+  .sr .sr-fold>summary{padding-block:14px;margin-block:-14px;min-height:44px}
+  .sr .sr-hitline{stroke-width:84}
+  .sr .sr-check input{width:20px;height:20px}
+}
+@media (max-width:900px),(pointer:coarse){
+  .sr .sr-label,.sr .sr-tag,.sr .sr-phases span{font-size:12px}
+  .sr .sr-cost text{font-size:13px}
+}
+/* the map is drawn at about half size on a phone: its print is scaled up in map units so it reads at 12px */
+@media (max-width:520px){
+  .sr .sr-map{overflow:visible}
+  .sr .sr-name{font-size:23px}
+  .sr .sr-cost circle{r:15px}
+  .sr .sr-cost text{font-size:22px;transform:translateY(3px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .sr *,.sr *::before,.sr *::after{animation:none!important;transition:none!important}
+}
