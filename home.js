@@ -1,12 +1,12 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=mxod1pzp'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxod1pzp';
-import { ART } from './art.js?v=mxod1pzp';
-import { trackVisit, deviceId , track } from './stats.js?v=mxod1pzp';
-import { qrSVG } from './qr.js?v=mxod1pzp';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxod1pzp';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxod1pzp';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid } from './core.js?v=mxod1pzp';
+import { META } from './games/meta.js?v=mxq4wi7u'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxq4wi7u';
+import { ART } from './art.js?v=mxq4wi7u';
+import { trackVisit, deviceId , track } from './stats.js?v=mxq4wi7u';
+import { qrSVG } from './qr.js?v=mxq4wi7u';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxq4wi7u';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxq4wi7u';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes } from './core.js?v=mxq4wi7u';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
@@ -104,10 +104,34 @@ function askName(done, prefill = '') {
   box.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
     const v = input.value.trim().slice(0, 20); if (!v) { input.focus(); return; }
-    lsSet('name', v); close(); done(v);
+    lsSet('name', v); lsSet('autoname', ''); close(); done(v);
   });
   input.value = prefill;
   setTimeout(() => { input.focus(); input.select(); }, 30);
+}
+
+/** Bots games need no name pop-up: a first-timer plays as a friendly default ("Player 4821"), changed any time with ✎. */
+function ensureName() {
+  if (myName()) return;
+  const v = W.defaultName(1000 + Math.floor(Math.random() * 9000)).slice(0, 20);
+  lsSet('name', v); lsSet('autoname', v);
+}
+const autoName = () => !!myName() && myName() === lsGet('autoname'); // still the default nobody chose
+/** Quick start plays the last game played vs bots, else the shortest quick, easy game. */
+function quickGame() {
+  const last = lsGet('lastbots'); if (GAMES[last]) return last;
+  const ids = Object.keys(GAMES).filter(id => isQuick(id) && isEasy(id));
+  return (ids.length ? ids : Object.keys(GAMES)).sort((a, b) => maxMinutes(a) - maxMinutes(b))[0];
+}
+/** The settings Quick start uses for a game: the last pick from the bots picker, else the recommended ones. */
+function quickPlan(id) {
+  const m = GAMES[id].meta, lo = Math.max(1, m.minPlayers - 1), hi = m.maxPlayers - 1, last = +lsGet('bots-' + id);
+  return { bots: last >= lo && last <= hi ? last : bestBots(id), side: SIDES[id] ? lsGet('side-' + id) || '' : '', level: botLevel(), short: !!m.quick && lsGet('quick-' + id) === '1' };
+}
+function quickStartHTML() {
+  const id = quickGame(), p = quickPlan(id), name = (lookName(id, pageLook) || GAMES[id].meta.name).replace(/ \(.*\)$/, '');
+  return `<div class="pf-quickstart"><button class="pf-btn primary" type="button" data-act="quickstart">⚡ ${W.quickStart}</button>
+    <span class="pf-note">${langHTML(W.quickStartWhat(name, p.bots, W.lv[p.level]))}</span></div>`;
 }
 
 /* ================= home ================= */
@@ -150,7 +174,8 @@ export function homeView() {
   main.innerHTML = `
     <section class="pf-hero">
       <div><h1>${W.h1}</h1>
-        <p>${W.hero}</p></div>
+        <p>${W.hero}</p>
+        ${quickStartHTML()}</div>
       <div class="pf-card pf-joinbar">
         <div class="pf-field"><label for="pf-code">${W.codeLabel}</label>
           <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="${W.codePh}" aria-label="${W.codeAria}"><button class="pf-btn" type="button" data-act="join">${W.join}</button></div></div>
@@ -171,14 +196,15 @@ export function homeView() {
   wireFinder();
   $('pf-code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
 
-  /** No name yet? Ask in a small pop-up, then carry on with what the player tapped. */
+  /** Tables with friends (and the public weekly board) need a name they will know: ask if there is none, or only the default. */
   function needName(then) {
-    if (myName()) return false;
+    if (myName() && !autoName()) return false;
     askName(v => { $('pf-me').innerHTML = meHTML(); then(); });
     return true;
   }
   async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false) {
-    if (needName(() => create(game, quick, side, level, short, weekly))) return;
+    if (quick && !weekly) { ensureName(); $('pf-me').innerHTML = meHTML(); lsSet('lastbots', game); } // vs bots: no pop-up
+    else if (needName(() => create(game, quick, side, level, short, weekly))) return;
     try {
       const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly, hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
@@ -190,10 +216,10 @@ export function homeView() {
       location.hash = b.code;
     } catch { toast(W.createFail); }
   }
-  function join(code) {
+  function join(code, back = false) { // back: returning to your own seat (Continue), so no name pop-up
     code = (code || $('pf-code').value || '').trim().toUpperCase();
     if (!/^[A-Z]{4}(-[A-Z0-9]{6})?$/.test(code)) { toast(W.codeBad); return; } // a private table's code comes with its key
-    if (needName(() => join(code))) return;
+    if (back) ensureName(); else if (needName(() => join(code))) return;
     sessionStorage.setItem('osg-autosit', code.slice(0, 4));
     location.hash = code;
   }
@@ -202,8 +228,9 @@ export function homeView() {
     if (t.dataset.create) create(t.dataset.create);
     else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level, short) => create(t.dataset.quick, n, side, level, short));
     else if (t.dataset.act === 'join') join();
+    else if (t.dataset.act === 'quickstart') { const id = quickGame(), p = quickPlan(id); create(id, p.bots, p.side, p.level, p.short); }
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
-    else if (t.dataset.join) join(t.dataset.join);
+    else if (t.dataset.join) join(t.dataset.join, t.classList.contains('pf-contbtn'));
     else if (t.dataset.report) { // report a name on the weekly board (once per name from this device)
       const did = deviceId() || lsGet('rid') || (lsSet('rid', newPid().slice(0, 24)), lsGet('rid')), done = lsGet('reported').split(',');
       if (!done.includes(t.dataset.report)) { fetch(`${API}/api/report`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ week: t.dataset.week, id: t.dataset.report, did }) }).catch(() => {}); lsSet('reported', [...done, t.dataset.report].slice(-50).join(',')); }

@@ -1,21 +1,21 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=mxod1pzp'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxod1pzp';
-import { ART } from './art.js?v=mxod1pzp';
-import { trackVisit, deviceId } from './stats.js?v=mxod1pzp';
-import { qrSVG } from './qr.js?v=mxod1pzp';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxod1pzp';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxod1pzp';
+import { META } from './games/meta.js?v=mxq4wi7u'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxq4wi7u';
+import { ART } from './art.js?v=mxq4wi7u';
+import { trackVisit, deviceId } from './stats.js?v=mxq4wi7u';
+import { qrSVG } from './qr.js?v=mxq4wi7u';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxq4wi7u';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxq4wi7u';
 
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxod1pzp`;
+  const href = `games/${id}/${id}.css?v=mxq4wi7u`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxod1pzp`), import(`./games/${id}/engine.js?v=mxod1pzp`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxq4wi7u`), import(`./games/${id}/engine.js?v=mxq4wi7u`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -195,7 +195,7 @@ export const turnAlert = (() => {
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=mxod1pzp');
+export const tourMod = () => import('./tour.js?v=mxq4wi7u');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on
