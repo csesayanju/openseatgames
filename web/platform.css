@@ -544,3 +544,8 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-wk-top li{display:flex;gap:10px;align-items:baseline}
 .pf-report{margin-left:auto;opacity:.55;min-width:32px}
 .pf-report:hover,.pf-report:focus-visible{opacity:1}
+
+/* Quick start: one tap to a game vs bots, under the hero text */
+.pf-quickstart{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+.pf-quickstart .pf-btn{font-size:17px;padding-inline:22px}
+.pf-quickstart .pf-note{margin:0}

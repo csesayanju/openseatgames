@@ -6,8 +6,8 @@
 <title>Admin · Open Seat Games</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../platform.css?v=mxod1pzp">
-<script src="../config.js?v=mxod1pzp"></script>
+<link rel="stylesheet" href="../platform.css?v=mxq4wi7u">
+<script src="../config.js?v=mxq4wi7u"></script>
 <style>
   :root { --surf:#ffffff; --ink:#191919; --mut:#666666; --line:#e4e4e7; --bar:#257de0; --bg2:#f6f7f9; }
   @media (prefers-color-scheme: dark) { :root { --surf:#191919; --ink:#efefef; --mut:#9c9c9c; --line:#333338; --bar:#338ced; --bg2:#111113; } }
@@ -199,6 +199,7 @@ function render() {
     ${tile('Games started · 7 days', fmtN(s.games7), `${fmtN(s.finished7)} played to the end`)}
     ${tile('Page visits · 7 days', fmtN(s.visits7), '')}
     ${d.usage ? tile('Free plan · today (estimate)', `${d.usage.requestsPct}% · ${d.usage.rowsPct}%`, `of daily requests · rows written (resets 00:00 UTC). ${fmtN(d.usage.games)} games, ${fmtN(d.usage.moves)} moves`) : ''}
+    ${d.usage && d.usage.saving ? tile('Stats saving mode', 'On', `Not recording ${d.usage.skipping.join(' and ')} since ${new Date(d.usage.savingSince).toISOString().slice(11, 16)} UTC (over ${d.usage.saveAt}% of the free plan). Skipped: ${fmtN(d.usage.skipped.visits)} visits, ${fmtN(d.usage.skipped.steps)} steps. Off at 00:00 UTC`) : ''}
     ${tile('Problems · 7 days', fmtN(d.errors7 || 0), d.errors7 ? 'see the list below' : 'none recorded')}
   </div>
   ${d.funnel7 ? `<div class="grid2">${funnel('Funnel · last 7 days', d.funnel7)}${funnel('Funnel · last 30 days', d.funnel30)}</div>

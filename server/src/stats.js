@@ -19,6 +19,13 @@ export const SRC_RE = /^[a-z]{2,8}$/;
 /** Funnel steps: the first three come from the website, the rest from the game server. */
 export const EVENTS = ['create', 'invite', 'resultshare', 'move', 'finish'];
 
+/** Saving mode: stats must never cost the games their daily allowance. When today's estimate (usage()) passes
+ *  SAVE_AT % of the rows-written or requests limit, page visits stop being recorded; at a third more (80%) funnel
+ *  steps stop too. Table sessions (play time), games and problems are always kept. Off again at 00:00 UTC.
+ *  STATS_SAVE_AT (a Worker var) lowers the threshold for tests. The estimate is re-read at most every CHECK_MS. */
+export const SAVE_AT = 60, CHECK_MS = 5 * 60e3;
+export const SKIPS = [[], ['visits'], ['visits', 'funnel steps']];
+
 const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, n);
 
 /** Rough browser / OS / device type from a User-Agent. Returns null for crawlers. */
@@ -54,6 +61,22 @@ export class Stats extends DurableObject {
       CREATE INDEX IF NOT EXISTS events_ts ON events(ts);`);
     // columns added after launch (ALTER fails harmlessly once they exist)
     for (const sql of ['ALTER TABLE devices ADD COLUMN src TEXT', 'ALTER TABLE hits ADD COLUMN src TEXT', 'ALTER TABLE games ADD COLUMN moves INTEGER']) { try { this.sql.exec(sql); } catch { /* already there */ } }
+    const at = Number(env && env.STATS_SAVE_AT);
+    this.saveAt = env && env.STATS_SAVE_AT != null && env.STATS_SAVE_AT !== '' && at >= 0 ? at : SAVE_AT;
+    this.save = { day: -1, at: 0, level: 0, since: 0, skipped: { visits: 0, steps: 0 } };
+  }
+  /** Today's saving level (0 none, 1 skip visits, 2 also skip funnel steps). Kept in memory and re-checked at most
+   *  every CHECK_MS; it only goes up during a UTC day, so skipped writes can't switch it off again. */
+  saving(now) {
+    const day = Math.floor(now / DAY), s = this.save;
+    if (s.day !== day) Object.assign(s, { day, at: 0, level: 0, since: 0, skipped: { visits: 0, steps: 0 } });
+    if (s.level < 2 && now - s.at >= CHECK_MS) {
+      s.at = now;
+      const u = this.usage(now), pct = Math.max(u.rows, u.requests) / 1000;
+      const level = pct >= this.saveAt * 4 / 3 ? 2 : pct >= this.saveAt ? 1 : 0;
+      if (level > s.level) { if (!s.level) s.since = now; s.level = level; }
+    }
+    return s.level;
   }
   q(sql, ...args) { return this.sql.exec(sql, ...args).toArray(); }
   one(sql, ...args) { return this.q(sql, ...args)[0] || {}; }
@@ -79,6 +102,7 @@ export class Stats extends DurableObject {
       case '/hit': {
         const d = body;
         if (!DID_RE.test(d.did || '')) return new Response('bad', { status: 400 });
+        if (this.saving(now) >= 1) { this.save.skipped.visits++; return new Response('ok'); }
         const src = SRC_RE.test(d.src || '') ? d.src : '';
         this.touchDevice(d.did, now);
         this.sql.exec(`UPDATE devices SET visits = visits + 1, browser = ?, os = ?, kind = ?, screen = ?, lang = ?, tz = ?,
@@ -110,6 +134,7 @@ export class Stats extends DurableObject {
       }
       case '/ev': {
         if (!DID_RE.test(body.did || '') || !EVENTS.includes(body.ev)) return new Response('bad', { status: 400 });
+        if (this.saving(now) >= 2) { this.save.skipped.steps++; return new Response('ok'); }
         this.touchDevice(body.did, now);
         this.sql.exec('INSERT INTO events(ts, did, ev, game, kind) VALUES(?, ?, ?, ?, ?)', now, body.did, body.ev, clip(body.game, 20), clip(body.kind, 12));
         return new Response('ok');
@@ -198,7 +223,10 @@ export class Stats extends DurableObject {
     const created = this.q("SELECT COALESCE(NULLIF(kind, ''), 'other') k, COUNT(*) n FROM events WHERE ev = 'create' AND ts >= ? GROUP BY k ORDER BY n DESC", d30);
     return {
       now, summary, daily: Object.values(byDay), byGame, live: liveRows,
-      usage: this.usage(now),
+      usage: (() => { // + saving mode: is it on, what is skipped, since when, how many writes skipped today
+        const lv = this.saving(now), s = this.save;
+        return { ...this.usage(now), saving: lv > 0, saveAt: this.saveAt, skipping: SKIPS[lv], savingSince: s.since || null, skipped: { ...s.skipped } };
+      })(),
       errors7: this.one('SELECT COUNT(*) n FROM errors WHERE ts >= ?', d7).n,
       problems: this.q('SELECT src, kind, game, msg, COUNT(*) n, MAX(ts) last FROM errors WHERE ts >= ? GROUP BY src, kind, game, msg ORDER BY last DESC LIMIT 40', d7),
       funnel7: funnel(d7), funnel30: funnel(d30), bySource, invitesSent: sent, arrivals, created,

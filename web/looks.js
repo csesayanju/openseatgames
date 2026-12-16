@@ -76,6 +76,7 @@ const EN = {
   react: 'Send a reaction', reactNames: ['Laughing', 'Wow', 'Applause', 'Grr', 'On fire'], menu: 'Settings', menuTitle: 'Look, sound and music',
   tryHi: 'Try the Desi Tadka look?', tryBn: 'Try the বাংলা look?', tryAny: 'New: Desi Tadka and বাংলা looks', tryIt: 'Show me', noThanks: 'No thanks',
   tourLookH: 'Change the look', tourLookP: 'Every game also comes in a Desi Tadka and a বাংলা look: new colours, story, music and words, same rules. Try one here.', inviteFrom: (n, g, c) => `${n} invited you to ${g} on Open Seat Games. Code: ${c}`,
+  defaultName: n => `Player ${n}`, quickStart: 'Quick start', quickStartWhat: (g, b, l) => `${g} vs ${b} ${l.toLowerCase()} bot${s(b)}, in one tap`,
 };
 
 // Desi Tadka: the same English site with a Hinglish tadka, the way friends actually talk.
@@ -97,6 +98,7 @@ const DESI = {
   seatedWait: 'Aap baith gaye. Host ke shuru karne ka intezaar.', leave: 'Seat chhodo', sit: 'Baitho', openSeat: 'Khaali seat',
   closeTable: 'Table band karo', closeYes: 'Haan, band karo', keepOpen: 'Nahi, chalne do', back: 'Khel ki list pe chalo',
   copied: 'Invite link copy ho gaya.', addName: 'Pehle apna naam likho.', tour: 'Ghoomo', reconnecting: 'Phir se jod rahe hain…',
+  defaultName: n => `Khiladi ${n}`, quickStart: 'Jhatpat shuru', quickStartWhat: (g, b, l) => `${g}, ${b} bot ke saath (${l}), bas ek tap`,
 };
 
 // বাংলা: the whole site in Bengali (চলিত). Game names are the Bangla look's names where a game has one.
@@ -143,6 +145,7 @@ const BN = {
   playingAs: n => `খেলছ <b>${n}</b> নামে`, editName: 'নাম বদলাও', fillBots: 'বাকি আসনে বট বসাও', settings: 'টেবিলের সেটিংস',
   react: 'একটা প্রতিক্রিয়া পাঠাও', reactNames: ['হাসি', 'দারুণ', 'হাততালি', 'রাগ', 'আগুন'], menu: 'সেটিংস', menuTitle: 'রূপ, শব্দ আর গান',
   tourLookH: 'রূপ বদলাও', tourLookP: 'প্রতিটা খেলার দেসি তড়কা আর বাংলা রূপও আছে: নতুন রং, গল্প, গান আর ভাষা, নিয়ম একই। এখান থেকে বেছে নাও।', scan: 'স্ক্যান করে যোগ দাও', inviteFrom: (n, g, c) => `${n} তোমাকে Open Seat Games-এ ${g} খেলতে ডেকেছে। কোড: ${c}`,
+  defaultName: n => `খেলোয়াড় ${n}`, quickStart: 'এক ছোঁয়ায় শুরু', quickStartWhat: (g, b, l) => `${g}, ${b}টা ${l} বটের সঙ্গে, এক ছোঁয়াতেই`,
 };
 
 const WORDS = { '': EN, desi: DESI, bangla: BN };
