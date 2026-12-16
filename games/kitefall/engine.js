@@ -33,6 +33,14 @@ export const cardName = id => `${CN[id[0]]} ${valueOf(id)}`;
 export const roundPoints = (bid, won) => (bid === won ? EXACT_BASE + PER_TRICK * bid : -MISS * Math.abs(bid - won));
 
 function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// A seeded game (the weekly challenge) keeps its random state in the game itself (s.rng, a whole number), so every
+// shuffle and draw during play follows from the deal and the moves, and everyone gets the same game. Unseeded games
+// have no s.rng and keep using Math.random (or the rnd passed in).
+const seedFrom = rnd => (rnd === Math.random ? undefined : Math.floor(rnd() * 4294967296) | 0);
+function rngOf(s, rnd = Math.random) {
+  if (typeof s.rng !== 'number') return rnd;
+  return () => { s.rng = (s.rng + 0x6D2B79F5) | 0; let t = Math.imul(s.rng ^ (s.rng >>> 15), 1 | s.rng); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 const sortHand = h => h.sort((a, b) => COLORS.indexOf(colorOf(a)) - COLORS.indexOf(colorOf(b)) || valueOf(a) - valueOf(b));
 
 /* ---------- queries ---------- */
@@ -79,6 +87,7 @@ export function setup(seats, rnd = Math.random) {
     gust: null, trick: [], lastTrick: null, tricksPlayed: 0, over: false, log: [],
   };
   deal(s, rnd);
+  { const seed = seedFrom(rnd); if (seed !== undefined) s.rng = seed; }
   return s;
 }
 export const actor = s => (s.over ? null : s.turn);
@@ -87,6 +96,7 @@ export const isOver = s => !!s.over;
 /** What one seat may see: your own hand; other hands as counts; bids stay sealed until all are in. */
 export function view(s, seat) {
   const v = JSON.parse(JSON.stringify(s));
+  delete v.rng;
   const sealed = s.phase === 'bid';
   v.players.forEach((p, i) => {
     p.cards = s.players[i].hand.length;
@@ -113,6 +123,7 @@ export function applyMove(s, seat, m, rnd = Math.random) {
   if (s.over) return 'The festival is over.';
   if (seat !== s.turn) return "It isn't your turn.";
   if (!m || typeof m !== 'object') return 'Unknown move.';
+  rnd = rngOf(s, rnd);
   const n = s.players.length, p = s.players[seat];
   if (s.phase === 'bid') {
     if (m.k !== 'bid') return 'Choose how many tricks you will win.';
