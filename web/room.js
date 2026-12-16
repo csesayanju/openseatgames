@@ -284,21 +284,34 @@ export function roomView(code, key = '') {
       <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
-        <button class="pf-btn" type="button" data-act="shareres">${W.shareResult}</button></div>
+        <button class="pf-btn" type="button" data-act="shareres">${canShare() ? W.shareResult : W.copyResult}</button>${waResult()}</div>
       ${r.isHost && pickOpen ? `<div class="pf-pickgame" role="group" aria-label="${W.pick}">${fits.map(([id, g]) => `<button type="button" class="pf-chip" data-switch="${id}" ${id === r.game ? 'aria-pressed="true"' : ''}>${langHTML((lookName(id, r.skin) || g.meta.name).replace(/ \(.*\)$/, ''))}</button>`).join('')}</div>` : ''}`;
   }
-  function shareResult() {
-    const r = snap.room, rk = snap.ranking; if (!rk) return;
+  /** What a shared result says: a challenge text and the game page's link that carries it (src: where it was sent). */
+  function resultShare(src) {
+    const r = snap.room, rk = snap.ranking; if (!rk || !rk.length) return null;
     const g = GAMES[r.game], game = (lookName(r.game, r.skin) || g.meta.name).replace(/ \(.*\)$/, '');
     // a challenge: your own score (or the winner's when you were watching), and a link to the game's page that
     // carries it, so whoever opens it can try to beat it. Team games (Fogbound) share who won instead.
     const mine = rk.find(x => x.seat === r.you), pick = mine || rk[0], who = r.seats[pick.seat] ? r.seats[pick.seat].name : '?';
     const p = Math.round(Number(pick.points) || 0), roles = rk.some(x => x.role);
     const text = roles ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.challengeText(who, game, p);
-    const url = gameLink(r.game, 'result') + (roles ? '' : `&beat=${p}`); // the game's own page: its picture, and a Play button
-    track('resultshare', r.game);
-    if (canShare()) navigator.share({ text, url }).catch(() => {});
-    else { try { navigator.clipboard.writeText(`${text} ${url}`).then(() => toast(W.resultCopied), () => toast(text)); } catch { toast(text); } }
+    const url = gameLink(r.game, src) + (roles ? '' : `&beat=${p}`); // the game's own page: its picture, and a Play button
+    return { text, url };
+  }
+  /** WhatsApp works everywhere, also where the system share menu is missing (computers, in-app browsers). */
+  function waResult() {
+    const s = resultShare('wa'); if (!s) return '';
+    return `<a class="pf-btn pf-wa" data-resshare="wa" href="https://wa.me/?text=${encodeURIComponent(`${s.text} ${s.url}`)}" target="_blank" rel="noopener">${W.whatsapp}</a>`;
+  }
+  function shareResult() {
+    const s = resultShare('result'); if (!s) return;
+    const { text, url } = s, all = `${text} ${url}`;
+    const copy = () => { try { navigator.clipboard.writeText(all).then(() => toast(W.resultCopied), () => toast(all)); } catch { toast(all); } };
+    track('resultshare', snap.room.game, canShare() ? 'share' : 'copy');
+    // the system share menu where there is one; if it fails (not when the player cancels it), copy instead
+    if (canShare()) navigator.share({ text, url }).catch(e => { if (!e || e.name !== 'AbortError') copy(); });
+    else copy();
   }
   /** Play sounds for what changed since the last snapshot: new log entries, your turn, the end. */
   function sounds(m) {
@@ -430,6 +443,7 @@ export function roomView(code, key = '') {
 
   function onClick(e) {
     const sentBy = e.target.closest('a[data-sent]'); if (sentBy && snap) track('invite', snap.room.game, sentBy.dataset.sent);
+    const resBy = e.target.closest('a[data-resshare]'); if (resBy && snap) track('resultshare', snap.room.game, resBy.dataset.resshare);
     const t = e.target.closest('button'); if (!t) return;
     const a = t.dataset.act;
     if (t.dataset.shortgame !== undefined) { const on = t.getAttribute('aria-pressed') !== 'true'; lsSet('quick-' + snap.room.game, on ? '1' : ''); send({ t: 'quick', on }); return; }
