@@ -6,7 +6,8 @@ import { trackVisit, deviceId , track } from './stats.js?v=mxq69p8b';
 import { qrSVG } from './qr.js?v=mxq69p8b';
 import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxq69p8b';
 import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxq69p8b';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes } from './core.js?v=mxq69p8b';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes , busyHTML } from './core.js?v=mxq69p8b';
+import { busyAt, busyRecheck } from './busy.js?v=mxq69p8b';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
@@ -184,6 +185,7 @@ export function homeView() {
       </div>
     </section>
     <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
+    <div id="pf-busy" hidden></div>
     ${continueHTML()}
     <div id="pf-crewbox">${crewsHTML()}</div>
     <section class="pf-weekly" id="pf-weekly" aria-labelledby="pf-weekly-h" hidden></section>
@@ -209,12 +211,19 @@ export function homeView() {
       const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly, hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
       if (r.status === 429) { toast(W.tooMany); return; }
+      { const at = await busyAt(r, b); if (at) { showBusy(at, true); return; } }
       if (!r.ok) throw new Error(b.error || 'failed');
       track('create', game, weekly ? 'weekly' : quick ? 'bots' : 'friends');
       sessionStorage.setItem('osg-autosit', b.code);
       if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); sessionStorage.setItem('osg-quickside', side || ''); }
       location.hash = b.code;
     } catch { toast(W.createFail); }
+  }
+  /** The free game server is full for today: say when it opens again (and, after a tap, move there). */
+  function showBusy(at, focus = false) {
+    const box = $('pf-busy'); if (!box) return;
+    box.innerHTML = busyHTML(at); box.hidden = false; $('pf-down').hidden = true;
+    if (focus) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); const h = box.querySelector('h2'); if (h) h.focus({ preventScroll: true }); }
   }
   function join(code, back = false) { // back: returning to your own seat (Continue), so no name pop-up
     code = (code || $('pf-code').value || '').trim().toUpperCase();
@@ -281,6 +290,9 @@ export function homeView() {
     try {
       const r = await fetch(`${API}/api/rooms`); const b = await r.json(); fails = 0; $('pf-down').hidden = true;
       if (!alive) return;
+      const at = await busyAt(r, b);
+      if (at) { showBusy(at); $('pf-tables').hidden = true; $('pf-cols').classList.add('solo'); clearTimeout(timer); timer = setTimeout(poll, busyRecheck(at)); return; } // busy: check again rarely
+      $('pf-busy').hidden = true;
       // Only tables someone is actually sitting at, newest few first; hide the panel when there are none.
       const rooms = (b.rooms || []).filter(t => t.seats > 0 && t.seats < t.max).slice(0, 3);
       $('pf-tables').hidden = !rooms.length; $('pf-cols').classList.toggle('solo', !rooms.length);

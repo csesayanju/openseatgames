@@ -549,3 +549,11 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-quickstart{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
 .pf-quickstart .pf-btn{font-size:17px;padding-inline:22px}
 .pf-quickstart .pf-note{margin:0}
+
+/* Busy today: the free game server is full until the daily reset (home page and table room) */
+.pf-busy{border-color:var(--pf-warn);background:color-mix(in srgb,var(--pf-warn) 8%,var(--pf-surface))}
+.pf-busy h2{margin:0}
+.pf-busy h2:focus{outline:none}
+.pf-busy p{margin:0}
+#pf-busy{margin-block:4px}
+#pf-busy[hidden]{display:none}
