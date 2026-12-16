@@ -1,7 +1,7 @@
 // Desi Tadka look for Loomhall: "Banarasi", a weavers' lane in Varanasi where thread arrives from all over India,
 // with Patola from Patan and Kanchipuram silk for company. Same rules and numbers; ../reword.js re-themes the
 // English board (stories, names and a few labels). Every story is true.
-import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxq4wi7u';
+import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxq63iz8';
 
 const COLOUR = { // classic → [name, where from, a true fact]
   indigo: ['Neel', 'The neel godowns of Bihar, where the dye cakes are pressed and dried.', 'In 1917 Gandhi went to Champaran in Bihar, where British planters made farmers grow indigo on part of their land. It was his first satyagraha in India.'],
