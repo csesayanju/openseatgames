@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Loomhall (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, REFILL_AT, PATTERNS } from './engine.js?v=mxq63iz8';
-import { swapper, wantsEnglish } from '../reword.js?v=mxq63iz8';
-import { DESI } from './desi.js?v=mxq63iz8';
+import { FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, REFILL_AT, PATTERNS } from './engine.js?v=mxq69p8b';
+import { swapper, wantsEnglish } from '../reword.js?v=mxq69p8b';
+import { DESI } from './desi.js?v=mxq69p8b';
 
 const ico = g => `<svg class="ht-ico"><use href="#lh-i-${g}"/></svg>`;
 const C = ['indigo', 'madder', 'saffron', 'green', 'ivory'], M = ['leaf', 'star', 'wave', 'diamond'];
