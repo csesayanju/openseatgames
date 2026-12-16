@@ -6,7 +6,8 @@ import { trackVisit, deviceId , track } from './stats.js?v=mxq69p8b';
 import { qrSVG } from './qr.js?v=mxq69p8b';
 import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxq69p8b';
 import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxq69p8b';
-import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew } from './core.js?v=mxq69p8b';
+import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew , API, busyHTML } from './core.js?v=mxq69p8b';
+import { busyAt, busyRecheck } from './busy.js?v=mxq69p8b';
 
 /* ================= room ================= */
 export function roomView(code, key = '') {
@@ -18,6 +19,7 @@ export function roomView(code, key = '') {
   const roomEl = $('pf-room');
   document.title = W.docTable(code);
   let ws = null, alive = true, snap = null, retry = 0, retryTimer = null, pingTimer = null;
+  let busyUntil = 0, busyChecked = 0; // the game server is full for today (free plan): until when, and when we last asked
   let gameView = null, gameMod = null, gameEl = null, mode = null, confirmClose = false;
   // sound bookkeeping: newest log entry heard, and what the last snapshot looked like
   let lastSeq = null, wasMyTurn = false, wasOver = false, lastStatus = null;
@@ -36,8 +38,9 @@ export function roomView(code, key = '') {
     const name = myName() || 'Guest';
     try { ws = new WebSocket(`${WS_API}/api/rooms/${code}/ws?pid=${PID}&name=${encodeURIComponent(name)}${deviceId() ? `&did=${deviceId()}` : ''}${key ? `&key=${key}` : ''}`); }
     catch { scheduleRetry(); return; }
+    let opened = false;
     ws.onopen = () => {
-      retry = 0; setConn('');
+      opened = true; retry = 0; busyUntil = 0; setConn('');
       clearInterval(pingTimer); pingTimer = setInterval(() => { try { ws.send('ping'); } catch {} }, 30000);
     };
     ws.onmessage = ev => {
@@ -55,8 +58,23 @@ export function roomView(code, key = '') {
     ws.onclose = ev => {
       clearInterval(pingTimer);
       if (!alive || ev.code === 4404 || ev.code === 4410) return;
-      scheduleRetry();
+      if (opened) scheduleRetry(); else checkBusy(); // never got in: maybe the server is full for today
     };
+  }
+  /** The socket could not open. A browser can't see why, so ask the API (at most every 20 s): busy, or just a blip? */
+  async function checkBusy() {
+    let at = 0;
+    if (Date.now() - busyChecked > 20e3) { busyChecked = Date.now(); try { at = await busyAt(await fetch(`${API}/api/rooms`)); } catch { /* offline: keep retrying */ } }
+    if (!alive) return;
+    if (at) showBusy(at); else scheduleRetry();
+  }
+  /** Busy today: a friendly panel instead of the table, and one quiet retry every 10 minutes (or at the reset). */
+  function showBusy(at) {
+    busyUntil = at; setConn('');
+    if (mode === 'game') teardownGame();
+    mode = null;
+    roomEl.innerHTML = busyHTML(at, `<div class="pf-row"><button class="pf-btn primary" type="button" data-act="busyretry">${W.retry}</button><button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div>`);
+    clearTimeout(retryTimer); retryTimer = setTimeout(() => { busyChecked = 0; connect(); }, busyRecheck(at));
   }
   function scheduleRetry() {
     setConn(W.reconnecting);
@@ -66,6 +84,7 @@ export function roomView(code, key = '') {
   /** Back online, or the tab is shown again (a phone waking up): reconnect now, not after the backoff. */
   function wake() {
     if (!alive || document.hidden) return;
+    if (busyUntil) return; // busy today: the panel's own timer and Try again button reconnect
     if (!ws || ws.readyState > 1) { clearTimeout(retryTimer); retry = 0; connect(); }
   }
   window.addEventListener('online', wake); window.addEventListener('pageshow', wake); document.addEventListener('visibilitychange', wake);
@@ -481,6 +500,7 @@ export function roomView(code, key = '') {
     if (a === 'leave') { send({ t: 'leave' }); return; }
     if (a === 'addbot') { send({ t: 'addBot' }); return; }
     if (a === 'retryload') { if (snap) onState(snap); return; }
+    if (a === 'busyretry') { clearTimeout(retryTimer); busyChecked = 0; retry = 0; setConn(W.reconnecting); connect(); return; }
     if (a === 'rematch') { send({ t: 'rematch' }); return; }
     if (a === 'another') { pickOpen = !pickOpen; renderResults(); return; }
     if (a === 'shareres') { shareResult(); return; }

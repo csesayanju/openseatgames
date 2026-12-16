@@ -6,6 +6,7 @@ import { trackVisit, deviceId } from './stats.js?v=mxq69p8b';
 import { qrSVG } from './qr.js?v=mxq69p8b';
 import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxq69p8b';
 import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxq69p8b';
+import { busyTime } from './busy.js?v=mxq69p8b';
 
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
@@ -192,6 +193,8 @@ export const turnAlert = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) stop(); });
   return { start, stop };
 })();
+/** "Busy today" panel: the free game server is full until retryAt (shown in the player's own time); `more` adds buttons. */
+export const busyHTML = (retryAt, more = '') => `<div class="pf-card pf-busy" role="status"><h2 class="pf-h2" tabindex="-1">⏳ ${W.busyH}</h2><p>${esc(W.busyText(busyTime(retryAt, { look: pageLook, lang: navigator.language })))}</p><p class="pf-note">${W.busyWhy}</p>${more}</div>`;
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */

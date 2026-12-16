@@ -43,4 +43,20 @@ everything, so treat it as a guide.
 2. Or trim further: count fewer visits (stats are optional: `this.stat` can be sampled), refresh the open-tables
    list less often (`nextIn` in `web/home.js`), or slow bots slightly (`BOT_DELAY_MS`) — fewer alarms per minute
    doesn't change alarms per game, so this only helps peak load, not daily totals.
-3. Watch the uptime issue: when a limit is hit, table joins fail and the uptime check opens an issue.
+3. Watch the uptime issue: when a limit is hit, the deep health check (`/api/health?deep=1`) answers 503 with
+   `busy: true` and the uptime check opens an issue.
+
+## What players see when a limit is hit
+
+Every call from the Worker to a Room, the Lobby or Stats goes through `viaDO` (`server/src/busy.js`). If the call
+throws or answers 5xx, the API answers **503** with `Retry-After` (seconds until 00:00 UTC) and
+`{busy: true, retryAt}`, with the usual CORS headers. The failure goes to the Workers logs only (`problem: "busy"`),
+not to the Stats store, which may be the part that is down. No extra Durable Object calls are made.
+
+- **Starting a table** (with friends, vs bots, Quick start, weekly): a "Busy today" panel on the home page says when the
+  server opens again, in the player's own time (`05:30 am IST` for players in India), in all three looks.
+- **Home page**: the same panel replaces the open-tables list; the list is asked again only every 10 minutes.
+- **Joining or rejoining a table**: a browser can't see why a WebSocket failed, so after a failed connect the room
+  asks `GET /api/rooms` (at most every 20 s). If that says busy, the table is replaced by the panel with
+  Try again and All games; it reconnects quietly every 10 minutes (or just after the reset), with no fast loop.
+- There is no offline vs-bots mode yet (bot games run on the server), so the panel doesn't offer one.
