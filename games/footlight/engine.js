@@ -92,6 +92,14 @@ SHOW_LIST.forEach(([name, need, fame, reward], i) => { SHOWS['s' + i] = { id: 's
 export const REWARD_TEXT = { coin: `+${REWARD_COIN} coins this turn`, retire: 'retire a card', card: `a free card costing ${FREE_CARD_MAX} or less` };
 
 function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// A seeded game (the weekly challenge) keeps its random state in the game itself (s.rng, a whole number), so every
+// shuffle and draw during play follows from the deal and the moves, and everyone gets the same game. Unseeded games
+// have no s.rng and keep using Math.random (or the rnd passed in).
+const seedFrom = rnd => (rnd === Math.random ? undefined : Math.floor(rnd() * 4294967296) | 0);
+function rngOf(s, rnd = Math.random) {
+  if (typeof s.rng !== 'number') return rnd;
+  return () => { s.rng = (s.rng + 0x6D2B79F5) | 0; let t = Math.imul(s.rng ^ (s.rng >>> 15), 1 | s.rng); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- queries (work on full state and on views) ---------- */
@@ -165,6 +173,7 @@ export function setup(seats, rnd = Math.random, opts = {}) {
     t: freshTurn(), log: [], logSeq: 0, goal: opts.quick ? QUICK_GOAL : FAME_GOAL, limit: opts.quick ? QUICK_LIMIT : ROUND_LIMIT, quick: !!opts.quick,
   };
   glog(s, { k: 'start', p: 0 });
+  { const seed = seedFrom(rnd); if (seed !== undefined) s.rng = seed; }
   return s;
 }
 export const actor = s => (s.over ? null : s.turn);
@@ -173,6 +182,7 @@ export const isOver = s => !!s.over;
 /** What one seat may see: hands and discards of others become counts, every deck becomes a count. */
 export function view(s, seat) {
   const v = clone(s);
+  delete v.rng;
   v.troupeCount = s.troupe.length; delete v.troupe;
   v.showDeckCount = s.showDeck.length; delete v.showDeck;
   v.players.forEach((p, i) => {
@@ -213,6 +223,7 @@ export function applyMove(s, seat, m, rnd = Math.random) {
   if (s.over) return 'The festival is over.';
   if (seat !== s.turn) return "It isn't your turn.";
   if (!m || typeof m !== 'object') return 'Unknown move.';
+  rnd = rngOf(s, rnd);
   const p = s.players[seat], t = s.t;
   switch (m.k) {
     case 'play': {
@@ -316,7 +327,7 @@ function endTurn(s, rnd) {
   return null;
 }
 /** A stuck seat ends its turn. */
-export function pass(s) { if (!s.over) endTurn(s, Math.random); }
+export function pass(s) { if (!s.over) endTurn(s, rngOf(s)); }
 
 /* ---------- bot and suggestions ---------- */
 const REWARD_VAL = { coin: 1.2, retire: 1.0, card: 1.6 };

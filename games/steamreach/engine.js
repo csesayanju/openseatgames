@@ -60,6 +60,14 @@ export const BAG = 12; // cubes of each colour
 export const incomeTax = inc => (inc > 30 ? 6 : inc > 20 ? 4 : inc > 10 ? 2 : 0);
 
 function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// A seeded game (the weekly challenge) keeps its random state in the game itself (s.rng, a whole number), so every
+// shuffle and draw during play follows from the deal and the moves, and everyone gets the same game. Unseeded games
+// have no s.rng and keep using Math.random (or the rnd passed in).
+const seedFrom = rnd => (rnd === Math.random ? undefined : Math.floor(rnd() * 4294967296) | 0);
+function rngOf(s, rnd = Math.random) {
+  if (typeof s.rng !== 'number') return rnd;
+  return () => { s.rng = (s.rng + 0x6D2B79F5) | 0; let t = Math.imul(s.rng ^ (s.rng >>> 15), 1 | s.rng); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- queries ---------- */
@@ -148,11 +156,12 @@ export function setup(seats, rnd = Math.random, opts = {}) {
   };
   NODES.forEach((N, i) => { if (N.c) for (let k = 0; k < 2; k++) s.cubes[i].push(draw(s, rnd)); });
   glog(s, { k: 'start', p: order[0] });
+  { const seed = seedFrom(rnd); if (seed !== undefined) s.rng = seed; }
   return s;
 }
 export const actor = s => (s.over ? null : s.order[s.oi]);
 export const isOver = s => !!s.over;
-export const view = s => clone(s);
+export const view = s => { const v = clone(s); delete v.rng; return v; };
 
 function glog(s, e) { s.logSeq = (s.logSeq || 0) + 1; e.seq = s.logSeq; s.log.unshift(e); s.log = s.log.slice(0, 40); }
 
@@ -197,6 +206,7 @@ export function applyMove(s, seat, m, rnd = Math.random) {
   if (s.over) return 'The game is over.';
   if (seat !== actor(s)) return "It isn't your turn.";
   if (!m || typeof m !== 'object') return 'Unknown move.';
+  rnd = rngOf(s, rnd);
   const p = s.players[seat];
   if (s.phase === 'build') {
     if (m.k === 'share') {
