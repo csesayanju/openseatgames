@@ -1,12 +1,12 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=mxq63iz8'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxq63iz8';
-import { ART } from './art.js?v=mxq63iz8';
-import { trackVisit, deviceId , track } from './stats.js?v=mxq63iz8';
-import { qrSVG } from './qr.js?v=mxq63iz8';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxq63iz8';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxq63iz8';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes } from './core.js?v=mxq63iz8';
+import { META } from './games/meta.js?v=mxq69p8b'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxq69p8b';
+import { ART } from './art.js?v=mxq69p8b';
+import { trackVisit, deviceId , track } from './stats.js?v=mxq69p8b';
+import { qrSVG } from './qr.js?v=mxq69p8b';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxq69p8b';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxq69p8b';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes } from './core.js?v=mxq69p8b';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 

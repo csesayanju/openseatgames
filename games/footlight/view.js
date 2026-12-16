@@ -3,11 +3,11 @@
 import {
   TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
   kindOf, card, talents, meets, moveCost, stageFee, needText, cardText, cardsOwned, ringDist,
-} from './engine.js?v=mxq63iz8';
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxq63iz8';
-import { BANGLA } from './bangla.js?v=mxq63iz8';
-import { DESI } from './desi.js?v=mxq63iz8';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxq63iz8';
+} from './engine.js?v=mxq69p8b';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=mxq69p8b';
+import { BANGLA } from './bangla.js?v=mxq69p8b';
+import { DESI } from './desi.js?v=mxq69p8b';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxq69p8b';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
