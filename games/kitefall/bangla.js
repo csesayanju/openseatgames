@@ -2,7 +2,7 @@
 // rooftops on Vishwakarma Puja. BANGLA is the word dictionary (every key the classic board has, see view.js
 // skinOf); BANGLA_RW rewords the English sentences the board still writes (see ../reword.js). Natural চলিত
 // Bengali: দান = a turn, দফা = a round, ডাক = a bid (as in Bengali card games), প্যাঁচ = one kite fight (a trick).
-import { HANDS, EXACT_BASE, PER_TRICK, MISS } from './engine.js?v=mxqazwll';
+import { HANDS, EXACT_BASE, PER_TRICK, MISS } from './engine.js?v=mxqdwxud';
 
 const CN = { r: 'লাল', b: 'নীল', y: 'হলুদ', g: 'সবুজ' };
 const EN = { Crimson: 'লাল', Azure: 'নীল', Saffron: 'হলুদ', Jade: 'সবুজ' }; // the engine's own colour names
