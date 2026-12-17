@@ -6,6 +6,7 @@ import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=mxqdwxud';
 import { BANGLA } from './bangla.js?v=mxqdwxud';
 import { DESI } from './desi.js?v=mxqdwxud';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxqdwxud';
+import { keyboard } from '../keys.js?v=mxqdwxud';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -209,8 +210,9 @@ export function mount(el, ctx) {
     if (sel.length < 3) sel.push(k);
   }
 
+  const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest('button,[data-s]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
     if (d.a === 'collect') { if (canAct() && takeValid(V().bank, sel)) send({ k: 'take', els: sel.slice() }); return; }
     if (d.a === 'clear') { sel = []; render(); return; }
@@ -233,6 +235,7 @@ export function mount(el, ctx) {
   }
   function onKey(e) { if (e.key === 'Escape' && sheet) { sheet = null; renderSheet(); } }
   el.addEventListener('click', onClick);
+  const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
   const unword = LOOK ? reword(el, LOOK) : null;
@@ -249,7 +252,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('gh'); },
+    destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('gh'); },
   };
 }
 

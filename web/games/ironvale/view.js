@@ -6,6 +6,7 @@ import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxqdwxud';
 import { BANGLA } from './bangla.js?v=mxqdwxud';
 import { DESI } from './desi.js?v=mxqdwxud';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxqdwxud';
+import { keyboard } from '../keys.js?v=mxqdwxud';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#D9480F', '#1C7ED6', '#2F9E44', '#AE3EC9'];
@@ -125,7 +126,7 @@ export function mount(el, ctx) {
             <text class="iv-lvl" x="${sx + W / 2}" y="${sy + W - 2}">${ROMAN[t.lvl]}</text>
             ${t.cubes ? `<g class="iv-cubes"><circle cx="${sx + W - 2}" cy="${sy + 2}" r="9"/><text x="${sx + W - 2}" y="${sy + 6}">${t.cubes}</text></g>` : ''}</g>`;
         } else {
-          s += `<g class="iv-slot ${tgt ? 'tgt' : ''}" ${tgt ? `data-spot="${key}" role="button" tabindex="0" aria-label="Build in ${esc(N.name)}"` : `data-town="${n}"`}>
+          s += `<g class="iv-slot ${tgt ? 'tgt' : ''}" ${tgt ? `data-spot="${key}" role="button" tabindex="0" aria-label="Build in ${esc(N.name)}"` : `data-town="${n}" data-nokey`}>
             <rect x="${sx}" y="${sy}" width="${W}" height="${W}" rx="6"/>
             ${types.map((ty, j) => `<use href="#iv-i-${ty}" x="${sx + (types.length === 1 ? 8 : 2 + j * 15)}" y="${sy + (types.length === 1 ? 8 : 9)}" width="${types.length === 1 ? 18 : 15}" height="${types.length === 1 ? 18 : 15}" class="iv-allow"/>`).join('')}</g>`;
         }
@@ -271,8 +272,9 @@ export function mount(el, ctx) {
     root.innerHTML = `<div class="iv-overlay" data-s="backdrop"><div class="iv-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
 
+  const TAPS = 'button,[data-s],[data-spot],[data-edge],[data-town],input[data-sel]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest('button,[data-s],[data-spot],[data-edge],[data-town],input[data-sel]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
     if (d.sel !== undefined) { const id = +d.sel; sheet.sel = t.checked ? [...new Set([...sheet.sel, id])] : sheet.sel.filter(x => x !== id); renderSheet(); return; }
     if (d.s) {
@@ -300,11 +302,11 @@ export function mount(el, ctx) {
   }
   function onKey(e) {
     if (e.key === 'Escape') { if (sheet) { sheet = null; renderSheet(); } else if (mode) { mode = null; btype = null; render(); } return; }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-spot],[data-edge],[data-town]') && el.contains(e.target)) { e.preventDefault(); onClick(e); }
   }
   let lastPortrait = null;
   function onResize() { const p = el.clientWidth < 620; if (p !== lastPortrait) { lastPortrait = p; render(); } }
   el.addEventListener('click', onClick);
+  const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', onResize);
 
@@ -322,7 +324,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('iv'); },
+    destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('iv'); },
   };
 }
 
