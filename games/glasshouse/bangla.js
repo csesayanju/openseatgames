@@ -146,6 +146,7 @@ const TIERS = 'Seedling|Shrub|Rare bloom', tiers = 'seedling|shrub|rare bloom', 
 
 const BOARD = [ // whole text nodes
   ['Visiting naturalists · 3 bloom each', 'বাগানের অতিথি · প্রত্যেকে 3 পাপড়ি'], ['· tap one to meet them', '· ছুঁলেই আলাপ'],
+  ['left · tap for a blind cutting', 'বাকি · ছুঁলেই না-দেখা কলম'], ['left · tap to read', 'বাকি · ছুঁয়ে পড়ো'],
   ['Nursery', 'নার্সারি'], ['· tap a plant for its story', '· গাছ ছুঁলেই তার গল্প'], ['Growers', 'মালিরা'], ['Garden journal', 'বাগানের খাতা'],
   ['The glasshouses on Lantern Hill open for the season.', 'গঙ্গার ধারের বাগানবাড়ির ফটক খুলল, নতুন মরসুম শুরু।'], ['goes first.', 'প্রথম দান দেবে।'],
   ['returned elements to keep 10.', 'বাড়তি উপাদান ফেরত দিল, হাতে রইল 10টি।'], ['The season is over.', 'মরসুম শেষ।'],
