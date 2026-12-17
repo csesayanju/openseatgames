@@ -210,17 +210,20 @@ async function playWeekly(b, g, id, seeded, base, weeklyScore) {
     if (x && !document.getElementById('${box}').hidden) { const game = x.dataset.${data}; x.click(); return game; } await new Promise(r => setTimeout(r, 250)); } return null; })()`);
   if (!card) return fail(`no ${what} card on the home page`);
   if (card !== id) return fail(`the ${what} card offers ${card}, not ${id}`);
-  let s = null, you = -1, last = null, sent = false, sentAt = 0;
+  // S: every full game state that still fits the boards the server sent. In a game with hidden information (Fogbound's
+  // smuggler) several bot moves look the same on our board, so we keep them all and later boards rule them out.
+  let s = null, S = [], you = -1, last = null, sent = false, sentAt = 0;
   const view = st => g.view(st, you);
-  const botStep = (st, a, want) => { // the bot's move that turns our copy into the board the server sent
-    const seen = new Set(), tries = [...((g.rankMoves && g.rankMoves(st, a)) || []).map(x => x.m)];
+  const uniq = list => { const m = new Map(); for (const x of list) m.set(JSON.stringify(x), x); return [...m.values()].slice(0, 24); }; // a few dozen is plenty, and keeps every bot move fast
+  const botStep = (st, a, want) => { // every bot move that turns this copy into the board the server sent
+    const seen = new Set(), tries = [...((g.rankMoves && g.rankMoves(st, a)) || []).map(x => x.m)], fits = [];
     for (let i = 0; i < 300; i++) {
       if (i >= tries.length) tries.push(g.botMove(st, a));
       const m = tries[i], k = JSON.stringify(m); if (seen.has(k)) continue; seen.add(k);
       const c = structuredClone(st); let err; try { err = g.applyMove(c, a, m); } catch { continue; }
-      if (!err && same(view(c), want)) return c;
+      if (!err && same(view(c), want)) fits.push(c);
     }
-    return null;
+    return fits;
   };
   while (Date.now() - t0 < 360000) {
     for (const m of await b.evaluate('window.__osg ? window.__osg.q.splice(0) : []')) {
@@ -235,13 +238,13 @@ async function playWeekly(b, g, id, seeded, base, weeklyScore) {
         if (m.room.seats.length !== 2 || m.room.seats.filter(x => x.bot).length !== 1 || m.room.level !== 'hard') return fail('not one player against one Hard bot');
         s = g.setup(m.room.seats.map(x => ({ bot: x.bot, side: x.side || '' })), seeded(`${out.week}:${id}`), { quick: !!m.room.quick });
         if (!same(view(s), m.view)) return fail('the deal is not the seeded weekly deal');
-        continue;
+        S = [s]; continue;
       }
-      if (same(view(s), m.view)) continue;
+      { const fit = S.filter(x => same(view(x), m.view)); if (fit.length) { S = fit; s = S[0]; continue; } }
       const a = g.actor(s);
       if (a === null || a === you) return fail(`the board changed when it was not the bot's turn (move ${out.moves})`);
-      const next = botStep(s, a, m.view); if (!next) return fail(`could not follow the bot's move ${out.botMoves + 1}`);
-      s = next; out.botMoves++; sent = false;
+      const next = uniq(S.filter(x => g.actor(x) === a).flatMap(x => botStep(x, a, m.view))); if (!next.length) return fail(`could not follow the bot's move ${out.botMoves + 1}`);
+      S = next; s = S[0]; out.botMoves++; sent = false;
     }
     if (s && last && last.ranking) break;
     // at most one move per 300ms: the server drops (silently) more than 40 messages in 10 seconds from one connection,
@@ -249,6 +252,7 @@ async function playWeekly(b, g, id, seeded, base, weeklyScore) {
     if (s && !g.isOver(s) && g.actor(s) === you && last && last.room.actor === you && same(view(s), last.view) && !sent && Date.now() - sentAt >= 300) {
       const move = g.botMove(s, you), c = structuredClone(s), err = g.applyMove(c, you, move);
       if (err) return fail(`the engine's own move was refused on the copy: ${err}`);
+      S = [c, ...S.slice(1).map(x => { const y = structuredClone(x); return g.applyMove(y, you, move) ? null : y; }).filter(Boolean)];
       await b.evaluate(`window.__osg.ws.send(${JSON.stringify(JSON.stringify({ t: 'move', move }))})`);
       s = c; out.moves++; sent = true; sentAt = Date.now(); // the server's next board must match this
     } else sent = false;
