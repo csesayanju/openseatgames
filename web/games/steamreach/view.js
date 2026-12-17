@@ -6,6 +6,7 @@ import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js
 import { DESI } from './desi.js?v=mxqdwxud';
 import { BANGLA, BANGLA_RW } from './bangla.js?v=mxqdwxud';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxqdwxud';
+import { keyboard } from '../keys.js?v=mxqdwxud';
 
 /** Every player-facing word a look can change. Desi Tadka (Rail Gaadi) lives in desi.js, Bangla (কু ঝিক ঝিক) in bangla.js; map, rules and numbers never change. */
 const CLASSIC = { title: 'Steamreach', cur: '£', companies: 'Railway companies', log: 'The Reach Railway Times', goods: 'Goods', cn: CN, good: GOOD,
@@ -216,8 +217,9 @@ export function mount(el, ctx) {
     root.innerHTML = `<div class="sr-overlay" data-s="backdrop"><div class="sr-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
 
+  const TAPS = 'button,[data-s],[data-edge],[data-town],[data-cube],input[data-h]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest('button,[data-s],[data-edge],[data-town],[data-cube],input[data-h]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
     if (d.h !== undefined) { sheet.d = sheet.list[+d.h]; renderSheet(); $('map').innerHTML = mapSVG(); return; }
     if (d.s) {
@@ -255,11 +257,11 @@ export function mount(el, ctx) {
   }
   function onKey(e) {
     if (e.key === 'Escape') { if (sheet) { sheet = null; renderSheet(); } else if (pick) { pick = null; render(); } return; }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-edge],[data-town],[data-cube]') && el.contains(e.target)) { e.preventDefault(); onClick(e); }
   }
   let lastPortrait = null;
   function onResize() { const p = el.clientWidth < 620; if (p !== lastPortrait) { lastPortrait = p; render(); } }
   el.addEventListener('click', onClick);
+  const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', onResize);
 
@@ -276,7 +278,7 @@ export function mount(el, ctx) {
     detail: r => { const q = V().players[r.seat]; return `Income ${q.income}×${INCOME_POINTS} + ${q.links} links − ${q.shares}×${SHARE_POINTS} shares`; }, // one line under each name in the results panel
     note: () => `Income ×${INCOME_POINTS} + links built − ${SHARE_POINTS} per share.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
-    destroy() { if (unword) unword(); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('sr', 'desi', 'bangla'); },
+    destroy() { unkeys(); if (unword) unword(); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('sr', 'desi', 'bangla'); },
   };
 }
 

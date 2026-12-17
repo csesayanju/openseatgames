@@ -5,6 +5,7 @@ import { PROLOGUE, CARD_LORE } from './lore.js?v=mxqdwxud';
 import { DESI } from './desi.js?v=mxqdwxud';
 import { BANGLA } from './bangla.js?v=mxqdwxud';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxqdwxud';
+import { keyboard } from '../keys.js?v=mxqdwxud';
 
 /** Every player-facing word a look can change. Desi Tadka (Golconda) lives in desi.js, Bangla (Raniganj) in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Emberdeep', gem: GEM_NAME, crack: 'Crack', cracks: 'Cracks', timber: 'Timber', lantern: 'Lantern',
@@ -176,8 +177,9 @@ export function mount(el, ctx) {
     root.innerHTML = ''; // results live in the shared panel now
   }
 
+  const TAPS = 'button,[data-s],[data-card]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest('button,[data-s],[data-card]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
     if (d.card) { lore = d.card; renderResults(); return; }
     if (d.a === 'dig' || d.a === 'haul' || d.a === 'peek') { if (canAct()) send({ k: d.a }); return; }
@@ -189,6 +191,7 @@ export function mount(el, ctx) {
   }
   function onKey(e) { if (e.key === 'Escape' && (results || lore || story)) { results = false; lore = null; story = false; renderResults(); } }
   el.addEventListener('click', onClick);
+  const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
   return {
@@ -197,7 +200,7 @@ export function mount(el, ctx) {
     detail: r => `best haul ${r.best}`, // one line under each name in the results panel
     note: () => `Gems banked after ${V().round} round${V().round === 1 ? '' : 's'}.`,
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
-    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('ed', 'desi'); },
+    destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('ed', 'desi'); },
   };
 }
 

@@ -557,3 +557,8 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-busy p{margin:0}
 #pf-busy{margin-block:4px}
 #pf-busy[hidden]{display:none}
+
+/* Keyboard play (games/keys.js): a ring on the board control in focus that stands out from the boards' own
+   outlines (e.g. Glasshouse's affordable cards), and none on the board itself when focus is parked there */
+.pf-gamewrap :is(button,[tabindex="0"],input):focus-visible{outline:3px solid var(--accent,var(--pf-accent));outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent,var(--pf-accent)) 30%,transparent)}
+.pf-gamewrap:focus{outline:none}

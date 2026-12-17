@@ -31,6 +31,7 @@ export function roomView(code, key = '') {
   let shownResults = '', pickOpen = false, settingsOpen = false, resultHead = '';
   // move timer and last move: server clock offset, the last move seen, log lines added since your own last move
   let clockOff = 0, lastN = 0, warned = 0; const fresh = new Set();
+  let heard = [], scores = null; // the others' newest log lines (copies, to read out), and the last scores read out
   const clockTimer = setInterval(() => { if (mode === 'game') renderTurn(); }, 1000);
 
   function connect() {
@@ -128,11 +129,15 @@ export function roomView(code, key = '') {
   }
   document.addEventListener('keydown', trapTab);
   /** Tell screen readers what just happened at the table (turns, moves, the result). */
-  let announceTimer = 0;
+  // Lines that come close together (bots moving one after another) are said as one message, so a quick
+  // second move doesn't cut the first one off.
+  let announceTimer = 0, announceAt = 0, toSay = [];
   function announce(text) {
     const el = $('pf-announce'); if (!el || !text) return;
+    if (Date.now() - announceAt > 1500) toSay = [];
+    toSay = [...toSay, text].slice(-6); announceAt = Date.now();
     clearTimeout(announceTimer); el.textContent = '';
-    announceTimer = setTimeout(() => { el.textContent = text; }, 60); // clear first, so the same words are read again
+    announceTimer = setTimeout(() => { el.textContent = toSay.join(' '); }, 60); // clear first, so the same words are read again
   }
   /** Float a reaction up the screen with the sender's name. */
   function showReaction(m) {
@@ -259,8 +264,10 @@ export function roomView(code, key = '') {
     const a = document.activeElement, inBoard = a && gameEl && gameEl.contains(a) && a !== gameEl;
     let sel = null;
     if (inBoard) {
-      if (a.id) sel = '#' + CSS.escape(a.id);
-      else { const d = [...a.attributes].filter(x => x.name.startsWith('data-') || x.name === 'aria-label'); if (d.length) sel = a.tagName.toLowerCase() + d.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join(''); }
+      // data-* attributes, or the label only when there are none: a label changes as the control does ("…, 1 selected")
+      let d = [...a.attributes].filter(x => x.name.startsWith('data-'));
+      if (!d.length) d = [...a.attributes].filter(x => x.name === 'aria-label');
+      sel = a.id ? '#' + CSS.escape(a.id) : d.length ? a.tagName.toLowerCase() + d.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('') : null;
     }
     update();
     if (sel && !gameEl.contains(document.activeElement)) { const b = gameEl.querySelector(sel); if (b && !b.disabled) b.focus({ preventScroll: true }); }
@@ -343,6 +350,7 @@ export function roomView(code, key = '') {
     if (lastSeq === null || top < lastSeq || started) { // first look at this game, or a rematch restarted the log
       lastSeq = top; wasMyTurn = myTurn; wasOver = over;
       if (started) { play('start'); if (myTurn) setTimeout(() => play('turn'), 700); }
+      scoreNews(m, eng); // the scores to compare the next ones with
       if (myTurn) announce(W.yourTurn);
       return;
     }
@@ -359,13 +367,25 @@ export function roomView(code, key = '') {
       setTimeout(() => play(m.room.you < 0 ? 'bell' : won ? 'win' : 'lose'), at + 250);
     } else if (myTurn && !wasMyTurn) { setTimeout(() => play('turn'), at + 120); turnAlert.start(W.yourTurn); }
     if (!myTurn) turnAlert.stop();
-    // read the newest lines from the board's own log (already in the board's language), then the turn or the result
+    // read out the others' moves (the board's own log lines, in the look's words; your own move is on your screen already),
+    // the scores that changed, then the turn or the result
+    const moved = heard.slice(0, Math.min(fresh, 2)).reverse().map(wordedText).filter(Boolean), scored = scoreNews(m, eng);
     setTimeout(() => {
-      const lines = gameEl ? [...gameEl.querySelectorAll('[data-r="log"] li')].slice(0, Math.min(fresh, 2)).map(li => li.textContent.trim()).filter(Boolean).reverse() : [];
+      const lines = [...moved, ...scored];
       if (endNow) lines.push(`${W.gameOver}: ${resultHead}`); else if (turnNow) lines.push(W.yourTurn);
-      announce(lines.map(l => (/[.।!?:]$/.test(l) ? l : l + '.')).join(' '));
+      announce(lines.map(l => (/[.।!?:]$/.test(l) ? l : l + (/[\u0980-\u09ff]/.test(l) ? '।' : '.'))).join(' ')); // Bengali ends a sentence with ।
     }, 120);
     wasMyTurn = myTurn; wasOver = over;
+  }
+  /** Scores that changed since the last snapshot, as short lines to read out ("Asha: 12 pts"). Quiet on the
+   *  first look, in team games (no points) and when the scores can't be worked out from what this seat sees. */
+  function scoreNews(m, eng) {
+    let now = null;
+    try { const rk = eng.ranking(m.view); if (Array.isArray(rk) && rk.length && rk.every(x => Number.isFinite(x.points) && !x.role)) now = rk; } catch { /* a view without scores */ }
+    const before = scores; scores = now && Object.fromEntries(now.map(x => [x.seat, x.points]));
+    if (!now || !before) return [];
+    const seats = m.room.seats, name = i => (i === m.room.you ? W.you : seats[i] ? seats[i].name : '?');
+    return now.filter(x => before[x.seat] !== undefined && before[x.seat] !== x.points).sort((a, b) => a.seat - b.seat).map(x => `${name(x.seat)}: ${W.pts(x.points)}`);
   }
   /** Text the app shows for the board (errors, suggested moves), in the board's language. */
   const say = t => (gameView && gameView.word ? gameView.word(t) : t);
@@ -525,10 +545,11 @@ export function roomView(code, key = '') {
   /** Highlight what the others did since your own last move: the new log lines and the mover's row. */
   function markLast(m, prevTop) {
     const L = m.room.last, ol = logEl();
+    heard = [];
     if (L && L.n !== lastN) {
       if (L.seat === m.room.you) fresh.clear();
       else if (lastN && ol && prevTop !== null) {
-        for (const li of ol.children) { if (li.textContent === prevTop) break; fresh.add(li.textContent); }
+        for (const li of ol.children) { if (li.textContent === prevTop) break; fresh.add(li.textContent); heard.push(li.cloneNode(true)); }
         const row = gameEl.querySelector(`[data-seat="${L.seat}"]`);
         if (row) { row.classList.remove('pf-moved'); void row.offsetWidth; row.classList.add('pf-moved'); }
       }
@@ -541,6 +562,12 @@ export function roomView(code, key = '') {
     const c = el.cloneNode(true), tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
     for (let n = tw.nextNode(); n; n = tw.nextNode()) n.nodeValue = say(n.nodeValue);
     return c.innerHTML;
+  }
+  /** A board element's text in the table's words, each piece swapped as the board swaps it. */
+  function wordedText(el) {
+    const c = el.cloneNode(true), tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) n.nodeValue = say(n.nodeValue);
+    return c.textContent.replace(/\s+/g, ' ').trim();
   }
   const clock = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   /** The line above the board: the move clock, who a bot is standing in for, and the last move. */

@@ -5,6 +5,7 @@ import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxqdwxud';
 import { BANGLA } from './bangla.js?v=mxqdwxud';
 import { DESI } from './desi.js?v=mxqdwxud';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxqdwxud';
+import { keyboard } from '../keys.js?v=mxqdwxud';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -209,8 +210,9 @@ export function mount(el, ctx) {
     render();
   }
 
+  const TAPS = 'button,[data-node],[data-boat],[data-isle],[data-s],input[data-a]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest('button,[data-node],[data-boat],[data-isle],[data-s],input[data-a]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset, v = V();
     if (d.a === 'role') { sheet = { kind: 'role' }; renderSheet(); return; }
     if (d.isle !== undefined && !(d.node !== undefined && canAct())) { sheet = { kind: 'isle', i: +d.isle }; renderSheet(); return; }
@@ -227,11 +229,11 @@ export function mount(el, ctx) {
   }
   function onKey(e) {
     if (e.key === 'Escape' && sheet) { sheet = null; renderSheet(); return; }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-node],[data-boat]') && el.contains(e.target)) { e.preventDefault(); onClick(e); }
   }
   let lastPortrait = null;
   function onResize() { const p = el.clientWidth < 600; if (p !== lastPortrait) { lastPortrait = p; render(); } }
   el.addEventListener('click', onClick);
+  const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', onResize);
 
@@ -247,7 +249,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
+    destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
   };
 }
 
