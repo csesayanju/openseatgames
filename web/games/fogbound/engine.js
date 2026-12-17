@@ -86,6 +86,14 @@ export function ranking(s) {
   return s.roles.map((r, seat) => ({ seat, role: r, won: (r === 'smuggler') === smugWon, points: (r === 'smuggler') === smugWon ? 1 : 0 }))
     .sort((a, b) => b.points - a.points || (a.role === 'smuggler' ? -1 : 1));
 }
+/** The weekly challenge's score for one seat. A plain win or loss would leave the board mostly tied, so a win
+ *  scores 100 plus 1 for each round left before dawn (a quicker win is better), and a loss scores 1 for each round
+ *  you lasted, plus 10 for each cargo you landed as the smuggler. Every loss stays below every win. */
+export function weeklyScore(s, seat) {
+  if (!s.over) return 0;
+  const smug = s.roles[seat] === 'smuggler', won = smug === (s.winner === 'smuggler');
+  return won ? 100 + Math.max(0, NIGHT_LENGTH - s.night) : s.night + (smug ? 10 * s.drops : 0);
+}
 
 /* ---------- lifecycle ---------- */
 export function setup(seats, rnd = Math.random) {

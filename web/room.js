@@ -22,7 +22,7 @@ export function roomView(code, key = '') {
   let busyUntil = 0, busyChecked = 0; // the game server is full for today (free plan): until when, and when we last asked
   let gameView = null, gameMod = null, gameEl = null, mode = null, confirmClose = false;
   // sound bookkeeping: newest log entry heard, and what the last snapshot looked like
-  let lastSeq = null, wasMyTurn = false, wasOver = false, lastStatus = null;
+  let lastSeq = null, wasMyTurn = false, wasOver = false, lastStatus = null, lastActor = null;
   let autosit = sessionStorage.getItem('osg-autosit') === code;
   sessionStorage.removeItem('osg-autosit');
   let quick = sessionStorage.getItem('osg-quick') === code, quickSent = -1; // Play vs bots: add the chosen number of bots and start
@@ -306,7 +306,7 @@ export function roomView(code, key = '') {
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
-    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">🗓 ${esc(wkLine)}</p>` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
+    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">🗓 ${esc(wkLine)}</p>${W.weeklyHow && W.weeklyHow[r.game] ? `<p class="pf-res-note">${esc(W.weeklyHow[r.game])}</p>` : ''}` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
       <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
@@ -344,13 +344,14 @@ export function roomView(code, key = '') {
     const v = m.view, eng = GAMES[m.room.game] && GAMES[m.room.game].engine;
     if (!v || !eng || !gameMod) return;
     const log = v.log || [], top = (log[0] && log[0].seq) || 0;
-    let myTurn = false; try { myTurn = m.room.you >= 0 && eng.actor(v) === m.room.you; } catch { /* view without a turn */ }
+    let actor = null; try { actor = eng.actor(v); } catch { /* view without a turn */ }
+    const myTurn = m.room.you >= 0 && actor === m.room.you, turnPassed = actor !== lastActor; lastActor = actor;
     const over = !!m.ranking, started = lastStatus !== null && lastStatus !== 'playing' && m.room.status === 'playing';
     lastStatus = m.room.status;
     if (lastSeq === null || top < lastSeq || started) { // first look at this game, or a rematch restarted the log
       lastSeq = top; wasMyTurn = myTurn; wasOver = over;
       if (started) { play('start'); if (myTurn) setTimeout(() => play('turn'), 700); }
-      scoreNews(m, eng); // the scores to compare the next ones with
+      scores = null; scoreNews(m, eng); // the scores to compare the next ones with
       if (myTurn) announce(W.yourTurn);
       return;
     }
@@ -368,8 +369,11 @@ export function roomView(code, key = '') {
     } else if (myTurn && !wasMyTurn) { setTimeout(() => play('turn'), at + 120); turnAlert.start(W.yourTurn); }
     if (!myTurn) turnAlert.stop();
     // read out the others' moves (the board's own log lines, in the look's words; your own move is on your screen already),
-    // the scores that changed, then the turn or the result
-    const moved = heard.slice(0, Math.min(fresh, 2)).reverse().map(wordedText).filter(Boolean), scored = scoreNews(m, eng);
+    // the scores that changed, then the turn or the result. Scores are told once a round, not after every step (a game
+    // like Steamreach changes them with nearly every link and haul): a player hears them when their turn comes round,
+    // a watcher when the turn passes to someone else. The results panel has the final scores.
+    const moved = heard.slice(0, Math.min(fresh, 2)).reverse().map(wordedText).filter(Boolean);
+    const scored = endNow ? [] : scoreNews(m, eng, m.room.you >= 0 ? turnNow : turnPassed);
     setTimeout(() => {
       const lines = [...moved, ...scored];
       if (endNow) lines.push(`${W.gameOver}: ${resultHead}`); else if (turnNow) lines.push(W.yourTurn);
@@ -377,13 +381,16 @@ export function roomView(code, key = '') {
     }, 120);
     wasMyTurn = myTurn; wasOver = over;
   }
-  /** Scores that changed since the last snapshot, as short lines to read out ("Asha: 12 pts"). Quiet on the
-   *  first look, in team games (no points) and when the scores can't be worked out from what this seat sees. */
-  function scoreNews(m, eng) {
+  /** Scores that changed since they were last told, as short lines to read out ("Asha: 12 pts"), when `tell` is set;
+   *  otherwise they wait, to be told together next time. Quiet on the first look, in team games (no points) and when
+   *  the scores can't be worked out from what this seat sees. */
+  function scoreNews(m, eng, tell = false) {
     let now = null;
     try { const rk = eng.ranking(m.view); if (Array.isArray(rk) && rk.length && rk.every(x => Number.isFinite(x.points) && !x.role)) now = rk; } catch { /* a view without scores */ }
-    const before = scores; scores = now && Object.fromEntries(now.map(x => [x.seat, x.points]));
-    if (!now || !before) return [];
+    if (!now) { scores = null; return []; }
+    if (!scores) { scores = Object.fromEntries(now.map(x => [x.seat, x.points])); return []; }
+    if (!tell) return [];
+    const before = scores; scores = Object.fromEntries(now.map(x => [x.seat, x.points]));
     const seats = m.room.seats, name = i => (i === m.room.you ? W.you : seats[i] ? seats[i].name : '?');
     return now.filter(x => before[x.seat] !== undefined && before[x.seat] !== x.points).sort((a, b) => a.seat - b.seat).map(x => `${name(x.seat)}: ${W.pts(x.points)}`);
   }

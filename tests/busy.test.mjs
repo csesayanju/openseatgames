@@ -41,10 +41,17 @@ eq(await busyAt({ status: 503 }, { busy: true, retryAt: 42 }), 42, 'an already-r
 const at = Date.UTC(2026, 11, 17);
 eq(busyTime(at, { tz: 'Asia/Kolkata', lang: 'en-IN' }), '05:30 am IST', 'India, English');
 eq(busyTime(at, { tz: 'Asia/Calcutta', lang: 'en-IN' }), '05:30 am IST', 'India, old zone name');
-eq(busyTime(at, { tz: 'Asia/Kolkata', look: 'bangla' }), '০৫:৩০ AM IST', 'India, Bangla look');
+eq(busyTime(at, { tz: 'Asia/Kolkata', look: 'bangla' }), 'ভারতীয় সময় ভোর ৫:৩০', 'India, Bangla look: the Bengali way, no AM');
 eq(busyTime(at, { tz: 'America/New_York', lang: 'en-US' }), '07:00 PM', 'New York: own time, no IST');
 eq(busyTime(at, { tz: 'Europe/London', lang: 'en-GB' }), '00:00', 'London');
-eq(busyTime(at, { tz: 'Asia/Dhaka', look: 'bangla' }), '০৬:০০ AM', 'Dhaka, Bangla look: no IST');
+eq(busyTime(at, { tz: 'Asia/Dhaka', look: 'bangla' }), 'সকাল ৬:০০', 'Dhaka, Bangla look: no IST');
+eq(busyTime(at, { tz: 'America/New_York', look: 'bangla' }), 'সন্ধ্যা ৭:০০', 'New York, Bangla look: evening');
+eq(busyTime(at, { tz: 'Europe/London', look: 'bangla' }), 'রাত ১২:০০', 'London, Bangla look: midnight is রাত ১২টা');
+eq(busyTime(at, { tz: 'Asia/Tokyo', look: 'bangla' }), 'সকাল ৯:০০', 'Tokyo, Bangla look: morning');
+eq(busyTime(at, { tz: 'Australia/Sydney', look: 'bangla' }), 'সকাল ১১:০০', 'Sydney, Bangla look');
+eq(busyTime(Date.UTC(2026, 11, 17, 8, 5), { tz: 'Asia/Kolkata', look: 'bangla' }), 'ভারতীয় সময় দুপুর ১:৩৫', 'afternoon: দুপুর');
+eq(busyTime(Date.UTC(2026, 11, 17, 11, 0), { tz: 'Asia/Kolkata', look: 'bangla' }), 'ভারতীয় সময় বিকেল ৪:৩০', 'late afternoon: বিকেল');
+eq(typeof busyTime(at, { tz: 'Not/AZone', look: 'bangla' }), 'string', 'an unknown zone still gives a Bangla time');
 eq(typeof busyTime(at, { tz: 'Not/AZone', lang: 'en-IN' }), 'string', 'an unknown zone still gives a time');
 
 // while busy the page checks again rarely: every 10 minutes, never sooner than 30 s

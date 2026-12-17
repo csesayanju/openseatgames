@@ -6,7 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { GAMES } from './games.js';
 import { levelMove, BOT_LEVELS } from '../../web/games/levels.js';
 import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
-import { weekOf, seeded, who, saveScore, topScores, reportScore, boardFor, hideScore } from './weekly.js';
+import { weekOf, seeded, who, saveScore, topScores, weeklyScore, reportScore, boardFor, hideScore } from './weekly.js';
 import { cleanName, badName } from './names.js';
 import { tryMove, botTurn, safely, stalled, MOVE_LIMIT } from './guard.js';
 import { lockout } from './lockout.js';
@@ -278,9 +278,9 @@ export class Room extends DurableObject {
     const r = this.room; r.status = 'over';
     if (r.weekly) { // the player's score goes on this week's board (worked out here, so it can't be faked)
       try {
-        const i = r.seats.findIndex(x => !x.bot), row = (safely(() => this.game().ranking(r.state), []) || []).find(x => x.seat === i);
-        if (i >= 0 && row) {
-          const res = await this.lobby().fetch('https://lobby/weekly/score', { method: 'POST', body: JSON.stringify({ week: r.weekly, tag: await who(r.seats[i].pid), name: r.seats[i].name, score: Math.round(Number(row.points) || 0) }) });
+        const i = r.seats.findIndex(x => !x.bot), score = i >= 0 ? safely(() => weeklyScore(this.game(), r.state, i), null) : null;
+        if (score !== null) {
+          const res = await this.lobby().fetch('https://lobby/weekly/score', { method: 'POST', body: JSON.stringify({ week: r.weekly, tag: await who(r.seats[i].pid), name: r.seats[i].name, score }) });
           r.weeklyRes = await res.json();
         }
       } catch { /* the board is best effort */ }
