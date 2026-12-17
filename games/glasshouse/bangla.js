@@ -3,8 +3,8 @@
 // patterns, then words). Every plant is a real plant of Bengal or the subcontinent, matched to the same element
 // and tier; every naturalist is a fictional Bengali visitor. দান = a turn, দফা = a round, পাপড়ি = bloom,
 // কলম = a cutting, উপাদান = an element, ভাঁড়ার = the supply, ঝুড়ি = a tray.
-import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=mxr9iqsj';
-import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=mxr9iqsj';
+import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=mxrjam66';
+import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=mxrjam66';
 
 const ELN = { Sun: 'রোদ', Rain: 'বৃষ্টি', Soil: 'মাটি', Wind: 'হাওয়া', Moonlight: 'জ্যোৎস্না', Moon: 'জ্যোৎস্না', Honey: 'মধু', honey: 'মধু' };
 const TIERN = { Seedling: 'চারা', Shrub: 'ঝোপ', 'Rare bloom': 'দুর্লভ ফুল', Seedlings: 'চারা', Shrubs: 'ঝোপ', 'Rare blooms': 'দুর্লভ ফুল',
