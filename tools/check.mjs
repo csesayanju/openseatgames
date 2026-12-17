@@ -168,7 +168,7 @@ const HOOK = port => `(() => {
 })()`;
 
 async function weeklyRun(site) {
-  const { WEEKLY_GAMES, weekOf, seeded } = await import(pathToFileURL(path.join(ROOT, 'server/src/weekly.js')).href);
+  const { WEEKLY_GAMES, weekOf, seeded, weeklyScore } = await import(pathToFileURL(path.join(ROOT, 'server/src/weekly.js')).href);
   const want = opt('--weekly', ''), list = !want || want.startsWith('--') ? [weekOf().game] : want === 'all' ? WEEKLY_GAMES : want.split(',');
   const wrong = list.filter(g => !WEEKLY_GAMES.includes(g)); if (wrong.length) throw new Error(`not in the weekly rotation: ${wrong.join(', ')} (it has ${WEEKLY_GAMES.join(', ')})`);
   console.log(`Weekly challenge: ${list.join(', ')}, look: ${LOOK || 'classic'}\n`);
@@ -179,7 +179,7 @@ async function weeklyRun(site) {
     try {
       gs = await weeklyServer(id); b = await browser(); await b.init(HOOK(gs.port));
       await b.navigate(site); await b.evaluate(PREFS); await b.navigate(site); b.pageErrors();
-      r = await playWeekly(b, g, id, seeded, gs.base);
+      r = await playWeekly(b, g, id, seeded, gs.base, weeklyScore);
       r.errs = b.pageErrors();
     } catch (e) { r = { error: String(e.message || e) }; }
     finally { if (b) await b.close(); if (gs) await gs.stop(); }
@@ -197,7 +197,7 @@ async function weeklyRun(site) {
 }
 
 /** Start the weekly game from the home page card, play it to the end, and read the results and the board. */
-async function playWeekly(b, g, id, seeded, base) {
+async function playWeekly(b, g, id, seeded, base, weeklyScore) {
   const out = { moves: 0, botMoves: 0 }, t0 = Date.now(), same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
   const fail = e => { out.error = e; out.secs = Math.round((Date.now() - t0) / 1000); return out; };
   // the home page card, as a player would
@@ -256,7 +256,7 @@ async function playWeekly(b, g, id, seeded, base) {
   out.secs = Math.round((Date.now() - t0) / 1000);
   if (!res) return fail('the results show no weekly line');
   out.line = res.line; out.rows = res.rows.join(' · ');
-  const wr = last.room.weekly.res, mine = Math.round(Number((last.ranking.find(x => x.seat === you) || {}).points) || 0);
+  const wr = last.room.weekly.res, mine = weeklyScore(g, s, you); // the game's weekly score (Fogbound's), else its points
   if (!wr) return fail('the server sent no weekly result');
   if (wr.score !== mine) return fail(`the weekly score ${wr.score} is not the game score ${mine}`);
   if (!res.line.includes('#') || !res.line.includes(String(wr.rank)) || !res.line.includes(String(wr.total))) return fail('the weekly line has no rank of total');

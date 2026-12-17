@@ -26,6 +26,14 @@ export async function who(pid) {
   return Array.from(new Uint8Array(d).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** A player's weekly score: the game's own weeklyScore(state, seat) when it has one (a game that only scores a win
+ *  or a loss, like Fogbound, needs one to tell players apart), otherwise the points in its ranking. null if no row. */
+export function weeklyScore(g, state, seat) {
+  if (typeof g.weeklyScore === 'function') return Math.round(Number(g.weeklyScore(state, seat)) || 0);
+  const row = (g.ranking(state) || []).find(x => x.seat === seat);
+  return row ? Math.round(Number(row.points) || 0) : null;
+}
+
 const MAX_ENTRIES = 3000;
 /** Keep a player's best score for a week (in the Lobby's storage) and say where it ranks. */
 export async function saveScore(storage, { week, tag, name, score }) {

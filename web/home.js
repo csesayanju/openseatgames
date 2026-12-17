@@ -270,7 +270,7 @@ export function homeView() {
     const g = GAMES[wk.game], name = (lookName(wk.game, pageLook) || g.meta.name).replace(/ \(.*\)$/, '');
     const left = Math.floor((wk.ends - wk.now) / 86400e3), mine = lsGet('weekly-' + wk.week);
     box.innerHTML = `<h2 class="pf-h2" id="pf-weekly-h">🗓 ${W.weeklyH}</h2>
-      <p style="margin:0">${langHTML(W.weeklyWhat(name, W.weeklyLeft(left)))}</p>
+      <p style="margin:0">${langHTML(W.weeklyWhat(name, W.weeklyLeft(left)))}</p>${W.weeklyHow && W.weeklyHow[wk.game] ? `<p class="pf-note" style="margin:0">${W.weeklyHow[wk.game]}</p>` : ''}
       <div class="pf-row"><button class="pf-btn primary" type="button" data-weekly="${wk.game}">${W.weeklyPlay}</button>${mine ? `<span class="pf-note">${W.weeklyYours(esc(mine))}</span>` : ''}</div>
       <h3 class="pf-wk-h">${W.weeklyTop}</h3>${wk.top && wk.top.length ? `<ol class="pf-wk-top">${wk.top.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(wk.week)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol>` : `<p class="pf-note" style="margin:0">${W.weeklyNone}</p>`}
       <p class="pf-note" style="margin:0">${W.weeklyOnline}</p>`;
