@@ -55,6 +55,7 @@
 .deck:disabled{cursor:default}
 .deck .tn{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;line-height:1.2}
 .deck .dc{font-family:var(--display);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.deck .dl{display:none}
 .deck .pips{letter-spacing:2px;font-size:10px}
 .card{--el:var(--sun);position:relative;text-align:left;border:1px solid color-mix(in srgb,var(--el) 35%,var(--line));border-radius:10px;
   background:linear-gradient(170deg,color-mix(in srgb,var(--el) 18%,var(--panel)),var(--panel) 70%);
@@ -172,8 +173,7 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
   .deck{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:8px;padding:4px 10px;border-radius:8px}
   .deck .tn{font-size:10px}
   .deck .dc{font-size:13px;margin-left:auto}
-  .deck .dc::after{content:" left · tap for a blind cutting";font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted)}
-  .deck:disabled .dc::after,.deck.off .dc::after{content:" left · tap to read"}
+  .deck .dl{display:inline;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted)}
   .tok{width:36px;height:36px;font-size:17px}
   .tokl{display:none}
   .actrow{margin-top:8px}
@@ -235,7 +235,7 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
   .gh details.rules>summary{padding-block:12px;margin-block:-12px}
 }
 @media (max-width:900px),(pointer:coarse){
-  .gh .label,.gh .tag,.gh .nat-ep,.gh .c-name,.gh .cost,.gh .deck .tn,.gh .deck .pips,.gh .inv .rl,.gh .tok .badge,.gh .tokl,.gh .pl-pts small,.gh .deck .dc::after{font-size:12px}
+  .gh .label,.gh .tag,.gh .nat-ep,.gh .c-name,.gh .cost,.gh .deck .tn,.gh .deck .pips,.gh .inv .rl,.gh .tok .badge,.gh .tokl,.gh .pl-pts small,.gh .deck .dl{font-size:12px}
   .gh .deck .tn{white-space:nowrap;letter-spacing:.04em}
   .gh .inv .rl{grid-column:1/-1}
   .gh .inv{grid-template-columns:repeat(6,minmax(0,1fr))}

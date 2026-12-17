@@ -89,6 +89,7 @@
 @keyframes iv-march{to{stroke-dashoffset:-16}}
 .iv-hitline{stroke:transparent;stroke-width:26;cursor:pointer}
 .iv-hitline:hover+*,.iv-hitline:focus{stroke:var(--accent);stroke-opacity:.18}
+.iv-hit{fill:transparent;stroke:none!important;pointer-events:none}
 .iv-link{stroke-width:8;stroke-linecap:round}
 .iv-link.canal{stroke-opacity:.9}
 .iv-ties{stroke:var(--town);stroke-width:3;stroke-dasharray:2 6;pointer-events:none}
@@ -204,6 +205,7 @@
   .iv .iv-fold>summary{padding-block:14px;margin-block:-14px;min-height:44px}
   .iv .iv-portrow,.iv .iv-stack{min-height:44px}
   .iv .iv-hitline{stroke-width:84}
+  .iv .iv-hit{pointer-events:all;cursor:pointer}
   .iv .iv-check input{width:20px;height:20px}
 }
 @media (max-width:900px),(pointer:coarse){
@@ -214,6 +216,12 @@
   .iv .iv-map{overflow:visible}
   .iv .iv-name{font-size:23px}
 }
+/* portrait maps (view.js adds .sm): numbers at 22.5 map units, which is 12px on a 360px phone */
+.iv-map.sm .iv-lvl,.iv-map.sm .iv-cubes text,.iv-map.sm .iv-lv text,.iv-map.sm .iv-dem{font-size:22.5px}
+.iv-map.sm .iv-lvl{text-anchor:end}
+.iv-map.sm .iv-lvl,.iv-map.sm .iv-cubes text{paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.iv-map.sm .iv-slot.built.flip .iv-lvl{stroke:var(--pc)}
+.iv-map.sm .iv-cubes text{stroke:var(--ink)}
 @media (prefers-reduced-motion:reduce){
   .iv *,.iv *::before,.iv *::after{animation:none!important;transition:none!important}
 }

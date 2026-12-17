@@ -104,11 +104,12 @@ export function mount(el, ctx) {
       <div class="reqs">${EL.filter(e => n.req[e]).map(e => `<span class="req t-${e}" title="${n.req[e]} ${EN[e]} plants">${ico(e)}${n.req[e]}</span>`).join('')}<span class="nat-pts" title="3 bloom">3</span></div></button>`; }).join('')
       : `<p class="hint" style="margin:0">Every naturalist has found a host this season.</p>`;
 
-    $('market').innerHTML = [2, 1, 0].map(t => `<div class="tray">
-      <button type="button" class="deck ${act && v.deckCounts[t] && p.reserved.length < 3 ? '' : 'off'}" data-deck="${t}" title="${TIER[t]}: read about them${act ? ', or take a blind cutting' : ''}">
-        <span class="pips">${'●'.repeat(t + 1)}</span><span class="tn">${TIER[t]}</span><span class="dc">${v.deckCounts[t]}</span></button>
+    // phones show what a tray's deck does beside its count (.dl): real text, so a look's words swap it
+    $('market').innerHTML = [2, 1, 0].map(t => { const open = act && v.deckCounts[t] && p.reserved.length < 3; return `<div class="tray">
+      <button type="button" class="deck ${open ? '' : 'off'}" data-deck="${t}" title="${TIER[t]}: read about them${act ? ', or take a blind cutting' : ''}">
+        <span class="pips">${'●'.repeat(t + 1)}</span><span class="tn">${TIER[t]}</span><span class="dc">${v.deckCounts[t]}<span class="dl"> ${open ? 'left · tap for a blind cutting' : 'left · tap to read'}</span></span></button>
       ${v.market[t].map((id, i) => (id ? cardHTML(CAT[id], `data-mk="${t},${i}"`, act && canAfford(p, CAT[id]) ? 'can' : '') : `<div class="card empty" aria-hidden="true"></div>`)).join('')}
-    </div>`).join('');
+    </div>`; }).join('');
 
     let status, hint;
     if (v.over) {
