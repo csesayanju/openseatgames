@@ -30,6 +30,26 @@ export function tileHTML(type, lvl, { owner = null, flipped = false, size = '' }
   return `<span class="iv-tile ${size} ${flipped ? 'flip' : ''}" style="--pc:${col}" aria-label="${TN[type]} ${ROMAN[lvl]}${flipped ? ', scored' : ''}">${ico(type)}<b>${ROMAN[lvl]}</b></span>`;
 }
 const money = n => `£${n}`;
+const HIT = 42; // a port's tap circle radius in map units: the map is about 0.54 px a unit on a 360px phone, so 45px across
+/** The tap target nearest to where a tap landed on a port's tap circle: the port, or a build spot, town, built tile
+ *  or glowing link that is closer to the finger, so a port's big circle never steals a tap meant for its neighbour. */
+function nearest(svg, e) {
+  const m = svg.getScreenCTM(); if (!m) return null;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  let best = null, bd = Infinity;
+  svg.querySelectorAll('.iv-hit,[data-edge],[data-spot],.iv-slot[data-town],.iv-name[data-town]').forEach(h => {
+    const a = k => +h.getAttribute(k);
+    let d;
+    if (h.classList.contains('iv-hit')) { d = Math.hypot(p.x - a('cx'), p.y - a('cy')); if (d > a('r')) return; d -= a('data-core'); }
+    else if (h.tagName === 'line') { // distance to the segment
+      const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map(a), dx = x2 - x1, dy = y2 - y1;
+      const t = Math.max(0, Math.min(1, ((p.x - x1) * dx + (p.y - y1) * dy) / (dx * dx + dy * dy || 1)));
+      d = Math.hypot(p.x - x1 - t * dx, p.y - y1 - t * dy);
+    } else { const b = h.getBBox(); d = Math.hypot(Math.max(b.x - p.x, 0, p.x - b.x - b.width), Math.max(b.y - p.y, 0, p.y - b.y - b.height)); }
+    if (d < bd && d <= HIT) { bd = d; best = h; }
+  });
+  return best;
+}
 
 const RULES = `<details class="rules"><summary>How to play Ironvale</summary><ul>
   <li>Two ages, the <b>canal age</b> and the <b>rail age</b>. Each round, everyone takes <b>2 actions</b> (just 1 in the very first round). Whoever spent least this round goes first next round.</li>
@@ -96,14 +116,20 @@ export function mount(el, ctx) {
     if (act && mode === 'build' && btype) buildOptions(v, me).filter(o => o.type === btype).forEach(o => spots.add(`${o.node}:${o.slot}`));
     if (act && mode === 'link') linkOptions(v, me).forEach(o => edges.add(o.e));
     const net = me >= 0 ? network(v, me) : new Set();
-    let s = `<svg viewBox="${portrait ? '-6 12 640 1036' : '-10 -15 1030 630'}" class="iv-map" role="group" aria-label="Map of the Vale">`;
+    // portrait (phones): the map is drawn at about 0.54 px a unit, so its numbers are drawn at 22 units (12px) and the
+    // built tiles are laid out to fit them: small icon top left, level bottom right, cube count on the top right corner
+    const sm = portrait;
+    let s = `<svg viewBox="${portrait ? '-6 12 640 1036' : '-10 -15 1030 630'}" class="iv-map${sm ? ' sm' : ''}" role="group" aria-label="Map of the Vale">`;
     EDGES.forEach(([a, b], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e);
       if (l) s += `<line class="iv-link ${v.era === 2 ? 'rail' : 'canal'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/>${v.era === 2 ? `<line class="iv-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : ''}`;
       else s += `<line class="iv-route ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (t) s += `<line class="iv-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Link ${esc(NODES[a].name)} and ${esc(NODES[b].name)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-      if (l) { const lv = linkValue(v, e); if (lv) s += `<g class="iv-lv" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})"><circle r="11" style="stroke:${pc(l.owner)}"/><text y="4.5">${lv}</text></g>`; }
+      if (l) { const lv = linkValue(v, e); if (lv) s += `<g class="iv-lv" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})"><circle r="${sm ? 15 : 11}" style="stroke:${pc(l.owner)}"/><text y="${sm ? 8 : 4.5}">${lv}</text></g>`; }
     });
+    // touch screens: an invisible tap circle (44px across on a 360px phone) under each port; it repeats the port
+    // (data-nokey: the port itself is the keyboard stop), and a tap on it goes to the nearest target (see `nearest`)
+    PORTS.forEach(n => { const [x, y] = P(n); s += `<circle class="iv-hit" data-town="${n}" data-core="24" data-nokey aria-hidden="true" cx="${x}" cy="${y}" r="${HIT}"/>`; });
     NODES.forEach((N, n) => {
       const [x, y] = P(n);
       if (N.port) {
@@ -112,7 +138,7 @@ export function mount(el, ctx) {
           <circle r="24" cx="${x}" cy="${y}"/><use href="#iv-i-port" x="${x - 13}" y="${y - 13}" width="26" height="26" class="iv-anc"/>
           <text class="iv-name port" x="${x}" y="${y + 42}">${esc(N.name)}</text>
           <g transform="translate(${x - N.port.length * 13} ${y + 48})">${N.port.map((t, k) => `<use href="#iv-i-${t}" x="${k * 26}" y="0" width="22" height="22" class="iv-want"/>`).join('')}</g>
-          <text class="iv-dem" x="${x + 24}" y="${y - 16}">${v.demand[pi]}</text></g>`;
+          <text class="iv-dem" x="${x + (sm ? 26 : 24)}" y="${y - (sm ? 12 : 16)}">${v.demand[pi]}</text></g>`;
         return;
       }
       const k = N.slots.length, W = 34, G = 4, w0 = k * W + (k - 1) * G, x0 = x - w0 / 2;
@@ -122,9 +148,12 @@ export function mount(el, ctx) {
         const sx = x0 + i * (W + G), sy = y - 4, t = tileAt(v, n, i), key = `${n}:${i}`, tgt = spots.has(key);
         if (t) {
           s += `<g class="iv-slot built ${t.flipped ? 'flip' : ''}" data-town="${n}" style="--pc:${pc(t.owner)}" aria-label="${esc(nameOf(t.owner))}'s ${TN[t.type]} ${ROMAN[t.lvl]}${t.flipped ? ', scored' : ''}">
-            <rect x="${sx}" y="${sy}" width="${W}" height="${W}" rx="6"/><use href="#iv-i-${t.type}" x="${sx + 6}" y="${sy + 3}" width="22" height="22"/>
+            <rect x="${sx}" y="${sy}" width="${W}" height="${W}" rx="6"/>${sm ? `<use href="#iv-i-${t.type}" x="${sx + 2}" y="${sy + 2}" width="15" height="15"/>
+            <text class="iv-lvl" x="${sx + W - 3}" y="${sy + W - 3}">${ROMAN[t.lvl]}</text>
+            ${t.cubes ? `<g class="iv-cubes"><circle cx="${sx + W - 2}" cy="${sy + 3}" r="11.5"/><text x="${sx + W - 2}" y="${sy + 11}">${t.cubes}</text></g>` : ''}`
+    : `<use href="#iv-i-${t.type}" x="${sx + 6}" y="${sy + 3}" width="22" height="22"/>
             <text class="iv-lvl" x="${sx + W / 2}" y="${sy + W - 2}">${ROMAN[t.lvl]}</text>
-            ${t.cubes ? `<g class="iv-cubes"><circle cx="${sx + W - 2}" cy="${sy + 2}" r="9"/><text x="${sx + W - 2}" y="${sy + 6}">${t.cubes}</text></g>` : ''}</g>`;
+            ${t.cubes ? `<g class="iv-cubes"><circle cx="${sx + W - 2}" cy="${sy + 2}" r="9"/><text x="${sx + W - 2}" y="${sy + 6}">${t.cubes}</text></g>` : ''}`}</g>`;
         } else {
           s += `<g class="iv-slot ${tgt ? 'tgt' : ''}" ${tgt ? `data-spot="${key}" role="button" tabindex="0" aria-label="Build in ${esc(N.name)}"` : `data-town="${n}" data-nokey`}>
             <rect x="${sx}" y="${sy}" width="${W}" height="${W}" rx="6"/>
@@ -274,7 +303,8 @@ export function mount(el, ctx) {
 
   const TAPS = 'button,[data-s],[data-spot],[data-edge],[data-town],input[data-sel]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
+    let t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
+    if (t.classList.contains('iv-hit')) t = nearest(t.ownerSVGElement, e) || t; // a tap between targets goes to the nearest
     const d = t.dataset;
     if (d.sel !== undefined) { const id = +d.sel; sheet.sel = t.checked ? [...new Set([...sheet.sel, id])] : sheet.sel.filter(x => x !== id); renderSheet(); return; }
     if (d.s) {
