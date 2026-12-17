@@ -11,9 +11,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // one seat at a time: every current game is unchanged
 for (const [id, g] of Object.entries(GAMES)) {
   const s = g.setup([{ bot: false }, { bot: true }]);
-  if (together(g) || !same(actorsOf(g, s), [g.actor(s)])) check(false, `${id}: one seat on move, as actor() says`);
+  if (together(g)) { if (!same(actorsOf(g, s), g.actors(s))) check(false, `${id}: every seat still to pick is on move`); continue; } // picks at the same time
+  if (!same(actorsOf(g, s), [g.actor(s)])) check(false, `${id}: one seat on move, as actor() says`);
 }
-check(Object.keys(GAMES).length === 10, 'the 10 games all move one seat at a time, as before');
+check(Object.values(GAMES).filter(g => !together(g)).length === 10, 'the 10 turn-by-turn games all move one seat at a time, as before');
 check(same(actorsOf({ actor: () => null }, {}), []), 'nobody on move: an empty list');
 check(same(actorsOf({ actors: () => null }, {}), []) && same(actorsOf({ actors: () => [2, 0, 2, -1, 'x'] }, {}), [2, 0]), 'actors(): null is nobody; repeats and junk are dropped');
 

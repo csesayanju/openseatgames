@@ -8,8 +8,9 @@ import * as nightfeast from '../../web/games/nightfeast/engine.js';
 import * as loomhall from '../../web/games/loomhall/engine.js';
 import * as footlight from '../../web/games/footlight/engine.js';
 import * as steamreach from '../../web/games/steamreach/engine.js';
+import * as glimpse from '../../web/games/glimpse/engine.js';
 
-export const GAMES = { glasshouse, tidemark, fogbound, emberdeep, kitefall, ironvale, steamreach, nightfeast, loomhall, footlight };
+export const GAMES = { glasshouse, tidemark, fogbound, emberdeep, kitefall, ironvale, steamreach, nightfeast, loomhall, footlight, glimpse };
 
 // A test-only game (tests/engines/highpick.js: picks at the same time). Tables can use it only on a server started
 // with TEST_GAMES=1 (tools/devserver.mjs does); it is never listed on the site.

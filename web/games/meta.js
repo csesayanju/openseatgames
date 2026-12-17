@@ -84,6 +84,31 @@ export const META = {
       "desi"
     ]
   },
+  "glimpse": {
+    "id": "glimpse",
+    "name": "Glimpse",
+    "minPlayers": 3,
+    "maxPlayers": 6,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Locked trunks, sealed bids. Everyone has peeked at a different corner of every trunk, and every bid gives away what the bidder saw. Or does it?",
+    "time": "10–20 min",
+    "times": {
+      "3": "10 min",
+      "4": "12–15 min",
+      "5": "15 min",
+      "6": "15–20 min"
+    },
+    "quick": {
+      "3": "6 min",
+      "4": "8 min",
+      "5": "10 min",
+      "6": "10–12 min"
+    }
+  },
   "ironvale": {
     "id": "ironvale",
     "name": "Ironvale",

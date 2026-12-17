@@ -165,4 +165,16 @@ export const ART = {
       <circle cx="10" cy="26" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/><circle cx="38" cy="26" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/></g>
     <g fill="#FFE08A"><path d="m34 18 2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5z"/><path d="m52 34 1.4 3 3.2.3-2.4 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.2 3.2-.3z" opacity=".8"/></g>
   </svg>`,
+  // A locked trunk on the auction block, its lid lifted a crack with a lamp glow inside, an eye peeking, and a gavel.
+  glimpse: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M56 92h118" stroke="rgb(255 255 255 / .85)" stroke-width="3"/>
+    <path d="M70 60h90v30H70z" fill="rgb(255 255 255 / .16)" stroke="rgb(255 255 255 / .85)" stroke-width="1.6"/>
+    <path d="M70 60l4-14h82l4 14" fill="rgb(255 240 200 / .35)"/>
+    <path d="M68 46q47-22 94 0v-6q-47-20-94 0z" fill="rgb(255 255 255 / .85)" transform="rotate(-6 68 46)"/>
+    <path d="M84 60v30M146 60v30" stroke="rgb(255 255 255 / .55)" stroke-width="1.2"/>
+    <rect x="108" y="66" width="14" height="14" rx="2" fill="#F4C34B"/><circle cx="115" cy="72" r="2.2" fill="#6B3F1F"/>
+    <g transform="translate(96 32)"><path d="M0 8s8-8 20-8 20 8 20 8-8 8-20 8S0 8 0 8z" fill="#FFFFFF"/><circle cx="20" cy="8" r="5" fill="#6B3F1F"/><circle cx="20" cy="8" r="2" fill="#2A1D14"/></g>
+    <g transform="translate(178 40) rotate(-30)"><rect x="-4" y="0" width="8" height="40" rx="3" fill="rgb(255 255 255 / .85)"/><rect x="-14" y="-10" width="28" height="12" rx="3" fill="#F4C34B"/></g>
+    <g fill="#F4C34B"><circle cx="30" cy="84" r="6"/><circle cx="42" cy="80" r="6" opacity=".85"/><circle cx="36" cy="72" r="6" opacity=".7"/></g>
+  </svg>`,
 };
