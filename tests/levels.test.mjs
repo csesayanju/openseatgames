@@ -42,6 +42,14 @@ const t0 = Date.now(); let ok = true, slips = 0, stuck = 0;
 const parts = PAIRS.map(([A, B, key, times]) => {
   let wins = 0, games = 0;
   for (let k = 0; k < N * times * (MORE[id] || 1); k++) {
+    if (g.meta.coop) { // a team game: a team of A bots and a team of B bots face the same river; the higher score wins
+      const team = L => { const s = g.setup([{ bot: true }, { bot: true }], () => (k * 7919 % 10007) / 10007); let moves = 0;
+        while (!g.isOver(s) && moves++ < MOVE_CAP) { const a = g.actor(s); if (a === null) break; if (g.applyMove(s, a, levelMove(g, s, a, L))) { slips++; g.applyMove(s, a, g.botMove(s, a)); } }
+        return g.isOver(s) ? g.ranking(s)[0].points : null; };
+      const pa = team(A), pb = team(B);
+      if (pa === null || pb === null) { stuck++; continue; }
+      games++; wins += pa > pb ? 1 : pa === pb ? 0.5 : 0; continue;
+    }
     const aSeat = k % 2, levels = aSeat === 0 ? [A, B] : [B, A];
     const s = g.setup([{ bot: true }, { bot: true }]);
     let moves = 0;

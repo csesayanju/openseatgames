@@ -19,6 +19,30 @@ export const META = {
       "5": "20 min"
     }
   },
+  "floodward": {
+    "id": "floodward",
+    "name": "Floodward",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "coop": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Hold the river together. Light a lamp to show what help you carry, then send one card in secret. Every flood you miss spills into the next village.",
+    "time": "10–15 min",
+    "times": {
+      "2": "10 min",
+      "3": "12 min",
+      "4": "15 min"
+    },
+    "quick": {
+      "2": "6 min",
+      "3": "7 min",
+      "4": "8 min"
+    }
+  },
   "fogbound": {
     "id": "fogbound",
     "name": "Fogbound",

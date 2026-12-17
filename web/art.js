@@ -165,4 +165,14 @@ export const ART = {
       <circle cx="10" cy="26" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/><circle cx="38" cy="26" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/></g>
     <g fill="#FFE08A"><path d="m34 18 2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5z"/><path d="m52 34 1.4 3 3.2.3-2.4 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.2 3.2-.3z" opacity=".8"/></g>
   </svg>`,
+  // Floodward: an embankment at night in the rain, huts behind it, lamps held up along the top, the river rising in front.
+  floodward: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <g stroke="rgb(255 255 255 / .35)" stroke-width="1">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<path d="M${40 + i * 18} ${6 + (i % 3) * 5}l-4 10"/>`).join('')}</g>
+    ${[[78, 40], [112, 36], [150, 40], [188, 37]].map(([x, y]) => `<path d="M${x} ${y}l14-11 14 11v14h-28z" fill="rgb(255 255 255 / .85)"/><path d="M${x + 11} ${y + 14}v-7h6v7" fill="#2C6E96" opacity=".6"/>`).join('')}
+    <path d="M56 54q30-6 60-2t60 0t52-2v10H56z" fill="#C9973F"/><path d="M56 60h172" stroke="rgb(255 255 255 / .5)" stroke-width="1"/>
+    ${[[92, 44, 1], [132, 42, 0], [172, 43, 1]].map(([x, y, hi]) => `<path d="M${x} ${y}v10" stroke="#FFFFFF" stroke-width="1.6"/><rect x="${x - 4}" y="${y - 9}" width="8" height="9" rx="2" fill="rgb(255 255 255 / .9)"/><ellipse cx="${x}" cy="${y - 5}" rx="2" ry="${hi ? 3.4 : 2}" fill="#FFB43A"/><circle cx="${x}" cy="${y - 5}" r="${hi ? 9 : 6}" fill="#FFB43A" opacity=".22"/>`).join('')}
+    <path d="M40 72q12-6 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0V100H40z" fill="rgb(255 255 255 / .28)"/>
+    <path d="M40 84q12-6 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0V100H40z" fill="rgb(255 255 255 / .45)"/>
+    <path d="M70 78l12-4 12 4-3 4H73z" fill="#FFFFFF"/><path d="M82 66v8" stroke="#FFFFFF" stroke-width="1.4"/>
+  </svg>`,
 };

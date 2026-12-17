@@ -1,0 +1,189 @@
+/* Floodward board styles, scoped to .fw. Woodcut blues and river ochre: status, the river of eight villages and
+   your hand on the left, the crew, the last tide and the log on the right. Stacks on phones. */
+.fw{
+  --bg:#ECEFEA; --pane:#F6F7F2; --panel:#FFFFFF; --ink:#16232B; --muted:#5C6B70; --line:#D3DAD4; --accent:#1F5F8B; --accent-ink:#FFFFFF;
+  --water:#2C6E96; --deep:#173F5C; --dry:#B58A3C; --ok:#2E7D4F; --danger:#B8402F; --flame:#E39A1D;
+  --k-sand:#A9772D; --k-boat:#2C6E96; --k-medic:#B8402F; --k-grain:#5E8C2E; --fw-on:#FFFFFF;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fw{
+  --bg:#0C1418; --pane:#121D22; --panel:#18262D; --ink:#E6EEF0; --muted:#97A9AF; --line:#2A3B43; --accent:#6AB0DE; --accent-ink:#06141D;
+  --water:#5AA2CF; --deep:#0A2233; --dry:#D9AE5E; --ok:#5CC28A; --danger:#F07A66; --flame:#F2B54A;
+  --k-sand:#D9A75A; --k-boat:#6AB0DE; --k-medic:#F07A66; --k-grain:#93C760; --fw-on:#18262D; color-scheme:dark}}
+:root[data-theme="dark"] .fw{
+  --bg:#0C1418; --pane:#121D22; --panel:#18262D; --ink:#E6EEF0; --muted:#97A9AF; --line:#2A3B43; --accent:#6AB0DE; --accent-ink:#06141D;
+  --water:#5AA2CF; --deep:#0A2233; --dry:#D9AE5E; --ok:#5CC28A; --danger:#F07A66; --flame:#F2B54A;
+  --k-sand:#D9A75A; --k-boat:#6AB0DE; --k-medic:#F07A66; --k-grain:#93C760; --fw-on:#18262D; color-scheme:dark}
+
+.fw{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.fw *{box-sizing:border-box}
+.fw button{font:inherit;color:inherit}
+.fw :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fw .ico{width:1em;height:1em;flex:none;fill:currentColor}
+
+.fw-board{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.fw-main,.fw-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.fw-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.fw-pane[hidden]{display:none}
+.fw-label{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px}
+.fw-sub{letter-spacing:0;text-transform:none;font-weight:600}
+.fw-hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.fw-hint:empty{display:none}
+.fw-status{font-family:var(--display);font-size:22px;font-weight:800;margin:0 0 2px;line-height:1.15}
+.fw-tag{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.fw-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:700}
+.fw-btn .ico{font-size:18px;color:var(--flame)}
+.fw-btn:hover:not(:disabled){border-color:var(--accent)}
+.fw-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:110px}
+.fw-btn.primary .ico{color:inherit}
+.fw-btn:disabled{opacity:.45;cursor:not-allowed}
+.fw-actrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.fw-chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600}
+.fw-lorelinks{display:flex;flex-wrap:wrap;gap:6px}
+
+/* the dry-village meter: one cell a village, a mark on the last one the crew must keep */
+.fw-meter{display:flex;gap:4px;margin-top:10px}
+.fw-meter i{flex:1;height:10px;border-radius:3px;background:var(--dry)}
+.fw-meter i.wet{background:repeating-linear-gradient(135deg,var(--water) 0 4px,color-mix(in srgb,var(--water) 55%,var(--panel)) 4px 8px)}
+.fw-meter i.mark{box-shadow:0 0 0 2px var(--ink)}
+
+/* the river: villages from upstream to downstream, the water as a band down the side */
+.fw-river{background:linear-gradient(90deg,color-mix(in srgb,var(--water) 16%,var(--pane)) 0 8px,var(--pane) 8px)}
+.fw-villages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:v}
+.fw-villages li{display:flex;min-width:0}
+.fw-v{position:relative;flex:1;min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+  background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
+button.fw-v{cursor:pointer}
+.fw-v.risk{border-color:color-mix(in srgb,var(--water) 60%,var(--line))}
+.fw-v.can{border-style:dashed;border-color:var(--accent)}
+.fw-v.sel{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.fw-v.wet{background:repeating-linear-gradient(160deg,color-mix(in srgb,var(--water) 18%,var(--panel)) 0 10px,color-mix(in srgb,var(--water) 30%,var(--panel)) 10px 20px);color:var(--muted)}
+.fw-vn{display:flex;align-items:center;gap:5px;font-weight:700;line-height:1.2;min-width:0}
+.fw-vn span{overflow-wrap:anywhere}
+.fw-vn .ico{font-size:16px;color:var(--dry)}
+.fw-v.wet .fw-vn .ico{color:var(--water)}
+.fw-threat{--c:var(--water);display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--c);font-weight:700}
+.fw-threat .ico{font-size:18px}
+.fw-threat b{font-family:var(--display);font-size:20px;line-height:1}
+.fw-threat span{font-size:12px;color:var(--muted);font-weight:600}
+.fw-threat em{font-style:normal;font-size:12px;color:var(--fw-on);background:var(--water);border-radius:4px;padding:0 5px}
+.fw-calm{color:var(--muted);font-size:12px}
+.fw-add{position:absolute;right:6px;top:6px;font-family:var(--display);font-weight:800;color:var(--accent)}
+.fw-res{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px}
+.fw-res.ok{background:color-mix(in srgb,var(--ok) 16%,var(--panel));color:var(--ok)}
+.fw-res.bad{background:color-mix(in srgb,var(--danger) 14%,var(--panel));color:var(--danger)}
+.k-sand{--c:var(--k-sand)}.k-boat{--c:var(--k-boat)}.k-medic{--c:var(--k-medic)}.k-grain{--c:var(--k-grain)}
+
+/* lamps: the kind's colour, with a tall flame (high) or a short one (low) */
+.fw-lamps{display:flex;flex-wrap:wrap;gap:4px}
+.fw-lamp{--c:var(--muted);display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--c);border-radius:999px;padding:1px 6px 1px 3px;background:color-mix(in srgb,var(--c) 10%,var(--panel));font-size:12px;vertical-align:middle;max-width:100%}
+.fw-lamp .ico{font-size:16px;color:var(--c)}
+.fw-lamp.hi .ico{filter:drop-shadow(0 0 3px var(--flame))}
+.fw-lamp.lo .ico{opacity:.7}
+.fw-lamp::after{content:"";width:6px;border-radius:3px;background:var(--flame)}
+.fw-lamp.hi::after{height:12px}.fw-lamp.lo::after{height:5px}
+.fw-lamp .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9ch;color:var(--ink)}
+
+/* cards */
+.fw-hand{display:flex;gap:10px;flex-wrap:wrap}
+.fw-card{--c:var(--muted);position:relative;width:70px;height:94px;border-radius:9px;background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--c) 12%,var(--panel)));
+  border:2px solid var(--c);color:var(--c);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;padding:0;
+  box-shadow:0 2px 0 color-mix(in srgb,var(--c) 30%,transparent);vertical-align:middle}
+button.fw-card{cursor:pointer}
+.fw-card.sel{transform:translateY(-6px);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent),0 8px 14px rgb(0 0 0 / .15);transition:transform .15s}
+.fw-card .ico{font-size:30px}
+.fw-card .v{position:absolute;left:6px;top:3px;font-family:var(--display);font-weight:800;font-size:18px;line-height:1.1}
+.fw-card .nm{font-size:12px;font-weight:700;color:var(--ink);opacity:.85;text-align:center;line-height:1.1;padding:0 2px}
+.fw-card .fl{position:absolute;right:6px;top:6px;width:6px;border-radius:3px;background:var(--flame)}
+.fw-card .fl.hi{height:14px}.fw-card .fl.lo{height:6px}
+.fw-card.back{--c:var(--line);background:repeating-linear-gradient(135deg,var(--panel) 0 8px,color-mix(in srgb,var(--water) 10%,var(--panel)) 8px 16px);color:var(--water)}
+.fw-card.sm{width:40px;height:54px;border-radius:7px;border-width:1.5px}
+.fw-card.sm .ico{font-size:18px}.fw-card.sm .v{font-size:13px;left:3px;top:1px}.fw-card.sm .nm{display:none}.fw-card.sm .fl{right:3px;top:3px;width:4px}
+.fw-card.ghost{opacity:.75;border-style:dashed}
+.fw-mine{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* the crew */
+.fw-pl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:6px}
+.fw-pl.cur{border-color:var(--accent)}
+.fw-pln{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14ch}
+.fw-plr{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}
+.fw-pk{font-weight:700}
+.fw-pk.done{color:var(--ok)}
+.fw-gran{display:flex;align-items:center;gap:6px}
+.fw-gran .ico{color:var(--dry);font-size:18px}
+
+/* the last tide */
+.fw-last{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fw-last li{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fw-sent{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.fw-sent>span{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.fw-sent i{font-style:normal;font-size:12px;color:var(--muted);max-width:8ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.fw-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;max-height:220px;overflow:auto}
+.fw-log li{color:var(--muted)}
+.fw-log li:first-child{color:var(--ink)}
+.fw-log b{color:var(--ink);font-weight:600}
+.fw details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fw details.rules summary{cursor:pointer;font-weight:700}
+.fw details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;max-width:72ch}
+
+.fw-overlay{position:fixed;inset:0;background:rgb(4 10 14 / .6);display:grid;place-items:center;z-index:20;padding:16px}
+.fw-sheet{background:var(--pane);color:var(--ink);border-radius:14px;border:1px solid var(--line);padding:18px;width:min(440px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgb(0 0 0 / .35)}
+.fw-sheet h2{font-family:var(--display);margin:0;font-size:22px;line-height:1.15}
+.fw-sheet p{margin:0}
+.fw-sheet .fw-actrow{margin-top:0}
+
+@media (max-width:900px){.fw-board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .fw-pane{padding:11px}
+  .fw-villages{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .fw-v{min-height:84px;padding:7px}
+  .fw-hand{gap:8px}
+  .fw-card{width:62px;height:84px}.fw-card .ico{font-size:26px}
+  .fw-actrow .fw-btn{flex:1}
+  .fw-overlay{align-items:end;padding:0}
+  .fw-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+
+/* Desi Tadka look (Baandh, the Kosi): silt grey river, mustard fields and a madder-red embankment flag. Same board. */
+.fw.desi{
+  --bg:#F2EEE3; --pane:#FAF7EE; --panel:#FFFDF7; --ink:#221C14; --muted:#6F6450; --line:#E0D6C0; --accent:#9A3412; --accent-ink:#FFFFFF;
+  --water:#5C7A86; --dry:#C49A1A; --flame:#E08A12; --k-sand:#9C7A3C; --k-boat:#3F6E86; --k-medic:#B02E2E; --k-grain:#B88A10;
+  --display:"Georgia", "Bricolage Grotesque", serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fw.desi{
+  --bg:#14110C; --pane:#1D1912; --panel:#272118; --ink:#F3EBDB; --muted:#B8A98D; --line:#3D3325; --accent:#F59E5B; --accent-ink:#1A0C04;
+  --water:#8FB0BD; --dry:#E7C04A; --flame:#F2A93C; --k-sand:#D2AE6E; --k-boat:#86B6CF; --k-medic:#F07A6A; --k-grain:#E7C04A}}
+:root[data-theme="dark"] .fw.desi{
+  --bg:#14110C; --pane:#1D1912; --panel:#272118; --ink:#F3EBDB; --muted:#B8A98D; --line:#3D3325; --accent:#F59E5B; --accent-ink:#1A0C04;
+  --water:#8FB0BD; --dry:#E7C04A; --flame:#F2A93C; --k-sand:#D2AE6E; --k-boat:#86B6CF; --k-medic:#F07A6A; --k-grain:#E7C04A}
+.fw.desi .fw-main::before{content:"बांध";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* Bangla look (বাদাবন, the Sundarbans): mangrove green and tidal mud, a red laal-paar border on every pane,
+   the name in Bengali type over an alpana-dot rule. Same board. */
+.fw.bangla{
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Bricolage Grotesque", "Tiro Bangla", serif;
+  --bg:#EEF1EA; --pane:#FAFBF6; --panel:#FFFFFF; --ink:#18221B; --muted:#5D6A5F; --line:#D6DECF; --accent:#B91C1C; --accent-ink:#FFFFFF;
+  --water:#3A6F7A; --dry:#8A6A3C; --k-sand:#8A6A3C; --k-boat:#2F6A80; --k-medic:#B91C1C; --k-grain:#B08422}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fw.bangla{
+  --bg:#0E130F; --pane:#151C17; --panel:#1D2620; --ink:#EAF0E8; --muted:#A3B2A6; --line:#2E3B32; --accent:#F87171; --accent-ink:#1F0707;
+  --water:#7DB4BF; --dry:#C9A46E; --k-sand:#C9A46E; --k-boat:#7DB4BF; --k-medic:#F87171; --k-grain:#E2BB5C}}
+:root[data-theme="dark"] .fw.bangla{
+  --bg:#0E130F; --pane:#151C17; --panel:#1D2620; --ink:#EAF0E8; --muted:#A3B2A6; --line:#2E3B32; --accent:#F87171; --accent-ink:#1F0707;
+  --water:#7DB4BF; --dry:#C9A46E; --k-sand:#C9A46E; --k-boat:#7DB4BF; --k-medic:#F87171; --k-grain:#E2BB5C}
+.fw.bangla .fw-pane,.fw.bangla details.rules{border-top:3px solid var(--accent)}
+.fw.bangla .fw-label{letter-spacing:0;font-size:12.5px}
+.fw.bangla .fw-main::before{content:"বাদাবন";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);order:-3;
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* phone pass: every control at least 44px to tap on touch screens, no print under 12px, reduced motion */
+@media (pointer:coarse){
+  .fw button.lore-btn{position:relative}
+  .fw button.lore-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .fw details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fw *,.fw *::before,.fw *::after{animation:none!important;transition:none!important}
+  .fw-card.sel{transform:none}
+}
