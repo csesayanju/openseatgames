@@ -1,14 +1,14 @@
 // Open Seat Games website: start-up and routing (home page or a table room). The parts live in core.js, home.js and room.js.
-import { META } from './games/meta.js?v=mxr7mwo2'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxr7mwo2';
-import { ART } from './art.js?v=mxr7mwo2';
-import { trackVisit, deviceId } from './stats.js?v=mxr7mwo2';
-import { qrSVG } from './qr.js?v=mxr7mwo2';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxr7mwo2';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxr7mwo2';
-import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=mxr7mwo2';
-import { homeView } from './home.js?v=mxr7mwo2';
-import { roomView } from './room.js?v=mxr7mwo2';
+import { META } from './games/meta.js?v=mxr9iqsj'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxr9iqsj';
+import { ART } from './art.js?v=mxr9iqsj';
+import { trackVisit, deviceId } from './stats.js?v=mxr9iqsj';
+import { qrSVG } from './qr.js?v=mxr9iqsj';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxr9iqsj';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxr9iqsj';
+import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=mxr9iqsj';
+import { homeView } from './home.js?v=mxr9iqsj';
+import { roomView } from './room.js?v=mxr9iqsj';
 
 /* ================= routing ================= */
 // current (the page part on screen) lives in core.js, so the look switcher can see it
@@ -47,6 +47,6 @@ if (!API) {
 
 // Installable app and a friendly offline page (see sw.js). Register now if the page has already loaded.
 if ('serviceWorker' in navigator) {
-  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxr7mwo2', import.meta.url)).catch(() => {});
+  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxr9iqsj', import.meta.url)).catch(() => {});
   if (document.readyState === 'complete') sw(); else addEventListener('load', sw);
 }

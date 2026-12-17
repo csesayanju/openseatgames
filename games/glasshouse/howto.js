@@ -1,8 +1,8 @@
 // Illustrated How to play slides for Glasshouse (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=mxr7mwo2';
-import { plantSVG } from './plants.js?v=mxr7mwo2';
+import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=mxr9iqsj';
+import { plantSVG } from './plants.js?v=mxr9iqsj';
 
 const ico = k => `<svg class="ht-ico"><use href="#gh-i-${k}"/></svg>`;
 const tok = (k, n, sm) => `<span class="ht-tok${sm ? ' sm' : ''}" style="--c:var(--${k})">${ico(k)}${n ? `<b>${n}</b>` : ''}</span>`;
@@ -69,9 +69,9 @@ export const slides = [
   },
 ];
 
-import { SLIDES_BN, CAPS_BN } from './bangla.js?v=mxr7mwo2';
-import { swapper, wantsEnglish } from '../reword.js?v=mxr7mwo2';
-import { DESI } from './desi.js?v=mxr7mwo2';
+import { SLIDES_BN, CAPS_BN } from './bangla.js?v=mxr9iqsj';
+import { swapper, wantsEnglish } from '../reword.js?v=mxr9iqsj';
+import { DESI } from './desi.js?v=mxr9iqsj';
 /** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
 export function skinned(skin) {
   if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text) })); }
