@@ -273,6 +273,12 @@ export function roomView(code, key = '') {
     update();
     if (sel && !gameEl.contains(document.activeElement)) { const b = gameEl.querySelector(sel); if (b && !b.disabled) b.focus({ preventScroll: true }); }
   }
+  /* ---- Team games (meta.coop, e.g. Floodward): every ranking row has team: true and the same points and won, so the
+     results show one team line ("The team won") and one row with everyone at the same place, sharing says "our team",
+     and scores are not read out per player. Used below in renderResults, resultShare and scoreNews. */
+  const isTeam = rk => !!(rk && rk.length && rk.every(x => x.team));
+  const teamHead = rk => (rk[0].won ? W.teamWon : W.teamLost);
+  const teamRow = (rk, name, you, det) => `<li class="${rk[0].won ? 'win' : ''}"><span class="pl">★</span><span class="nm">${rk.map(x => esc(name(x.seat)) + (x.seat === you ? ` <span class="pf-tag you">${W.you}</span>` : '')).join(', ')}${det ? `<span class="dt">${langHTML(det)}</span>` : ''}</span><b>${W.pts(rk[0].points)}</b></li>`;
   /** The shared end-of-game panel: who won, a rematch anyone seated can call, another game with the same friends, and sharing. */
   function renderResults() {
     const el = $('pf-results'); if (!el) return;
@@ -289,7 +295,7 @@ export function roomView(code, key = '') {
     const winners = rk.some(x => x.won !== undefined) ? rk.filter(x => x.won) : [rk[0]];
     const roles = rk.some(x => x.role); // team games (Fogbound): won or lost, not points
     const iWon = winners.some(x => x.seat === r.you);
-    const head = roles ? (iWon ? W.youWin : W.wins(winners.map(x => name(x.seat)).join(' & '))) : winners.length > 1 ? W.tie(winners.map(x => name(x.seat)).join(', ')) : iWon ? W.youWin : W.wins(name(winners[0].seat));
+    const head = isTeam(rk) ? teamHead(rk) : roles ? (iWon ? W.youWin : W.wins(winners.map(x => name(x.seat)).join(' & '))) : winners.length > 1 ? W.tie(winners.map(x => name(x.seat)).join(', ')) : iWon ? W.youWin : W.wins(name(winners[0].seat));
     // the board's own score details, in the table's words
     const said = f => { try { const t = gameView && gameView[f[0]] ? gameView[f[0]](...f.slice(1)) : ''; return t && gameView.word ? gameView.word(t) : t || ''; } catch { return ''; } };
     const note = said(['note']), dets = rk.map(x => said(['detail', x]));
@@ -309,7 +315,7 @@ export function roomView(code, key = '') {
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
     el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">${daily ? '☀️' : '🗓'} ${esc(wkLine)}</p>${W.weeklyHow && W.weeklyHow[r.game] ? `<p class="pf-res-note">${esc(W.weeklyHow[r.game])}</p>` : ''}` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
-      <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
+      <ol class="pf-podium">${isTeam(rk) ? teamRow(rk, name, r.you, dets[0]) : rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
         <button class="pf-btn" type="button" data-act="shareres">${canShare() ? W.shareResult : W.copyResult}</button>${waResult()}</div>
@@ -323,7 +329,7 @@ export function roomView(code, key = '') {
     // carries it, so whoever opens it can try to beat it. Team games (Fogbound) share who won instead.
     const mine = rk.find(x => x.seat === r.you), pick = mine || rk[0], who = r.seats[pick.seat] ? r.seats[pick.seat].name : '?';
     const p = Math.round(Number(pick.points) || 0), roles = rk.some(x => x.role);
-    const text = roles ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.challengeText(who, game, p);
+    const text = isTeam(rk) ? W.teamText(game, p, rk[0].won) : roles ? `${W.wins(r.seats[rk[0].seat] ? r.seats[rk[0].seat].name : '?')} · ${game} · Open Seat Games` : W.challengeText(who, game, p);
     const url = gameLink(r.game, src) + (roles ? '' : `&beat=${p}`); // the game's own page: its picture, and a Play button
     return { text, url };
   }
@@ -390,7 +396,7 @@ export function roomView(code, key = '') {
   function scoreNews(m, eng, tell = false) {
     let now = null;
     try { const rk = eng.ranking(m.view); if (Array.isArray(rk) && rk.length && rk.every(x => Number.isFinite(x.points) && !x.role)) now = rk; } catch { /* a view without scores */ }
-    if (!now) { scores = null; return []; }
+    if (!now || isTeam(now)) { scores = null; return []; }
     if (!scores) { scores = Object.fromEntries(now.map(x => [x.seat, x.points])); return []; }
     if (!tell) return [];
     const before = scores; scores = Object.fromEntries(now.map(x => [x.seat, x.points]));
@@ -412,7 +418,7 @@ export function roomView(code, key = '') {
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
     Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxrjam66`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
-        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
+        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', floodward: 'fw' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;

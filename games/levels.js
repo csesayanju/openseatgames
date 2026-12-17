@@ -6,6 +6,7 @@ const BASE = { easy: { slip: 0.6, span: Infinity }, medium: { slip: 0.25, span: 
 // checks the gaps). Close move scores need more slips; a clear ranking needs fewer, or Medium is far weaker than Hard.
 export const LEVEL_TUNE = {
   emberdeep: { medium: { slip: 0.08 } }, // a clear ranking: one slip in 12 already costs Medium most games
+  floodward: { easy: { slip: 0.4, span: 4 } }, // a team game: Easy teammates still win now and then
   fogbound: { medium: { slip: 0.3 } }, // roles are lopsided: Hard beats Easy only ~75%, so Medium sits halfway
   footlight: { medium: { slip: 0.13 } },
   glasshouse: { medium: { slip: 0.4 } },
