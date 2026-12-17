@@ -165,4 +165,16 @@ export const ART = {
       <circle cx="10" cy="26" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/><circle cx="38" cy="26" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.2"/></g>
     <g fill="#FFE08A"><path d="m34 18 2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5z"/><path d="m52 34 1.4 3 3.2.3-2.4 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.2 3.2-.3z" opacity=".8"/></g>
   </svg>`,
+  dawnchalk: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <!-- a doorstep grid in chalk, a stroke and its mirror copy across a dashed fold, and the sun coming up -->
+    <circle cx="196" cy="96" r="30" fill="#F6C25B" opacity=".9"/><circle cx="196" cy="96" r="42" fill="#F6C25B" opacity=".18"/>
+    <g transform="translate(64 8)">
+      <rect x="0" y="0" width="84" height="84" rx="8" fill="rgb(20 26 40 / .55)"/>
+      ${[0, 1, 2, 3, 4, 5].flatMap(r => [0, 1, 2, 3, 4, 5].map(c => `<rect x="${4 + c * 13}" y="${4 + r * 13}" width="11" height="11" rx="2" fill="rgb(255 255 255 / .08)"/>`)).join('')}
+      ${[[1, 1, '#F4F0E6'], [1, 2, '#EE8FA7'], [1, 4, '#F4F0E6'], [1, 3, '#EE8FA7'], [3, 0, '#E6AE45'], [4, 0, '#E6AE45'], [3, 5, '#E6AE45'], [4, 5, '#E6AE45'], [5, 2, '#79B9E8'], [5, 3, '#79B9E8']].map(([r, c, f]) => `<rect x="${4 + c * 13}" y="${4 + r * 13}" width="11" height="11" rx="2" fill="${f}"/>`).join('')}
+      <path d="M42 0v84" stroke="#F6C25B" stroke-width="2" stroke-dasharray="4 3"/>
+    </g>
+    <g transform="translate(14 30)"><rect width="16" height="16" rx="3" fill="#F4F0E6"/><rect x="18" width="16" height="16" rx="3" fill="#EE8FA7"/></g>
+    <path d="M22 54q20 16 44-4" stroke="rgb(255 255 255 / .7)" stroke-width="1.6" fill="none" stroke-dasharray="3 3"/>
+  </svg>`,
 };

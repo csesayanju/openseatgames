@@ -1,0 +1,187 @@
+/* Dawnchalk board styles, scoped to .dc. Chalk on a dark slate doorstep, with a dawn bar that brightens as the
+   strokes go by. Your doorstep and this step's stroke on the left, the street's doorsteps and the log on the right.
+   One column on phones; every tap target is at least 44px, no print under 12px, and reduced motion stops animations. */
+.dc{
+  --bg:#F2EEE8; --pane:#FBF9F5; --panel:#FFFFFF; --ink:#1F232A; --muted:#646B76; --line:#DCD6CC; --accent:#C9502E; --accent-ink:#FFFFFF;
+  --slate:#2C343D; --slate-cell:rgb(255 255 255 / .06); --slate-edge:rgb(255 255 255 / .09); --axis:#F6C25B;
+  --white:#F4F0E6; --rose:#EE8FA7; --ochre:#E6AE45; --blue:#79B9E8; --bad:#FF5A4E;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dc{
+  --bg:#12151A; --pane:#1A1E25; --panel:#232832; --ink:#ECEEF2; --muted:#A2A9B5; --line:#343B47; --accent:#F08A62; --accent-ink:#2A0E04;
+  --slate:#262D35; color-scheme:dark}}
+:root[data-theme="dark"] .dc{
+  --bg:#12151A; --pane:#1A1E25; --panel:#232832; --ink:#ECEEF2; --muted:#A2A9B5; --line:#343B47; --accent:#F08A62; --accent-ink:#2A0E04;
+  --slate:#262D35; color-scheme:dark}
+
+.dc{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.dc *{box-sizing:border-box}
+.dc button{font:inherit;color:inherit}
+.dc :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dc .k-white{--c:var(--white)} .dc .k-rose{--c:var(--rose)} .dc .k-ochre{--c:var(--ochre)} .dc .k-blue{--c:var(--blue)}
+
+.dc-board{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.dc-left,.dc-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dc-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.dc-pane[hidden]{display:none}
+.dc-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px}
+.dc-hint{color:var(--muted);font-size:13px;margin:0}
+.dc-status{font-family:var(--display);font-size:22px;font-weight:700;margin:8px 0 2px;line-height:1.15}
+.dc-last{color:var(--accent);font-weight:700}
+.dc-btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 16px;cursor:pointer;font-weight:700;min-height:44px;min-width:44px}
+.dc-btn:hover:not(:disabled){border-color:var(--accent)}
+.dc-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:110px}
+.dc-btn:disabled{opacity:.45;cursor:not-allowed}
+.dc-actrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.dc-tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.dc-tag.done{color:var(--accent);border-color:var(--accent)}
+
+/* status and the dawn bar */
+.dc-steprow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.dc-steprow .dc-label{margin:0}
+.dc-score b{font-family:var(--display);font-size:22px}
+.dc-score span{color:var(--muted);font-size:13px}
+.dc-dawn{height:10px;border-radius:999px;margin-top:8px;background:linear-gradient(90deg,#1B2236,#2E3558);overflow:hidden}
+.dc-dawn i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3F4A86,#C9502E 60%,#F6C25B);transition:width .6s ease}
+
+/* this stroke and the mirrors */
+.dc-strokerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dc-stroke{display:inline-flex;gap:4px;padding:6px;border-radius:10px;background:var(--slate)}
+.dc-chalk{--sz:18px;display:inline-block;width:var(--sz);height:var(--sz);border-radius:5px;background:var(--c);flex:none;vertical-align:middle;
+  background-image:radial-gradient(circle at 30% 35%,rgb(255 255 255 / .35) 0 8%,transparent 9%),radial-gradient(circle at 70% 70%,rgb(0 0 0 / .08) 0 7%,transparent 8%);
+  box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
+.dc-chalk.big{--sz:46px;border-radius:8px}
+.dc-mirrors{display:flex;gap:8px;margin-top:12px}
+.dc-mirror{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
+.dc-mirror.now{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.dc-when{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dc-mirror.now .dc-when{color:var(--accent)}
+.dc-mn{font-size:12px;font-weight:600;text-align:center;line-height:1.2}
+.dc-mi{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dc-mi .sq{stroke:var(--muted);stroke-width:1.2;opacity:.6}
+.dc-mi .ax{stroke:var(--accent);stroke-width:2;stroke-dasharray:2.5 2.5}
+.dc-mi .dot{fill:var(--accent);stroke:none}
+
+/* the doorstep */
+.dc-gridwrap{position:relative;width:min(100%,400px);margin:0 auto;display:block}
+.dc-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px;border-radius:14px;background:var(--slate);
+  background-image:radial-gradient(circle at 20% 15%,rgb(255 255 255 / .05),transparent 40%),radial-gradient(circle at 85% 90%,rgb(0 0 0 / .18),transparent 45%)}
+.dc-cell{aspect-ratio:1;min-width:0;border:0;padding:0;border-radius:7px;position:relative;background:var(--slate-cell);box-shadow:inset 0 0 0 1px var(--slate-edge)}
+.dc-cell:not(.empty){background-color:var(--c);
+  background-image:radial-gradient(circle at 28% 30%,rgb(255 255 255 / .35) 0 6%,transparent 7%),radial-gradient(circle at 72% 64%,rgb(0 0 0 / .07) 0 6%,transparent 7%),radial-gradient(circle at 45% 80%,rgb(255 255 255 / .2) 0 4%,transparent 5%);
+  box-shadow:inset 0 0 0 1px rgb(0 0 0 / .14)}
+button.dc-cell{cursor:pointer}
+button.dc-cell:disabled{cursor:default}
+.dc-cell.open{box-shadow:inset 0 0 0 2px var(--axis)}
+.dc-cell.anchor,.dc-cell.pend{box-shadow:0 0 0 3px var(--accent),inset 0 0 0 1px rgb(0 0 0 / .14);z-index:2}
+.dc-cell.anchor.empty{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.dc-cell.pend{animation:dc-chalk .5s ease-out}
+.dc-cell.copy{box-shadow:0 0 0 2px var(--slate),0 0 0 4px var(--axis);opacity:.92;z-index:1}
+.dc-cell.smudge::after{content:"";position:absolute;inset:14%;border-radius:50%;
+  background:radial-gradient(circle,rgb(255 90 78 / .85) 0 45%,rgb(255 90 78 / .25) 46% 100%);box-shadow:0 0 0 2px var(--bad)}
+.dc-cell.last::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;transform:translate(-50%,-50%);background:var(--accent);opacity:.75}
+.dc-cell.sc::after,.dc-cell.big::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:rgb(0 0 0 / .32)}
+.dc-cell.big::after{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);background:rgb(0 0 0 / .45)}
+.dc-cell.smudge.sc::after,.dc-cell.smudge.big::after{right:auto;top:auto;width:auto;height:auto;transform:none;border-radius:50%;
+  background:radial-gradient(circle,rgb(255 90 78 / .85) 0 45%,rgb(255 90 78 / .25) 46% 100%)}
+@keyframes dc-chalk{from{transform:scale(.6);opacity:.4}to{transform:none;opacity:1}}
+.dc-axis{position:absolute;inset:8px;pointer-events:none;z-index:3}
+.dc-axis.m-lr::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--axis);transform:translateX(-1px)}
+.dc-axis.m-tb::before{content:"";position:absolute;top:50%;left:-4px;right:-4px;border-top:2px dashed var(--axis);transform:translateY(-1px)}
+.dc-axis.m-diag{background:linear-gradient(to top right,transparent calc(50% - 1px),var(--axis) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px));opacity:.8}
+.dc-axis.m-turn::before{content:"↻";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;font-size:16px;font-weight:800;color:var(--slate);background:var(--axis);opacity:.9}
+.dc-key{margin-top:8px;font-size:12px}
+.dc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);vertical-align:middle}
+.dc-dot.big{border-radius:2px;transform:rotate(45deg);background:var(--ink)}
+.dc-gain{margin:10px 0 0;font-weight:700}
+.dc-gain.bad{color:var(--bad)}
+
+/* the street */
+.dc-pl{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px}
+.dc-pl+.dc-pl{border-top:1px solid var(--line);border-radius:0}
+.dc-pl.me .dc-pln{color:var(--accent)}
+.dc-minibtn{border:0;background:none;padding:0;cursor:pointer;min-height:44px;min-width:44px;flex:none;border-radius:8px}
+.dc-grid.mini{width:72px;padding:3px;gap:1px;border-radius:7px}
+.dc-grid.mini .dc-cell{border-radius:2px;box-shadow:none}
+.dc-grid.mini .dc-cell::after,.dc-grid.mini .dc-cell::before{display:none}
+.dc-grid.big{width:min(100%,300px);margin:0 auto;gap:3px;padding:6px}
+.dc-grid.big .dc-cell{border-radius:5px}
+.dc-plb{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dc-plh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dc-pln{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14ch}
+.dc-plf{font-size:13px;color:var(--muted);display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.dc-plc{font-family:var(--display);font-size:18px;color:var(--ink)}
+.dc-legend{display:flex;flex-wrap:wrap;gap:6px}
+.dc-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;min-height:44px;cursor:pointer;font-size:13px;font-weight:600}
+.dc-chip .dc-mi{width:22px;height:22px}
+.dc-log{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:260px;overflow:auto}
+
+.dc details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dc details.rules summary{cursor:pointer;font-weight:700;padding-block:12px;margin-block:-12px}
+.dc details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;max-width:72ch}
+
+/* sheet */
+.dc-overlay{position:fixed;inset:0;background:rgb(10 12 18 / .55);display:grid;place-items:center;z-index:20;padding:16px}
+.dc-sheet{background:var(--pane);color:var(--ink);border-radius:14px;border:1px solid var(--line);padding:18px;width:min(440px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgb(0 0 0 / .3)}
+.dc-sheet h2{font-family:var(--display);margin:0;font-size:22px;line-height:1.15}
+.dc-sheet p{margin:0}
+.dc-sheet .dc-actrow{margin-top:0}
+.dc-sheet .lore-head{display:flex;align-items:center;gap:12px}
+.dc-sheet .lore-head .dc-mi{width:46px;height:46px}
+.dc-sheet .lore-where{color:var(--muted);font-style:italic}
+.dc-break{display:flex;flex-direction:column;gap:4px}
+.dc-break div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 8px;border-radius:6px;background:var(--panel);font-size:13px}
+.dc-break .tot{font-weight:800;border:1px solid var(--accent)}
+
+/* How to play pictures (inside the tour card, which carries the .dc class) */
+.dc-gridwrap.ht{width:150px;margin:0}
+.dc-grid.mini.ht{width:150px;gap:2px;padding:4px}
+.dc-grid.mini.ht .dc-cell.pend{box-shadow:0 0 0 2px var(--accent);animation:none}
+.dc-grid.mini.ht .dc-cell.smudge::after{display:block}
+.dc-mirrors.ht{display:flex;gap:4px;margin:0}
+.dc-gridwrap.ht .dc-axis{inset:4px}
+
+@media (max-width:900px){.dc-board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){
+  .dc-pane{padding:10px}
+  .dc-grid{gap:3px;padding:6px}
+  .dc-axis{inset:6px}
+  .dc-status{font-size:20px}
+  .dc-chalk.big{--sz:40px}
+  .dc-overlay{align-items:end;padding:0}
+  .dc-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+
+/* Bangla look (আলপনা): rice-paste white, alta red, turmeric and bean-leaf green on a terracotta floor. */
+.dc.bangla{
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", Georgia, serif;
+  --bg:#F8EFE6; --pane:#FFF8F0; --panel:#FFFFFF; --ink:#2B1410; --muted:#7D5A4E; --line:#EBD3C2; --accent:#A8281C; --accent-ink:#FFFFFF;
+  --slate:#9A3D27; --slate-cell:rgb(255 240 225 / .08); --slate-edge:rgb(255 240 225 / .12); --axis:#FFE7A6;
+  --white:#FFF9EF; --rose:#E8333A; --ochre:#F2C230; --blue:#5FA84A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dc.bangla{
+  --bg:#170D0B; --pane:#22140F; --panel:#2C1B16; --ink:#F7E9DF; --muted:#C2A293; --line:#46302A; --accent:#F07A68; --accent-ink:#2A0705; --slate:#7E301E}}
+:root[data-theme="dark"] .dc.bangla{
+  --bg:#170D0B; --pane:#22140F; --panel:#2C1B16; --ink:#F7E9DF; --muted:#C2A293; --line:#46302A; --accent:#F07A68; --accent-ink:#2A0705; --slate:#7E301E}
+.dc.bangla .dc-pane{border-top:3px solid var(--accent)}
+.dc.bangla .dc-left::before{content:"আলপনা";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+.dc.bangla .dc-label{letter-spacing:0;text-transform:none;font-size:13px}
+
+/* Desi look (Rangoli): Diwali colours on a red-oxide floor, with a marigold dawn. */
+.dc.desi{
+  --bg:#FAF0E2; --pane:#FFF9EE; --panel:#FFFFFF; --ink:#2A160E; --muted:#7C5C48; --line:#EED6BC; --accent:#D2561A; --accent-ink:#FFFFFF;
+  --slate:#6E2A22; --slate-cell:rgb(255 235 215 / .07); --slate-edge:rgb(255 235 215 / .11); --axis:#FFD45E;
+  --white:#FFF8EC; --rose:#EC3D7A; --ochre:#FFB81C; --blue:#3E7CE0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dc.desi{
+  --bg:#170E08; --pane:#22150D; --panel:#2D1D13; --ink:#F8EADB; --muted:#C6A58C; --line:#48321F; --accent:#FF8A47; --accent-ink:#2A0E02; --slate:#5A221B}}
+:root[data-theme="dark"] .dc.desi{
+  --bg:#170E08; --pane:#22150D; --panel:#2D1D13; --ink:#F8EADB; --muted:#C6A58C; --line:#48321F; --accent:#FF8A47; --accent-ink:#2A0E02; --slate:#5A221B}
+.dc.desi .dc-pane{border-top:3px solid var(--ochre)}
+.dc.desi .dc-left::before{content:"रंगोली";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--ochre) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+@media (prefers-reduced-motion:reduce){
+  .dc *,.dc *::before,.dc *::after{animation:none!important;transition:none!important}
+}

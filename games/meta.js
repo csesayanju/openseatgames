@@ -1,5 +1,34 @@
 // Made by tools/meta.mjs from each game's engine.js. Do not edit by hand.
 export const META = {
+  "dawnchalk": {
+    "id": "dawnchalk",
+    "name": "Dawnchalk",
+    "minPlayers": 1,
+    "maxPlayers": 6,
+    "bots": true,
+    "blurb": "Everyone gets the same chalk strokes. Place each one on your own doorstep, and a turning mirror copies it. Nobody waits for a turn.",
+    "time": "5–8 min",
+    "times": {
+      "1": "5 min",
+      "2": "6 min",
+      "3": "6 min",
+      "4": "7 min",
+      "5": "7 min",
+      "6": "8 min"
+    },
+    "quick": {
+      "1": "3 min",
+      "2": "4 min",
+      "3": "4 min",
+      "4": "4 min",
+      "5": "5 min",
+      "6": "5 min"
+    },
+    "skins": [
+      "bangla",
+      "desi"
+    ]
+  },
   "emberdeep": {
     "id": "emberdeep",
     "name": "Emberdeep",
