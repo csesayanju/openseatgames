@@ -10,3 +10,8 @@ import * as footlight from '../../web/games/footlight/engine.js';
 import * as steamreach from '../../web/games/steamreach/engine.js';
 
 export const GAMES = { glasshouse, tidemark, fogbound, emberdeep, kitefall, ironvale, steamreach, nightfeast, loomhall, footlight };
+
+// A test-only game (tests/engines/highpick.js: picks at the same time). Tables can use it only on a server started
+// with TEST_GAMES=1 (tools/devserver.mjs does); it is never listed on the site.
+import * as highpick from '../../tests/engines/highpick.js';
+export function useTestGames(env) { if (env && env.TEST_GAMES === '1' && !GAMES.highpick) GAMES.highpick = highpick; }

@@ -393,6 +393,49 @@ s1.send({ t: 'close' }); await sleep(200);
   rep = await admin('/api/admin/stats');
   check(!rep.devices.some(d => did.startsWith(d.did)) && !rep.pages.some(p => p.k === '/forget-test'), 'and then nothing is kept under its id');
 }
+// Picks at the same time: the test game Highpick (tests/engines/highpick.js; the server needs TEST_GAMES=1)
+{
+  const hc = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'highpick', listed: false }) })).body.code;
+  const [pia, raj, sen] = await Promise.all(['Pia', 'Raj', 'Sen'].map(n => client(hc, n).open()));
+  for (const [i, c] of [pia, raj, sen].entries()) { c.send({ t: 'sit' }); await c.until(s => s.room.you === i); }
+  pia.send({ t: 'addBot' }); await pia.until(s => s.room.seats.length === 4);
+  const eye = await client(hc, 'Eye').open(); await eye.until(s => s.room.seats.length === 4);
+  pia.send({ t: 'start' });
+  // the bot picks within a moment; the three people are all on move at once
+  await pia.until(s => s.room.status === 'playing' && s.room.together && s.room.actors.join() === '0,1,2');
+  check(raj.last.room.actor === 1 && sen.last.room.actor === 2 && pia.last.room.actor === 0, 'every seat that may pick is on move at the same time');
+  check(pia.last.view.picks[3] === true && pia.last.room.last.seat === 3, 'the bot picked once, and others see only that it picked');
+  sen.send({ t: 'move', move: { n: 5 } }); // any order: the third seat first
+  await pia.until(s => s.room.actors.join() === '0,1');
+  await eye.until(s => s.room.actors.join() === '0,1');
+  check(JSON.stringify(pia.last.view.picks) === '[null,null,true,true]' && JSON.stringify(eye.last.view.picks) === '[null,null,true,true]', 'a pick is hidden from the other players and from watchers');
+  check(sen.last.view.picks[2] === 5 && pia.last.room.last.seat === 2, 'the picker sees their own pick, and the last move names them');
+  sen.send({ t: 'move', move: { n: 3 } }); await sleep(250);
+  check(sen.errors.includes("It isn't your turn.") && sen.last.view.picks[2] === 5, 'a seat that is not on move is refused (it already picked)');
+  eye.send({ t: 'move', move: { n: 3 } }); await sleep(200);
+  check(eye.errors.some(e => /watching/.test(e)), 'a watcher cannot pick');
+  pia.send({ t: 'move', move: { n: 4 } }); raj.send({ t: 'move', move: { n: 4 } });
+  await pia.until(s => s.view.round === 1);
+  const sh = pia.last.view.shown;
+  check(sh.picks[0] === 4 && sh.picks[1] === 4 && sh.picks[2] === 5 && sh.picks[3] >= 1, 'when the last pick is in, all picks are shown together');
+  check(/^0,1,2(,3)?$/.test(pia.last.room.actors.join()), 'the next round: everyone on move again');
+  // round 2, move timer of 30 "seconds" (1.5 s on a test server): two pick, the third runs out of time alone
+  const lasts = []; pia.ws.addEventListener('message', ev => { const m = JSON.parse(ev.data); if (m.t === 'state' && m.room.last) lasts.push(m.room.last); });
+  pia.send({ t: 'timer', sec: 30 }); await pia.until(s => s.room.timer === 30);
+  pia.send({ t: 'move', move: { n: 2 } }); raj.send({ t: 'move', move: { n: 1 } });
+  await sen.until(s => s.room.actors.join() === '2');
+  check(sen.last.room.due && pia.last.room.due === sen.last.room.due, 'the clock runs on for the seat still to pick');
+  await pia.until(s => s.view.round === 2, 6000);
+  check(pia.last.view.shown.picks[0] === 2 && pia.last.view.shown.picks[1] === 1 && lasts.some(L => L.seat === 2 && L.auto) && !lasts.some(L => L.auto && L.seat !== 2), 'the timer ran out for one seat only: a stand-in picked for it, the others kept their picks');
+  check(!pia.last.room.seats[2].away, 'the player whose time ran out is still in their seat');
+  // round 3: a player drops out; a stand-in picks for them after a while, and the game ends
+  pia.send({ t: 'timer', sec: 0 }); await pia.until(s => s.room.timer === 0);
+  raj.ws.close(); await pia.until(s => s.room.seats[1].connected === false);
+  pia.send({ t: 'move', move: { n: 3 } }); sen.send({ t: 'move', move: { n: 3 } });
+  await pia.until(s => s.room.status === 'over', 8000);
+  check(pia.last.room.seats[1].away && pia.last.view.shown.picks[1] >= 1 && pia.last.ranking.length === 4, 'a stand-in picks for a dropped player, and the game ends');
+  for (const c of [pia, sen, eye]) { try { c.ws.close(); } catch {} }
+}
 // Rate limits (last: this uses up this address's allowance for making tables)
 {
   const code6 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).body.code;
