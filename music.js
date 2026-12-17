@@ -229,6 +229,19 @@ const THEMES = {
       if (s === 7 && chance(0.25)) for (let i = 0; i < 6; i++) voice(30, t + i * 0.04, { dur: 0.05, type: 'square', vol: 0.01, attack: 0.002, cutoff: 600 });
     },
   },
+  // Glimpse: a hushed auction room by lamplight. A slow D minor waltz, a ticking pizzicato and the odd brass knock of a gavel.
+  glimpse: {
+    bpm: 96, bar: 12,
+    chords: [[38, 50, 53, 57, 62], [34, 46, 50, 53, 58], [36, 48, 52, 55, 60], [33, 45, 49, 52, 57]], // Dm Bb C A
+    scale: [62, 64, 65, 67, 69, 70, 73, 74],
+    play({ chord, s, t, beat }) {
+      if (s === 0) { pad(chord.slice(2), t, beat * 12, 0.02, 1100); bass(chord[0], t, beat * 3); }
+      if (s % 3 === 0 && s) bass(chord[0] + 7, t, beat * 2, 0.05);
+      if (s % 3 !== 0) pluck(chord[1 + (s % 3)] + 12, t, 0.025, 0.3);
+      if (s % 6 === 4 && chance(0.55)) voice(walk(this.scale), t, { dur: beat * 1.8, type: 'triangle', vol: 0.03, attack: 0.03 });
+      if (s === 11 && chance(0.3)) bell(chord[0] + 24, t, 0.025, 1.2);
+    },
+  },
   // Desi Tadka (any game's Indian look): a tanpura drone on D (Pa Sa Sa Sa), a soft tabla theka in
   // eight beats, and a bansuri-like line wandering raag Bhoopali (Sa Re Ga Pa Dha, no Ma or Ni).
   desi: {
