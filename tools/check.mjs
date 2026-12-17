@@ -5,6 +5,8 @@
 // Usage: node tools/check.mjs [--look bangla|desi|classic] [--game id[,id]] [--players 3] [--show]
 //        node tools/check.mjs --weekly [game[,game]|all]  (the weekly challenge: started from the home page card,
 //        played to the end against its Hard bot; with no game, this week's real game)
+//        node tools/check.mjs --daily [game[,game]|all]  (today's deal, the same way from its card at the top of the
+//        home page; with no game, today's real game)
 import http from 'node:http';
 import net from 'node:net';
 import { pathToFileURL } from 'node:url';
@@ -131,17 +133,18 @@ const DRIVER = (id, bots) => `(async () => {
 // page's own WebSocket as the board would send it. To reach the page's socket, and to point the page at this check's
 // own game server (each weekly game needs a server started with WEEKLY_TEST_GAME), a script added only to this
 // hidden browser wraps WebSocket and fetch. Nothing in the site changes for players.
-const WEEKLY = args.includes('--weekly');
+const DAILY = args.includes('--daily'), WEEKLY = args.includes('--weekly') || DAILY;
 const PREFS = `(() => { const s = (k, v) => localStorage.setItem(k, v);
     s('osg.look', ${JSON.stringify(LOOK)}); s('osg.lookSeen', '1'); s('osg.lookHint', '1'); s('osg-tour-done', '1'); s('osg-name', 'Tester'); s('osg-hints', '1'); if (${args.includes('--english-text')}) s('osg.lookText', 'en');
     ${JSON.stringify(ALL)}.forEach(g => s('osg-howto-' + g, '1')); })()`;
 const freePort = () => new Promise(r => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 
-/** A game server of our own on a free port (never :8787, which other runs may share), with this weekly game forced. */
-async function weeklyServer(game) {
+/** A game server of our own on a free port (never :8787, which other runs may share), with this weekly (or daily) game
+ *  forced; game '' keeps the real one. */
+async function weeklyServer(game, daily = false) {
   const port = await freePort(), insp = await freePort(), state = fs.mkdtempSync(path.join(os.tmpdir(), 'osg-weekly-'));
   const win = process.platform === 'win32';
-  const child = spawn('npx', ['wrangler', 'dev', '--port', String(port), '--inspector-port', String(insp), '--persist-to', state, '--var', 'BOT_DELAY_MS:40', '--var', 'AWAY_MS:2000', '--var', 'TIMER_UNIT_MS:50', '--var', `WEEKLY_TEST_GAME:${game}`, '--var', 'LIST_CACHE_MS:0'],
+  const child = spawn('npx', ['wrangler', 'dev', '--port', String(port), '--inspector-port', String(insp), '--persist-to', state, '--var', 'BOT_DELAY_MS:40', '--var', 'AWAY_MS:2000', '--var', 'TIMER_UNIT_MS:50', ...(game ? ['--var', `${daily ? 'DAILY' : 'WEEKLY'}_TEST_GAME:${game}`] : []), '--var', 'LIST_CACHE_MS:0'],
     { cwd: path.join(ROOT, 'server'), shell: win, detached: !win, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; child.stdout.on('data', d => { log += d; }); child.stderr.on('data', d => { log += d; });
   const stop = async () => { // stop it, then remove its storage (Windows keeps the files locked for a moment)
@@ -168,16 +171,17 @@ const HOOK = port => `(() => {
 })()`;
 
 async function weeklyRun(site) {
-  const { WEEKLY_GAMES, weekOf, seeded, weeklyScore } = await import(pathToFileURL(path.join(ROOT, 'server/src/weekly.js')).href);
-  const want = opt('--weekly', ''), list = !want || want.startsWith('--') ? [weekOf().game] : want === 'all' ? WEEKLY_GAMES : want.split(',');
+  const { WEEKLY_GAMES, weekOf, dayOf, seeded, weeklyScore } = await import(pathToFileURL(path.join(ROOT, 'server/src/weekly.js')).href);
+  const flag = DAILY ? '--daily' : '--weekly', want = opt(flag, ''), today = !want || want.startsWith('--');
+  const list = today ? [(DAILY ? dayOf() : weekOf()).game] : want === 'all' ? WEEKLY_GAMES : want.split(',');
   const wrong = list.filter(g => !WEEKLY_GAMES.includes(g)); if (wrong.length) throw new Error(`not in the weekly rotation: ${wrong.join(', ')} (it has ${WEEKLY_GAMES.join(', ')})`);
-  console.log(`Weekly challenge: ${list.join(', ')}, look: ${LOOK || 'classic'}\n`);
+  console.log(`${DAILY ? 'Today’s deal' : 'Weekly challenge'}: ${list.join(', ')}, look: ${LOOK || 'classic'}\n`);
   let problems = 0;
   for (const id of list) {
     const g = await import(pathToFileURL(path.join(ROOT, 'web/games', id, 'engine.js')).href);
     let gs = null, b = null, r;
     try {
-      gs = await weeklyServer(id); b = await browser(); await b.init(HOOK(gs.port));
+      gs = await weeklyServer(DAILY && today ? '' : id, DAILY); b = await browser(); await b.init(HOOK(gs.port));
       await b.navigate(site); await b.evaluate(PREFS); await b.navigate(site); b.pageErrors();
       r = await playWeekly(b, g, id, seeded, gs.base, weeklyScore);
       r.errs = b.pageErrors();
@@ -187,24 +191,25 @@ async function weeklyRun(site) {
     if (r.error) bad.push(r.error);
     if (r.errs && r.errs.length) bad.push(`${r.errs.length} page error(s): ${r.errs.slice(0, 2).join(' | ').slice(0, 300)}`);
     problems += bad.length;
-    console.log(`${bad.length ? 'FAIL' : 'ok  '}  ${id.padEnd(11)} ${r.secs ?? '-'}s, ${r.moves ?? 0} moves, ${r.botMoves ?? 0} bot moves${r.week ? ` · week ${r.week}` : ''}`);
+    console.log(`${bad.length ? 'FAIL' : 'ok  '}  ${id.padEnd(11)} ${r.secs ?? '-'}s, ${r.moves ?? 0} moves, ${r.botMoves ?? 0} bot moves${r.week ? ` · ${DAILY ? 'day' : 'week'} ${r.week}${r.quick ? ', quick' : ''}` : ''}`);
     if (r.line) console.log(`        ${r.line}`);
     if (r.rows) console.log(`        ${r.rows}`);
     bad.forEach(x => console.log('        - ' + x));
   }
-  console.log(problems ? `\n${problems} problem(s) found` : '\nweekly challenge played through cleanly');
+  console.log(problems ? `\n${problems} problem(s) found` : `\n${DAILY ? 'today’s deal' : 'weekly challenge'} played through cleanly`);
   return problems;
 }
 
-/** Start the weekly game from the home page card, play it to the end, and read the results and the board. */
+/** Start the weekly game (or today's deal) from its home page card, play it to the end, and read the results and the board. */
 async function playWeekly(b, g, id, seeded, base, weeklyScore) {
   const out = { moves: 0, botMoves: 0 }, t0 = Date.now(), same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
   const fail = e => { out.error = e; out.secs = Math.round((Date.now() - t0) / 1000); return out; };
+  const box = DAILY ? 'pf-daily' : 'pf-weekly', data = DAILY ? 'daily' : 'weekly', mark = DAILY ? '☀️' : '🗓', what = DAILY ? 'daily' : 'weekly';
   // the home page card, as a player would
-  const card = await b.evaluate(`(async () => { location.hash = ''; for (let i = 0; i < 60; i++) { const x = document.querySelector('#pf-weekly [data-weekly]');
-    if (x && !document.getElementById('pf-weekly').hidden) { const game = x.dataset.weekly; x.click(); return game; } await new Promise(r => setTimeout(r, 250)); } return null; })()`);
-  if (!card) return fail('no weekly card on the home page');
-  if (card !== id) return fail(`the weekly card offers ${card}, not ${id}`);
+  const card = await b.evaluate(`(async () => { location.hash = ''; for (let i = 0; i < 60; i++) { const x = document.querySelector('#${box} [data-${data}]');
+    if (x && !document.getElementById('${box}').hidden) { const game = x.dataset.${data}; x.click(); return game; } await new Promise(r => setTimeout(r, 250)); } return null; })()`);
+  if (!card) return fail(`no ${what} card on the home page`);
+  if (card !== id) return fail(`the ${what} card offers ${card}, not ${id}`);
   let s = null, you = -1, last = null, sent = false, sentAt = 0;
   const view = st => g.view(st, you);
   const botStep = (st, a, want) => { // the bot's move that turns our copy into the board the server sent
@@ -222,10 +227,11 @@ async function playWeekly(b, g, id, seeded, base, weeklyScore) {
       if (m.t === 'error') return fail('the server refused: ' + m.msg);
       last = m;
       if (!m.view || !m.room || !['playing', 'over'].includes(m.room.status)) continue;
-      if (!m.room.weekly) return fail('the table is not a weekly table');
+      if (!m.room.weekly || (m.room.weekly.week[0] === 'd') !== DAILY) return fail(`the table is not a ${what} table`);
       if (m.room.hints || m.hints) return fail('the weekly table offers suggested moves');
       if (!s) { // the deal: the same for everyone this week
-        out.week = m.room.weekly.week; you = m.room.you;
+        out.week = m.room.weekly.week; out.quick = !!m.room.quick; you = m.room.you;
+        if (!!m.room.quick !== !!g.meta.quick) return fail('quick mode does not match the game (it should be on when the game has it)');
         if (m.room.seats.length !== 2 || m.room.seats.filter(x => x.bot).length !== 1 || m.room.level !== 'hard') return fail('not one player against one Hard bot');
         s = g.setup(m.room.seats.map(x => ({ bot: x.bot, side: x.side || '' })), seeded(`${out.week}:${id}`), { quick: !!m.room.quick });
         if (!same(view(s), m.view)) return fail('the deal is not the seeded weekly deal');
@@ -250,11 +256,11 @@ async function playWeekly(b, g, id, seeded, base, weeklyScore) {
   }
   if (!last || !last.ranking) return fail(s ? 'did not finish in 6 minutes' : 'the weekly game did not start');
   // the results panel: a weekly line with the score and the rank, and a score line for each player
-  const res = await b.evaluate(`(async () => { for (let i = 0; i < 40; i++) { const rs = document.getElementById('pf-results'), l = rs && !rs.hidden && [...rs.querySelectorAll('.pf-chline')].find(x => x.textContent.includes('🗓'));
+  const res = await b.evaluate(`(async () => { for (let i = 0; i < 40; i++) { const rs = document.getElementById('pf-results'), l = rs && !rs.hidden && [...rs.querySelectorAll('.pf-chline')].find(x => x.textContent.includes('${mark}'));
     if (l) return { line: l.textContent.trim(), rows: [...rs.querySelectorAll('.pf-podium li')].map(li => li.querySelector('.nm').firstChild.textContent.trim() + ': ' + li.querySelector('b').textContent + (li.querySelector('.dt') ? ' (' + li.querySelector('.dt').textContent + ')' : '')) };
     await new Promise(r => setTimeout(r, 250)); } return null; })()`);
   out.secs = Math.round((Date.now() - t0) / 1000);
-  if (!res) return fail('the results show no weekly line');
+  if (!res) return fail(`the results show no ${what} line`);
   out.line = res.line; out.rows = res.rows.join(' · ');
   const wr = last.room.weekly.res, mine = weeklyScore(g, s, you); // the game's weekly score (Fogbound's), else its points
   if (!wr) return fail('the server sent no weekly result');
@@ -263,8 +269,10 @@ async function playWeekly(b, g, id, seeded, base, weeklyScore) {
   if (res.rows.length !== 2) return fail('the results do not list both players');
   // the board: the score is on this week's board, and on the home page card
   const wk = await (await fetch(base + '/api/weekly', { headers: { Origin: 'http://localhost:8000' } })).json();
-  if (!wk.top || !wk.top.some(x => x.name === 'Tester' && x.score === wr.best)) return fail(`the weekly board does not list Tester with ${wr.best}`);
-  const shown = await b.evaluate(`(async () => { location.hash = ''; for (let i = 0; i < 40; i++) { const x = document.querySelector('#pf-weekly .pf-wk-top');
+  const board = DAILY ? wk.daily : wk, other = DAILY ? wk : wk.daily;
+  if (!board || !board.top || !board.top.some(x => x.name === 'Tester' && x.score === wr.best)) return fail(`the ${what} board does not list Tester with ${wr.best}`);
+  if (other && other.top && other.top.some(x => x.name === 'Tester')) return fail(`the score went on the ${DAILY ? 'weekly' : 'daily'} board too`);
+  const shown = await b.evaluate(`(async () => { location.hash = ''; for (let i = 0; i < 40; i++) { const x = document.querySelector('#${box} .pf-wk-top');
     if (x && x.textContent.includes('Tester')) return true; await new Promise(r => setTimeout(r, 250)); } return false; })()`);
   if (!shown) return fail('the home page card does not show the score');
   return out;

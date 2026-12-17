@@ -1,7 +1,7 @@
 # Running on Cloudflare's free plan
 
 The game server is one Cloudflare Worker with three kinds of Durable Object: a **Room** per table, one **Lobby**
-(open tables, weekly board, admin lockout) and one **Stats** store. The free plan's daily limits that matter
+(open tables, weekly and daily boards, admin lockout) and one **Stats** store. The free plan's daily limits that matter
 (checked December 2026; they reset at 00:00 UTC, and past a limit further operations of that kind fail):
 
 | Limit (free plan, per day) | Amount | What uses it here |
@@ -9,7 +9,7 @@ The game server is one Cloudflare Worker with three kinds of Durable Object: a *
 | Worker requests | 100,000 | every API call and table join |
 | Durable Object requests | 100,000 | every call into a Room, the Lobby or Stats; each alarm (bot move, timer); incoming WebSocket messages count 1 per 20 |
 | Durable Object rows written | 100,000 | each table save (one per move), each `setAlarm`, each stats row and its index rows |
-| Durable Object storage | 5 GB total | tables (deleted 2 days after the last move), stats (90 / 180 days), weekly boards (3 weeks) |
+| Durable Object storage | 5 GB total | tables (deleted 2 days after the last move), stats (90 / 180 days), weekly boards (3 weeks), daily boards (today's and yesterday's) |
 
 Sources: [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/),
 [Durable Objects limits](https://developers.cloudflare.com/durable-objects/platform/limits/),
@@ -31,7 +31,10 @@ everything, so treat it as a guide.
 ## Already done to stretch it
 
 - Home page refreshes the open-tables list every 15 s (was 5 s), slows down when idle, stops after 15 minutes.
-- The Worker reuses the open-tables list for 4 s and the weekly board for 20 s.
+- The Worker reuses the open-tables list for 4 s and the weekly board for 20 s. Today's deal (the daily game) rides on
+  the same `/api/weekly` answer and the same Lobby call, so the home page makes no extra Durable Object call for it.
+  A finished daily game writes its board once, like a weekly one; a day's first score also lists the daily boards
+  and deletes all but today's and yesterday's.
 - An idle table no longer rewrites its clean-up alarm on every move.
 - A page view is counted once per page per 30 minutes per browser.
 - Rate limits (see `overLimit` in `server/src/index.js`) stop scripts from burning the daily allowance.

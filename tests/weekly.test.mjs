@@ -1,5 +1,5 @@
 // The weekly challenge's pieces: the week and its game, the seeded deal, and the score board.
-import { weekOf, seeded, who, saveScore, topScores, weeklyScore, WEEKLY_GAMES } from '../server/src/weekly.js';
+import { weekOf, dayOf, PERIOD_RE, seeded, who, saveScore, topScores, weeklyScore, WEEKLY_GAMES } from '../server/src/weekly.js';
 let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what); };
 
 const mon = Date.UTC(2026, 11, 14), sun = Date.UTC(2026, 11, 20, 23, 59), next = Date.UTC(2026, 11, 21);
@@ -7,6 +7,30 @@ check(weekOf(mon).id === weekOf(sun).id && weekOf(next).n === weekOf(mon).n + 1,
 check(weekOf(mon).ends === next, 'the week ends at the next Monday');
 check(WEEKLY_GAMES.length === 10 && new Set(Array.from({ length: 10 }, (_, i) => weekOf(mon + i * 7 * 86400e3).game)).size === WEEKLY_GAMES.length, 'all 10 games take a turn: ten weeks in a row bring ten different games');
 check(weekOf(mon).n === 154 && weekOf(mon).game === 'loomhall' && WEEKLY_GAMES.slice(0, 5).join() === 'tidemark,glasshouse,nightfeast,ironvale,loomhall', 'adding games kept the old order and this week (w154) on Loomhall');
+
+// the daily game: a day runs from 00:00 to 24:00 India time (18:30 UTC), and its game is never the weekly game
+{
+  const at = (y, mo, d, h, mi) => Date.UTC(y, mo, d, h, mi);
+  const a = dayOf(at(2026, 11, 17, 18, 29)), b = dayOf(at(2026, 11, 17, 18, 30));
+  check(a.id === 'd2026-12-17' && b.id === 'd2026-12-18' && b.n === a.n + 1 && a.ends === at(2026, 11, 17, 18, 30), 'the day (and its board) changes at 18:30 UTC, midnight in India');
+  check(dayOf(at(2026, 11, 16, 18, 30)).id === 'd2026-12-17' && dayOf(at(2026, 11, 17, 0, 0)).id === 'd2026-12-17', 'a day in India starts at 18:30 UTC the evening before');
+  check(PERIOD_RE.test(a.id) && PERIOD_RE.test('w154') && !PERIOD_RE.test('d2026-12') && !PERIOD_RE.test('x1'), 'board ids are a week or a day');
+  let clash = 0, repeat = 0; const seen = new Set(), DAYMS = 86400e3, t0 = at(2026, 0, 1, 12, 0);
+  for (let i = 0; i < 400; i++) {
+    const t = t0 + i * DAYMS, d = dayOf(t), start = d.ends - DAYMS;
+    if ([weekOf(start).game, weekOf(d.ends - 1).game].includes(d.game)) clash++;
+    if (i && dayOf(t - DAYMS).game === d.game) repeat++;
+    if (i < 20) seen.add(d.game);
+  }
+  check(!clash, 'over 400 days the daily game is never that day\'s weekly game (a day can span two weeks)');
+  check(!repeat, 'and never the same game two days running');
+  check(seen.size === WEEKLY_GAMES.length, 'all 10 games come round within 20 days');
+  // a Sunday evening in India is Sunday 18:30 to Monday 18:30 UTC: both weeks' games are kept out
+  const sun = dayOf(at(2026, 11, 20, 20, 0));
+  check(sun.game !== weekOf(at(2026, 11, 20, 12, 0)).game && sun.game !== weekOf(at(2026, 11, 21, 12, 0)).game, 'the day across a week change avoids both weekly games');
+  const g = await import(`../web/games/${a.game}/engine.js`), deal = () => JSON.stringify(g.setup([{ bot: false }, { bot: true }], seeded(`${a.id}:${a.game}`), { quick: !!g.meta.quick }));
+  check(deal() === deal() && deal() !== JSON.stringify(g.setup([{ bot: false }, { bot: true }], seeded(`${b.id}:${a.game}`), { quick: !!g.meta.quick })) || a.game === 'ironvale', `today's ${a.game}: the same seed gives the same deal, and another day's differs`);
+}
 
 for (const id of WEEKLY_GAMES) {
   const g = await import(`../web/games/${id}/engine.js`);
@@ -46,7 +70,8 @@ for (const id of WEEKLY_GAMES) {
   check(sc(s, w) >= 100 && sc(s, 1 - w) < 100, 'fogbound: in a played game the winner scores 100 or more and the loser less');
 }
 
-const store = new Map(), storage = { get: async k => store.get(k), put: async (k, v) => { store.set(k, JSON.parse(JSON.stringify(v))); }, delete: async k => store.delete(k) };
+const store = new Map(), storage = { get: async k => store.get(k), put: async (k, v) => { store.set(k, JSON.parse(JSON.stringify(v))); }, delete: async k => [].concat(k).forEach(x => store.delete(x)),
+  list: async ({ prefix }) => new Map([...store].filter(([k]) => k.startsWith(prefix))) };
 const a = await who('player-a'), b = await who('player-b');
 check(a !== b && a.length === 16 && !a.includes('player'), 'players are told apart by a one-way tag, not their id');
 await saveScore(storage, { week: 'w100', tag: a, name: 'Asha', score: 40 });
@@ -59,4 +84,10 @@ const top = await topScores(storage, 'w100');
 check(res.rank === 1 && top.top[0].name === 'Asha' && top.top[0].score === 70 && top.total === 2, 'a new best moves you up the board');
 await saveScore(storage, { week: 'w104', tag: a, name: 'Asha', score: 1 });
 check(!store.has('wk:w101') && store.has('wk:w104'), 'old weeks are deleted');
+// daily boards: kept under 'wk:' + the day, and only today's and yesterday's stay
+for (const day of ['d2026-12-10', 'd2026-12-15', 'd2026-12-16']) await saveScore(storage, { week: day, tag: a, name: 'Asha', score: 5 });
+res = await saveScore(storage, { week: 'd2026-12-17', tag: b, name: 'Bina', score: 12 });
+check(res.rank === 1 && (await topScores(storage, 'd2026-12-17')).top[0].name === 'Bina', 'a day has its own board');
+check(store.has('wk:d2026-12-17') && store.has('wk:d2026-12-16') && !store.has('wk:d2026-12-15') && !store.has('wk:d2026-12-10'), "a day's first score deletes all daily boards but today's and yesterday's");
+check(store.has('wk:w104') && store.has('wk:w100'), 'the daily clean-up leaves the weekly boards alone');
 process.exit(bad ? 1 : 0);

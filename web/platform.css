@@ -549,6 +549,13 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-quickstart{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
 .pf-quickstart .pf-btn{font-size:17px;padding-inline:22px}
 .pf-quickstart .pf-note{margin:0}
+/* today's deal, under Quick start on the home page (compact: it shares the first screen of a phone) */
+.pf-hero .pf-daily{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:10px 12px;border:1px solid var(--pf-line);border-radius:12px;background:var(--pf-surface);max-width:52ch}
+.pf-daily-h{margin:0;font-size:16px}
+.pf-hero .pf-daily .pf-note{margin:0;font-size:14px}
+.pf-daily .pf-row{margin:0;align-items:center}
+.pf-daily-board summary{cursor:pointer;font-size:13px;color:var(--pf-muted)}
+.pf-daily-board .pf-wk-top{margin-top:4px}
 
 /* Busy today: the free game server is full until the daily reset (home page and table room) */
 .pf-busy{border-color:var(--pf-warn);background:color-mix(in srgb,var(--pf-warn) 8%,var(--pf-surface))}
