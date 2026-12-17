@@ -49,6 +49,7 @@ export function roomView(code, key = '') {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'state') onState(m);
       else if (m.t === 'error' && m.code === 'name') toast(W.nameHidden);
+      else if (m.t === 'error' && m.code === 'turn') { play('error'); toast(W.notYourTurn); if (gameView) gameView.error(); }
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'react') showReaction(m);
       else if (m.t === 'preview') askConfirm(m);
@@ -208,7 +209,7 @@ export function roomView(code, key = '') {
   }
 
   async function onState(m) {
-    if (snap && m.room.last && (!snap.room.last || m.room.last.n !== snap.room.last.n)) closeConfirm(false);
+    if (snap && m.room.last && (!snap.room.last || m.room.last.n !== snap.room.last.n) && !(m.room.together && m.room.last.seat !== m.room.you && onMove(m.room))) closeConfirm(false); // in a game where everyone picks at once, others' picks leave yours open
     snap = m; if (m.room.now) clockOff = m.room.now - Date.now();
     const g = GAMES[m.room.game];
     if ((m.room.skin || '') !== pageLook) { showLook(m.room.skin || ''); redrawBar(); }
@@ -345,8 +346,9 @@ export function roomView(code, key = '') {
     const v = m.view, eng = GAMES[m.room.game] && GAMES[m.room.game].engine;
     if (!v || !eng || !gameMod) return;
     const log = v.log || [], top = (log[0] && log[0].seq) || 0;
-    let actor = null; try { actor = eng.actor(v); } catch { /* view without a turn */ }
-    const myTurn = m.room.you >= 0 && actor === m.room.you, turnPassed = actor !== lastActor; lastActor = actor;
+    let actor = null; try { actor = m.room.together ? (m.room.actors || []).join() : eng.actor(v); } catch { /* view without a turn */ }
+    const myTurn = m.room.you >= 0 && (m.room.together ? onMove(m.room) : actor === m.room.you), turnPassed = actor !== lastActor; lastActor = actor;
+    const waiting = waitingOn(m.room), pickedNow = !!waiting && wasMyTurn && !myTurn; // you just picked; others still picking
     const over = !!m.ranking, started = lastStatus !== null && lastStatus !== 'playing' && m.room.status === 'playing';
     lastStatus = m.room.status;
     if (lastSeq === null || top < lastSeq || started) { // first look at this game, or a rematch restarted the log
@@ -377,7 +379,7 @@ export function roomView(code, key = '') {
     const scored = endNow ? [] : scoreNews(m, eng, m.room.you >= 0 ? turnNow : turnPassed);
     setTimeout(() => {
       const lines = [...moved, ...scored];
-      if (endNow) lines.push(`${W.gameOver}: ${resultHead}`); else if (turnNow) lines.push(W.yourTurn);
+      if (endNow) lines.push(`${W.gameOver}: ${resultHead}`); else if (turnNow) lines.push(W.yourTurn); else if (pickedNow) lines.push(W.waitingFor(waiting));
       announce(lines.map(l => (/[.।!?:]$/.test(l) ? l : l + (/[\u0980-\u09ff]/.test(l) ? '।' : '.'))).join(' ')); // Bengali ends a sentence with ।
     }, 120);
     wasMyTurn = myTurn; wasOver = over;
@@ -578,21 +580,30 @@ export function roomView(code, key = '') {
     return c.textContent.replace(/\s+/g, ' ').trim();
   }
   const clock = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-  /** The line above the board: the move clock, who a bot is standing in for, and the last move. */
+  /** Are you on move? In a game where several seats pick at once (room.together), you may be one of many. */
+  const onMove = r => r.you >= 0 && (r.together ? (r.actors || []).includes(r.you) : r.actor === r.you);
+  /** How many seats you are waiting for after your pick in a together game (0 when you aren't waiting). */
+  const waitingOn = r => (r.together && r.status === 'playing' && r.you >= 0 && !onMove(r) ? (r.actors || []).length : 0);
+  /** The line above the board: the move clock, who has picked (together games), who a bot is standing in for, and the last move. */
   function renderTurn() {
     const el = $('pf-turnline'); if (!el || !snap) return;
     const r = snap.room, L = r.last, parts = [];
     { const ch = r.you >= 0 ? challengeFor(r.game) : null; if (ch && r.status === 'playing') parts.push(`<span class="pf-quicktag">🏆 ${esc(W.chBeat(ch.score))}</span>`); }
     if (r.weekly && r.status === 'playing') parts.push(`<span class="pf-quicktag">${r.weekly.week[0] === 'd' ? `☀️ ${W.dailyTag}` : `🗓 ${W.weeklyTag}`}</span>`);
     if (r.quick) parts.push(`<span class="pf-quicktag" title="${esc(W.quickWhat[r.game] || '')}">⚡ ${W.quickTag}</span>`);
+    if (r.status === 'playing' && r.together && (r.actors || []).length) { // everyone picks at once: who is done (never what they picked)
+      const done = r.seats.map((s, i) => (i !== r.you && !r.actors.includes(i) ? s.name : null)).filter(Boolean);
+      if (waitingOn(r)) parts.push(`<b>${esc(W.waitingFor(waitingOn(r)))}</b>`);
+      if (done.length) parts.push(`<span>${esc(W.pickedBy(done.join(', ')))}</span>`);
+    }
     if (r.status === 'playing' && r.due && r.actor !== null && r.seats[r.actor]) {
-      const left = r.due - (Date.now() + clockOff), mine = r.actor === r.you, t = clock(left);
-      parts.push(`<b class="pf-clock${left <= 10e3 ? ' urgent' : ''}">⏱ ${mine ? W.yourClock(t) : W.theirClock(esc(r.seats[r.actor].name), t)}</b>`);
+      const left = r.due - (Date.now() + clockOff), mine = onMove(r), t = clock(left);
+      parts.push(`<b class="pf-clock${left <= 10e3 ? ' urgent' : ''}">⏱ ${mine ? W.yourClock(t) : r.together ? W.pickClock(t) : W.theirClock(esc(r.seats[r.actor].name), t)}</b>`);
       if (mine && left <= 10e3 && warned !== r.due) { warned = r.due; announce(W.yourClock(t)); }
     }
     r.seats.forEach((s, i) => { if (s.away && i !== r.you) parts.push(`<span>${esc(W.standIn(s.name))}</span>`); });
     const ol = logEl();
-    if (r.status === 'playing' && L && (L.seat !== r.you || L.auto) && r.seats[L.seat] && ol && ol.firstElementChild) {
+    if (r.status === 'playing' && L && (L.seat !== r.you || L.auto || r.together) && r.seats[L.seat] && ol && ol.firstElementChild) {
       parts.push(`<span class="pf-lastmove"><b>${W.lastMove}:</b> ${worded(ol.firstElementChild)}${L.auto ? ` ${esc(W.botFor(r.seats[L.seat].name))}` : ''}</span>`);
     }
     const html = parts.join('');
