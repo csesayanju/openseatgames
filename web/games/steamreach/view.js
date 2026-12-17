@@ -21,6 +21,27 @@ export const GCOL = { r: '#C8432B', b: '#2F6FD0', y: '#E0A800', p: '#8E4FC2', k:
 const cubeOf = (c, cls = '', good = GOOD) => `<span class="sr-cube ${cls}" style="--g:${GCOL[c]}" title="${good[c]}"></span>`;
 const loco = (n, col = 'currentColor') => `<svg class="sr-loco" viewBox="0 0 32 20" aria-hidden="true" style="fill:${col}"><path d="M3 4h9v6h3V6h4v4h6l4 4v3H3z"/><path d="M5 1h4v3H5z"/><circle cx="8" cy="17.5" r="2.5" style="fill:var(--pane)"/><circle cx="17" cy="17.5" r="2.5" style="fill:var(--pane)"/><circle cx="25" cy="17.5" r="2.5" style="fill:var(--pane)"/></svg>${n !== undefined ? `<b>${n}</b>` : ''}`;
 const PHASE = { build: 'Building', move1: 'First haul', move2: 'Second haul' };
+/** Top-left corner of a city's i-th goods cube (14 map units square), beside the city. */
+const cubeAt = (x, y, i, portrait) => [x > (portrait ? 560 : 860) ? x - 40 - (i % 3) * 17 : x + 26 + (i % 3) * 17, y - 14 + Math.floor(i / 3) * 17];
+const HIT = 42; // tap circle radius in map units: the map is about 0.54 px a unit on a 360px phone, so 45px across
+/** The tap target nearest to where a tap landed on overlapping tap circles (or glowing routes): the one whose
+ *  town, cube or line is closest, so a cube beside its city, or a town at the end of a route, isn't stolen. */
+function nearest(svg, e) {
+  const m = svg.getScreenCTM(); if (!m) return null;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  let best = null, bd = Infinity;
+  svg.querySelectorAll('.sr-hit,[data-edge]').forEach(h => {
+    const a = k => +h.getAttribute(k);
+    let d;
+    if (h.tagName === 'line') { // distance to the segment
+      const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map(a), dx = x2 - x1, dy = y2 - y1;
+      const t = Math.max(0, Math.min(1, ((p.x - x1) * dx + (p.y - y1) * dy) / (dx * dx + dy * dy || 1)));
+      d = Math.hypot(p.x - x1 - t * dx, p.y - y1 - t * dy); if (d > HIT) return;
+    } else { d = Math.hypot(p.x - a('cx'), p.y - a('cy')); if (d > a('r')) return; d -= a('data-core'); }
+    if (d < bd) { bd = d; best = h; }
+  });
+  return best;
+}
 const ownedBy = (s, a, b) => { const e = EDGES.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a)); const l = linkOn(s, e); return l ? l.owner : null; };
 
 const rules = S => `<details class="rules"><summary>How to play ${S.title}</summary><ul>
@@ -97,6 +118,14 @@ export function mount(el, ctx) {
       if (!l) s += `<g class="sr-cost c${cost}" transform="translate(${mx} ${my})"><circle r="10"/><text y="4">${cost}</text></g>`;
       if (t) s += `<line class="sr-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Lay track from ${esc(NODES[a].name)} to ${esc(NODES[b].name)} for ${S.cur}${cost}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
     });
+    // touch screens: an invisible tap circle (44px across on a 360px phone) under every town and cube; it repeats
+    // the target over it (data-nokey: the town or cube itself is the keyboard stop), and where circles overlap,
+    // the nearest one wins (see `nearest`)
+    NODES.forEach((N, n) => {
+      const [x, y] = P(n);
+      s += `<circle class="sr-hit" data-town="${n}" data-core="${N.c ? 18 : 9}" data-nokey aria-hidden="true" cx="${x}" cy="${y}" r="${HIT}"/>`;
+      (v.cubes[n] || []).forEach((c, i) => { const [cx, cy] = cubeAt(x, y, i, portrait); s += `<circle class="sr-hit" data-cube="${n}:${c}" data-core="7" data-nokey aria-hidden="true" cx="${cx + 7}" cy="${cy + 7}" r="${HIT}"/>`; });
+    });
     NODES.forEach((N, n) => {
       const [x, y] = P(n), dest = dests.has(n);
       if (!N.c) {
@@ -109,7 +138,7 @@ export function mount(el, ctx) {
         <rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="3" class="sr-want"/>
         <text class="sr-name" x="${x}" y="${y - 26}">${esc(N.name)}</text></g>`;
       cubes.forEach((c, i) => {
-        const left = x > (portrait ? 560 : 860), cx = left ? x - 40 - (i % 3) * 17 : x + 26 + (i % 3) * 17, cy = y - 14 + Math.floor(i / 3) * 17, sel = pick && pick.node === n && pick.color === c;
+        const [cx, cy] = cubeAt(x, y, i, portrait), sel = pick && pick.node === n && pick.color === c;
         const can = act && moving() && myDeliveries().some(d => d.node === n && d.color === c);
         s += `<rect class="sr-gcube ${sel ? 'sel' : ''} ${can ? 'can' : ''}" data-cube="${n}:${c}" role="button" tabindex="0" aria-label="${GOOD[c]} in ${esc(N.name)}" x="${cx}" y="${cy}" width="14" height="14" rx="2.5" style="fill:${GCOL[c]}"/>`;
       });
@@ -219,7 +248,8 @@ export function mount(el, ctx) {
 
   const TAPS = 'button,[data-s],[data-edge],[data-town],[data-cube],input[data-h]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
+    let t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
+    if (t.classList.contains('sr-hit')) t = nearest(t.ownerSVGElement, e) || t; // a tap between targets goes to the nearest
     const d = t.dataset;
     if (d.h !== undefined) { sheet.d = sheet.list[+d.h]; renderSheet(); $('map').innerHTML = mapSVG(); return; }
     if (d.s) {

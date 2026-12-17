@@ -65,6 +65,7 @@
 .sr-cost.c3 circle{stroke:var(--hill)} .sr-cost.c4 circle{stroke:var(--river)}
 .sr-cost text{font-size:11px;font-weight:800;text-anchor:middle;fill:var(--muted)}
 .sr-hitline{stroke:transparent;stroke-width:26;cursor:pointer}
+.sr-hit{fill:transparent;pointer-events:none}
 .sr-track{stroke-width:9;stroke-linecap:round}
 .sr-ties{stroke:var(--town);stroke-width:3;stroke-dasharray:2 7;pointer-events:none;opacity:.8}
 .sr-hot{stroke:var(--ink);stroke-width:4;stroke-dasharray:8 6;stroke-linecap:round;fill:none;pointer-events:none;animation:sr-march .8s linear infinite}
@@ -172,6 +173,7 @@
   .sr details.rules>summary{padding-block:12px;margin-block:-12px}
   .sr .sr-fold>summary{padding-block:14px;margin-block:-14px;min-height:44px}
   .sr .sr-hitline{stroke-width:84}
+  .sr .sr-hit{pointer-events:all;cursor:pointer}
   .sr .sr-check input{width:20px;height:20px}
 }
 @media (max-width:900px),(pointer:coarse){
