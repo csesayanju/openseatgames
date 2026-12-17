@@ -70,12 +70,12 @@ export const slides = [
 ];
 
 import { SLIDES_BN, CAPS_BN } from './bangla.js?v=mxrjam66';
-import { swapper, wantsEnglish } from '../reword.js?v=mxrjam66';
-import { DESI } from './desi.js?v=mxrjam66';
-/** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
+import { wantsEnglish } from '../reword.js?v=mxrjam66';
+import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=mxrjam66';
+/** The slides in a table's look: the Bangla and Desi looks show their own slides and captions (drawings unchanged). */
 export function skinned(skin) {
-  if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text) })); }
-  if (skin !== 'bangla' || wantsEnglish()) return slides;
-  const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m));
-  return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? capBn(sl.art) : sl.art }));
+  const [SL, CAPS] = skin === 'desi' ? [SLIDES_DESI, CAPS_DESI] : skin === 'bangla' && !wantsEnglish() ? [SLIDES_BN, CAPS_BN] : [];
+  if (!SL) return slides;
+  const cap = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS[t.trim()] ? `>${CAPS[t.trim()]}<` : m));
+  return slides.map((sl, i) => ({ ...sl, ...SL[i], art: typeof sl.art === 'string' ? cap(sl.art) : sl.art }));
 }
