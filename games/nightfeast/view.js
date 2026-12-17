@@ -5,6 +5,7 @@ import { DISH_LORE, CRAVING_LORE } from './lore.js?v=mxqdwxud';
 import { BANGLA } from './bangla.js?v=mxqdwxud';
 import { DESI } from './desi.js?v=mxqdwxud';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxqdwxud';
+import { keyboard } from '../keys.js?v=mxqdwxud';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -181,8 +182,9 @@ export function mount(el, ctx) {
     if (key !== focused) { focused = key; const f = root.querySelector && root.querySelector('.nf-sheet .nf-btn:not(:disabled)'); if (f && f.focus) f.focus(); }
   }
 
+  const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest('button,[data-s]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset, v = V();
     if (d.a === 'serve') { if (canAct() && platterKind(sel)) send({ k: 'serve', cards: sel.slice() }); return; }
     if (d.a === 'rest') { if (canAct()) send({ k: 'rest' }); return; }
@@ -203,6 +205,7 @@ export function mount(el, ctx) {
   }
   function onKey(e) { if (e.key === 'Escape' && sheet) { sheet = null; renderSheet(); } }
   el.addEventListener('click', onClick);
+  const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
   return {
@@ -218,7 +221,7 @@ export function mount(el, ctx) {
       render();
     },
     error() { busy = false; render(); },
-    destroy() { if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('nf'); },
+    destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('nf'); },
   };
 }
 

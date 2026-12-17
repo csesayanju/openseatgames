@@ -5,6 +5,7 @@ import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxqdwxud';
 import { DESI } from './desi.js?v=mxqdwxud';
 import { BANGLA, BANGLA_RW } from './bangla.js?v=mxqdwxud';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxqdwxud';
+import { keyboard } from '../keys.js?v=mxqdwxud';
 
 /** Every player-facing word that a skin can change. Desi Tadka lives in desi.js, Bangla in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Kitefall', cn: CN, kite: 'kite', kites: 'kites', gust: 'the gust', gustTitle: 'The gust', ride: 'ride the gust', riding: 'riding the gust',
@@ -178,8 +179,9 @@ export function mount(el, ctx) {
     root.innerHTML = ''; // results live in the shared panel now
   }
 
+  const TAPS = 'button,[data-s],[data-kite]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
-    const t = e.target.closest('button,[data-s],[data-kite]'); if (!t || !el.contains(t) || !snap) return;
+    const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
     if (d.kite || (d.card && !(canAct() && V().phase === 'play'))) { lore = d.kite || d.card; renderResults(); return; }
     if (d.card && canAct()) { if (sel === d.card) send({ k: 'play', card: sel }); else { sel = d.card; render(); } return; }
@@ -194,6 +196,7 @@ export function mount(el, ctx) {
   }
   function onKey(e) { if (e.key === 'Escape' && (results || lore || story)) { results = false; lore = null; story = false; renderResults(); } }
   el.addEventListener('click', onClick);
+  const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
   return {
@@ -206,7 +209,7 @@ export function mount(el, ctx) {
       snap = s; busy = false; if (!s.ranking) results = false; render();
     },
     error() { busy = false; render(); },
-    destroy() { if (unword) unword(); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('kf', 'desi', 'bangla'); },
+    destroy() { unkeys(); if (unword) unword(); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('kf', 'desi', 'bangla'); },
   };
 }
 
