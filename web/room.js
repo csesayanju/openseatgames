@@ -294,8 +294,9 @@ export function roomView(code, key = '') {
     const note = said(['note']), dets = rk.map(x => said(['detail', x]));
     // a friend's challenge for this game: did you beat it?
     const ch = !roles && r.you >= 0 ? challengeFor(r.game) : null, myPts = ch ? Math.round(Number((rk.find(x => x.seat === r.you) || {}).points) || 0) : 0;
-    const wr = r.weekly && r.weekly.res, wkLine = wr ? W.weeklyRes(wr.score, wr.rank, wr.total, wr.best) : '';
-    if (wr && r.you >= 0) { const k = 'weekly-' + r.weekly.week; if (!(+lsGet(k) >= wr.best)) lsSet(k, String(wr.best)); }
+    // the weekly challenge or today's deal (a day's id starts with d): your score and rank, and your best kept on this device
+    const wr = r.weekly && r.weekly.res, daily = !!(r.weekly && r.weekly.week[0] === 'd'), wkLine = wr ? (daily ? W.dailyRes : W.weeklyRes)(wr.score, wr.rank, wr.total, wr.best) : '';
+    if (wr && r.you >= 0) { const k = daily ? 'daily-best' : 'weekly-' + r.weekly.week, v = daily ? r.weekly.week + ':' + wr.best : String(wr.best); if (daily ? lsGet(k) !== v : !(+lsGet(k) >= wr.best)) lsSet(k, v); }
     const chLine = ch ? (myPts > ch.score ? W.chWon(ch.score, myPts) : W.chLost(ch.score, myPts)) : '';
     // your crew: the other people at this table, remembered on this device for "Your crews"
     const others = r.seats.filter((s, i) => !s.bot && i !== r.you).map(s => s.name);
@@ -306,7 +307,7 @@ export function roomView(code, key = '') {
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
-    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">🗓 ${esc(wkLine)}</p>${W.weeklyHow && W.weeklyHow[r.game] ? `<p class="pf-res-note">${esc(W.weeklyHow[r.game])}</p>` : ''}` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
+    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">${daily ? '☀️' : '🗓'} ${esc(wkLine)}</p>${W.weeklyHow && W.weeklyHow[r.game] ? `<p class="pf-res-note">${esc(W.weeklyHow[r.game])}</p>` : ''}` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
       <ol class="pf-podium">${rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
@@ -582,7 +583,7 @@ export function roomView(code, key = '') {
     const el = $('pf-turnline'); if (!el || !snap) return;
     const r = snap.room, L = r.last, parts = [];
     { const ch = r.you >= 0 ? challengeFor(r.game) : null; if (ch && r.status === 'playing') parts.push(`<span class="pf-quicktag">🏆 ${esc(W.chBeat(ch.score))}</span>`); }
-    if (r.weekly && r.status === 'playing') parts.push(`<span class="pf-quicktag">🗓 ${W.weeklyTag}</span>`);
+    if (r.weekly && r.status === 'playing') parts.push(`<span class="pf-quicktag">${r.weekly.week[0] === 'd' ? `☀️ ${W.dailyTag}` : `🗓 ${W.weeklyTag}`}</span>`);
     if (r.quick) parts.push(`<span class="pf-quicktag" title="${esc(W.quickWhat[r.game] || '')}">⚡ ${W.quickTag}</span>`);
     if (r.status === 'playing' && r.due && r.actor !== null && r.seats[r.actor]) {
       const left = r.due - (Date.now() + clockOff), mine = r.actor === r.you, t = clock(left);

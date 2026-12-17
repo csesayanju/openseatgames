@@ -1,5 +1,5 @@
-// The weekly challenge: one game a week, the same deal for everyone (a seeded shuffle), played against one
-// Hard bot. A replay of the same deal with the same moves is the same game: games that shuffle or draw during play
+// The weekly challenge and the daily game: one game a week (and another each day), the same deal for everyone (a
+// seeded shuffle), played against one Hard bot. A replay of the same deal with the same moves is the same game: games that shuffle or draw during play
 // keep their seeded random state in the game state (s.rng), so all 10 games can take a turn.
 // The first five keep their places (week 154, Dec 2026, is Loomhall either way); new games only ever append.
 export const WEEKLY_GAMES = ['tidemark', 'glasshouse', 'nightfeast', 'ironvale', 'loomhall',
@@ -11,6 +11,20 @@ export function weekOf(now = Date.now()) {
   const n = Math.floor((now - MONDAY0) / WEEK);
   return { n, id: `w${n}`, game: WEEKLY_GAMES[n % WEEKLY_GAMES.length], ends: MONDAY0 + (n + 1) * WEEK };
 }
+
+const DAY = 86400e3, IST = 5.5 * 3600e3; // the daily game changes at 00:00 India time (18:30 UTC): most players are there
+const AWAY = [0, 5, 4, 6, 3, 7, 2, 8]; // when the day's game is a weekly game, try the one five days on (never yesterday's or tomorrow's)
+/** Today's game (a board of its own, 'd' + the date in India): the games in turn, never the weekly game of that day
+ *  (the day can span two weeks, as weeks start at 00:00 UTC on Monday). */
+export function dayOf(now = Date.now()) {
+  const n = Math.floor((now + IST) / DAY), start = n * DAY - IST, ends = start + DAY, L = WEEKLY_GAMES.length;
+  const skip = [weekOf(start).game, weekOf(ends - 1).game];
+  const game = AWAY.map(k => WEEKLY_GAMES[(n + k) % L]).find(g => !skip.includes(g));
+  return { n, id: 'd' + new Date(n * DAY).toISOString().slice(0, 10), game, ends };
+}
+/** A board's id: a week ('w154') or a day in India ('d2026-12-17'). */
+export const PERIOD_RE = /^(w\d{1,6}|d\d{4}-\d\d-\d\d)$/;
+const dayId = n => 'd' + new Date(n * DAY).toISOString().slice(0, 10);
 
 /** A repeatable random number source from a text seed (the same seed gives the same shuffle). */
 export function seeded(text) {
@@ -35,16 +49,21 @@ export function weeklyScore(g, state, seat) {
 }
 
 const MAX_ENTRIES = 3000;
-/** Keep a player's best score for a week (in the Lobby's storage) and say where it ranks. */
+/** Keep a player's best score for a week or a day (in the Lobby's storage, under 'wk:' + its id) and say where it ranks. */
 export async function saveScore(storage, { week, tag, name, score }) {
-  const key = 'wk:' + week, all = (await storage.get(key)) || {};
+  const key = 'wk:' + week, all = (await storage.get(key)) || {}, first = !Object.keys(all).length;
   const prev = all[tag];
   if (!prev || score > prev.score) all[tag] = { ...prev, name, score, ts: Date.now() }; // reports and hidden stay
   else if (prev) prev.name = name;
   const list = Object.entries(all);
   if (list.length > MAX_ENTRIES) { list.sort((a, b) => b[1].score - a[1].score); for (const [k] of list.slice(MAX_ENTRIES)) delete all[k]; }
   await storage.put(key, all);
-  const n = Number(week.slice(1)); if (n > 3) await storage.delete('wk:w' + (n - 3)); // old weeks go
+  if (week[0] === 'w') { const n = Number(week.slice(1)); if (n > 3) await storage.delete('wk:w' + (n - 3)); } // old weeks go
+  else if (first) { // a day's first score: only today's and yesterday's daily boards are kept
+    const n = Math.round(Date.parse(week.slice(1) + 'T00:00:00Z') / DAY), keep = [week, dayId(n - 1)].map(x => 'wk:' + x);
+    const old = [...(await storage.list({ prefix: 'wk:d' })).keys()].filter(k => !keep.includes(k));
+    if (old.length) await storage.delete(old);
+  }
   const best = all[tag].score;
   return { score, best, rank: 1 + Object.values(all).filter(x => x.score > best).length, total: Object.keys(all).length };
 }

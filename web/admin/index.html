@@ -152,7 +152,7 @@ function hbars(title, rows, nameFn = x => x) {
     <span class="t" data-tip="${esc(nameFn(r.k))}: ${fmtN(r.n)} (${Math.round(r.n / total * 100)}%)"><i style="width:${r.n / max * 100}%"></i></span><span class="n">${fmtN(r.n)}</span>`).join('')}</div>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`;
 }
 /** How each shared link was sent (the ?s= tag). */
-const SRC_NAME = { wa: 'WhatsApp', qr: 'QR code', copy: 'Copied link', share: 'Share menu', result: 'Shared result', direct: 'Direct / search', bots: 'Play vs bots', friends: 'Table for friends', weekly: 'Weekly challenge', other: 'Other' };
+const SRC_NAME = { wa: 'WhatsApp', qr: 'QR code', copy: 'Copied link', share: 'Share menu', result: 'Shared result', direct: 'Direct / search', bots: 'Play vs bots', friends: 'Table for friends', weekly: 'Weekly challenge', daily: 'Today’s deal', other: 'Other' };
 const srcName = k => SRC_NAME[k] || k;
 /** The funnel: each step as a bar, with its share of the step before and of everyone who visited. */
 function funnel(title, steps) {
@@ -169,13 +169,16 @@ function problems(rows) {
     ${rows.map(x => `<tr><td>${esc(x.src === 'browser' ? 'Browser' : 'Server')}</td><td>${esc(x.kind)}</td><td>${esc(x.game ? GAME(x.game) : '')}</td><td><code style="white-space:pre-wrap;word-break:break-word">${esc(x.msg)}</code></td><td class="num">${fmtN(x.n)}</td><td class="num">${ago(x.last)}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="muted" style="margin:0">No problems recorded. 🎉</p>'}</div>`;
 }
-/** This week's challenge board: reported names first, with Hide / Show. */
+/** This week's challenge board and today's daily board under it: reported names first, with Hide / Show. */
 function weeklyBoard(b) {
   if (!b) return '';
-  return `<div class="card"><h2>Weekly board · ${esc(GAME(b.game))} (${esc(b.week)})</h2>${b.rows && b.rows.length ? `<div class="tw" style="max-height:340px"><table><thead><tr><th>Name</th><th class="num">Score</th><th class="num">Reports</th><th>Shown as</th><th></th></tr></thead><tbody>
+  return `<div class="card">${boardRows(b, 'Weekly board', 'this week')}${b.daily ? `<div style="margin-top:16px">${boardRows(b.daily, 'Daily board', 'today')}</div>` : ''}</div>`;
+}
+function boardRows(b, title, when) {
+  return `<h2>${title} · ${esc(GAME(b.game))} (${esc(b.week)})</h2>${b.rows && b.rows.length ? `<div class="tw" style="max-height:340px"><table><thead><tr><th>Name</th><th class="num">Score</th><th class="num">Reports</th><th>Shown as</th><th></th></tr></thead><tbody>
     ${b.rows.map(x => `<tr><td>${esc(x.name)}</td><td class="num">${fmtN(x.score)}</td><td class="num">${x.reports ? `<b>${fmtN(x.reports)}</b>` : '0'}</td><td>${x.hidden ? 'Player (hidden)' : esc(x.name)}</td>
       <td><button class="pf-btn" type="button" data-hide="${esc(x.id)}" data-week="${esc(b.week)}" data-on="${x.hidden ? '0' : '1'}">${x.hidden ? 'Show' : 'Hide'}</button></td></tr>`).join('')}
-    </tbody></table></div><p class="muted" style="margin:8px 0 0">A name is hidden by itself once 3 different players report it. Show puts it back and keeps it shown.</p>` : '<p class="muted" style="margin:0">No scores this week yet.</p>'}</div>`;
+    </tbody></table></div><p class="muted" style="margin:8px 0 0">A name is hidden by itself once 3 different players report it. Show puts it back and keeps it shown.</p>` : `<p class="muted" style="margin:0">No scores ${when} yet.</p>`}`;
 }
 const tile = (k, v, s = '') => `<div class="card tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 

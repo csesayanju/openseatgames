@@ -176,7 +176,8 @@ export function homeView() {
     <section class="pf-hero">
       <div><h1>${W.h1}</h1>
         <p>${W.hero}</p>
-        ${quickStartHTML()}</div>
+        ${quickStartHTML()}
+        <section class="pf-daily" id="pf-daily" aria-labelledby="pf-daily-h" hidden></section></div>
       <div class="pf-card pf-joinbar">
         <div class="pf-field"><label for="pf-code">${W.codeLabel}</label>
           <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="${W.codePh}" aria-label="${W.codeAria}"><button class="pf-btn" type="button" data-act="join">${W.join}</button></div></div>
@@ -204,16 +205,17 @@ export function homeView() {
     askName(v => { $('pf-me').innerHTML = meHTML(); then(); });
     return true;
   }
+  /** weekly: true for the weekly challenge, 'daily' for today's deal (the server picks the game and its rules). */
   async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false) {
     if (quick && !weekly) { ensureName(); $('pf-me').innerHTML = meHTML(); lsSet('lastbots', game); } // vs bots: no pop-up
     else if (needName(() => create(game, quick, side, level, short, weekly))) return;
     try {
-      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly, hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly: weekly === true, daily: weekly === 'daily', hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
       if (r.status === 429) { toast(W.tooMany); return; }
       { const at = await busyAt(r, b); if (at) { showBusy(at, true); return; } }
       if (!r.ok) throw new Error(b.error || 'failed');
-      track('create', game, weekly ? 'weekly' : quick ? 'bots' : 'friends');
+      track('create', game, weekly === 'daily' ? 'daily' : weekly ? 'weekly' : quick ? 'bots' : 'friends');
       sessionStorage.setItem('osg-autosit', b.code);
       if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); sessionStorage.setItem('osg-quickside', side || ''); }
       location.hash = b.code;
@@ -246,6 +248,7 @@ export function homeView() {
       t.disabled = true; toast(W.reported);
     }
     else if (t.dataset.weekly) create(t.dataset.weekly, 1, '', 'hard', false, true);
+    else if (t.dataset.daily) create(t.dataset.daily, 1, '', 'hard', false, 'daily');
     else if (t.dataset.forget) { forgetCrew(t.dataset.forget); $('pf-crewbox').innerHTML = crewsHTML(); const h = $('pf-crews-h') || $('pf-games-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } } // keep keyboard focus on the page
   }
   main.addEventListener('click', onClick);
@@ -264,8 +267,18 @@ export function homeView() {
     else askBots(forGame, (n, side, level, short) => create(forGame, n, side, level, short));
   }
 
-  // This week's challenge: the game, time left, the best scores, and your own best (kept on this device)
+  // This week's challenge: the game, time left, the best scores, and your own best (kept on this device). The same
+  // answer carries today's deal (daily), shown at the top under Quick start, its board folded away.
   fetch(`${API}/api/weekly`).then(r => r.json()).then(wk => {
+    const d = wk.daily, dbox = $('pf-daily');
+    if (d && dbox && GAMES[d.game]) {
+      const dname = (lookName(d.game, pageLook) || GAMES[d.game].meta.name).replace(/ \(.*\)$/, ''), [day, dbest] = lsGet('daily-best').split(':');
+      dbox.innerHTML = `<h2 class="pf-daily-h" id="pf-daily-h">☀️ ${W.dailyH}</h2>
+        <p class="pf-note">${langHTML(W.dailyWhat(dname))}</p>
+        <div class="pf-row"><button class="pf-btn" type="button" data-daily="${d.game}">${W.dailyPlay}</button>${day === d.day && dbest ? `<span class="pf-note">${W.weeklyYours(esc(dbest))}</span>` : ''}</div>
+        ${d.top && d.top.length ? `<details class="pf-daily-board"><summary>${W.dailyTop(esc(d.total))}</summary><ol class="pf-wk-top">${d.top.slice(0, 10).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(d.day)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol></details>` : ''}`;
+      dbox.hidden = false;
+    }
     const box = $('pf-weekly'); if (!box || !GAMES[wk.game]) return;
     const g = GAMES[wk.game], name = (lookName(wk.game, pageLook) || g.meta.name).replace(/ \(.*\)$/, '');
     const left = Math.floor((wk.ends - wk.now) / 86400e3), mine = lsGet('weekly-' + wk.week);

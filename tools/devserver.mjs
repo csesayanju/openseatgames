@@ -17,7 +17,7 @@ export async function devServer({ quiet = true } = {}) {
     return { base: BASE, stop() {} };
   }
   const win = process.platform === 'win32';
-  const child = spawn('npx', ['wrangler', 'dev', '--port', '8787', '--var', 'BOT_DELAY_MS:40', '--var', 'AWAY_MS:2000', '--var', 'TIMER_UNIT_MS:50', '--var', 'ADMIN_KEY:local-test-only', '--var', 'WEEKLY_TEST_GAME:emberdeep', '--var', 'LIST_CACHE_MS:0'], { cwd: path.join(ROOT, 'server'), shell: win, detached: !win, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn('npx', ['wrangler', 'dev', '--port', '8787', '--var', 'BOT_DELAY_MS:40', '--var', 'AWAY_MS:2000', '--var', 'TIMER_UNIT_MS:50', '--var', 'ADMIN_KEY:local-test-only', '--var', 'WEEKLY_TEST_GAME:emberdeep', '--var', 'DAILY_TEST_GAME:emberdeep', '--var', 'LIST_CACHE_MS:0'], { cwd: path.join(ROOT, 'server'), shell: win, detached: !win, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
   const keep = d => { log += d; if (!quiet) process.stdout.write(d); };
   child.stdout.on('data', keep); child.stderr.on('data', keep);

@@ -292,6 +292,44 @@ s1.send({ t: 'close' }); await sleep(200);
     try { wp.send({ t: 'close' }); wp.ws.close(); } catch {}
   }
 }
+// Today's deal: the daily game rides on the weekly reply, has its own seeded deal and its own board
+{
+  const wk = (await api('/api/weekly')).body, d = wk && wk.daily;
+  check(d && /^d\d{4}-\d\d-\d\d$/.test(d.day) && d.ends > wk.now && d.ends - wk.now <= 86400e3 && Array.isArray(d.top) && typeof d.total === 'number', "the weekly reply carries today's deal: its day, game, end and board");
+  check(d && new Date(d.ends).getUTCHours() === 18 && new Date(d.ends).getUTCMinutes() === 30, 'the day ends at 18:30 UTC (midnight in India)');
+  const open = async name => {
+    const code = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ daily: true, game: 'fogbound' }) })).body.code;
+    const c = await client(code, name).open(); c.send({ t: 'sit' }); await c.until(s => s.room.isHost);
+    const on = c.ws.onmessage; c.ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.t === 'state' && m.room.status === 'playing' && !c.firstView) c.firstView = JSON.stringify(m.view); on(ev); };
+    return c;
+  };
+  const d1 = await open('Dina'), d2 = await open('Dev');
+  const room = d1.last.room;
+  check(room.game === d.game && room.weekly && room.weekly.week === d.day && !room.listed && !room.hints && room.level === 'hard' && room.quick === !!d.quick, "a daily table plays today's game against a Hard bot, unlisted, no suggested moves, quick when the game has it");
+  for (const c of [d1, d2]) { c.send({ t: 'hints', on: true }); c.send({ t: 'addBot' }); c.send({ t: 'addBot' }); }
+  await d1.until(s => s.room.seats.length === 2); await sleep(300);
+  check(d1.last.room.seats.length === 2 && !d1.last.room.hints, 'one bot only on a daily table');
+  const peer = await client(room.code, 'Pia').open(); peer.errors.length = 0; peer.send({ t: 'sit' }); await sleep(300);
+  check(peer.errors.length === 1 && /Today/.test(peer.errors[0]) && d1.last.room.seats.length === 2, 'nobody else can sit at a daily table');
+  d1.send({ t: 'start' }); d2.send({ t: 'start' });
+  await d1.until(s => s.room.status === 'playing'); await d2.until(s => s.room.status === 'playing');
+  check(d1.firstView && d1.firstView === d2.firstView, "two daily tables get the same deal");
+  for (const c of [d1, d2, peer]) { try { c.send({ t: 'close' }); c.ws.close(); } catch {} }
+  if (d.game === 'emberdeep') { // the test server's daily game: play it to the end, the score lands on today's board
+    const dp = await open('Daisy'); dp.send({ t: 'addBot' }); await dp.until(s => s.room.seats.length === 2);
+    dp.send({ t: 'start' }); await dp.until(s => s.room.status === 'playing');
+    const t0 = Date.now(); let k = 0;
+    while (dp.last.room.status !== 'over' && Date.now() - t0 < 30000) {
+      if (dp.last.room.actor === 0) { const n = dp.last.room.last ? dp.last.room.last.n : 0; dp.send({ t: 'move', move: { k: k++ % 2 ? 'haul' : 'dig' } }); await dp.until(s => !s.room.last || s.room.last.n > n || s.room.status === 'over', 4000).catch(() => {}); }
+      await sleep(30);
+    }
+    const res = dp.last.room.weekly && dp.last.room.weekly.res;
+    check(res && res.rank >= 1 && res.best >= res.score, `a finished daily game goes on today's board (scored ${res && res.score}, #${res && res.rank} of ${res && res.total})`);
+    const after = (await api('/api/weekly')).body;
+    check(after.daily.top.some(x => x.name === 'Daisy' && x.score === res.best) && !after.top.some(x => x.name === 'Daisy'), "today's board lists the player, and the weekly board does not");
+    try { dp.send({ t: 'close' }); dp.ws.close(); } catch {}
+  } else console.log('note: this server\'s daily game is not Emberdeep (start it with DAILY_TEST_GAME:emberdeep to play one through)');
+}
 // Names, reports, problems and health
 {
   const admin = (p, o = {}) => fetch(BASE + p, { ...o, headers: { Origin: ORIGIN, Authorization: 'Bearer local-test-only', 'Content-Type': 'application/json' } }).then(r => r.json());
@@ -313,6 +351,17 @@ s1.send({ t: 'close' }); await sleep(200);
     top = (await api('/api/weekly')).body.top;
     check(!top.some(x => x.id === row.id) || top.some(x => x.id === row.id && x.name === 'Winnie'), 'the admin can show it again');
   }
+  const drow = board.daily && (board.daily.rows || []).find(x => x.name === 'Daisy' && !x.reports);
+  check(board.daily && /^d\d{4}-/.test(board.daily.week) && Array.isArray(board.daily.rows), "the admin board also has today's daily board");
+  if (drow) {
+    for (const k of [1, 2, 3]) await api('/api/report', { method: 'POST', body: JSON.stringify({ week: board.daily.week, id: drow.id, did: 'dreporter' + k + 'abcdefghijk' }) });
+    let top = (await api('/api/weekly')).body.daily.top;
+    check(top.some(x => x.id === drow.id && x.name === 'Player'), "three reports hide a name on today's board");
+    await admin('/api/admin/weekly/hide', { method: 'POST', body: JSON.stringify({ week: board.daily.week, id: drow.id, hide: false }) });
+    top = (await api('/api/weekly')).body.daily.top;
+    check(top.some(x => x.id === drow.id && x.name === 'Daisy'), "the admin can show it again on today's board");
+  }
+  check((await api('/api/report', { method: 'POST', body: JSON.stringify({ week: 'd2026-12', id: '0123456789', did: 'reporterXabcdefghijkl' }) })).status === 400, 'a report needs a real week or day');
   check((await fetch(BASE + '/api/admin/weekly', { headers: { Origin: ORIGIN } })).status === 401, 'the weekly board admin needs the admin key');
 }
 // Private tables, forgetting a device, and what the admin page gets

@@ -6,7 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { GAMES } from './games.js';
 import { levelMove, BOT_LEVELS } from '../../web/games/levels.js';
 import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
-import { weekOf, seeded, who, saveScore, topScores, weeklyScore, reportScore, boardFor, hideScore } from './weekly.js';
+import { weekOf, dayOf, PERIOD_RE, seeded, who, saveScore, topScores, weeklyScore, reportScore, boardFor, hideScore } from './weekly.js';
 import { cleanName, badName } from './names.js';
 import { tryMove, botTurn, safely, stalled, MOVE_LIMIT } from './guard.js';
 import { lockout } from './lockout.js';
@@ -82,6 +82,8 @@ const tooMany = origin => new Response(JSON.stringify({ error: 'Too many request
 
 /** This week's challenge (local test servers may set WEEKLY_TEST_GAME to a game that is quick to play through). */
 const thisWeek = env => { const w = weekOf(); if (env.WEEKLY_TEST_GAME && GAMES[env.WEEKLY_TEST_GAME]) w.game = env.WEEKLY_TEST_GAME; return w; };
+/** Today's game (in India's day), never this week's game (DAILY_TEST_GAME does the same for local test servers). */
+const thisDay = env => { const d = dayOf(); if (env.DAILY_TEST_GAME && GAMES[env.DAILY_TEST_GAME]) d.game = env.DAILY_TEST_GAME; return d; };
 
 /** The admin key check, with a lockout: 5 wrong keys from one address in 15 minutes lock that address out for an
  *  hour; 100 wrong keys in an hour from anywhere lock the admin API for an hour. Counted in the Lobby, so every
@@ -163,7 +165,7 @@ async function route(req, env) {
     if (url.pathname === '/api/forget' && req.method === 'POST') {
       let b = {}; try { b = await req.json(); } catch { /* empty */ }
       if (DID_RE.test(b.did || '')) await statsStub(env).fetch('https://stats/forget', { method: 'POST', body: JSON.stringify({ did: b.did }) });
-      if (PID_RE.test(b.pid || '')) { const n = thisWeek(env).n; await lobbyStub(env).fetch('https://lobby/weekly/forget', { method: 'POST', body: JSON.stringify({ weeks: ['w' + n, 'w' + (n - 1)], tag: await who(b.pid) }) }); }
+      if (PID_RE.test(b.pid || '')) { const n = thisWeek(env).n, d = thisDay(env).n; await lobbyStub(env).fetch('https://lobby/weekly/forget', { method: 'POST', body: JSON.stringify({ weeks: ['w' + n, 'w' + (n - 1), dayOf(d * 86400e3).id, dayOf((d - 1) * 86400e3).id], tag: await who(b.pid) }) }); }
       return json({ ok: true }, 200, origin);
     }
     // POST /api/err — a crash in the website (message, file and line only; no device id or names)
@@ -191,26 +193,29 @@ async function route(req, env) {
     if (url.pathname === '/api/games' && req.method === 'GET') {
       return json({ games: Object.values(GAMES).map(g => g.meta) }, 200, origin);
     }
-    // GET /api/weekly — this week's challenge: the game, when it ends, and the best scores
+    // GET /api/weekly — this week's challenge (the game, when it ends, the best scores) and today's game in `daily`
+    // (the same, with its own board): one Lobby call for both, kept 20 s
     if (url.pathname === '/api/weekly' && req.method === 'GET') {
-      const wk = thisWeek(env);
-      if (!weeklyCache || weeklyCache.week !== wk.id || Date.now() - weeklyCache.t > (env.LIST_CACHE_MS !== undefined ? Number(env.LIST_CACHE_MS) : 20000)) weeklyCache = { t: Date.now(), week: wk.id, body: await (await lobbyStub(env).fetch('https://lobby/weekly/top?week=' + wk.id)).json() };
-      return json({ week: wk.id, game: wk.game, ends: wk.ends, now: Date.now(), ...weeklyCache.body }, 200, origin);
+      const wk = thisWeek(env), day = thisDay(env), id = wk.id + ':' + day.id;
+      if (!weeklyCache || weeklyCache.id !== id || Date.now() - weeklyCache.t > (env.LIST_CACHE_MS !== undefined ? Number(env.LIST_CACHE_MS) : 20000)) weeklyCache = { t: Date.now(), id, body: await (await lobbyStub(env).fetch(`https://lobby/weekly/top?week=${wk.id}&day=${day.id}`)).json() };
+      const { daily, ...top } = weeklyCache.body;
+      return json({ week: wk.id, game: wk.game, ends: wk.ends, now: Date.now(), ...top, daily: { day: day.id, game: day.game, ends: day.ends, quick: !!GAMES[day.game].meta.quick, ...(daily || { total: 0, top: [] }) } }, 200, origin);
     }
-    // POST /api/report {week, id, did} — report a name on the weekly board (three different reporters hide it)
+    // POST /api/report {week, id, did} — report a name on the weekly or the daily board (three different reporters hide it)
     if (url.pathname === '/api/report' && req.method === 'POST') {
       let b = {}; try { b = await req.json(); } catch { /* empty */ }
-      if (!DID_RE.test(b.did || '') || !/^[0-9a-f]{10}$/.test(b.id || '') || !/^w\d+$/.test(b.week || '')) return json({ ok: false }, 400, origin);
+      if (!DID_RE.test(b.did || '') || !/^[0-9a-f]{10}$/.test(b.id || '') || !PERIOD_RE.test(b.week || '')) return json({ ok: false }, 400, origin);
       const r = await lobbyStub(env).fetch('https://lobby/weekly/report', { method: 'POST', body: JSON.stringify({ week: b.week, id: b.id, by: await who('report:' + b.did) }) });
       return json(await r.json(), 200, origin);
     }
-    // GET /api/admin/weekly and POST /api/admin/weekly/hide {week, id, hide} — the weekly board with reports (admin key)
+    // GET /api/admin/weekly and POST /api/admin/weekly/hide {week, id, hide} — the weekly board with reports, and
+    // today's daily board in `daily` (admin key; `week` may be a day's id)
     if (url.pathname.startsWith('/api/admin/weekly')) {
       { const no = await adminCheck(req, env, origin); if (no) return no; }
       const lobby = lobbyStub(env);
       if (req.method === 'POST') { const r = await lobby.fetch('https://lobby/weekly/hide', { method: 'POST', body: await req.text() }); return json(await r.json(), 200, origin); }
-      const wk = thisWeek(env), r = await lobby.fetch('https://lobby/weekly/board?week=' + wk.id);
-      return json({ week: wk.id, game: wk.game, ...(await r.json()) }, 200, origin);
+      const wk = thisWeek(env), day = thisDay(env), r = await lobby.fetch(`https://lobby/weekly/board?week=${wk.id}&day=${day.id}`), { daily, ...b } = await r.json();
+      return json({ week: wk.id, game: wk.game, ...b, daily: { week: day.id, game: day.game, ...daily } }, 200, origin);
     }
     // GET /api/rooms — open tables
     if (url.pathname === '/api/rooms' && req.method === 'GET') {
@@ -222,7 +227,7 @@ async function route(req, env) {
     if (url.pathname === '/api/rooms' && req.method === 'POST') {
       let body = {};
       try { body = await req.json(); } catch { /* empty body */ }
-      const wk = body.weekly ? thisWeek(env) : null; // the weekly challenge picks its own game
+      const wk = body.daily ? thisDay(env) : body.weekly ? thisWeek(env) : null; // the weekly challenge and the daily game pick their own game
       if (wk) body = { game: wk.game, listed: false, hints: false, level: 'hard', quick: !!GAMES[wk.game].meta.quick, skin: body.skin, weekly: wk.id };
       if (!GAMES[body.game]) return json({ error: 'Unknown game.' }, 400, origin);
       for (let i = 0; i < 8; i++) {
@@ -276,7 +281,7 @@ export class Room extends DurableObject {
   }
   async ended() {
     const r = this.room; r.status = 'over';
-    if (r.weekly) { // the player's score goes on this week's board (worked out here, so it can't be faked)
+    if (r.weekly) { // the player's score goes on this week's (or today's) board (worked out here, so it can't be faked)
       try {
         const i = r.seats.findIndex(x => !x.bot), score = i >= 0 ? safely(() => weeklyScore(this.game(), r.state, i), null) : null;
         if (score !== null) {
@@ -518,7 +523,7 @@ export class Room extends DurableObject {
         return;
       }
       case 'sit':
-        if (r.weekly && r.seats.some(x => !x.bot)) return fail('The weekly challenge is one player against one bot. You can watch this one.');
+        if (r.weekly && r.seats.some(x => !x.bot)) return fail(`${r.weekly[0] === 'd' ? 'Today’s deal' : 'The weekly challenge'} is one player against one bot. You can watch this one.`);
         if (r.status !== 'lobby') return fail('This game has already started. You can watch it.');
         if (seatIdx >= 0) return;
         if (r.seats.length >= g.meta.maxPlayers) return fail('This table is full.');
@@ -598,7 +603,7 @@ export class Room extends DurableObject {
         if (msg.t === 'start' && r.status !== 'lobby') return;
         if (msg.t === 'rematch' && r.status !== 'over') return;
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
-        if (r.weekly && (r.seats.length !== 2 || r.seats.filter(x => x.bot).length !== 1)) return fail('The weekly challenge is one player against one bot.');
+        if (r.weekly && (r.seats.length !== 2 || r.seats.filter(x => x.bot).length !== 1)) return fail(`${r.weekly[0] === 'd' ? 'Today’s deal' : 'The weekly challenge'} is one player against one bot.`);
         // the weekly challenge deals the same cards to everyone this week (a rematch replays the same deal)
         try { r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })), r.weekly ? seeded(`${r.weekly}:${r.game}`) : undefined, { quick: !!(r.quick && g.meta.quick) }); } catch (e) { await this.logError('setup', { crash: String((e && e.stack) || e).slice(0, 400) }); return fail('This game could not start. Please try again.'); }
         r.stopped = ''; r.moves = 0; this.history = [];
@@ -678,10 +683,10 @@ export class Lobby extends DurableObject {
       return Response.json({ locked: r.locked, left: r.left });
     }
     if (url.pathname === '/weekly/score') return Response.json(await saveScore(this.ctx.storage, await req.json()));
-    if (url.pathname === '/weekly/top') return Response.json(await topScores(this.ctx.storage, url.searchParams.get('week') || ''));
+    if (url.pathname === '/weekly/top') { const q = url.searchParams, day = q.get('day'); return Response.json({ ...(await topScores(this.ctx.storage, q.get('week') || '')), ...(day ? { daily: await topScores(this.ctx.storage, day) } : {}) }); }
     if (url.pathname === '/weekly/forget') { const b = await req.json(); for (const w of b.weeks || []) { const all = (await this.ctx.storage.get('wk:' + w)) || {}; if (all[b.tag]) { delete all[b.tag]; await this.ctx.storage.put('wk:' + w, all); } } return Response.json({ ok: true }); }
     if (url.pathname === '/weekly/report') return Response.json(await reportScore(this.ctx.storage, await req.json()));
-    if (url.pathname === '/weekly/board') return Response.json(await boardFor(this.ctx.storage, url.searchParams.get('week') || ''));
+    if (url.pathname === '/weekly/board') { const q = url.searchParams, day = q.get('day'); return Response.json({ ...(await boardFor(this.ctx.storage, q.get('week') || '')), ...(day ? { daily: await boardFor(this.ctx.storage, day) } : {}) }); }
     if (url.pathname === '/weekly/hide') return Response.json(await hideScore(this.ctx.storage, await req.json()));
     if (url.pathname === '/list') {
       const all = await this.ctx.storage.list({ prefix: 'r:' });
