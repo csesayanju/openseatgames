@@ -5,6 +5,7 @@ const BASE = { easy: { slip: 0.6, span: Infinity }, medium: { slip: 0.25, span: 
 // Per-game changes to BASE, by game id, so Hard beats Medium in about 60-70% of two-player games (tests/levels.test.mjs
 // checks the gaps). Close move scores need more slips; a clear ranking needs fewer, or Medium is far weaker than Hard.
 export const LEVEL_TUNE = {
+  dawnchalk: { easy: { slip: 0.6, span: 12 }, medium: { slip: 0.4 } }, // a puzzle on one shared deal: Easy slips among the top dozen, not anywhere
   emberdeep: { medium: { slip: 0.08 } }, // a clear ranking: one slip in 12 already costs Medium most games
   fogbound: { medium: { slip: 0.3 } }, // roles are lopsided: Hard beats Easy only ~75%, so Medium sits halfway
   footlight: { medium: { slip: 0.13 } },
