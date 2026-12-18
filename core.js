@@ -34,6 +34,7 @@ export const GAMES = {
   dawnchalk: { meta: META.dawnchalk, engine: null, art: 'linear-gradient(135deg,#1E2A44,#3F4A86 45%,#C9502E 80%,#F6C25B)', load: () => loadGame('dawnchalk') },
   floodward: { meta: META.floodward, engine: null, art: 'linear-gradient(135deg,#173F5C,#2C6E96 55%,#C9973F)', load: () => loadGame('floodward') },
   glimpse: { meta: META.glimpse, engine: null, art: 'linear-gradient(135deg,#2A1D14,#6B3F1F 50%,#C9962E)', load: () => loadGame('glimpse') },
+  hopnight: { meta: META.hopnight, engine: null, art: 'linear-gradient(135deg,#141228,#7A2E8A 55%,#FFB347)', load: () => loadGame('hopnight') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -51,6 +52,7 @@ export const FIND = {
   dawnchalk: { themes: ['Festival', 'Puzzle'], style: 'Puzzle race', level: 'Easy', words: 'chalk drawing doorstep mirror symmetry puzzle race solo daily same deal simultaneous rangoli kolam alpona diwali lakshmi puja india desi bangla' },
   floodward: { themes: ['Sea & rivers', 'Cards'], style: 'Cooperative', level: 'Medium', words: 'co-op cooperative team together river flood monsoon embankment villages signals lamps hidden hands kosi bihar sundarbans india desi bangla' },
   glimpse: { themes: ['Mystery', 'Trading'], style: 'Auction and bluffing', level: 'Medium', words: 'auction bidding bluff sealed bids trunks antiques hidden information party 6 players chor bazaar nilam kolkata mumbai india desi bangla' },
+  hopnight: { themes: ['Festival', 'Party'], style: 'Secret picks', level: 'Easy', words: 'party fair festival night stalls crowd guess bluff simultaneous 6 players quick mela dussehra navratri garba pandal hopping durga puja india desi bangla' },
 };
 /** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
 export const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
@@ -58,8 +60,8 @@ export const isQuick = g => maxMinutes(g) <= 25, isEasy = g => FIND[g].level ===
 export const LEVELS = ['Easy', 'Medium', 'Hard'];
 /** Looks: the same rules with another story, colours and music, picked per table by the host. */
 export const LOOKS = {
-  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)', dawnchalk: 'Rangoli (रंगोली)', floodward: 'Baandh (बांध)', glimpse: 'Chor Bazaar (चोर बाज़ार)' } },
-  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)' } },
+  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)', dawnchalk: 'Rangoli (रंगोली)', floodward: 'Baandh (बांध)', glimpse: 'Chor Bazaar (चोर बाज़ार)', hopnight: 'Dussehra Mela (दशहरा मेला)' } },
+  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)' } },
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
@@ -103,7 +105,7 @@ export const BLURB_BN = {
   loomhall: 'চাকা ঘিরে মাকু চালাও, যেখানে থামে সেখানকার সুতো তুলে নিজের ৪×৪ কাপড়ে বোনো। এক রঙের সারি, চার নকশার সারি আর তাঁতঘরের নকশায় পয়েন্ট।',
   floodward: 'সবাই মিলে এক দল, সামনে ফুঁসে ওঠা নদী। হ্যারিকেন জ্বেলে জানাও হাতে কী আছে, তারপর চুপিচুপি একটা তাস পাঠাও। যে গ্রাম ডোবে, তার জল গড়ায় পাশের গ্রামে।',
   footlight: 'দল গড়ো তাসে তাসে: অভিনেতা, বাজিয়ে, নর্তকী। গাড়ি নিয়ে শহরে শহরে ঘোরো, আর অন্য দলের আগে ঠিক শহরে ঠিক পালা নামাও।',
-  dawnchalk: 'সবাই পায় একই টান, একই ক্রমে। নিজের উঠোনে বসাও, আর ঘুরন্ত আয়না প্রতিটা টানের ছাপ ফেলে। ধ্যাবড়া বাঁচিয়ে বড় নকশা গড়ো; কাউকে দানের জন্য বসে থাকতে হয় না।', glimpse: 'তালা-দেওয়া তোরঙ্গের নিলাম। প্রতিটা তোরঙ্গের এক কোণে তুমি উঁকি দিয়েছ, বাকিরা দেখেছে অন্য কোণ। সবাই একসঙ্গে লুকিয়ে ডাকে, আর প্রতিটা ডাকেই ফাঁস হয় কে কী দেখেছে। নাকি ধাপ্পা?',
+  dawnchalk: 'সবাই পায় একই টান, একই ক্রমে। নিজের উঠোনে বসাও, আর ঘুরন্ত আয়না প্রতিটা টানের ছাপ ফেলে। ধ্যাবড়া বাঁচিয়ে বড় নকশা গড়ো; কাউকে দানের জন্য বসে থাকতে হয় না।', glimpse: 'তালা-দেওয়া তোরঙ্গের নিলাম। প্রতিটা তোরঙ্গের এক কোণে তুমি উঁকি দিয়েছ, বাকিরা দেখেছে অন্য কোণ। সবাই একসঙ্গে লুকিয়ে ডাকে, আর প্রতিটা ডাকেই ফাঁস হয় কে কী দেখেছে। নাকি ধাপ্পা?', hopnight: 'অষ্টমীর রাতে ঠাকুর দেখা, দলবল মিলে। সবাই লুকিয়ে একটা প্যান্ডেল বাছে, আর যত ভিড় তত কম ভাগ। ফাঁকা প্যান্ডেল খোঁজো, 6 জন পর্যন্ত।',
 };
 export const TIME_BN = t => t.replace(/min/, 'মিনিট');
 /** How long a game takes with n players (falls back to the overall range), in the page's words. */
