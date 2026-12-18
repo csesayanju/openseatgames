@@ -60,7 +60,7 @@ export const LOOKS = {
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
 /** Play vs bots: how many bots suit each game best (long economic games play best head to head; Fogbound wants a full patrol). */
-export const BEST_BOTS = { ironvale: 1, steamreach: 1, footlight: 1, fogbound: 3 };
+export const BEST_BOTS = { ironvale: 1, steamreach: 1, footlight: 1, fogbound: 3, glimpse: 4 };
 export const bestBots = id => { const m = GAMES[id].meta; return Math.min(m.maxPlayers - 1, Math.max(m.minPlayers - 1, BEST_BOTS[id] || 2)); };
 /** Quick reactions at the table (the server knows only their number). */
 /** Drop an English gloss like " (Bagan Bari)" when the page itself is in Bangla or Desi words. */

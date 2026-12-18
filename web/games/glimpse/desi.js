@@ -30,7 +30,7 @@ export const DESI = {
   glimpsesH: 'Tumhari jhalak', lastH: 'Pichhli khuli peti', lastOf: i => `Peti ${i} khul gayi`, rulesH: 'Chor Bazaar kaise khelte hain',
   bidders: 'Boli lagane wale', leftH: 'Petiyon mein kya bacha hai', logH: 'Bazaar ki khabar', overH: 'Neelami khatam',
   yourFirst: 'Tumhari pehli boli', yourLast: 'Tumhari aakhri boli', less: 'Ek sikka kam', more: 'Ek sikka zyada',
-  bidIs: n => `Boli ${n}`, allInIs: n => `Sab kuch: ${n}`, allIn: 'Sab kuch', coinWord: n => (n === 1 ? 'sikka' : 'sikke'), bidBtn: n => `${n} ki boli lagao`,
+  bidIs: n => `Boli ${n}`, chipIs: n => `Boli ${n} chuno`, allInIs: n => `Sab kuch: ${n}`, allIn: 'Sab kuch', coinWord: n => (n === 1 ? 'sikka' : 'sikke'), bidBtn: n => `${n} ki boli lagao`,
   hint1: 'Band lifaafa. Jab tak sabki pehli boli na aa jaaye, koi nahi dekhta.',
   hint2: lo => `Kam se kam ${lo}, tumhari pehli boli. Sabse oonchi aakhri boli peti le jaati hai.`,
   statusFirst: 'Tumhari pehli boli', statusLast: 'Tumhari aakhri boli', statusHint: 'Sab ek saath boli lagate hain.',
@@ -62,7 +62,7 @@ export const DESI = {
   logFee: (n, fee) => `${n} ko dalaali mili: +${fee}.`,
   logNext: (t, n) => `Ab peti ${t}. Hathoda ${n} ke paas.`,
   logEnd: 'Sab bik gaya. Neelami khatam.',
-  detail: (coins, items, sets) => `${coins} sikke + ${items} ka maal + ${sets} set bonus`,
+  detail: (coins, items, sets) => `${coins} ${coins === 1 ? 'sikka' : 'sikke'} + ${items} ka maal + ${sets} set bonus`,
   note: 'Score: bache hue sikke, khareeda hua maal, aur set ka bonus.',
   rules: [
     `<b>Jeet:</b> aakhir mein sabse zyada score. Score = bache sikke + khareeda maal + set bonus. Sabko shuru mein ${COINS} sikke milte hain.`,

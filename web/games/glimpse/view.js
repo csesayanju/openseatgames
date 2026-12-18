@@ -89,7 +89,7 @@ export function mount(el, ctx) {
         <output class="gl-num" aria-live="polite" aria-label="${esc(T.bidIs(want))}"><b>${want}</b><span>${esc(T.coinWord(want))}</span></output>
         <button type="button" class="gl-step" data-a="more" ${want >= hi ? 'disabled' : ''} aria-label="${esc(T.more)}">+</button>
       </div>
-      <div class="gl-chips">${chips.map(b => `<button type="button" class="gl-chip ${b === want ? 'on' : ''}" data-bid="${b}" aria-pressed="${b === want}" aria-label="${esc(b === hi && b > lo ? T.allInIs(b) : T.bidIs(b))}">${b === hi && b > lo ? esc(T.allIn) : b}</button>`).join('')}</div>
+      <div class="gl-chips">${chips.map(b => `<button type="button" class="gl-chip ${b === want ? 'on' : ''}" data-bid="${b}" aria-pressed="${b === want}" aria-label="${esc(b === hi && b > lo ? T.allInIs(b) : T.chipIs(b))}">${b === hi && b > lo ? esc(T.allIn) : b}</button>`).join('')}</div>
       <button type="button" class="gl-btn primary gl-send" data-a="send">${esc(T.bidBtn(want))}</button>
       <p class="gl-hint">${v.call === 1 ? esc(T.hint1) : esc(T.hint2(lo))}</p></div>`;
   }
