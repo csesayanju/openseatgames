@@ -73,7 +73,7 @@ button.fw-v{cursor:pointer}
 .fw-res{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px}
 .fw-res.ok{background:color-mix(in srgb,var(--ok) 16%,var(--panel));color:var(--ok)}
 .fw-res.bad{background:color-mix(in srgb,var(--danger) 14%,var(--panel));color:var(--danger)}
-.k-sand{--c:var(--k-sand)}.k-boat{--c:var(--k-boat)}.k-medic{--c:var(--k-medic)}.k-grain{--c:var(--k-grain)}
+.fw .k-sand{--c:var(--k-sand)}.fw .k-boat{--c:var(--k-boat)}.fw .k-medic{--c:var(--k-medic)}.fw .k-grain{--c:var(--k-grain)} /* beats the cards' and lamps' own --c */
 
 /* lamps: the kind's colour, with a tall flame (high) or a short one (low) */
 .fw-lamps{display:flex;flex-wrap:wrap;gap:4px}
