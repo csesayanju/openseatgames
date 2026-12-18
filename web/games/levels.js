@@ -24,6 +24,8 @@ export function levelTune(g, level) {
 
 /** The move a bot of this level makes. Falls back to the best move when a game has no ranking. */
 export function levelMove(g, s, seat, level = 'hard', rnd = Math.random) {
+  // a game may play each level its own way instead (Hopnight: Easy goes biggest, Medium reads the crowd, Hard each seat)
+  if (typeof g.levelMove === 'function') return g.levelMove(s, seat, level, rnd);
   const { slip, span: reach } = levelTune(g, level);
   if (!slip || typeof g.rankMoves !== 'function' || rnd() >= slip) return g.botMove(s, seat, rnd);
   const r = g.rankMoves(s, seat, rnd);

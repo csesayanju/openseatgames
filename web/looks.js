@@ -148,6 +148,8 @@ const BN = {
   defaultName: n => `খেলোয়াড় ${n}`, quickStart: 'এক ছোঁয়ায় শুরু', quickStartWhat: (g, b, l) => `${g}, ${b}টা ${l} বটের সঙ্গে, এক ছোঁয়াতেই`,
 };
 
+// Hopnight's quick game: 5 hours instead of 8
+EN.quickWhat.hopnight = 'The fair runs 5 hours instead of 8.'; DESI.quickWhat.hopnight = 'Mela 8 ki jagah 5 ghante.'; BN.quickWhat.hopnight = '8 ঘণ্টার বদলে 5 ঘণ্টার রাত।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);

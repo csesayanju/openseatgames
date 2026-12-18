@@ -84,6 +84,31 @@ export const META = {
       "desi"
     ]
   },
+  "hopnight": {
+    "id": "hopnight",
+    "name": "Hopnight",
+    "minPlayers": 3,
+    "maxPlayers": 6,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Festival night: everyone picks a stall in secret, and a stall's points are split among everyone who went. Go where the crowd isn't. Best with 5 or 6.",
+    "time": "5–10 min",
+    "times": {
+      "3": "5 min",
+      "4": "6 min",
+      "5": "8 min",
+      "6": "8–10 min"
+    },
+    "quick": {
+      "3": "3 min",
+      "4": "4 min",
+      "5": "5 min",
+      "6": "5–6 min"
+    }
+  },
   "ironvale": {
     "id": "ironvale",
     "name": "Ironvale",

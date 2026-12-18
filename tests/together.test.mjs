@@ -8,12 +8,13 @@ import * as H from './engines/highpick.js';
 let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// one seat at a time: every current game is unchanged
+// one seat at a time: every game without actors() is unchanged; a game with it (Hopnight) names actor() as its first
 for (const [id, g] of Object.entries(GAMES)) {
-  const s = g.setup([{ bot: false }, { bot: true }]);
-  if (together(g) || !same(actorsOf(g, s), [g.actor(s)])) check(false, `${id}: one seat on move, as actor() says`);
+  const s = g.setup([{ bot: false }, { bot: true }, { bot: true }]);
+  if (together(g)) { if (g.actor(s) !== actorsOf(g, s)[0]) check(false, `${id}: actor() is the first of actors()`); continue; }
+  if (!same(actorsOf(g, s), [g.actor(s)])) check(false, `${id}: one seat on move, as actor() says`);
 }
-check(Object.keys(GAMES).length === 10, 'the 10 games all move one seat at a time, as before');
+check(Object.values(GAMES).filter(g => !together(g)).length === 10, 'the first 10 games all move one seat at a time, as before');
 check(same(actorsOf({ actor: () => null }, {}), []), 'nobody on move: an empty list');
 check(same(actorsOf({ actors: () => null }, {}), []) && same(actorsOf({ actors: () => [2, 0, 2, -1, 'x'] }, {}), [2, 0]), 'actors(): null is nobody; repeats and junk are dropped');
 
