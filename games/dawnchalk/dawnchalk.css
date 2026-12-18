@@ -46,13 +46,14 @@
 .dc-dawn i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3F4A86,#C9502E 60%,#F6C25B);transition:width .6s ease}
 
 /* this stroke and the mirrors */
-.dc-strokerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dc-strokerow{display:flex;align-items:center;gap:12px}
+.dc-strokerow .dc-mirrors{margin-top:0;flex:1;min-width:0}
 .dc-stroke{display:inline-flex;gap:4px;padding:6px;border-radius:10px;background:var(--slate)}
 .dc-chalk{--sz:18px;display:inline-block;width:var(--sz);height:var(--sz);border-radius:5px;background:var(--c);flex:none;vertical-align:middle;
   background-image:radial-gradient(circle at 30% 35%,rgb(255 255 255 / .35) 0 8%,transparent 9%),radial-gradient(circle at 70% 70%,rgb(0 0 0 / .08) 0 7%,transparent 8%);
   box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
 .dc-chalk.big{--sz:46px;border-radius:8px}
-.dc-mirrors{display:flex;gap:8px;margin-top:12px}
+.dc-mirrors{display:flex;gap:6px;margin-top:12px}
 .dc-mirror{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
 .dc-mirror.now{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
 .dc-when{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -149,7 +150,11 @@ button.dc-cell:disabled{cursor:default}
   .dc-grid{gap:3px;padding:6px}
   .dc-axis{inset:6px}
   .dc-status{font-size:20px}
-  .dc-chalk.big{--sz:40px}
+  .dc-chalk.big{--sz:34px}
+  .dc-stroke{flex-direction:column}
+  .dc-mirror{padding:4px 2px}
+  .dc-mi{width:24px;height:24px}
+  .dc-status{margin-top:4px}
   .dc-overlay{align-items:end;padding:0}
   .dc-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }

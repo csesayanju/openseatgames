@@ -129,8 +129,7 @@ export function mount(el, ctx) {
     if (!v.over) {
       const st = v.stroke;
       const a = flip ? st[1] : st[0], b = flip ? st[0] : st[1];
-      $('stroke').innerHTML = `<div class="dc-strokerow"><span class="dc-stroke" role="img" aria-label="This stroke: ${cname(a)} and ${cname(b)}">${chalkHTML(a, 'big')}${chalkHTML(b, 'big')}</span>
-        <button type="button" class="dc-btn" data-a="flip" ${act && st[0] !== st[1] ? '' : 'disabled'} aria-label="Flip the stroke: swap its colours">⇄ Flip</button></div>${mirrorsHTML(v.ahead)}`;
+      $('stroke').innerHTML = `<div class="dc-strokerow"><span class="dc-stroke" role="img" aria-label="This stroke: ${cname(a)} and ${cname(b)}">${chalkHTML(a, 'big')}${chalkHTML(b, 'big')}</span>${mirrorsHTML(v.ahead)}</div>`;
     }
 
     // my doorstep
@@ -174,6 +173,7 @@ export function mount(el, ctx) {
           const ready = !!pv;
           actHTML = `${ready ? `<p class="dc-gain ${pv.smudged.length ? 'bad' : ''}">${pv.smudged.length ? `This stroke: ${signed(pv.gain)} now, with ${pv.smudged.length === 1 ? '1 smudge' : `${pv.smudged.length} smudges`}.` : `This stroke: ${signed(pv.gain)} now.`}</p>` : ''}
             <div class="dc-actrow"><button type="button" class="dc-btn primary" data-a="draw" ${ready ? '' : 'disabled'}>Draw</button>
+            ${v.stroke[0] !== v.stroke[1] ? '<button type="button" class="dc-btn" data-a="flip" aria-label="Flip the stroke: swap its colours">⇄ Flip</button>' : ''}
             <button type="button" class="dc-btn" data-a="clear" ${sel ? '' : 'disabled'}>Clear</button></div>`;
         }
       } else if (pick && pv) actHTML = `<p class="dc-gain">Your stroke: ${signed(pv.gain)} once everyone has drawn.</p>`;
