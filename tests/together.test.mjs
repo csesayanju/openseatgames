@@ -8,14 +8,17 @@ import * as H from './engines/highpick.js';
 let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// one seat at a time: every current game is unchanged; games where everyone picks at once (actors) agree with actor()
-const ONE_AT_A_TIME = ['glasshouse', 'tidemark', 'fogbound', 'emberdeep', 'kitefall', 'ironvale', 'steamreach', 'nightfeast', 'loomhall', 'footlight'];
-for (const [id, g] of Object.entries(GAMES)) {
+// one seat at a time: every turn-by-turn game is unchanged (games that opt in with actors(), like Floodward, pick at once)
+const SEQ = Object.entries(GAMES).filter(([, g]) => typeof g.actors !== 'function');
+for (const [id, g] of SEQ) {
   const s = g.setup([{ bot: false }, { bot: true }]);
-  if (together(g)) { if (ONE_AT_A_TIME.includes(id) || !same(actorsOf(g, s), g.actors(s)) || g.actor(s) !== g.actors(s)[0]) check(false, `${id}: everyone on move, and actor() is the first of them`); }
-  else if (!same(actorsOf(g, s), [g.actor(s)])) check(false, `${id}: one seat on move, as actor() says`);
+  if (together(g) || !same(actorsOf(g, s), [g.actor(s)])) check(false, `${id}: one seat on move, as actor() says`);
 }
-check(ONE_AT_A_TIME.every(id => GAMES[id] && !together(GAMES[id])), 'the 10 first games all move one seat at a time, as before');
+check(SEQ.length === 10, 'the 10 turn-by-turn games all move one seat at a time, as before');
+for (const [id, g] of Object.entries(GAMES).filter(([, x]) => typeof x.actors === 'function')) {
+  const s = g.setup([{ bot: false }, { bot: true }]);
+  check(together(g) && same(actorsOf(g, s), [0, 1]), `${id}: everyone on move at once`);
+}
 check(same(actorsOf({ actor: () => null }, {}), []), 'nobody on move: an empty list');
 check(same(actorsOf({ actors: () => null }, {}), []) && same(actorsOf({ actors: () => [2, 0, 2, -1, 'x'] }, {}), [2, 0]), 'actors(): null is nobody; repeats and junk are dropped');
 

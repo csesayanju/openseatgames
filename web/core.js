@@ -32,6 +32,7 @@ export const GAMES = {
   loomhall: { meta: META.loomhall, engine: null, art: 'linear-gradient(135deg,#2F4A8A,#7A2E4F 55%,#E0A021)', load: () => loadGame('loomhall') },
   footlight: { meta: META.footlight, engine: null, art: 'linear-gradient(135deg,#3A1020,#A3242F 55%,#E0A23A)', load: () => loadGame('footlight') },
   dawnchalk: { meta: META.dawnchalk, engine: null, art: 'linear-gradient(135deg,#1E2A44,#3F4A86 45%,#C9502E 80%,#F6C25B)', load: () => loadGame('dawnchalk') },
+  floodward: { meta: META.floodward, engine: null, art: 'linear-gradient(135deg,#173F5C,#2C6E96 55%,#C9973F)', load: () => loadGame('floodward') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -47,6 +48,7 @@ export const FIND = {
   loomhall: { themes: ['Crafts', 'Puzzle'], style: 'Tile drafting', level: 'Medium', words: 'weaving loom textiles tiles pattern colours motifs drafting silk sari banarasi india desi' },
   footlight: { themes: ['Festival', 'Cards', 'History'], style: 'Deck building', level: 'Hard', words: 'theatre theater drama actors touring company stage plays wagon circuit deck building victorian jatra nautanki parsi theatre india desi bangla' },
   dawnchalk: { themes: ['Festival', 'Puzzle'], style: 'Puzzle race', level: 'Easy', words: 'chalk drawing doorstep mirror symmetry puzzle race solo daily same deal simultaneous rangoli kolam alpona diwali lakshmi puja india desi bangla' },
+  floodward: { themes: ['Sea & rivers', 'Cards'], style: 'Cooperative', level: 'Medium', words: 'co-op cooperative team together river flood monsoon embankment villages signals lamps hidden hands kosi bihar sundarbans india desi bangla' },
 };
 /** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
 export const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
@@ -54,8 +56,8 @@ export const isQuick = g => maxMinutes(g) <= 25, isEasy = g => FIND[g].level ===
 export const LEVELS = ['Easy', 'Medium', 'Hard'];
 /** Looks: the same rules with another story, colours and music, picked per table by the host. */
 export const LOOKS = {
-  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)', dawnchalk: 'Rangoli (रंगोली)' } },
-  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)' } },
+  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)', dawnchalk: 'Rangoli (रंगोली)', floodward: 'Baandh (बांध)' } },
+  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)' } },
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
@@ -97,6 +99,7 @@ export const BLURB_BN = {
   steamreach: 'পাহাড় পেরিয়ে রেললাইন পাতো, যে শহর যে মাল চায় সেখানে পৌঁছে দাও, আর তোমার লাইনে কেউ চড়লেই আয়। শেয়ার বেচে ধার নাও, কিন্তু শেষে প্রতিটা শেয়ারের দাম দিতে হবে।',
   nightfeast: 'লণ্ঠন-জ্বলা রাতের বাজারে হাত ভরে খাবার তোলো, তারপর থালা সাজাও: এক রান্নার ভোজ, নয়তো পাঁচ রকমের চাখনা। সস্তার দোকান ধরো, শখ মেটাও, আর ঠান্ডা খাবার হাতে নিয়ে বসে থেকো না।',
   loomhall: 'চাকা ঘিরে মাকু চালাও, যেখানে থামে সেখানকার সুতো তুলে নিজের ৪×৪ কাপড়ে বোনো। এক রঙের সারি, চার নকশার সারি আর তাঁতঘরের নকশায় পয়েন্ট।',
+  floodward: 'সবাই মিলে এক দল, সামনে ফুঁসে ওঠা নদী। হ্যারিকেন জ্বেলে জানাও হাতে কী আছে, তারপর চুপিচুপি একটা তাস পাঠাও। যে গ্রাম ডোবে, তার জল গড়ায় পাশের গ্রামে।',
   footlight: 'দল গড়ো তাসে তাসে: অভিনেতা, বাজিয়ে, নর্তকী। গাড়ি নিয়ে শহরে শহরে ঘোরো, আর অন্য দলের আগে ঠিক শহরে ঠিক পালা নামাও।',
   dawnchalk: 'সবাই পায় একই টান, একই ক্রমে। নিজের উঠোনে বসাও, আর ঘুরন্ত আয়না প্রতিটা টানের ছাপ ফেলে। ধ্যাবড়া বাঁচিয়ে বড় নকশা গড়ো; কাউকে দানের জন্য বসে থাকতে হয় না।',
 };
