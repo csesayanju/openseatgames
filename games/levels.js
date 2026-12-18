@@ -7,6 +7,7 @@ const BASE = { easy: { slip: 0.6, span: Infinity }, medium: { slip: 0.25, span: 
 export const LEVEL_TUNE = {
   dawnchalk: { easy: { slip: 0.6, span: 12 }, medium: { slip: 0.4 } }, // a puzzle on one shared deal: Easy slips among the top dozen, not anywhere
   emberdeep: { medium: { slip: 0.08 } }, // a clear ranking: one slip in 12 already costs Medium most games
+  floodward: { easy: { slip: 0.4, span: 4 } }, // a team game: Easy teammates still win now and then
   fogbound: { medium: { slip: 0.3 } }, // roles are lopsided: Hard beats Easy only ~75%, so Medium sits halfway
   footlight: { medium: { slip: 0.13 } },
   glasshouse: { medium: { slip: 0.4 } },
