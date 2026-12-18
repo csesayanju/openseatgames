@@ -19,7 +19,7 @@ export const EN = {
   bidders: 'Bidders', leftH: 'Still in the trunks', logH: 'Auction log', overH: 'Auction over',
   // the bid pad
   yourFirst: 'Your first call', yourLast: 'Your last call', less: 'One coin less', more: 'One coin more',
-  bidIs: n => `Bid ${n}`, allInIs: n => `All in: ${n}`, allIn: 'All in', coinWord: n => `coin${s(n)}`, bidBtn: n => `Bid ${n}`,
+  bidIs: n => `Bid ${n}`, chipIs: n => `Set the bid to ${n}`, allInIs: n => `Set the bid to all you have: ${n}`, allIn: 'All in', coinWord: n => `coin${s(n)}`, bidBtn: n => `Bid ${n}`,
   hint1: 'Sealed. Nobody sees it until every first call is in.',
   hint2: lo => `At least ${lo}, your first call. The highest last call buys the trunk.`,
   // status
@@ -57,7 +57,7 @@ export const EN = {
   logNext: (t, n) => `Trunk ${t} comes up. ${n} holds the gavel.`,
   logEnd: 'Sold out. The auction is over.',
   // results panel
-  detail: (coins, items, sets) => `${coins} coins + ${items} in items + ${sets} for collections`,
+  detail: (coins, items, sets) => `${coins} coin${s(coins)} + ${items} in items + ${sets} for collections`,
   note: 'Score: coins left, plus the items you bought, plus collection bonuses.',
   rules: [
     `<b>Goal:</b> the highest score at the end. Score = coins left + the items you bought + collection bonuses. Everyone starts with ${COINS} coins.`,

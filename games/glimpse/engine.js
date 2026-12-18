@@ -245,15 +245,25 @@ function trunkValue(v, seat, R, level) {
 }
 
 /** What each rival might bid in the last call: [mean, spread, floor, cap] for each other seat. */
-function rivals(v, seat, R) {
+/** How seat j turns what it saw into a last call, learned from opened trunks: share k of its value, spread sd. */
+function lastCallsOf(v, j, mu) {
+  let sxy = 0.72 * 300, sxx = 300, n = 0, res = 0;
+  const seen = v.trunks.filter(tr => tr.open && tr.last);
+  for (const tr of seen) { const x = Math.max(1, valueOf(tr.items[tr.seen[j]]) + (SLOTS - 1) * mu); sxy += x * tr.last[j]; sxx += x * x; }
+  const k = Math.min(1.3, Math.max(0.3, sxy / sxx));
+  for (const tr of seen) { const x = Math.max(1, valueOf(tr.items[tr.seen[j]]) + (SLOTS - 1) * mu); res += (tr.last[j] - k * x) ** 2; n++; }
+  return { k, sd: Math.min(5, Math.max(1.8, Math.sqrt((res + 2.6 * 2.6 * 3) / (n + 3)))) };
+}
+
+function rivals(v, seat, R, level = 'hard') {
   return Array.from({ length: v.n }, (_, j) => j).filter(j => j !== seat).map(j => {
     let their = SLOTS * R.mu;
     if (v.call === 2 && v.first) {
       const post = posterior(R, profileOf(v, j, R.mu), v.first[j], v.coins[j]);
       their = post.reduce((a, x) => a + x.p * valueOf(x.id), 0) + (SLOTS - 1) * R.mu;
     }
-    const floor = v.call === 2 && v.first ? v.first[j] : 0;
-    return { j, m: Math.max(floor, 0.72 * their), sd: 2.6, floor, cap: v.coins[j], first: floor };
+    const floor = v.call === 2 && v.first ? v.first[j] : 0, how = level === 'hard' ? lastCallsOf(v, j, R.mu) : { k: 0.72, sd: 2.6 };
+    return { j, m: Math.max(floor, how.k * their), sd: how.sd, floor, cap: v.coins[j], first: floor };
   });
 }
 
@@ -271,11 +281,20 @@ function winChance(v, seat, b, rv) {
   return p;
 }
 
+/** Hard plays the standings: behind the leader with few trunks left, a trunk is worth more than its items,
+ *  because only buying can close the gap (scores are public: coins and bought items). */
+function chase(v, seat) {
+  const mine = scoreOf(v, seat).total, best = Math.max(...Array.from({ length: v.n }, (_, j) => (j === seat ? -Infinity : scoreOf(v, j).total)));
+  const left = v.trunks.length - v.t, gap = best - mine;
+  return gap > 0 ? Math.min(CHASE_CAP, gap / left) * CHASE : 0;
+}
+const CHASE = 0.6, CHASE_CAP = 8;
+
 /** Every bid I may make now, valued from my seat's view, best first. */
 function ranked(v, seat, level = 'hard') {
   // at a big table a player who never buys rarely wins: lean a little towards buying as seats are added
-  const R = readView(v, seat), V = trunkValue(v, seat, R, level) + 0.5 * Math.max(0, v.n - 3), [lo, hi] = [v.call === 2 && v.first ? v.first[seat] : 0, v.coins[seat]];
-  const rv = rivals(v, seat, R), out = [];
+  const R = readView(v, seat), V = trunkValue(v, seat, R, level) + 0.5 * Math.max(0, v.n - 3) + (level === 'hard' ? chase(v, seat) : 0), [lo, hi] = [v.call === 2 && v.first ? v.first[seat] : 0, v.coins[seat]];
+  const rv = rivals(v, seat, R, level), out = [];
   // coins kept for later trunks I have a good glimpse of are worth a little more than face value while trunks remain
   const later = v.trunks.slice(v.t + 1).filter(tr => tr.mine && R.worth(tr.mine.id) >= 5).length;
   const tight = later ? Math.max(0, 1 - (hi - 6 * later) / 10) * 0.15 : 0;
@@ -325,7 +344,7 @@ export function botMove(s, seat, rnd = Math.random, level = 'hard') {
     if (V >= 11 && r < QUIET) return clamp(rnd() * 2);
   }
   const list = ranked(v, seat, 'hard'), best = list[0].v;
-  const near = list.filter(x => x.v >= best - (v.call === 1 ? 0.8 : 0.35)); // mix among near-best bids
+  const near = list.filter(x => x.v >= best - (v.call === 1 ? 0.8 : 0.25)); // mix among near-best bids
   return near[Math.floor(rnd() * near.length)].m;
 }
 
