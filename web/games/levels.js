@@ -16,6 +16,7 @@ export const LEVEL_TUNE = {
   loomhall: { medium: { slip: 0.35 } },
   nightfeast: { medium: { slip: 0.35 } },
   steamreach: { medium: { slip: 0.3 } },
+  glimpse: { easy: { slip: 0 }, medium: { slip: 0 } }, // each level is its own bidder (botMove reads the level)
 };
 
 /** How often a level slips and how far down the ranking it may go, for this game. */
@@ -27,9 +28,9 @@ export function levelTune(g, level) {
 /** The move a bot of this level makes. Falls back to the best move when a game has no ranking. */
 export function levelMove(g, s, seat, level = 'hard', rnd = Math.random) {
   const { slip, span: reach } = levelTune(g, level);
-  if (!slip || typeof g.rankMoves !== 'function' || rnd() >= slip) return g.botMove(s, seat, rnd);
-  const r = g.rankMoves(s, seat, rnd);
-  if (!r || r.length < 2) return g.botMove(s, seat, rnd);
+  if (!slip || typeof g.rankMoves !== 'function' || rnd() >= slip) return g.botMove(s, seat, rnd, level);
+  const r = g.rankMoves(s, seat, rnd, level);
+  if (!r || r.length < 2) return g.botMove(s, seat, rnd, level);
   const span = Math.min(reach, r.length);
   return r[1 + Math.floor(rnd() * (span - 1))].m;
 }

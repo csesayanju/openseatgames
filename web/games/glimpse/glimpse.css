@@ -1,0 +1,218 @@
+/* Glimpse board styles, scoped to .gl. An auction room by lamplight: sepia paper, brass and dark wood. The trunk on
+   the block, your bid pad and your glimpses on the left; bidders, what's left and the log on the right. On phones the
+   two columns melt into one list in play order. */
+.gl{
+  --bg:#EFE6D6; --pane:#F8F1E4; --panel:#FFFCF5; --ink:#2A2118; --muted:#76664F; --line:#DFCFB4; --accent:#9C4A1A; --accent-ink:#FFFFFF;
+  --brass:#B8862B; --wood:#5A3A22; --c:#3D6B8C; --l:#B8862B; --r:#7A3B6B; --s:#6E8B5A; --j:#8A8079; --x:#B42318; --g:#C0263F; --back:#6B4A2E;
+  --gl-face:#FFFCF5; --gl-label:#C0263F;
+  --display:"Fraunces", Georgia, serif; --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gl{
+  --bg:#13100C; --pane:#1C1712; --panel:#261F18; --ink:#F3E9D8; --muted:#B5A285; --line:#3C3125; --accent:#E9925A; --accent-ink:#1C0D04;
+  --brass:#E0B455; --wood:#C9A27A; --c:#7FB0D6; --l:#E0B455; --r:#D58FC3; --s:#A6C48F; --j:#ADA49C; --x:#F27461; --g:#F0607A; --back:#8A6A4A;
+  --gl-face:#261F18; color-scheme:dark}}
+:root[data-theme="dark"] .gl{
+  --bg:#13100C; --pane:#1C1712; --panel:#261F18; --ink:#F3E9D8; --muted:#B5A285; --line:#3C3125; --accent:#E9925A; --accent-ink:#1C0D04;
+  --brass:#E0B455; --wood:#C9A27A; --c:#7FB0D6; --l:#E0B455; --r:#D58FC3; --s:#A6C48F; --j:#ADA49C; --x:#F27461; --g:#F0607A; --back:#8A6A4A;
+  --gl-face:#261F18; color-scheme:dark}
+
+.gl{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.gl *{box-sizing:border-box}
+.gl button{font:inherit;color:inherit}
+.gl :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gl .ico{width:1em;height:1em;flex:none;fill:currentColor}
+
+.gl-board{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.gl-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.gl-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.gl-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px}
+.gl-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gl-head .lore-btn{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--accent);cursor:pointer;text-decoration:underline dotted}
+.gl-call.c2{color:var(--accent)}
+.gl-status{font-family:var(--display);font-size:22px;font-weight:700;margin:0 0 2px;line-height:1.15}
+.gl-hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.gl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:700;min-height:40px}
+.gl-btn:hover:not(:disabled){border-color:var(--accent)}
+.gl-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.gl-btn:disabled{opacity:.45;cursor:not-allowed}
+.gl-actrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gl-tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);display:inline-flex;align-items:center;gap:3px}
+.gl-tag.win{color:var(--accent);border-color:var(--accent)}
+.gl-tag.gav{color:var(--brass);cursor:pointer}
+
+/* items */
+.gl-item{--k:var(--j);position:relative;width:70px;height:92px;border-radius:9px;background:var(--panel);border:2px solid var(--k);color:var(--k);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;box-shadow:0 2px 0 color-mix(in srgb,var(--k) 30%,transparent)}
+.gl-item .ico{font-size:32px}
+.gl-item .v{position:absolute;left:6px;top:2px;font-family:var(--display);font-weight:700;font-size:17px;line-height:1.1}
+.gl-item .nm{font-size:11px;font-weight:700;color:var(--ink);opacity:.85;text-align:center;line-height:1.1;padding:0 3px}
+.gl-item.k-c{--k:var(--c)}.gl-item.k-l{--k:var(--l)}.gl-item.k-r{--k:var(--r)}.gl-item.k-s{--k:var(--s)}.gl-item.k-j{--k:var(--j)}.gl-item.k-x{--k:var(--x)}.gl-item.k-g{--k:var(--g)}
+.gl-item.k-x{background:color-mix(in srgb,var(--x) 8%,var(--panel))}
+.gl-item.k-g{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--g) 12%,var(--panel)))}
+.gl-item.back{--k:var(--back);border-style:dashed;color:var(--back);
+  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--wood) 10%,var(--panel)) 0 10px,color-mix(in srgb,var(--wood) 4%,var(--panel)) 10px 20px)}
+.gl-item.back .nm{font-family:var(--display);font-size:16px;color:var(--muted)}
+.gl-item.gav{--k:var(--brass)}
+.gl-item.seen{box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 50%,transparent),0 0 16px color-mix(in srgb,var(--brass) 35%,transparent)}
+.gl-eye{position:absolute;right:4px;top:4px;color:var(--brass);font-size:15px;line-height:0}
+.gl-eye .ico{font-size:15px}
+.gl-item.sm{width:46px;height:60px;border-radius:7px;border-width:1.5px;gap:0}
+.gl-item.sm .ico{font-size:21px}.gl-item.sm .v{font-size:13px;left:4px;top:1px}.gl-item.sm .nm{display:none}
+.gl-item.back.sm .nm{display:block;font-size:12px}
+
+/* the trunk on the block */
+.gl-stage{background:linear-gradient(180deg,var(--pane),color-mix(in srgb,var(--wood) 7%,var(--pane)))}
+.gl-trunk,.gl-open{display:flex;gap:10px;flex-wrap:wrap;padding:12px;border-radius:10px;margin-top:10px;justify-content:center;
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--brass) 18%,transparent),transparent 65%),color-mix(in srgb,var(--wood) 14%,var(--pane));
+  border:2px solid color-mix(in srgb,var(--brass) 55%,var(--line))}
+.gl-trunk{cursor:pointer}
+.gl-slot{display:flex;flex-direction:column;align-items:center;gap:4px;animation:gl-in .3s ease both;max-width:78px}
+.gl-saw{font-size:11px;color:var(--muted);text-align:center;line-height:1.2}
+@keyframes gl-in{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+
+/* who has bid, and the first calls */
+.gl-calls{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.gl-call1{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.gl-call1 .nm{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-call1 b{font-family:var(--display);font-size:16px}
+.gl-call1 i{font-style:normal;color:var(--muted)}
+.gl-call1.in i{color:var(--s)}
+.gl-call1.top{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+
+/* the bid pad */
+.gl-pad{margin-top:14px;padding:12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.gl-padh{margin:0 0 8px;font-weight:700}
+.gl-dial{display:flex;align-items:center;gap:12px;justify-content:center}
+.gl-step{width:52px;height:52px;border-radius:50%;border:2px solid var(--accent);background:var(--panel);color:var(--accent)!important;font-size:26px;font-weight:700;cursor:pointer;line-height:1}
+.gl-step:disabled{opacity:.35;cursor:not-allowed}
+.gl-num{display:flex;flex-direction:column;align-items:center;min-width:90px}
+.gl-num b{font-family:var(--display);font-size:44px;line-height:1}
+.gl-num span{font-size:12px;color:var(--muted)}
+.gl-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.gl-chip{min-width:44px;min-height:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--pane);cursor:pointer;font-weight:700}
+.gl-chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--pane))}
+.gl-send{width:100%;font-size:16px;min-height:48px}
+
+/* your glimpses */
+.gl-strip{display:flex;gap:8px 6px;flex-wrap:wrap;padding:2px 2px 6px}
+.gl-g{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:none}
+.gl-gn{font-size:12px;font-weight:700;color:var(--muted)}
+.gl-gt{font-size:11px;color:var(--muted);min-height:1.2em}
+.gl-g.now .gl-gn,.gl-g.now .gl-gt{color:var(--accent)}
+.gl-g.now .gl-item{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
+.gl-g.past{opacity:.55}
+
+/* last trunk */
+.gl-res{font-weight:700;margin:10px 0 6px}
+.gl-tab{width:100%;border-collapse:collapse;font-size:13px}
+.gl-tab th,.gl-tab td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.gl-tab thead th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.gl-tab td{font-family:var(--display);font-size:16px}
+.gl-tab tr.won th{color:var(--accent)}
+.gl-tab .gl-item.sm{width:34px;height:44px}.gl-tab .gl-item.sm .ico{font-size:16px}.gl-tab .gl-item.sm .v{font-size:11px}
+
+/* bidders */
+.gl-pl{padding:9px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);margin-bottom:8px}
+.gl-pl.wait{border-style:dashed}
+.gl-plh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gl-pln{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:11em}
+.gl-coins{margin-left:auto;font-family:var(--display);font-size:20px;font-weight:700;color:var(--brass)}
+.gl-coins::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--brass);margin-right:4px;vertical-align:.08em}
+.gl-plf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px;font-size:12px;color:var(--muted)}
+.gl-own{--k:var(--j);display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:6px;border:1px solid var(--k);color:var(--k);font-weight:700}
+.gl-own.k-c{--k:var(--c)}.gl-own.k-l{--k:var(--l)}.gl-own.k-r{--k:var(--r)}.gl-own.k-s{--k:var(--s)}.gl-own.k-x{--k:var(--x)}.gl-own.k-g{--k:var(--g)}
+.gl-sc{font-weight:700;color:var(--ink)}
+.gl-pk{margin-left:auto}
+
+/* what's left */
+.gl-left{display:flex;flex-direction:column;gap:4px}
+.gl-lrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid transparent;background:none;cursor:pointer;text-align:left;min-height:40px}
+.gl-lrow:hover{border-color:var(--line);background:var(--panel)}
+.gl-lrow .ico{font-size:20px;color:var(--muted)}
+.gl-lrow[data-item="c"] .ico{color:var(--c)}.gl-lrow[data-item="l"] .ico{color:var(--l)}.gl-lrow[data-item="r"] .ico{color:var(--r)}
+.gl-lrow[data-item="g9"] .ico{color:var(--g)}.gl-lrow[data-item="x5"] .ico{color:var(--x)}.gl-lrow[data-item="s1"] .ico{color:var(--s)}
+.gl-ln{flex:1;font-weight:600}
+.gl-lv{display:flex;gap:3px}
+.gl-lv i{font-style:normal;font-weight:700;font-size:12px;width:20px;text-align:center;border-radius:4px;background:var(--panel);border:1px solid var(--line)}
+.gl-lv i.gone{opacity:.35;text-decoration:line-through}
+.gl-lc{font-weight:700}
+
+/* log, rules, overlay */
+.gl-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:320px;overflow:auto}
+.gl-log li{padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.gl details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gl details.rules summary{cursor:pointer;font-weight:700}
+.gl details.rules ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.gl-overlay{position:fixed;inset:0;background:rgba(20,12,6,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.gl-sheet{background:var(--pane);color:var(--ink);border-radius:14px;padding:18px;width:min(440px,100%);max-height:88vh;overflow:auto}
+.gl-sheet h2{font-family:var(--display);margin:0}
+.gl .lore-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.gl .lore-box p{margin:0}
+.gl .lore-rule{font-weight:700;margin:10px 0 0}
+.gl-g[data-item],.gl-trunk[data-lore]{cursor:pointer}
+
+@media (max-width:900px){
+  .gl-board{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .gl-col{display:contents}
+  .gl-stage{order:1}.gl-who{order:2}.gl-mine{order:3}.gl-last{order:4}.gl-bag{order:5}.gl-logp{order:6}.gl-rules{order:7}
+}
+@media (max-width:520px){
+  .gl-pane{padding:11px}
+  .gl-trunk,.gl-open{gap:6px;padding:8px}
+  .gl-item{width:62px;height:84px}.gl-item .ico{font-size:27px}
+  .gl-slot{max-width:66px}
+  .gl-overlay{align-items:end;padding:0}
+  .gl-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:380px){
+  .gl-item{width:56px;height:78px}.gl-item .nm{font-size:10px}
+  .gl-num b{font-size:38px}
+}
+
+/* Desi Tadka look (Chor Bazaar): Bombay teal shutters, ochre walls and painted film-poster red; the name in
+   Devanagari on top. Same board. */
+.gl.desi{
+  --bg:#F1EADB; --pane:#FAF4E8; --panel:#FFFDF7; --ink:#1F1A14; --muted:#6F624D; --line:#E0D0B2; --accent:#0F6E6E; --accent-ink:#FFFFFF;
+  --brass:#C08A12; --wood:#6B3F1F; --c:#1D5F8A; --l:#C08A12; --r:#B0263A; --s:#5E8C3A; --j:#857B70; --x:#A61B1B; --g:#C2185B; --back:#0F6E6E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gl.desi{
+  --bg:#0F1414; --pane:#161D1D; --panel:#1F2828; --ink:#EEF1E8; --muted:#A9B3A4; --line:#2E3B3A; --accent:#4FC6C0; --accent-ink:#04201F;
+  --brass:#F0C04E; --wood:#C9A27A; --c:#7DB7E0; --l:#F0C04E; --r:#F07A8C; --s:#9CCB78; --j:#AFA79E; --x:#F27461; --g:#F06A9F; --back:#4FC6C0; --gl-face:#1F2828}}
+:root[data-theme="dark"] .gl.desi{
+  --bg:#0F1414; --pane:#161D1D; --panel:#1F2828; --ink:#EEF1E8; --muted:#A9B3A4; --line:#2E3B3A; --accent:#4FC6C0; --accent-ink:#04201F;
+  --brass:#F0C04E; --wood:#C9A27A; --c:#7DB7E0; --l:#F0C04E; --r:#F07A8C; --s:#9CCB78; --j:#AFA79E; --x:#F27461; --g:#F06A9F; --back:#4FC6C0; --gl-face:#1F2828}
+.gl.desi .gl-a::before{content:"चोर बाज़ार";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--brass) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+
+/* Bangla look (নিলামঘর): Kolkata red-oxide floors, green shutters and brass, a laal-paar border on every pane, the
+   name in Bengali type over an alpana-dot rule. Same board. */
+.gl.bangla{
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", serif;
+  --bg:#F7F1E8; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#22170F; --muted:#74604F; --line:#EAD8C4; --accent:#A61B1B; --accent-ink:#FFFFFF;
+  --brass:#B8860B; --wood:#7A3A1E; --c:#2F5D50; --l:#B8860B; --r:#5B2A6E; --s:#B5532E; --j:#857B70; --x:#A61B1B; --g:#C2185B; --back:#7A3A1E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gl.bangla{
+  --bg:#140E0B; --pane:#1D1511; --panel:#271D17; --ink:#F6EADF; --muted:#BFA591; --line:#40302A; --accent:#F87171; --accent-ink:#200606;
+  --brass:#F0C14B; --wood:#D4A07A; --c:#7FC7B0; --l:#F0C14B; --r:#C79BE0; --s:#E8946B; --j:#ADA49C; --x:#F87171; --g:#F06A9F; --back:#D4A07A; --gl-face:#271D17}}
+:root[data-theme="dark"] .gl.bangla{
+  --bg:#140E0B; --pane:#1D1511; --panel:#271D17; --ink:#F6EADF; --muted:#BFA591; --line:#40302A; --accent:#F87171; --accent-ink:#200606;
+  --brass:#F0C14B; --wood:#D4A07A; --c:#7FC7B0; --l:#F0C14B; --r:#C79BE0; --s:#E8946B; --j:#ADA49C; --x:#F87171; --g:#F06A9F; --back:#D4A07A; --gl-face:#271D17}
+.gl.bangla .gl-pane,.gl.bangla details.rules{border-top:3px solid var(--accent)}
+.gl.bangla .gl-label{letter-spacing:0;font-size:12.5px;text-transform:none}
+.gl.bangla .gl-a::before{content:"নিলামঘর";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);
+  padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
+@media (max-width:900px){.gl.desi .gl-a::before,.gl.bangla .gl-a::before{order:0}}
+
+/* phone pass: on touch screens every control is at least 44px to tap; on phones no print is under 12px;
+   reduced motion stops the board's animations */
+@media (pointer:coarse){
+  .gl .gl-btn,.gl .gl-chip,.gl .gl-lrow{min-height:44px}
+  .gl .gl-chip{min-width:48px}
+  .gl button.lore-btn,.gl .gl-tag.gav{position:relative}
+  .gl button.lore-btn::after,.gl .gl-tag.gav::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .gl details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (max-width:900px),(pointer:coarse){
+  .gl .gl-label,.gl .gl-tag,.gl .gl-saw,.gl .gl-gt,.gl .gl-item .nm,.gl .gl-lv i,.gl .gl-tab thead th,.gl .gl-num span{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gl *,.gl *::before,.gl *::after{animation:none!important;transition:none!important}
+}

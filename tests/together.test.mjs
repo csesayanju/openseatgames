@@ -16,8 +16,8 @@ for (const [id, g] of SEQ) {
 }
 check(SEQ.length === 10, 'the 10 turn-by-turn games all move one seat at a time, as before');
 for (const [id, g] of Object.entries(GAMES).filter(([, x]) => typeof x.actors === 'function')) {
-  const s = g.setup([{ bot: false }, { bot: true }]);
-  check(together(g) && same(actorsOf(g, s), [0, 1]), `${id}: everyone on move at once`);
+  const n = Math.max(2, g.meta.minPlayers || 2), s = g.setup(Array.from({ length: n }, (_, i) => ({ bot: i > 0 })));
+  check(together(g) && same(actorsOf(g, s), [...Array(n).keys()]), `${id}: everyone on move at once`);
 }
 check(same(actorsOf({ actor: () => null }, {}), []), 'nobody on move: an empty list');
 check(same(actorsOf({ actors: () => null }, {}), []) && same(actorsOf({ actors: () => [2, 0, 2, -1, 'x'] }, {}), [2, 0]), 'actors(): null is nobody; repeats and junk are dropped');
