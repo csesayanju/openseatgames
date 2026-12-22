@@ -66,26 +66,26 @@ export const slides = [
 ];
 
 import { swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
+import { DESI, SLIDES_DESI, CAPS_DESI } from './desi.js?v=mxyyipqo';
 import { BANGLA } from './bangla.js?v=mxyyipqo';
 
 // The Bangla look's slides, written in Bengali, in the same order as `slides`.
 const SLIDES_BN = [
   {
-    title: 'যার পয়েন্ট সবচেয়ে বেশি, জিত তার',
-    text: `খাবারের গলিতে সবাই শুরু করে <b>${START_HAND}টি পদ</b> আর <b>${START_COINS} টাকা</b> নিয়ে। পদ জোগাড় করো, থালা সাজিয়ে পরিবেশন করো, পয়েন্ট কামাও। গলির ঝাঁপ বন্ধ হওয়ার সময় যার পয়েন্ট সবচেয়ে বেশি, সে-ই জেতে।`,
+    title: 'যার পয়েন্ট বেশি, জিত তার',
+    text: `খাবারের গলিতে সবাই শুরু করে <b>${START_HAND}টা পদ</b> আর <b>${START_COINS} টাকা</b> নিয়ে। পদ জোগাড় করো, থালা সাজাও, পয়েন্ট কামাও। গলির ঝাঁপ বন্ধ হওয়ার সময় যার পয়েন্ট সবচেয়ে বেশি, সে-ই জেতে।`,
   },
   {
     title: 'পদ নাও',
-    text: `নিজের দানে <b>একটাই</b> কাজ করো। দোকানের যে-কোনো পদ নাও, দাম দাও সেই দোকানের: বাঁদিক থেকে ডানদিকে <b>${PRICES.join(', ')}</b> টাকা। সারিটা বাঁদিকে সরে যায়, ডানদিকে নতুন পদ আসে। হাতে বড়জোর ${HAND}টি পদ রাখা যায়।`,
+    text: `নিজের দানে <b>একটাই</b> কাজ। দোকানের যে-কোনো পদ নাও, দাম দাও সেই দোকানের: বাঁদিক থেকে ডানদিকে <b>${PRICES.join(', ')}</b> টাকা। সারিটা বাঁদিকে সরে, ডানদিকে নতুন পদ আসে। হাতে বড়জোর ${HAND}টা পদ।`,
   },
   {
     title: 'ভোজ সাজাও',
-    text: `<b>একই স্বাদের</b> 3টি বা বেশি পদ নামাও। পদের মান যোগ করো, সঙ্গে বোনাস: 3টিতে <b>+${feastBonus(3)}</b>, 4টিতে <b>+${feastBonus(4)}</b>, 5টি বা বেশিতে <b>+${feastBonus(5)}</b>। পরিবেশন করলে ${SERVE_PAY} টাকাও মেলে।`,
+    text: `<b>একই স্বাদের</b> 3টে বা বেশি পদ নামাও। পদের মান যোগ করো, সঙ্গে বোনাস: 3টেয় <b>+${feastBonus(3)}</b>, 4টেয় <b>+${feastBonus(4)}</b>, 5টা বা বেশিতে <b>+${feastBonus(5)}</b>। থালা সাজালে ${SERVE_PAY} টাকাও মেলে।`,
   },
   {
     title: 'নয়তো পাঁচমিশালি',
-    text: `নয়তো 3টি বা বেশি পদ নামাও, যাদের <b>সবার স্বাদ আলাদা</b>। বোনাস: 3টিতে <b>+${samplerBonus(3)}</b>, 4টিতে <b>+${samplerBonus(4)}</b>, পাঁচ স্বাদের পাঁচটিতে <b>+${samplerBonus(5)}</b>। দুটো মিষ্টি আর একটা টক, এমন মেশানো থালা চলবে না।`,
+    text: `নয়তো 3টে বা বেশি পদ নামাও, যাদের <b>সবার স্বাদ আলাদা</b>। বোনাস: 3টেয় <b>+${samplerBonus(3)}</b>, 4টেয় <b>+${samplerBonus(4)}</b>, পাঁচ স্বাদের পাঁচটায় <b>+${samplerBonus(5)}</b>। দুটো মিষ্টি আর একটা টক, এমন মেশানো থালা চলবে না।`,
   },
   {
     title: 'আবদার',
@@ -93,38 +93,40 @@ const SLIDES_BN = [
   },
   {
     title: 'টাকায় টান?',
-    text: `তাহলে <b>জিরিয়ে নাও</b>: ${REST} টাকা নাও, দান শেষ। হাতে বড়জোর ${MAX_COINS} টাকা থাকে। বাঁদিকের দুটো দোকানের পদ তো একেবারে মুফতে।`,
+    text: `তাহলে <b>জিরিয়ে নাও</b>: ${REST} টাকা নাও, দান শেষ। হাতে বড়জোর ${MAX_COINS} টাকা থাকে। আর বাঁদিকের দুটো দোকানের পদ তো একেবারে ফ্রি।`,
   },
   {
     title: 'পদ জুড়িয়ে যায়',
-    text: `প্রতি দফার শেষে সবচেয়ে বাঁদিকের পদ জুড়িয়ে যায়, দোকান থেকে সরে যায়, আর পরের দফার প্রথম দান পায় পরের জন। হেঁশেলের পদ ফুরোলে সেই দফা শেষ করে গলির ঝাঁপ বন্ধ। হাতে থেকে যাওয়া প্রতিটি পদে <b>${LEFTOVER} পয়েন্ট</b> কাটা যায়।`,
+    text: `প্রতি রাউন্ডের শেষে সবচেয়ে বাঁদিকের পদ জুড়িয়ে দোকান থেকে বাদ যায়, আর পরের রাউন্ড শুরু করে পরের জন। হেঁশেলের পদ ফুরোলে সেই রাউন্ড শেষ করে গলির ঝাঁপ বন্ধ। হাতে থেকে যাওয়া প্রতিটা পদে <b>${LEFTOVER} পয়েন্ট</b> কাটা।`,
   },
 ];
 
 const CAPS_BN = {
   'Collect dishes': 'পদ জোগাড় করো',
-  'Serve platters': 'থালা পরিবেশন করো',
-  'Free': 'মুফতে',
+  'Serve platters': 'থালা সাজাও',
+  'Free': 'ফ্রি',
   '← the left stalls are cheaper': '← বাঁদিকের দোকান সস্তা',
   'Feast of 4': '4 পদের ভোজ',
   'Sampler of 4': '4 পদের পাঁচমিশালি',
-  'First to serve it': 'যে প্রথম পরিবেশন করবে',
+  'First to serve it': 'যে আগে সাজাবে',
   'Rest': 'জিরোও',
   'Your turn': 'তোমার দান',
   'Lanterns': 'টাকা',
   'goes cold': 'জুড়িয়ে যায়',
-  'arrives': 'আসে',
-  'Round ends': 'দফা শেষ',
-  'Next seat opens': 'পরের জনের প্রথম দান',
+  'arrives': 'নতুন আসে',
+  'Round ends': 'রাউন্ড শেষ',
+  'Next seat opens': 'পরের জন শুরু করে',
 };
 
-/** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
+/** The slides in a table's look: the Bangla and Desi looks show their own slides and captions (drawings unchanged). */
 export function skinned(skin) {
-  if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text), art: swapArt(sl.art, sw) })); }
+  if (skin === 'desi') {
+    const sw = swapper(DESI);
+    const capD = art => art.replace(/>([^<>]+)</g, (m, t) => { const k = t.trim(); if (!k) return m; return `>${CAPS_DESI[k] || sw(k)}<`; });
+    return slides.map((sl, i) => ({ ...sl, ...SLIDES_DESI[i], art: capD(sl.art) }));
+  }
   if (skin !== 'bangla' || wantsEnglish()) return slides;
   const sw = swapper(BANGLA);
   const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => { const k = t.trim(); if (!k) return m; return `>${CAPS_BN[k] || sw(k)}<`; });
   return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: capBn(sl.art) }));
 }
-/** Dish names, captions and craving names in a picture, in a look's words. */
-const swapArt = (art, sw) => art.replace(/>([^<>]+)</g, (m, t) => (t.trim() ? `>${sw(t)}<` : m));

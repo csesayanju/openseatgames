@@ -2,7 +2,7 @@
 // the server decides what is legal.
 import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=mxyyipqo';
 import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
+import { DESI, DESI_RW } from './desi.js?v=mxyyipqo';
 import { BANGLA, BANGLA_RW } from './bangla.js?v=mxyyipqo';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
 import { keyboard } from '../keys.js?v=mxyyipqo';
@@ -44,8 +44,8 @@ const rules = S => `<details class="rules"><summary>How to play ${S.title}</summ
 export function mount(el, ctx) {
   el.classList.add('kf');
   const S = skinOf(ctx.skin); if (ctx.skin === 'desi' || ctx.skin === 'bangla') el.classList.add(ctx.skin);
-  // the Bangla look: S holds the Bengali words; BANGLA_RW rewords the sentences the board writes around them
-  const LOOK = S === BANGLA ? BANGLA_RW : null, unword = LOOK ? reword(el, LOOK) : null;
+  // a look (Bangla or Desi): S holds its words; BANGLA_RW / DESI_RW reword the sentences the board writes around them
+  const LOOK = S === BANGLA ? BANGLA_RW : S === DESI ? DESI_RW : null, unword = LOOK ? reword(el, LOOK) : null;
   const nameCard = id => `${S.cn[colorOf(id)]} ${valueOf(id)}`;
   const card = (id, o = {}) => cardHTML(id, { ...o, S });
   el.innerHTML = `${ICONS}<div class="kf-board">
