@@ -182,7 +182,11 @@ left for the next batch, so that the owner approves the guide first:
 - **Desi home blurbs:** the home page shows English card blurbs in the Desi look (there is no `BLURB_DESI`); adding one
   is a small builder change.
 
-## 8. What we are unsure of (for the owner)
+## 8. Decided by the owner (approved with the Glasshouse sample, 2026-12-22)
+
+The owner approved the Glasshouse sample as written, so every choice below is now the rule for all games and the site. Use them; do not reopen them.
+
+### Previously open
 
 - **রসদ** for elements (was উপাদান). It is everyday Bengali ("রসদ জোগাড়"), but it means provisions; if it reads odd
   for sun and moonlight, the fallback is জিনিস.
