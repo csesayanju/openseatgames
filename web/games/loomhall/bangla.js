@@ -1,19 +1,19 @@
 // Bangla look for Loomhall: "তাঁতঘর", a loom house in Bishnupur where Baluchari, jamdani, Shantipur tant and
 // nakshi kantha are all spoken of. Same rules and numbers; the board is reworded into Bengali by ../reword.js
-// (whole texts, then sentence patterns, then words). চলিত Bengali: দান = a turn, দফা = a round.
+// (whole texts, then sentence patterns, then words). Words (docs/WORDS.md): দান = a turn, চাল = a move, রাউন্ড = a round, মাকু = the shuttle, ঘর = a space or a cell.
 import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxyyipqo';
 import { PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT, SPACES } from './engine.js?v=mxyyipqo';
 
 const COLOUR = { // classic → [name, where from, a true fact]
-  indigo: ['নীল', 'নদিয়া আর যশোরের পুরোনো নীলকুঠি থেকে, যেখানে একদিন চাষিরা নীল বুনতে অস্বীকার করেছিলেন।', '১৮৫৯-৬০ সালে বাংলার চাষিরা জোর করে নীল চাষ করানোর বিরুদ্ধে রুখে দাঁড়ান। এই নীল বিদ্রোহ নিয়েই দীনবন্ধু মিত্র লেখেন \'নীল দর্পণ\' নাটক (১৮৬০)।'],
+  indigo: ['নীল', 'নদিয়া আর যশোরের পুরোনো নীলকুঠি থেকে, যেখানে একদিন চাষিরা নীল বুনতে অস্বীকার করেছিলেন।', '1859-60 সালে বাংলার চাষিরা জোর করে নীল চাষ করানোর বিরুদ্ধে রুখে দাঁড়ান। এই নীল বিদ্রোহ নিয়েই দীনবন্ধু মিত্র লেখেন \'নীল দর্পণ\' নাটক (1860)।'],
   madder: ['লাল', 'লাক্ষার গামলা থেকে, যে রঙে আলতাও হয়।', 'বাংলার পুরোনো লাল রঙের একটা বড় উৎস লাক্ষা: এক রকম ছোট পোকার নিঃসরণ। তা থেকেই রং, গালা আর আলতা তৈরি হত।'],
   saffron: ['জাফরানি', 'কাঁচা হলুদ বাটা আর জাফরানের কৌটো থেকে।', 'গায়ে হলুদের দিনে কনেকে হলুদ মাখানো হয়, হলুদ শাড়িও পরানো হয়। কাপড়ে হলুদ রং ধরাতে বাংলায় বহুকাল কাঁচা হলুদ চলেছে, যদিও রোদে সে রং তাড়াতাড়ি ফিকে হয়।'],
   green: ['সবুজ', 'দুটো গামলা থেকে: আগে হলুদ, তারপর নীলে এক ডুব।', 'প্রকৃতিতে পাকা সবুজ রং প্রায় মেলে না। তাই রংরেজরা আগে সুতো হলুদ করে নিতেন, তারপর নীলে ডুবিয়ে সবুজ বানাতেন।'],
   ivory: ['ঘিয়ে', 'মুর্শিদাবাদের গরদ থেকে, যে রেশম রং না করেই বোনা হয়।', 'গরদ হলো না-রাঙানো রেশমের শাড়ি: ঘিয়ে জমিন, লাল পাড়। পুজোর দিনে গরদ পরার চল বহু পুরোনো।'],
 };
 const MOTIF = { // classic → [name, story]
-  leaf: ['পাতা', 'নকশিকাঁথায় পাতা, লতা আর ফুলই সবচেয়ে চেনা নকশা। পুরোনো শাড়ির কয়েক পরত একসঙ্গে রেখে ছোট ছোট ফোঁড়ে সেলাই করে কাঁথা হয়। জসীমউদ্দীনের কাব্য \'নকশী কাঁথার মাঠ\' বেরিয়েছিল ১৯২৯ সালে।'],
-  star: ['তারা', 'জামদানির তাঁতি বোনার সময় হাতে ছোট ছোট সুতো গুঁজে গুঁজে তারা আর ফুল ফোটান। ২০১৩ সালে ইউনেস্কো জামদানি বয়নকে মানবজাতির অধরা সাংস্কৃতিক ঐতিহ্যের তালিকায় তোলে।'],
+  leaf: ['পাতা', 'নকশিকাঁথায় পাতা, লতা আর ফুলই সবচেয়ে চেনা নকশা। পুরোনো শাড়ির কয়েক পরত একসঙ্গে রেখে ছোট ছোট ফোঁড়ে সেলাই করে কাঁথা হয়। জসীমউদ্দীনের কাব্য \'নকশী কাঁথার মাঠ\' বেরিয়েছিল 1929 সালে।'],
+  star: ['তারা', 'জামদানির তাঁতি বোনার সময় হাতে ছোট ছোট সুতো গুঁজে গুঁজে তারা আর ফুল ফোটান। 2013 সালে ইউনেস্কো জামদানি বয়নকে মানবজাতির অধরা সাংস্কৃতিক ঐতিহ্যের তালিকায় তোলে।'],
   wave: ['ঢেউ', 'শান্তিপুর ভাগীরথীর পাড়ের তাঁতের শহর। সেখানকার হালকা সুতির শাড়ি নদীর হাওয়ায় ঢেউয়ের মতোই দোলে।'],
   diamond: ['বরফি', 'বরফি মিষ্টির মতো কোনাকুনি চৌকো বলে এই নকশার নাম বরফি। শাড়ির জমিনে আর কাঁথার কোণে এমন নকশা খুব চেনা।'],
 };
@@ -37,28 +37,28 @@ const BOARD = [ // whole text nodes
   ['in the bag', 'থলিতে'], ['Dyes and motifs, tap for a story:', 'রং আর নকশা, ছুঁলেই গল্প:'], ['The story', 'গল্পটা'], ['free', 'বিনা খরচে'],
   ['Weave', 'বোনো'], ['Undo', 'ফেরাও'], ['Pick another space', 'অন্য ঘর বাছো'],
   [`Tap a space on the wheel. Up to ${FREE_STEPS} steps is free; each step beyond costs 1 silk.`, `চাকার একটা ঘর ছোঁও। ${FREE_STEPS} ঘর পর্যন্ত বিনা খরচে; তার পরে প্রতি ঘরে 1 রেশম।`],
-  ['Last round', 'শেষ দফা'], ['Last round.', 'শেষ দফা।'], ['Cloths judged', 'কাপড়ের বিচার হল'], ['Your turn', 'তোমার দান'],
-  ['Your cloth wins the guild prize', 'তোমার কাপড়ই তাঁতঘরের সেরা'],
-  ['Start a rematch with the same players, or close the table.', 'একই খেলোয়াড়দের নিয়ে আবার খেলো, নয়তো টেবিল বন্ধ করো।'],
-  ['Waiting for the host to start a rematch.', 'হোস্ট আবার খেলা শুরু করলেই শুরু হবে।'],
-  ['Sending your weave…', 'তোমার বুনন পাঠানো হচ্ছে…'], ['One moment.', 'এক মুহূর্ত।'],
+  ['Last round', 'শেষ রাউন্ড'], ['Last round.', 'শেষ রাউন্ড।'], ['Cloths judged', 'কাপড়ের বিচার হল'], ['Your turn', 'তোমার দান'],
+  ['Your cloth wins the guild prize', 'তোমার কাপড়ই তাঁতঘরের সেরা!'],
+  ['Start a rematch with the same players, or close the table.', 'একই দল নিয়ে আরেকবার খেলো, নয়তো টেবিল বন্ধ করো।'],
+  ['Waiting for the host to start a rematch.', 'হোস্ট আবার শুরু করলেই খেলা শুরু।'],
+  ['Sending your weave…', 'তোমার বুনন পাঠাচ্ছি…'], ['One moment.', 'এক সেকেন্ড।'],
   ['Weave each tile into an empty cell, then press Weave.', 'প্রতিটা টুকরো একটা ফাঁকা ঘরে বসাও, তারপর \'বোনো\' টেপো।'],
   ['Move the shuttle: tap a space with tiles on the wheel.', 'মাকু চালাও: চাকার যে ঘরে টুকরো আছে, সেটা ছোঁও।'],
   ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
-  ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে উনি অফলাইন। ফিরে না আসা পর্যন্ত খেলা থেমে থাকবে।'],
-  ['Their weave appears as soon as they make it.', 'উনি বুনলেই এখানে দেখা যাবে।'],
-  ['You', 'তুমি'], ['Bot', 'বট'], ['Offline', 'অফলাইন'], ['See results', 'ফলাফল দেখো'], ['Rematch', 'আবার খেলো'], ['Close', 'বন্ধ করো'],
+  ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে ওর নেট গেছে। ও ফিরলে আবার খেলা চলবে।'],
+  ['Their weave appears as soon as they make it.', 'ও বুনলেই এখানে দেখতে পাবে।'],
+  ['You', 'তুমি'], ['Bot', 'বট'], ['Offline', 'অফলাইন'], ['See results', 'ফল দেখো'], ['Rematch', 'আরেকবার'], ['Close', 'বন্ধ করো'],
   ['Rows and columns of one colour', 'এক রঙের সারি আর কলাম'], ['Rows and columns of four motifs', 'চার নকশার সারি আর কলাম'],
-  ['Matching side-by-side pairs', 'পাশাপাশি মিলের জোড়া'], ['Guild patterns', 'তাঁতঘরের নকশা'], ['Silk left', 'বেঁচে থাকা রেশম'], ['Tiles cut away', 'বাদ যাওয়া টুকরো'], ['Total', 'মোট'],
+  ['Matching side-by-side pairs', 'পাশাপাশি মিলের জোড়া'], ['Guild patterns', 'তাঁতঘরের নকশা'], ['Silk left', 'হাতে থাকা রেশম'], ['Tiles cut away', 'বাদ যাওয়া টুকরো'], ['Total', 'মোট'],
   ['Your score:', 'তোমার পয়েন্ট:'],
-  ['The guild hall opens.', 'তাঁতঘর খুলল।'], ['weaves first.', 'প্রথম বুনবে।'], ['The guild has judged the cloths.', 'তাঁতঘরে কাপড়ের বিচার শেষ।'],
-  ['had no move and passed.', 'দেওয়ার মতো দান নেই, তাই ছেড়ে দিল।'],
+  ['The guild hall opens.', 'তাঁতঘর খুলল।'], ['weaves first.', 'আগে বুনবে।'], ['The guild has judged the cloths.', 'তাঁতঘরে কাপড়ের বিচার শেষ।'],
+  ['had no move and passed.', 'কোনো চাল নেই, দান ছেড়ে দিল।'],
   ['Finished a line: +1 silk.', 'একটা সারি বা কলাম পুরো হল: +1 রেশম।'],
   [`No room for 1 tile: −${DISCARD}.`, `একটা টুকরোর জায়গা নেই: −${DISCARD}।`],
-  ["'s cloth is full. This is the last round.", '-এর কাপড় ভরে গেছে। এটাই শেষ দফা।'],
+  ["'s cloth is full. This is the last round.", '-এর কাপড় ভরে গেছে। এটাই শেষ রাউন্ড।'],
   ['Silk', 'রেশম'],
   // errors from the server
-  ['The weaving is over.', 'বোনা শেষ হয়ে গেছে।'], ["It isn't your turn.", 'এখন তোমার দান নয়।'], ['Unknown move.', 'এই দান চলে না।'],
+  ['The weaving is over.', 'বোনা শেষ।'], ["It isn't your turn.", 'এখন তোমার দান নয়।'], ['Unknown move.', 'এই চাল চলবে না।'],
   ['Pick a space on the wheel.', 'চাকার একটা ঘর বাছো।'], ['The shuttle has to move at least one space.', 'মাকুকে অন্তত এক ঘর এগোতে হবে।'],
   ['That space is empty.', 'ওই ঘর ফাঁকা।'], ['Choose 1 empty cell for the tile.', 'টুকরোর জন্য একটা ফাঁকা ঘর বাছো।'],
   ['Tiles can only go into empty cells of your cloth.', 'টুকরো শুধু তোমার কাপড়ের ফাঁকা ঘরেই বসে।'], ['Each tile needs its own cell.', 'প্রতিটা টুকরোর আলাদা ঘর চাই।'],
@@ -67,14 +67,14 @@ const BOARD = [ // whole text nodes
 export const BANGLA = {
   title: 'তাঁতঘর',
   rules: `<details class="rules" data-keep><summary>তাঁতঘর কীভাবে খেলবে</summary><ul>
-  <li>প্রত্যেকে নিজের ৪×৪ কাপড় বোনে। চাকায় ${SPACES}টা ঘর, প্রতিটায় দুটো করে সুতোর টুকরো, আর একটা মাকু।</li>
+  <li><b>লক্ষ্য:</b> সবচেয়ে ভালো কাপড়, মানে সবচেয়ে বেশি পয়েন্ট। প্রত্যেকে নিজের 4×4 কাপড় বোনে। চাকায় ${SPACES}টা ঘর, প্রতিটায় দুটো করে সুতোর টুকরো, আর একটা মাকু।</li>
   <li><b>নিজের দানে</b> মাকু ঘড়ির কাঁটার দিকে এগিয়ে দাও। ${FREE_STEPS} ঘর পর্যন্ত বিনা খরচে; তার পরে প্রতি ঘরে 1 রেশম। মাকু যেখানে থামে সেখানকার <b>দুটো টুকরোই</b> নাও, আর কাপড়ের ফাঁকা ঘরে বুনে দাও। বোনা টুকরো আর সরানো যায় না।</li>
   <li>সামনের ${FREE_STEPS}টে ঘরই ফাঁকা হলে, টুকরো-থাকা প্রথম ঘরে যাওয়া বিনা খরচে। কাপড়ে জায়গা না থাকলে টুকরো বাদ যায়, প্রতিটায় −${DISCARD} পয়েন্ট।</li>
   <li>${REFILL_AT}টে বা তার বেশি ঘর ফাঁকা হলে, প্রতিটা ফাঁকা ঘরে থলি থেকে দুটো করে নতুন টুকরো আসে।</li>
-  <li><b>রেশম:</b> প্রথম তাঁতি শুরু করে ${START_SILK} রেশম নিয়ে, পরের প্রত্যেক আসন 1 বেশি (দুজনের খেলায় 2 বেশি)। একটা সারি বা কলাম পুরো করলে 1 রেশম। শেষে প্রতিটা না-খরচ রেশম 1 পয়েন্ট।</li>
+  <li><b>রেশম:</b> প্রথম তাঁতি শুরু করে ${START_SILK} রেশম নিয়ে, পরের প্রত্যেক সিট 1 বেশি (দুজনের খেলায় 2 বেশি)। একটা সারি বা কলাম পুরো করলে 1 রেশম। শেষে প্রতিটা না-খরচ রেশম 1 পয়েন্ট।</li>
   <li><b>পয়েন্ট:</b> একই রঙের পুরো সারি বা কলাম ${COLOUR_LINE}; চারটে আলাদা নকশার পুরো সারি বা কলাম ${MOTIF_LINE}; পাশাপাশি একই নকশার প্রতিটা জোড়া ${PAIR}।</li>
   <li><b>তাঁতঘরের নকশা:</b> তিনটে খোলা থাকে। যে প্রথম কোনোটা পুরো করে সে পায় ${FIRST}, পরে যারা করে তারা ${LATER}।</li>
-  <li>কারও কাপড় ভরে গেলে দফাটা শেষ অবধি চলে, তারপর কাপড়ের বিচার। যার পয়েন্ট সবচেয়ে বেশি, সে-ই জেতে; সমান হলে যার মাকু কম চলেছে, তারপর যার রেশম বেশি।</li></ul></details>`,
+  <li>কারও কাপড় ভরে গেলে রাউন্ডটা শেষ অবধি চলে, তারপর কাপড়ের বিচার। যার পয়েন্ট সবচেয়ে বেশি, জিত তার। সমান হলে যার মাকু কম চলেছে, সে এগিয়ে; তাতেও সমান হলে যার রেশম বেশি।</li></ul></details>`,
   exact: [
     [PROLOGUE, 'বসন্ত এলেই বিষ্ণুপুরের তাঁতঘরে তাঁতিরা জড়ো হয়। শীত ফুরোতেই রংরেজরা গামলায় রং গুলেছেন, আর রোদে শুকোনো সুতো উঠেছে দরজার পাশের বড় চাকায়। চাকা ঘিরে মাকু ঘোরে, যেখানে থামে সেখানকার সুতো যার দান তার। একবার বোনা হলে আর খোলা যায় না। চৈত্রের শেষে তাঁতঘরে সব কাপড় টাঙানো হয়, আর সেরা কাপড়ের তাঁতি পান পুরস্কার।'],
     ...Object.keys(COLOUR).flatMap(c => [[COLOUR_LORE[c][0], COLOUR[c][1]], [COLOUR_LORE[c][1], COLOUR[c][2]]]),
@@ -130,16 +130,16 @@ export const BANGLA = {
     // status and weavers
     ["^(.+)'s cloth wins the guild prize$", '$1-এর কাপড়ই তাঁতঘরের সেরা'],
     ['^(.+) is weaving…$', '$1 বুনছে…'],
-    ['^Round (\\d+)\\.$', 'দফা $1।'],
-    ['^Round (\\d+)$', 'দফা $1'],
+    ['^Round (\\d+)\\.$', 'রাউন্ড $1।'],
+    ['^Round (\\d+)$', 'রাউন্ড $1'],
     ["^(.+)'s turn$", '$1-এর দান'],
     ["^Look at (.+)'s cloth$", '$1-এর কাপড় দেখো'],
     ["^(.+)'s cloth$", '$1-এর কাপড়'],
     ['^(\\d+) tiles? woven$', '$1টা টুকরো বোনা'],
     ['^(\\d+) steps? of shuttle$', 'মাকু চলেছে $1 ঘর'],
     // results
-    ['^(.+) wins$', '$1 জিতল'],
-    ["^The guild's judging after (\\d+) rounds\\.$", '$1 দফা শেষে তাঁতঘরের বিচার।'],
+    ['^(.+) wins$', '$1 জিতল!'],
+    ["^The guild's judging after (\\d+) rounds\\.$", '$1 রাউন্ড শেষে তাঁতঘরের বিচার।'],
     ['^(-?\\d+) points · (\\d+) steps?$', '$1 পয়েন্ট · মাকু চলেছে $2 ঘর'],
     // log lines (the part after the bold name)
     ['^moved the shuttle (\\d+) spaces? and wove nothing\\.$', 'মাকু $1 ঘর এগোল, কিছুই বোনা হল না।'],

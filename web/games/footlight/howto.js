@@ -2,8 +2,8 @@
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's colours and icon sprites
 // (the board, or pagetour.js on the How to play pages, puts them on the page).
 import { HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FAME_GOAL, CARDS, SHOWS } from './engine.js?v=mxyyipqo';
-import { swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
+import { wantsEnglish } from '../reword.js?v=mxyyipqo';
+import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=mxyyipqo';
 
 const ico = g => `<svg class="ht-ico"><use href="#fl-i-${g}"/></svg>`;
 const tok = (t, n, sm) => `<span class="ht-tok${sm ? ' sm' : ''}" style="--c:var(--${t})">${ico(t)}${n !== undefined ? `<b>${n}</b>` : ''}</span>`;
@@ -80,26 +80,26 @@ export const slides = [
 // The Bangla look's slides, written in Bengali, in the same order as `slides`.
 const SLIDES_BN = [
   { title: 'যার খ্যাতি বেশি, জিত তার', text: `তুমি এক যাত্রাদলের অধিকারী। <b>তোমার তাসগুলোই তোমার দল</b>: অভিনেতা, বাজিয়ে, নর্তকী আর সাহায্যকারী। সফরের পথের শহরে শহরে পালা নামিয়ে <b>খ্যাতি</b> কুড়োও। উৎসব শেষে যার খ্যাতি সবচেয়ে বেশি, সে-ই জেতে।` },
-  { title: 'তাস খেলো', text: `প্রতি দানে হাতে থাকে <b>${HAND}টি তাস</b>। সেগুলো খেলে তাদের <b>অভিনয়</b>, <b>গান</b>, <b>নাচ</b> আর <b>টাকা</b> জমাও। কোনো কোনো তাস আরও তাস তোলে, কেউ দুর্বল একজনকে বিদায় দেওয়ায়।` },
+  { title: 'তাস খেলো', text: `প্রতি দানে হাতে থাকে <b>${HAND}টা তাস</b>। সেগুলো খেলে তাদের <b>অভিনয়</b>, <b>গান</b>, <b>নাচ</b> আর <b>টাকা</b> জমাও। কোনো কোনো তাস আরও তাস তোলে, কেউ দুর্বল একজনকে বিদায় দেওয়ায়।` },
   { title: 'সফরের পথে গাড়ি', text: `আটটা শহর গোল করে সাজানো, প্রতিটায় একটা পালা অপেক্ষায়। প্রতি দানে তোমার গাড়ি <b>এক শহর বিনা খরচে</b> যায়; তার বেশি প্রতি শহরে <b>${MOVE_COST} টাকা</b>।` },
   { title: 'নতুন শিল্পী নাও', text: 'টাকা দিয়ে <b>শিল্পীর হাট</b> থেকে তাস নাও। সে যায় তোমার বাতিলের গাদায়, পরের দানগুলোতে হাতে আসে। মরসুম যত গড়ায়, দল তত জোরদার হয়।' },
   { title: 'পালা নামাও', text: 'যে তাস খেলেছ তার গুণ <b>তোমার শহরের</b> পালার চাহিদা মেটালে পালা নামাও: <b>খ্যাতি</b> আর পুরস্কার তোমার। সেখানে নতুন পালা ওঠে। এক দানে একটাই পালা।' },
-  { title: 'দান শেষ করো', text: `খেলা সব তাস বাতিলের গাদায় যায়, তুমি <b>${HAND}টি নতুন তাস</b> তোলো। গোছা ফুরোলে বাতিলের গাদা ফেটিয়ে নতুন গোছা হয়, নতুন শিল্পীরাও তাতে থাকে।` },
+  { title: 'দান শেষ করো', text: `খেলা সব তাস বাতিলের গাদায় যায়, তুমি <b>${HAND}টা নতুন তাস</b> তোলো। গোছা ফুরোলে বাতিলের গাদা ফেটিয়ে নতুন গোছা হয়, নতুন শিল্পীরাও তাতে থাকে।` },
   { title: 'অন্য দল আর পুরস্কার', text: `তোমার শহরে অন্য দলের গাড়ি থাকলে পালা নামাতে আরও <b>${COMPETE} টাকা</b> লাগে। পালার পুরস্কার হতে পারে <b>+${REWARD_COIN} টাকা</b>, একজনকে <b>বিদায়</b>, বা ${FREE_CARD_MAX} টাকা পর্যন্ত দামের একটা তাস <b>বিনা পয়সায়</b>।` },
-  { title: 'উৎসব শেষ', text: `পালার গোছা ফুরোলে, বা কারও খ্যাতি <b>${FAME_GOAL}</b> ছুঁলে, সেই দফা শেষ হয়ে উৎসব শেষ। সমান হলে যে বেশি পালা নামিয়েছে, তারপর যার তাস কম, সে জেতে।` },
+  { title: 'উৎসব শেষ', text: `পালার গোছা ফুরোলে, বা কারও খ্যাতি <b>${FAME_GOAL}</b> ছুঁলে, সেই রাউন্ড শেষ হয়ে উৎসব শেষ। সমান হলে যে বেশি পালা নামিয়েছে সে এগিয়ে, তাতেও সমান হলে যার তাস কম।` },
 ];
 const CAPS_BN = {
-  'Your company': 'তোমার দল', Fame: 'খ্যাতি', 'Your wagon': 'তোমার গাড়ি', '1 town': '১ শহর', Free: 'বিনা খরচে', '+1 town': '+১ শহর',
+  'Your company': 'তোমার দল', Fame: 'খ্যাতি', 'Your wagon': 'তোমার গাড়ি', '1 town': '1 শহর', Free: 'বিনা খরচে', '+1 town': '+1 শহর',
   [`${MOVE_COST} coins`]: `${MOVE_COST} টাকা`, Coins: 'টাকা', 'Costs 5': 'দাম 5', 'Discard pile': 'বাতিলের গাদা', 'Drawn later': 'পরে হাতে আসে',
-  Shuffle: 'ফেটাও', Deck: 'গোছা', [`Draw ${HAND}`]: `${HAND}টি তোলো`, 'Same town': 'একই শহরে', 'To stage': 'পালা নামাতে', Retire: 'বিদায়', 'Free card': 'ফ্রি তাস',
-  'Last round': 'শেষ দফা', Curtain: 'যবনিকা', Ashcombe: 'চিৎপুর', [bells.name]: 'নিমাই সন্ন্যাস',
+  Shuffle: 'ফেটাও', Deck: 'গোছা', [`Draw ${HAND}`]: `${HAND}টা তোলো`, 'Same town': 'একই শহরে', 'To stage': 'পালা নামাতে', Retire: 'বিদায়', 'Free card': 'ফ্রি তাস',
+  'Last round': 'শেষ রাউন্ড', Curtain: 'যবনিকা', Ashcombe: 'চিৎপুর', [bells.name]: 'নিমাই সন্ন্যাস',
   'Jobbing Actor': 'অভিনেতা', Fiddler: 'বেহালাবাদক', Tragedian: 'খলনায়ক', 'Cornet Player': 'ক্ল্যারিওনেট বাজিয়ে', Hopeful: 'শিক্ষানবিশ', 'Leading Lady': 'নায়িকা',
 };
 
-/** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
+/** The slides in a table's look: the Bangla and Desi looks show their own slides and captions (drawings unchanged). */
 export function skinned(skin) {
-  if (skin === 'desi') { const sw = swapper(DESI); const capD = s => s.replace(/>([^<>]+)</g, (m, t) => `>${sw(t)}<`); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text), art: capD(sl.art) })); }
-  if (skin !== 'bangla' || wantsEnglish()) return slides;
-  const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m));
-  return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: capBn(sl.art) }));
+  const [SL, CAPS] = skin === 'desi' ? [SLIDES_DESI, CAPS_DESI] : skin === 'bangla' && !wantsEnglish() ? [SLIDES_BN, CAPS_BN] : [];
+  if (!SL) return slides;
+  const cap = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS[t.trim()] ? '>' + CAPS[t.trim()] + '<' : m));
+  return slides.map((sl, i) => ({ ...sl, ...SL[i], art: cap(sl.art) }));
 }
