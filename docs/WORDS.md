@@ -160,27 +160,31 @@ Glasshouse
 | journal | বাগানের খাতা | garden diary |
 | season | মরসুম | flower show |
 
-## 7. What is not done yet (the site words)
+## 7. The site words: done (2026-12-22)
 
-Glasshouse is the sample. These site-wide strings in `web/looks.js` (and nearby) would change under this guide but are
-left for the next batch, so that the owner approves the guide first:
+The site-wide words were rewritten under this guide; `docs/samples/site-words.md` shows 27 lines before and after.
 
-- **Bangla digits:** `quick` "ঝটপট (২৫ মিনিটের কম)"; `BLURB_BN` in `web/core.js` (Emberdeep "৬০", Loomhall "৪×৪");
-  `tools/langpages.mjs` Bengali page descriptions ("২–৪ জনের").
-- **Bangla seat:** আসন → সিট in `leave`, `sit`, `openSeat`, `fillBots` (আসন reads formal; people say সিট).
-- **Bangla invite:** নিমন্ত্রণ in `share`, `copy`, `copied`, `inviteIs`, `friends` → ডাকো / লিংক.
-- **Bangla react:** "একটা প্রতিক্রিয়া পাঠাও" (stiff) → "একটা ইমোজি পাঠাও".
-- **Other games' Bangla:** দফা for round and উপাদান-style dictionary words in their `bangla.js`; English glosses in
-  brackets in their rules cards.
-- **Desi aap → tum:** `nameLabel`, `askH`, `stoppedText` ("Maaf kijiye"), `nameHidden`, `tooMany`, the weekly and daily
-  challenge lines, `challengeText`, `chWon`, `chLost`, `crewsH`, `serverDown` and others still say aap / aapka.
-- **Desi still English:** many lobby strings fall back to English (`friends`, `needMore`, `nSeated`, `listed`,
-  `hintsOpt`, `hintsAre`, `closeAsk`, `lookIs`, `full`, `noTable`, `typo`, `closed`, `offline`, `joining`, `lookSame`,
-  `lookOffer` and more), and the other nine games' Desi boards keep English sentences. The how-to slides' frame
-  ("How to play Lalbagh", "1 of 7", "Skip", "Back", "Next") is still English in the Desi look.
-- **Desi spelling:** `par` → `pe` (`iosInstall`, `crewBack`, `challengeText`), and "khel" vs "game" made consistent.
-- **Desi home blurbs:** the home page shows English card blurbs in the Desi look (there is no `BLURB_DESI`); adding one
-  is a small builder change.
+Done
+- **Bangla digits:** 0-9 everywhere in `web/looks.js`, `BLURB_BN` in `web/core.js` and the Bengali search pages
+  (`tools/langpages.mjs`).
+- **Bangla seat, invite, react:** আসন → সিট; নিমন্ত্রণ → ডাকো / লিংক; "একটা ইমোজি পাঠাও". দফা → রাউন্ড, নম্বর → পয়েন্ট.
+- **Bangla turn and move:** দান only for a turn (তোমার দান), চাল for a move (clock, confirm bar, last move, the bot that
+  plays for someone who dropped). "এক দান মোটামুটি 30 মিনিট" (wrong: it meant a whole game) → "একবার খেলতে মোটামুটি".
+- **Desi aap → tum, par → pe:** every site line, including the weekly and daily cards, challenges, crews and errors.
+- **Desi still English:** every lobby, table, results and invite line is now Hinglish; the site tour has Hinglish steps;
+  the how-to frame ("1/7", "Chhodo", "Peeche", "Aage") follows the look in the tour, on game pages and in a game.
+- **Desi home blurbs:** `BLURB_DESI` in `web/core.js`, shown on the home cards and in the lobby through `blurbFor(id)`.
+- **Search pages:** Bengali descriptions and intros rewritten to read naturally (no "খেলার … খেলা", no কাচঘর); Hindi pages
+  lightly fixed (no English gloss in brackets, सामान and पंखुड़ी to match the Desi Glasshouse).
+
+Still open
+- **Other games' boards:** `web/games/*/bangla.js` and `desi.js` are being rewritten game by game (দফা, উপাদান-style words,
+  English glosses in rules cards, English Desi sentences). Site lines that name a game's own terms (quick-game notes,
+  Bengali blurbs) use the terms those boards use today: রসদ, পাপড়ি, খ্যাতি, জোয়ার, তোরঙ্গ, প্যাঁচ, বনরক্ষী; fame, lehar,
+  petiyan. Check them again when a game's words change.
+- **Still English in every look:** the toast "Couldn't load How to play" in `web/room.js`, and the English-only text on the
+  English game pages around the walkthrough (by design: those pages are the English versions).
+- **Privacy and admin pages** stay English.
 
 ## 8. Decided by the owner (approved with the Glasshouse sample, 2026-12-22)
 

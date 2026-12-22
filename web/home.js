@@ -6,7 +6,7 @@ import { trackVisit, deviceId , track } from './stats.js?v=mxyyipqo';
 import { qrSVG } from './qr.js?v=mxyyipqo';
 import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxyyipqo';
 import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxyyipqo';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, BLURB_BN, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes , busyHTML } from './core.js?v=mxyyipqo';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes , busyHTML } from './core.js?v=mxyyipqo';
 import { busyAt, busyRecheck } from './busy.js?v=mxyyipqo';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
@@ -165,7 +165,7 @@ export function homeView() {
       <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${langHTML(title)}${own ? `<small>${esc(g.meta.name)}</small>` : ''}</b></div>
       <div class="pf-game-body">
         <p class="pf-meta">${W.players(g.meta.minPlayers, g.meta.maxPlayers)} · <span data-time="${id}">${esc(bn ? TIME_BN(g.meta.time) : g.meta.time)}</span> · <span class="pf-lvl l${li}">${W.levels[li]}</span></p>
-        <p>${esc(bn && BLURB_BN[id] ? BLURB_BN[id] : g.meta.blurb)}</p>
+        <p>${esc(blurbFor(id))}</p>
         <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button><a class="pf-link" href="${id}/">${W.howto}</a></div>
       </div>
     </article>`; };
