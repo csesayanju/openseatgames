@@ -6,7 +6,7 @@ import { trackVisit, deviceId , track } from './stats.js?v=mxyyipqo';
 import { qrSVG } from './qr.js?v=mxyyipqo';
 import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxyyipqo';
 import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxyyipqo';
-import { GAMES, LOOKS, REACT, BLURB_BN, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew , API, busyHTML } from './core.js?v=mxyyipqo';
+import { GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew , API, busyHTML } from './core.js?v=mxyyipqo';
 import { busyAt, busyRecheck } from './busy.js?v=mxyyipqo';
 
 /* ================= room ================= */
@@ -418,8 +418,8 @@ export function roomView(code, key = '') {
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
     Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxyyipqo`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
-        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : `How to play ${name}`,
-        firstLabel: bnOn() ? 'এগোও' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo khelein!' : "Let's play" }))
+        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
+        firstLabel: bnOn() ? 'এগোও' : pageLook === 'desi' ? 'Aage' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo, khelte hain!' : "Let's play" }))
       .catch(() => toast("Couldn't load How to play. Check your connection."));
     return true;
   }
@@ -483,7 +483,7 @@ export function roomView(code, key = '') {
     }
     roomEl.innerHTML = `<div class="pf-cols">
       <section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>${r.private ? `<p class="pf-note">🔒 ${W.privateNote}</p>` : ""}${inviteTools(r)}
-        <p class="pf-note">${W.friends} ${g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(bnOn() && BLURB_BN[r.game] ? BLURB_BN[r.game] : g.meta.blurb) : ''}</p>${actions}</section>
+        <p class="pf-note">${W.friends} ${g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(blurbFor(r.game)) : ''}</p>${actions}</section>
       <section class="pf-card"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>
         ${seated && SIDES[r.game] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(r.game, r.seats[r.you].side || '', 'data-myside')}</div>` : ''}
         <p class="pf-note">${esc(W.timeWith(timeFor(r.game, Math.max(n, r.min), r.quick), Math.max(n, r.min)))}</p>
