@@ -2,8 +2,8 @@
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
 import { FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, REFILL_AT, PATTERNS } from './engine.js?v=mxyyipqo';
-import { swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
+import { wantsEnglish } from '../reword.js?v=mxyyipqo';
+import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=mxyyipqo';
 
 const ico = g => `<svg class="ht-ico"><use href="#lh-i-${g}"/></svg>`;
 const C = ['indigo', 'madder', 'saffron', 'green', 'ivory'], M = ['leaf', 'star', 'wave', 'diamond'];
@@ -84,7 +84,7 @@ export const slides = [
 const SLIDES_BN = [
   {
     title: 'সেরা কাপড়টা বোনো',
-    text: 'প্রত্যেক তাঁতি সুতোর টুকরো দিয়ে নিজের <b>৪×৪ কাপড়</b> ভরায়। প্রতিটা টুকরোর একটা <b>রং</b> আর একটা <b>নকশা</b> আছে। ভালো সারি আর কলাম, পাশাপাশি মিল আর তাঁতঘরের পুরস্কারের নকশা, সবেতেই পয়েন্ট।',
+    text: 'প্রত্যেক তাঁতি সুতোর টুকরো দিয়ে নিজের <b>4×4 কাপড়</b> ভরায়। প্রতিটা টুকরোর একটা <b>রং</b> আর একটা <b>নকশা</b> আছে। ভালো সারি আর কলাম, পাশাপাশি মিল আর তাঁতঘরের পুরস্কারের নকশা, সবেতেই পয়েন্ট।',
   },
   {
     title: 'মাকু চালাও',
@@ -96,7 +96,7 @@ const SLIDES_BN = [
   },
   {
     title: 'রেশম',
-    text: `শুরুতে হাতে ${START_SILK} রেশম; পরের আসনগুলো একটু বেশি পায়। প্রতিটা সারি বা কলাম পুরো করলে <b>1 রেশম</b>। ভালো ঘরে পৌঁছতে খরচ করো, নয়তো জমিয়ে রাখো: খেলার শেষে প্রতিটা রেশম <b>1 পয়েন্ট</b>।`,
+    text: `শুরুতে হাতে ${START_SILK} রেশম; পরের সিটগুলো একটু বেশি পায়। প্রতিটা সারি বা কলাম পুরো করলে <b>1 রেশম</b>। ভালো ঘরে পৌঁছতে খরচ করো, নয়তো জমিয়ে রাখো: খেলার শেষে প্রতিটা রেশম <b>1 পয়েন্ট</b>।`,
   },
   {
     title: 'সারি আর কলাম',
@@ -112,7 +112,7 @@ const SLIDES_BN = [
   },
   {
     title: 'কাপড়ের বিচার',
-    text: `${REFILL_AT}টে ঘর ফাঁকা হলে চাকা আবার ভরে ওঠে। কারও কাপড় ভরে গেলে দফাটা শেষ অবধি চলে, যাতে সবাই সমান টুকরো বোনে; তারপর বিচার। যার পয়েন্ট সবচেয়ে বেশি, জিত তার।`,
+    text: `${REFILL_AT}টে ঘর ফাঁকা হলে চাকা আবার ভরে ওঠে। কারও কাপড় ভরে গেলে রাউন্ডটা শেষ অবধি চলে, যাতে সবাই সমান টুকরো বোনে; তারপর বিচার। যার পয়েন্ট সবচেয়ে বেশি, জিত তার।`,
   },
 ];
 
@@ -136,14 +136,14 @@ const CAPS_BN = {
   'First': 'প্রথম',
   'Later': 'পরে',
   'Cloth full': 'কাপড় ভরা',
-  'Round plays out': 'দফা শেষ অবধি',
+  'Round plays out': 'রাউন্ড শেষ অবধি',
   'Most points wins': 'বেশি পয়েন্টে জিত',
 };
 
-/** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
+/** The slides in a table's look: the Bangla and Desi looks show their own slides and captions (drawings unchanged). */
 export function skinned(skin) {
-  if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text), art: typeof sl.art === 'string' ? sl.art.replace(/>([^<>]+)</g, (m, t) => (t.trim() ? `>${sw(t)}<` : m)) : sl.art })); }
-  if (skin !== 'bangla' || wantsEnglish()) return slides;
-  const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m));
-  return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? capBn(sl.art) : sl.art }));
+  const [SL, CAPS] = skin === 'desi' ? [SLIDES_DESI, CAPS_DESI] : skin === 'bangla' && !wantsEnglish() ? [SLIDES_BN, CAPS_BN] : [];
+  if (!SL) return slides;
+  const cap = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS[t.trim()] ? `>${CAPS[t.trim()]}<` : m));
+  return slides.map((sl, i) => ({ ...sl, ...SL[i], art: typeof sl.art === 'string' ? cap(sl.art) : sl.art }));
 }

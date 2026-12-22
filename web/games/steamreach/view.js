@@ -3,7 +3,7 @@
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
   START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=mxyyipqo';
 import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
+import { DESI, DESI_RW } from './desi.js?v=mxyyipqo';
 import { BANGLA, BANGLA_RW } from './bangla.js?v=mxyyipqo';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
 import { keyboard } from '../keys.js?v=mxyyipqo';
@@ -11,7 +11,7 @@ import { keyboard } from '../keys.js?v=mxyyipqo';
 /** Every player-facing word a look can change. Desi Tadka (Rail Gaadi) lives in desi.js, Bangla (কু ঝিক ঝিক) in bangla.js; map, rules and numbers never change. */
 const CLASSIC = { title: 'Steamreach', cur: '£', companies: 'Railway companies', log: 'The Reach Railway Times', goods: 'Goods', cn: CN, good: GOOD,
   land: 'the Reach', opens: 'The Reach opens for railways.', nodes: NODES, prologue: PROLOGUE, goodLore: GOOD_LORE, locoLore: LOCO_LORE, shareLore: SHARE_LORE, townLore: NODE_LORE };
-const DESI_S = { ...DESI, land: 'India', opens: 'The line is open: chhuk chhuk!', nodes: NODES.map((N, i) => ({ ...N, name: DESI.towns[i] })), townLore: DESI.townLore };
+const DESI_S = { ...DESI, nodes: NODES.map((N, i) => ({ ...N, name: DESI.towns[i] })), townLore: DESI.townLore };
 /** The Bangla look shows the classic English words (in Bangla colours) to a player who switched their board to English. */
 export const skinOf = skin => (skin === 'desi' ? DESI_S : skin === 'bangla' && !wantsEnglish() ? BANGLA : CLASSIC);
 
@@ -55,8 +55,8 @@ const rules = S => `<details class="rules"><summary>How to play ${S.title}</summ
 export function mount(el, ctx) {
   el.classList.add('sr');
   const S = skinOf(ctx.skin), skin = ['desi', 'bangla'].includes(ctx.skin) ? ctx.skin : ''; if (skin) el.classList.add(skin);
-  // Bangla: the rest of the board (status, buttons, log, sheets) is reworded into Bengali as it redraws
-  const LOOK = S === BANGLA ? BANGLA_RW : null, unword = LOOK ? reword(el, LOOK) : null;
+  // Bangla and Desi: the rest of the board (status, buttons, log, sheets) is reworded into the look's words as it redraws
+  const LOOK = S === BANGLA ? BANGLA_RW : S === DESI_S ? DESI_RW : null, unword = LOOK ? reword(el, LOOK) : null;
   const NODES = S.nodes, GOOD = S.good, CN = S.cn, GOOD_LORE = S.goodLore, NODE_LORE = S.townLore, LOCO_LORE = S.locoLore, SHARE_LORE = S.shareLore, PROLOGUE = S.prologue;
   const cube = (c, cls = '') => cubeOf(c, cls, GOOD);
   const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
