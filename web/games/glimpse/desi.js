@@ -4,37 +4,37 @@
 // suggested bids.
 import { SLOTS, COINS, FEE, SET } from './engine.js?v=mxyyipqo';
 
-const PROLOGUE = 'Mumbai ka Chor Bazaar, Mutton Street ke aas-paas ki galiyon mein, sau saal se zyada purana hai. Kehte hain naam pehle "Shor Bazaar" tha, shor-sharabe ki wajah se, aur angrezon ke munh se woh "Chor" ban gaya. Yahan purani ghadiyan, laaltain, gramophone records aur film posters bikte hain. Is khel mein band petiyan boli pe lagti hain. Har peti ka dhakkan thoda sa khula tha jab woh andar aayi, isliye har khiladi ne har peti mein ek cheez ki jhalak dekhi hai. Poora sach kisi ke paas nahi. Sab ek doosre ki boli padhte hain.';
+const PROLOGUE = 'Mumbai ka Chor Bazaar, Mutton Street ke aas-paas ki galiyon mein, sau saal se zyada purana hai. Kehte hain naam pehle "Shor Bazaar" tha, shor-sharabe ki wajah se, aur angrezon ke munh se woh "Chor" ban gaya. Yahan purani ghadiyan, laltain, gramophone records aur film posters bikte hain. Is khel mein band petiyan boli pe lagti hain. Palledar baatein karte hain, aur andar laate waqt har peti ka dhakkan thoda khul gaya tha, isliye har khiladi ne har peti mein ek cheez ki jhalak dekhi hai. Poora sach kisi ke paas nahi. Sab ek doosre ki boli padhte hain.';
 
 const LORE = {
   c: ['Ghadi', '1961 mein HMT ne Bengaluru mein Japan ki Citizen company ke saath haath ki ghadiyan banana shuru kiya. Unki "Janata" ghadi ghar-ghar pahunchi, aur aaj purani HMT collectors dhoondhte hain.', 'Daam 2 se 7. Ghadiyan ek set hain: kai jamao toh bonus.'],
-  l: ['Laaltain', 'Hurricane laaltain mein lau ke charon taraf kaanch ki chimney hoti hai, isliye tez hawa mein bhi lau nahi bujhti. Bijli se pehle gaon ke ghar aur raat ke bazaar inhi se roshan hote the.', 'Daam 2 se 7. Laaltain ek set hai: kai jamao toh bonus.'],
+  l: ['Laltain', 'Hurricane laltain mein lau ke charon taraf kaanch ki chimney hoti hai, isliye tez hawa mein bhi lau nahi bujhti. Bijli se pehle gaon ke ghar aur raat ke bazaar inhi se roshan hote the.', 'Daam 2 se 7. Laltain ek set hai: kai jamao toh bonus.'],
   r: ['Record', '1902 mein Calcutta mein Gauhar Jaan ne gaane record karwaye. Yeh Bharat ke sabse pehle gramophone records mein gine jaate hain. Purane 78 rpm record lakh se bante the, jo ek chhota sa keeda pedon pe chhodta hai.', 'Daam 2 se 7. Records ek set hain: kai jamao toh bonus.'],
   s: ['Showpiece', 'Har ghar ke drawing room mein ek showcase hota hai: pital ka haathi, kaanch ki machhli, kisi trip ki yaadgaar. Kaam kisi ka nahi, phir bhi koi phenkta nahi.', 'Daam 1.'],
   j: ['Kabaad', 'Kabaadiwala purane akhbaar, botal aur loha tol ke khareedta hai. Kabaad ka bhi bhaav hota hai, bas bahut kam.', 'Daam 0.'],
   x: ['Panauti', 'Panauti matlab woh cheez jo apne saath badkismati laaye. Isi darr se dukaan ke darwaze pe nimbu-mirchi latkaayi jaati hai, nazar se bachne ke liye.', 'Kharidne wale ko 5 ka nuksaan.'],
   g: ['Nawabi angoothi', 'Navratna mein manik, yaani ruby, Surya ka ratna maana jaata hai. Ruby aur neelam ek hi pathar hain: lal rang chromium se aata hai.', 'Daam 9. Sirf do hain.'],
-  trunk: ['Peti', 'Tin ki peti pe safed paint se naam likha hota tha, aur woh train mein hostel, shaadi aur naye shahar tak jaati thi. Kai petiyan apne maalik se zyada jeeti hain.', `Har peti mein ${SLOTS} cheezein. Ek ki jhalak tumne dekhi hai.`],
-  gavel: ['Hathoda', 'Neelami mein "ek, do, teen!" ke baad hathoda padta hai, aur saamaan bik jaata hai.', 'Jiske paas hathoda hai, woh barabari jeet-ta hai jab pehli boli se faisla na ho. Har peti ke baad hathoda aage jaata hai.'],
+  trunk: ['Peti', 'Tin ki peti pe safed paint se naam likha hota tha, aur woh train mein hostel, shaadi aur naye shahar tak jaati thi. Kai petiyan apne maalik se bhi zyada din chali hain.', `Har peti mein ${SLOTS} cheezein. Ek ki jhalak tumne dekhi hai.`],
+  gavel: ['Hathoda', 'Neelami mein "ek, do, teen!" ke baad hathoda padta hai, aur saamaan bik jaata hai.', 'Aakhri aur pehli, dono boli barabar hon toh peti hathode wale ki. Har peti ke baad hathoda agle ke paas jaata hai.'],
 };
 
 export const DESI = {
   title: 'Chor Bazaar',
-  item: { c: 'Ghadi', l: 'Laaltain', r: 'Record', s: 'Showpiece', j: 'Kabaad', x: 'Panauti', g: 'Nawabi angoothi' },
-  col: { c: 'Ghadiyan', l: 'Laaltain', r: 'Records' },
+  item: { c: 'Ghadi', l: 'Laltain', r: 'Record', s: 'Showpiece', j: 'Kabaad', x: 'Panauti', g: 'Nawabi angoothi' },
+  col: { c: 'Ghadiyan', l: 'Laltain', r: 'Records' },
   seatName: i => `Khiladi ${i + 1}`,
   worth: (name, v) => `${name}, daam ${v}`,
   unseen: 'Andekhi cheez',
   trunkOf: (i, n) => `Peti ${i} / ${n}`,
   call: { 1: 'Pehli boli', 2: 'Aakhri boli' },
   glimpsesH: 'Tumhari jhalak', lastH: 'Pichhli khuli peti', lastOf: i => `Peti ${i} khul gayi`, rulesH: 'Chor Bazaar kaise khelte hain',
-  bidders: 'Boli lagane wale', leftH: 'Petiyon mein kya bacha hai', logH: 'Bazaar ki khabar', overH: 'Neelami khatam',
+  bidders: 'Khiladi', leftH: 'Petiyon mein kya bacha hai', logH: 'Bazaar ki khabar', overH: 'Neelami khatam',
   yourFirst: 'Tumhari pehli boli', yourLast: 'Tumhari aakhri boli', less: 'Ek sikka kam', more: 'Ek sikka zyada',
-  bidIs: n => `Boli ${n}`, chipIs: n => `Boli ${n} chuno`, allInIs: n => `Sab kuch: ${n}`, allIn: 'Sab kuch', coinWord: n => (n === 1 ? 'sikka' : 'sikke'), bidBtn: n => `${n} ki boli lagao`,
+  bidIs: n => `Boli ${n}`, chipIs: n => `Boli ${n} chuno`, allInIs: n => `Saare sikkon ki boli: ${n}`, allIn: 'Sab kuch', coinWord: n => (n === 1 ? 'sikka' : 'sikke'), bidBtn: n => `${n} ki boli lagao`,
   hint1: 'Band lifaafa. Jab tak sabki pehli boli na aa jaaye, koi nahi dekhta.',
   hint2: lo => `Kam se kam ${lo}, tumhari pehli boli. Sabse oonchi aakhri boli peti le jaati hai.`,
   statusFirst: 'Tumhari pehli boli', statusLast: 'Tumhari aakhri boli', statusHint: 'Sab ek saath boli lagate hain.',
-  sending: 'Bhej rahe hain…', youBid: n => `Tumhari boli: ${n}`, waitOthers: 'Baaki bolis ka intezaar.',
+  sending: 'Bhej rahe hain…', youBid: n => `Tumhari boli: ${n}`, waitOthers: 'Baaki boliyon ka intezaar.',
   watchingH: 'Dekh rahe ho', watching: 'Tum yeh neelami dekh rahe ho.',
   endYou: 'Neelami tumhari!', endWho: n => `Neelami ${n} ki`,
   youSaw: (name, v) => `Is peti mein tumhari jhalak: ${name}, daam ${v}.`,
@@ -56,23 +56,23 @@ export const DESI = {
   close: 'Band karo',
   logStart: n => `Neelami shuru. Hathoda ${n} ke paas.`,
   logFirst: (t, list) => `Peti ${t}, pehli boliyan: ${list}.`,
-  logSold: (n, t, price, value) => `Peti ${t} ${n} ne ${price} mein li. Andar ka maal: ${value}.`,
+  logSold: (n, t, price, value) => `Peti ${t} ${n} ne ${price} mein li. Andar ka maal ${value} ka.`,
   logTie: '(barabari thi, faisla ho gaya)',
   logUnsold: t => `Peti ${t} pe kisi ne boli nahi lagayi.`,
   logFee: (n, fee) => `${n} ko dalaali mili: +${fee}.`,
   logNext: (t, n) => `Ab peti ${t}. Hathoda ${n} ke paas.`,
   logEnd: 'Sab bik gaya. Neelami khatam.',
-  detail: (coins, items, sets) => `${coins} ${coins === 1 ? 'sikka' : 'sikke'} + ${items} ka maal + ${sets} set bonus`,
+  detail: (coins, items, sets) => `${coins} ${coins === 1 ? 'sikka' : 'sikke'} + maal ${items} + set bonus ${sets}`,
   note: 'Score: bache hue sikke, khareeda hua maal, aur set ka bonus.',
   rules: [
     `<b>Jeet:</b> aakhir mein sabse zyada score. Score = bache sikke + khareeda maal + set bonus. Sabko shuru mein ${COINS} sikke milte hain.`,
     `Har peti mein <b>${SLOTS} cheezein</b> hain. Har peti mein tumne <b>ek</b> cheez ki jhalak dekhi hai, aur woh sirf tumhe dikhti hai.`,
     '<b>Pehli boli:</b> sab ek saath, chupke se boli lagate hain (0 bhi chalega). Phir saari boliyan ek saath khulti hain.',
     '<b>Aakhri boli:</b> phir se boli lagao, apni pehli boli se kam nahi. Sabse oonchi aakhri boli peti le jaati hai aur utna deti hai.',
-    'Barabari ho toh oonchi pehli boli jeet-ti hai, phir jiske paas hathoda hai. Sab 0 bolein toh peti nahi bikti.',
+    'Barabari ho toh peti oonchi pehli boli ki, phir hathode wale ki. Sab 0 bolein toh peti nahi bikti.',
     `<b>Dalaali:</b> akeli sabse oonchi pehli boli ko ${FEE} ${FEE === 1 ? 'sikka milta hai' : 'sikke milte hain'}, agar peti koi aur khareede.`,
     'Phir peti sabke saamne khulti hai: har cheez, aur kisne kya dekha tha.',
-    `<b>Set:</b> ghadiyan, laaltain aur records. Ek jaisi 2 pe +${SET[2]}, 3 pe +${SET[3]}, 4 pe +${SET[4]}, 5 pe +${SET[5]}. Nawabi angoothi 9 ki, kabaad 0 ka, panauti −5.`,
+    `<b>Set:</b> ghadiyan, laltain aur records. Ek jaisi 2 pe +${SET[2]}, 3 pe +${SET[3]}, 4 pe +${SET[4]}, 5 pe +${SET[5]}. Nawabi angoothi 9 ki, kabaad 0 ka, panauti −5.`,
   ],
   howto: {
     slides: [
@@ -81,7 +81,7 @@ export const DESI = {
       ['Pehli boli, sab ek saath', 'Sab ek saath chupke se boli lagate hain; 0 bhi chalega. Phir saari pehli boliyan ek saath khulti hain. Oonchi boli kehti hai "andar kuch achha hai". Ya bas aisa lagta hai?'],
       ['Aakhri boli', 'Phir se boli lagao, apni pehli boli se kam nahi. Sabse oonchi aakhri boli peti le jaati hai aur utna deti hai. Barabari mein oonchi pehli boli, phir hathoda.'],
       ['Dalaali', `Akeli sabse oonchi pehli boli ko ${FEE} ${FEE === 1 ? 'sikka milta hai' : 'sikke milte hain'}, agar peti koi aur khareede. Bluff karo, par kisi ne upar boli nahi lagayi toh peti tumhari.`],
-      ['Set aur panauti', `Ghadiyan, laaltain aur records saath mein zyada ke: ek jaisi 2 pe +${SET[2]}, 3 pe +${SET[3]}, 4 pe +${SET[4]}. Nawabi angoothi 9 ki; panauti 5 le doobti hai.`],
+      ['Set aur panauti', `Ghadiyan, laltain aur records saath mein zyada ke: ek jaisi 2 pe +${SET[2]}, 3 pe +${SET[3]}, 4 pe +${SET[4]}. Nawabi angoothi 9 ki; panauti 5 le doobti hai.`],
     ],
     capCoins: 'Bache sikke', capItems: 'Khareeda maal', capSet: 'Do ghadiyan',
     capGlimpse: 'Tumne nawabi angoothi dekhi. Baaki teen tumse chhupi hain.',
