@@ -1,12 +1,12 @@
 // Ironvale board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
-  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxyyipqo';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxyyipqo';
-import { BANGLA } from './bangla.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
-import { keyboard } from '../keys.js?v=mxyyipqo';
+  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mxz1o9cf';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxz1o9cf';
+import { BANGLA } from './bangla.js?v=mxz1o9cf';
+import { DESI } from './desi.js?v=mxz1o9cf';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxz1o9cf';
+import { keyboard } from '../keys.js?v=mxz1o9cf';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#D9480F', '#1C7ED6', '#2F9E44', '#AE3EC9'];

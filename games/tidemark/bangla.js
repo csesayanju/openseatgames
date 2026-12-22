@@ -3,8 +3,8 @@
 // docs/WORDS.md: দান = a turn, চাল = a move, রাউন্ড = a round, 0-9 digits. Goods: ধান, আম, ইলিশ, চা, রেশম,
 // counted in ঝুড়ি (baskets: "3 ঝুড়ি ইলিশ"); মাল = goods, দর = a price, ফরমাশ = an order, টাকা = coins.
 // Rice is ধান (paddy, as sold at a হাট), so চাল always means a move.
-import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxyyipqo';
-import { START_COINS, DOCK_PAY, DISCOUNT, HAND, LEFTOVER, setBonus } from './engine.js?v=mxyyipqo';
+import { GOOD_LORE, ORDER_LORE } from './lore.js?v=mxz1o9cf';
+import { START_COINS, DOCK_PAY, DISCOUNT, HAND, LEFTOVER, setBonus } from './engine.js?v=mxz1o9cf';
 
 const GOOD = { // classic → [name, where from (replaces "From …"), a true fact]
   rice: ['ধান', 'বর্ধমানের ধানখেত থেকে, যেখানে সুগন্ধি গোবিন্দভোগ ফলে।', 'গোবিন্দভোগের চাল ছোট দানার, মিষ্টি গন্ধের। বাংলার বহু মন্দিরের ভোগে, আর দুর্গাপুজোর খিচুড়িতে এই চালই চাই।'],

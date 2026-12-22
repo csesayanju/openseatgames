@@ -11,10 +11,10 @@ const CACHE = 'osg-2';
 const MAX = 100; // entries; the oldest go first, the shell and offline page are never evicted
 const KEEP = ['offline.html', 'icon-192.png', 'favicon.svg'];
 const SHELL = ['./', 'manifest.webmanifest',
-  'platform.css?v=mxyyipqo', 'config.js?v=mxyyipqo', 'app.js?v=mxyyipqo', 'core.js?v=mxyyipqo',
-  'home.js?v=mxyyipqo', 'room.js?v=mxyyipqo', 'looks.js?v=mxyyipqo', 'stats.js?v=mxyyipqo',
-  'sfx.js?v=mxyyipqo', 'art.js?v=mxyyipqo', 'qr.js?v=mxyyipqo', 'music.js?v=mxyyipqo',
-  'tour.js?v=mxyyipqo', 'games/meta.js?v=mxyyipqo'];
+  'platform.css?v=mxz1o9cf', 'config.js?v=mxz1o9cf', 'app.js?v=mxz1o9cf', 'core.js?v=mxz1o9cf',
+  'home.js?v=mxz1o9cf', 'room.js?v=mxz1o9cf', 'looks.js?v=mxz1o9cf', 'stats.js?v=mxz1o9cf',
+  'sfx.js?v=mxz1o9cf', 'art.js?v=mxz1o9cf', 'qr.js?v=mxz1o9cf', 'music.js?v=mxz1o9cf',
+  'tour.js?v=mxz1o9cf', 'games/meta.js?v=mxz1o9cf'];
 const abs = u => new URL(u, self.location.href).href;
 const pinned = () => new Set([...KEEP, ...SHELL].map(abs));
 

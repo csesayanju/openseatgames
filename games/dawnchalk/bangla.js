@@ -2,8 +2,8 @@
 // alpona in its uthon with rice paste before sunrise. Same rules and numbers; the board is reworded into Bengali by
 // ../reword.js (whole texts, then sentence patterns, then words). চলিত Bengali: টান = a stroke, আয়না = the mirror,
 // ধ্যাবড়া = a smudge, নকশা = a shape. In this look the fourth chalk is green (শিমপাতা), not blue (see dawnchalk.css).
-import { PROLOGUE, COLOUR_LORE, MIRROR_LORE } from './lore.js?v=mxyyipqo';
-import { SIZE, SMUDGE, MIN_SHAPE, BIG_SHAPE } from './engine.js?v=mxyyipqo';
+import { PROLOGUE, COLOUR_LORE, MIRROR_LORE } from './lore.js?v=mxz1o9cf';
+import { SIZE, SMUDGE, MIN_SHAPE, BIG_SHAPE } from './engine.js?v=mxz1o9cf';
 
 const COLOUR = { // classic → [name, where from, a true fact]
   white: ['সাদা', 'ভেজানো আতপ চাল বাটা পিটুলি, ন্যাকড়ায় ভিজিয়ে আঙুলে টানা।', 'আলপনার আসল রং পিটুলির সাদা: আতপ চাল ভিজিয়ে বেটে জলে গুলে নেওয়া। শুকোলে মাটির মেঝেতে সাদা নকশা অনেক দিন থাকে।'],
