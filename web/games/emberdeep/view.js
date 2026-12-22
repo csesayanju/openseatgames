@@ -53,9 +53,9 @@ const rules = S => `<details class="rules"><summary>How to play ${S.title}</summ
 
 export function mount(el, ctx) {
   el.classList.add('ed'); if (ctx.skin) el.classList.add(ctx.skin);
-  // Bangla: Bengali words plus a rewording pass over the rest of the board, unless this player chose English
-  // (then the classic English board in the Bangla colours).
-  const LOOK = ctx.skin === 'bangla' && !wantsEnglish() ? BANGLA : null, unword = LOOK ? reword(el, LOOK) : null;
+  // Bangla or Desi: the look's words plus a rewording pass over the rest of the board. Bangla shows the classic
+  // English board in the Bangla colours if this player chose English.
+  const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null, unword = LOOK ? reword(el, LOOK) : null;
   const S = ctx.skin === 'bangla' ? (LOOK || CLASSIC) : skinOf(ctx.skin);
   const card = (id, o = {}) => cardHTML(id, { ...o, S });
   el.innerHTML = `${ICONS}<div class="ed-board">
