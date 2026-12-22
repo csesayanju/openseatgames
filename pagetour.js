@@ -17,12 +17,19 @@ const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed'
 const cta = document.querySelector('.pf-cta');
 const id = cta ? new URL(cta.href, location.href).searchParams.get('create') : null;
 const name = (document.querySelector('.pf-banner h1') || {}).textContent || 'this game';
+// the frame's words in the site look on screen (the slides come in that look too)
+const lookNow = () => (document.documentElement.lang === 'bn' ? 'bangla' : document.documentElement.dataset.look === 'desi' ? 'desi' : '');
+const T = {
+  '': { intro: n => `Learn ${n} in pictures`, introText: 'A quick picture walk through the rules on this page. Each picture sits next to the rule it shows.', ready: 'Ready to play?', readyText: 'Start a table here and send the code to friends, or add bots. Tap Tour at the top to see this again.', kicker: n => `How to play ${n}`, first: 'Show me', last: 'Done', beat: (n, b) => ['🏆 A friend scored ', b, ` in ${n}. Can you beat it? Play vs bots now, or start a table and bring friends.`] },
+  desi: { intro: n => `${n} tasveeron mein seekho`, introText: 'Is page ke rules, tasveeron mein, jhatpat. Har tasveer apne rule ke bagal mein.', ready: 'Khelna hai?', readyText: 'Yahan table lagao aur code doston ko bhejo, ya bots bulao. Dobara dekhna ho toh upar "Tour" dabao.', kicker: n => `${n} kaise khelte hain`, first: 'Dikhao', last: 'Ho gaya', beat: (n, b) => [`🏆 Ek dost ne ${n} mein `, b, ' score kiya. Tum aage ja sakte ho? Abhi bots ke saath khelo, ya table lagao aur doston ko bulao.'] },
+  bangla: { intro: n => `${n}, ছবিতে ছবিতে`, introText: 'এই পাতার নিয়মগুলো ছবিতে, ঝটপট। প্রতিটা ছবি যে নিয়মের, তার পাশেই বসে।', ready: 'খেলবে নাকি?', readyText: 'এখান থেকে টেবিল খোলো আর কোডটা বন্ধুদের পাঠাও, নয়তো বট ডাকো। আবার দেখতে চাইলে ওপরের "ঘুরে দেখো" ছোঁও।', kicker: n => `${n} কীভাবে খেলবে`, first: 'দেখাও', last: 'হয়ে গেছে', beat: (n, b) => [`🏆 এক বন্ধু ${n} খেলে `, b, ' পেয়েছে। টপকাতে পারবে? এখনই বটের সঙ্গে খেলো, নয়তো টেবিল খুলে বন্ধুদের ডাকো।'] },
+};
 
 let ready = null;
 /** Load the game's colours, icons and slides once. */
 function load() {
   if (ready) return ready;
-  if (!ROOT[id]) return (ready = Promise.resolve([]));
+  if (!ROOT[id]) return (ready = Promise.resolve({ slides: [] }));
   if (!document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=mxyyipqo`; l.dataset.game = id;
     document.head.appendChild(l);
@@ -31,19 +38,20 @@ function load() {
     if (v.ICONS && !document.getElementById('pf-howto-icons')) {
       const d = document.createElement('div'); d.id = 'pf-howto-icons'; d.innerHTML = v.ICONS; document.body.appendChild(d);
     }
-    return h.slides;
-  }).catch(() => []);
+    return h;
+  }).catch(() => ({ slides: [] }));
   return ready;
 }
 
 async function go() {
-  const slides = await load();
+  const h = await load(), look = lookNow(), t = T[look];
+  const slides = (look && h.skinned ? h.skinned(look) : h.slides) || [];
   const steps = [
-    { title: `Learn ${name} in pictures`, text: `A quick picture walk through the rules on this page. Each picture sits next to the rule it shows.` },
+    { title: t.intro(name), text: t.introText },
     ...slides.map(sl => ({ title: sl.title, text: sl.text, art: sl.art, html: true, sel: sl.page, pad: 8 })),
-    { sel: '.pf-cta', pad: 6, title: 'Ready to play?', text: 'Start a table here and send the code to friends, or add bots. Tap Tour at the top to see this again.' },
+    { sel: '.pf-cta', pad: 6, title: t.ready, text: t.readyText },
   ];
-  startTour({ steps, key: KEY, artClass: ROOT[id] || '', kicker: `How to play ${name}`, firstLabel: 'Show me', lastLabel: 'Done' });
+  startTour({ steps, key: KEY, artClass: ROOT[id] || '', kicker: t.kicker(name), firstLabel: t.first, lastLabel: t.last });
 }
 
 // the game's scene illustration in the page banner
@@ -54,7 +62,7 @@ const banner = document.querySelector('.pf-banner');
   if (id && row && /^\d{1,4}$/.test(beat || '')) {
     document.querySelectorAll('.pf-cta, .pf-cta-bots').forEach(a => { a.href += `&beat=${beat}`; });
     const p = document.createElement('p'); p.className = 'pf-challenge-banner';
-    p.append('🏆 A friend scored ', Object.assign(document.createElement('b'), { textContent: beat }), ` in ${name.trim()}. Can you beat it? Play vs bots now, or start a table and bring friends.`);
+    p.append(...T[lookNow()].beat(name.trim(), Object.assign(document.createElement('b'), { textContent: beat })));
     row.before(p);
   }
 }

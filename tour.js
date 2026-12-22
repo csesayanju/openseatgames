@@ -16,13 +16,23 @@ const STEPS = [
 /** The same tour in Bengali, for the বাংলা look. */
 const STEPS_BN = [
   { title: 'Open Seat Games-এ স্বাগত', text: 'বন্ধুদের সঙ্গে বিনা পয়সার বোর্ড গেম, যে যার ফোন বা কম্পিউটার থেকে। অ্যাকাউন্ট লাগে না, কিছু নামাতেও হয় না। চলো, একবার ঘুরিয়ে দেখাই।' },
-  { sel: '.pf-games .pf-game', pad: 6, title: 'টেবিল খোলো', text: 'একটা খেলা বেছে "টেবিল খোলো" টিপলেই চার অক্ষরের একটা কোড পাবে, সেটা বন্ধুদের পাঠাও। লোক কম? খালি আসনে বট বসিয়ে দাও। খেলাটা নতুন? লবিতে দানের পরামর্শ চালু করো। নিয়ম জানতে "কীভাবে খেলবে" দেখো।' },
-  { sel: '#pf-code', pad: 8, title: 'বন্ধুর টেবিলে যাও', text: 'বন্ধু কোড পাঠিয়েছে? এখানে লিখে "যোগ দাও" টেপো, নয়তো সোজা নিমন্ত্রণের লিংকটা খোলো।' },
+  { sel: '.pf-games .pf-game', pad: 6, title: 'টেবিল খোলো', text: 'একটা খেলা বেছে "টেবিল খোলো" ছুঁলেই চার অক্ষরের একটা কোড পাবে, সেটা বন্ধুদের পাঠাও। লোক কম? খালি সিটে বট বসিয়ে দাও। খেলাটা নতুন? লবিতে চালের পরামর্শ চালু করো। নিয়ম জানতে "কীভাবে খেলবে" দেখো।' },
+  { sel: '#pf-code', pad: 8, title: 'বন্ধুর টেবিলে যাও', text: 'বন্ধু কোড পাঠিয়েছে? এখানে লিখে "যোগ দাও" ছোঁও, নয়তো বন্ধুর পাঠানো লিংকটা সোজা খোলো।' },
   { sel: '#pf-look', pad: 6, title: 'রূপ বদলাও', text: 'প্রতিটা খেলার দেসি তড়কা আর বাংলা রূপও আছে: নতুন রং, গল্প, গান আর ভাষা, নিয়ম একই। ফোনে এই বোতামেই শব্দ আর গানও পাবে।' },
-  { sel: '#pf-tables:not([hidden])', pad: 6, optional: true, title: 'খেলোয়াড়ের অপেক্ষায়', text: 'যে টেবিলে আসন খালি আছে, সেগুলো এখানে দেখা যায়। "যোগ দাও" টিপে বসে পড়ো।' },
-  { sel: '#pf-tour', pad: 6, title: 'ব্যস, এইটুকুই', text: 'জমিয়ে খেলো! "ঘুরে দেখো" টিপলে এই পরিচয় আবার দেখতে পাবে, আর স্পিকারের বোতাম থেকে শব্দ আর গান ঠিক করে নিও। ওপরের "রূপ" থেকে পুরো সাইটের রং আর ভাষা বদলানো যায়।' },
+  { sel: '#pf-tables:not([hidden])', pad: 6, optional: true, title: 'খেলোয়াড়ের অপেক্ষায়', text: 'যে টেবিলে সিট খালি, সেগুলো এখানে দেখা যায়। "যোগ দাও" ছুঁয়ে বসে পড়ো।' },
+  { sel: '#pf-tour', pad: 6, title: 'ব্যস, এইটুকুই', text: 'জমিয়ে খেলো! "ঘুরে দেখো" ছুঁলে এই ঘোরাটা আবার দেখতে পাবে, আর স্পিকারের বোতাম থেকে শব্দ আর গান ঠিক করে নিও। ওপরের "রূপ" থেকে পুরো সাইটের রং আর ভাষা বদলানো যায়।' },
+];
+/** The same tour in Hinglish, for the Desi Tadka look. */
+const STEPS_DESI = [
+  { title: 'Open Seat Games mein swagat hai', text: 'Doston ke saath free board games, sab apne phone ya computer se. Na account, na download. Chalo, ek chhota sa tour.' },
+  { sel: '.pf-games .pf-game', pad: 6, title: 'Table lagao', text: 'Game chuno aur "Table lagao" dabao. 4-letter code milega, woh doston ko bhejo. Log kam hain? Khaali seats pe bots bula lo. Game naya hai? Lobby mein salah chalu kar lo. Rules ke liye "Kaise khelte hain" dekho.' },
+  { sel: '#pf-code', pad: 8, title: 'Dost ke table pe jao', text: 'Dost ne code bheja? Yahan likho aur "Join karo" dabao, ya seedha unka bheja invite link kholo.' },
+  { sel: '#pf-look', pad: 6, title: 'Look badlo', text: 'Har game ka ek Desi Tadka aur ek বাংলা look bhi hai: naye rang, kahani, music aur bhasha, rules wahi. Phone pe isi button mein sound aur music bhi hai.' },
+  { sel: '#pf-tables:not([hidden])', pad: 6, optional: true, title: 'Khiladiyon ka intezaar', text: 'Jin tables pe seat khaali hai, woh yahan dikhte hain. "Join karo" dabao aur baith jao.' },
+  { sel: '#pf-tour', pad: 6, title: 'Bas, itna hi', text: 'Mazze se khelo! Tour dobara dekhna ho toh upar "Tour" dabao, aur speaker wale button se sound aur music set karo.' },
 ];
 const bn = () => document.documentElement.lang === 'bn';
+const desi = () => document.documentElement.dataset.look === 'desi';
 const DONE_KEY = 'osg-tour-done';
 
 /** Has this device finished or skipped the tour stored under `key`? */
@@ -38,10 +48,12 @@ let active = null;
  */
 export function startTour({ steps, key = DONE_KEY, artClass = '', kicker = '', firstLabel, lastLabel } = {}) {
   if (active) return;
-  const B = bn(); // the বাংলা look: the tour's own words in Bengali
-  steps = steps || (B ? STEPS_BN : STEPS);
-  firstLabel = firstLabel || (B ? 'ঘুরিয়ে দেখাও' : 'Show me around'); lastLabel = lastLabel || (B ? 'হয়ে গেছে' : 'Done');
-  const L = B ? { skip: 'থাক', skipTour: 'থাক, পরে দেখব', back: 'পিছনে', next: 'এগোও', of: (a, b) => `${b}-এর ${a}` } : { skip: 'Skip', skipTour: 'Skip tour', back: 'Back', next: 'Next', of: (a, b) => `${a} of ${b}` };
+  const B = bn(), D = !B && desi(); // the বাংলা and Desi Tadka looks: the tour's own words in Bengali or Hinglish
+  steps = steps || (B ? STEPS_BN : D ? STEPS_DESI : STEPS);
+  firstLabel = firstLabel || (B ? 'ঘুরিয়ে দেখাও' : D ? 'Dikhao' : 'Show me around'); lastLabel = lastLabel || (B ? 'হয়ে গেছে' : D ? 'Ho gaya' : 'Done');
+  const L = B ? { skip: 'থাক', skipTour: 'থাক, পরে দেখব', back: 'পিছনে', next: 'এগোও', of: (a, b) => `${a}/${b}` }
+    : D ? { skip: 'Chhodo', skipTour: 'Tour chhodo', back: 'Peeche', next: 'Aage', of: (a, b) => `${a}/${b}` }
+    : { skip: 'Skip', skipTour: 'Skip tour', back: 'Back', next: 'Next', of: (a, b) => `${a} of ${b}` };
   const STEPS_ALL = steps;
   steps = STEPS_ALL.filter(st => !st.optional || findTarget(st));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -96,17 +96,36 @@ export const REACT = ['😂', '😮', '👏', '😤', '🔥'];
 export const BLURB_BN = {
   glasshouse: 'রোদ, বৃষ্টি, মাটি, হাওয়া আর জ্যোৎস্না জমাও। এমন গাছ লাগাও যাতে পরেরটা সস্তা পড়ে, আর বাগান দেখতে আসা অতিথিদের মন জিতে নাও।',
   tidemark: 'নৌকা থেকে সস্তায় কেনো, ঘাটে চড়া দামে বেচো। যা বেচবে তার দাম পড়বে, আর হাটের খবরে দাম আবার নড়বে।',
-  fogbound: 'একজন কুয়াশায় লুকোনো চোরাকারবারি, বাকিরা টহলদার। ভোরের আগে চারটে চালান নামাতে পারবে, না তার আগেই ধরা পড়বে?',
-  emberdeep: 'যত গভীরে খুঁড়বে তত দামি রত্ন, কিন্তু চারটে ফাটল ধরলেই সুড়ঙ্গ ধসে পড়বে। ঠিক সময়ে উঠে এসো, আর ৬০-এ পৌঁছোও সবার আগে।',
-  kitefall: 'ঘুড়ির মেলায় তাসের খেলা। গোপনে বলে দাও কটা দান জিতবে, হাওয়ার রং বুঝে খেলো, আর ঠিক ততগুলোই জেতো।',
+  fogbound: 'একজন কুয়াশায় লুকোনো চোরাকারবারি, বাকিরা বনরক্ষী। ভোরের আগে চারটে চালান নামাতে পারবে, না তার আগেই ধরা পড়বে?',
+  emberdeep: 'যত গভীরে খুঁড়বে তত দামি রত্ন, কিন্তু চারটে ফাটল ধরলেই সুড়ঙ্গ ধসে পড়বে। ঠিক সময়ে উঠে এসো, আর সবার আগে 60-এ পৌঁছোও।',
+  kitefall: 'ঘুড়ির মেলায় তাসের খেলা। লুকিয়ে বলে দাও কটা প্যাঁচ জিতবে, হাওয়ার রং বুঝে খেলো, আর ঠিক ততগুলোই জেতো।',
   ironvale: 'নদীর উপত্যকা জুড়ে কল, খনি আর লোহার কারখানা গড়ো। খাল আর পরে রেলে শহর জোড়ো, বন্দরে মাল বেচো। বাজার আর দানের ক্রম, দুটোই সব মনে রাখে।',
   steamreach: 'পাহাড় পেরিয়ে রেললাইন পাতো, যে শহর যে মাল চায় সেখানে পৌঁছে দাও, আর তোমার লাইনে কেউ চড়লেই আয়। শেয়ার বেচে ধার নাও, কিন্তু শেষে প্রতিটা শেয়ারের দাম দিতে হবে।',
   nightfeast: 'লণ্ঠন-জ্বলা রাতের বাজারে হাত ভরে খাবার তোলো, তারপর থালা সাজাও: এক রান্নার ভোজ, নয়তো পাঁচ রকমের চাখনা। সস্তার দোকান ধরো, শখ মেটাও, আর ঠান্ডা খাবার হাতে নিয়ে বসে থেকো না।',
-  loomhall: 'চাকা ঘিরে মাকু চালাও, যেখানে থামে সেখানকার সুতো তুলে নিজের ৪×৪ কাপড়ে বোনো। এক রঙের সারি, চার নকশার সারি আর তাঁতঘরের নকশায় পয়েন্ট।',
+  loomhall: 'চাকা ঘিরে মাকু চালাও, যেখানে থামে সেখানকার সুতো তুলে নিজের 4×4 কাপড়ে বোনো। এক রঙের সারি, চার নকশার সারি আর তাঁতঘরের নকশায় পয়েন্ট।',
   floodward: 'সবাই মিলে এক দল, সামনে ফুঁসে ওঠা নদী। হ্যারিকেন জ্বেলে জানাও হাতে কী আছে, তারপর চুপিচুপি একটা তাস পাঠাও। যে গ্রাম ডোবে, তার জল গড়ায় পাশের গ্রামে।',
   footlight: 'দল গড়ো তাসে তাসে: অভিনেতা, বাজিয়ে, নর্তকী। গাড়ি নিয়ে শহরে শহরে ঘোরো, আর অন্য দলের আগে ঠিক শহরে ঠিক পালা নামাও।',
   dawnchalk: 'সবাই পায় একই টান, একই ক্রমে। নিজের উঠোনে বসাও, আর ঘুরন্ত আয়না প্রতিটা টানের ছাপ ফেলে। ধ্যাবড়া বাঁচিয়ে বড় নকশা গড়ো; কাউকে দানের জন্য বসে থাকতে হয় না।', glimpse: 'তালা-দেওয়া তোরঙ্গের নিলাম। প্রতিটা তোরঙ্গের এক কোণে তুমি উঁকি দিয়েছ, বাকিরা দেখেছে অন্য কোণ। সবাই একসঙ্গে লুকিয়ে ডাকে, আর প্রতিটা ডাকেই ফাঁস হয় কে কী দেখেছে। নাকি ধাপ্পা?', hopnight: 'অষ্টমীর রাতে ঠাকুর দেখা, দলবল মিলে। সবাই লুকিয়ে একটা প্যান্ডেল বাছে, আর যত ভিড় তত কম ভাগ। ফাঁকা প্যান্ডেল খোঁজো, 6 জন পর্যন্ত।',
 };
+/** Desi Tadka card blurbs for the home page and the lobby (Hinglish, tum). */
+export const BLURB_DESI = {
+  glasshouse: 'Dhoop, Baarish, Mitti, Hawa aur Chandni jama karo. Aise paudhe lagao jo agle paudhe saste kar dein, aur mehmaanon ka dil jeeto.',
+  tidemark: 'Naav se sasta khareedo, ghaat pe mehenga becho. Har bikri se us maal ka bhaav girta hai, aur bazaar ki khabar use phir hila deti hai. Chawal, aam, machhli, chai aur resham ka dhandha.',
+  fogbound: 'Ek khiladi kohre mein chhupa smuggler, baaki sab Coast Guard. Subah se pehle 4 maal utaar do, ya usse pehle smuggler ko pakad lo.',
+  emberdeep: 'Jitna gehra khodoge, utne chamkile ratn, par chaar daraarein aur surang dhans jaati hai. Sahi waqt pe bahar niklo, laaltein se jhaanko, aur sabse pehle 60 jama karo.',
+  kitefall: 'Patang utsav mein taash ka khel. Chupke se bolo kitne haath jeetoge, hawa ka rukh pakdo, aur theek utne hi jeeto.',
+  ironvale: 'Nadi ki ghaati mein mill, khadaan aur loha karkhane lagao. Pehle nahar, phir rail se shehar jodo, aur bandargah pe maal becho. Soch ke kharcha karo: bazaar aur baari ka kram, dono sab yaad rakhte hain.',
+  steamreach: 'Pahadon ke paar patri bichhao, jis shehar ko jo maal chahiye wahan pahunchao, aur jab bhi koi tumhari patri pe chale, kamaai tumhari. Shares bech ke udhaar lo, par aakhir mein har share ka hisaab dena padega.',
+  nightfeast: 'Laaltein wale raat ke bazaar mein haath bhar ke khaana uthao, phir thaali sajao: ek hi rasoi ki daawat, ya kai swaad ki mili-juli thaali. Saste stall pakdo, craving poori karo, aur thanda khaana haath mein mat rakho.',
+  loomhall: 'Ghoomte chakke se dhaage ki tiles chuno aur apna 4×4 kapda buno. Ek rang ki line, chaar design ki line aur karigaron ke naqshon pe points.',
+  floodward: 'Sab milke ek toli, saamne ufanti nadi. Laaltein jalake batao haath mein kya madad hai, phir chupke se ek patta bhejo. Jo gaon dooba, uska paani agle gaon mein.',
+  footlight: 'Apni natak company leke shehar-shehar ghoomo. Kalakaar, saazinde aur nartak jodo, aur doosri company se pehle sahi shehar mein sahi natak karo.',
+  dawnchalk: 'Sabko ek jaisi lakeerein milti hain. Har lakeer apne aangan mein lagao, aur ghoomta aaina uski chhaap banata hai. Kisi ko baari ka intezaar nahi.',
+  glimpse: 'Band petiyon ki neelami, chhupi boli. Har peti ka ek kona tumne jhaank ke dekha hai, baakiyon ne koi aur. Har boli bata deti hai ki kisne kya dekha. Ya sirf bluff hai?',
+  hopnight: 'Mele ki raat: sab chupke se ek stall chunte hain, aur stall ke points wahan pahunche sab logon mein bant jaate hain. Jahan bheed nahi, wahan jao. 5 ya 6 khiladiyon mein sabse mazedaar.',
+};
+/** A game's card blurb in the page's look: Bangla, Desi or the English one from the game's meta. */
+export const blurbFor = id => (bnOn() && BLURB_BN[id]) || (pageLook === 'desi' && BLURB_DESI[id]) || (GAMES[id] ? GAMES[id].meta.blurb : '');
 export const TIME_BN = t => t.replace(/min/, 'মিনিট');
 /** How long a game takes with n players (falls back to the overall range), in the page's words. */
 export const timeFor = (id, n, quick = false) => { const m = GAMES[id].meta, t = (quick && m.quick && m.quick[n]) || (m.times && m.times[n]) || m.time; return bnOn() ? TIME_BN(t) : t; };
