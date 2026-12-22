@@ -3,6 +3,7 @@
 import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxyyipqo';
 import { cardHTML as baseCard, meterHTML, skinOf } from './view.js?v=mxyyipqo';
 import { BANGLA } from './bangla.js?v=mxyyipqo';
+import { DESI, SLIDES_DESI, CAPS_DESI } from './desi.js?v=mxyyipqo';
 import { swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
@@ -11,27 +12,28 @@ const cap = t => t[0].toUpperCase() + t.slice(1);
 
 /** The slides in a table's look ('' classic, 'desi' Golconda, 'bangla' Raniganj): same rules, that look's words. */
 export function skinned(skin) {
-  if (skin !== 'bangla') return build(skin);
-  if (wantsEnglish()) return build('');
-  // Bangla: Bengali titles and texts, and the pictures' captions and labels reworded
-  const sw = swapper({ ...BANGLA, exact: [...BANGLA.exact, ...Object.entries(CAPS_BN)] });
-  const bn = html => html.replace(/>([^<>]+)</g, (m, t) => `>${sw(t)}<`).replace(/aria-label="([^"]*)"/g, (m, t) => `aria-label="${sw(t)}"`);
-  return build('bangla').map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? bn(sl.art) : sl.art }));
+  if (skin !== 'bangla' && skin !== 'desi') return build(skin);
+  if (skin === 'bangla' && wantsEnglish()) return build('');
+  // Bangla or Desi: that look's titles and texts, and the pictures' captions and labels reworded
+  const [LOOK, SL, CAPS] = skin === 'desi' ? [DESI, SLIDES_DESI, CAPS_DESI] : [BANGLA, SLIDES_BN, CAPS_BN];
+  const sw = swapper({ ...LOOK, exact: [...LOOK.exact, ...Object.entries(CAPS)] });
+  const look = html => html.replace(/>([^<>]+)</g, (m, t) => `>${sw(t)}<`).replace(/aria-label="([^"]*)"/g, (m, t) => `aria-label="${sw(t)}"`);
+  return build(skin).map((sl, i) => ({ ...sl, ...SL[i], art: typeof sl.art === 'string' ? look(sl.art) : sl.art }));
 }
 
 // The Bangla look's slides, written in Bengali, in the same order as build()'s.
 const SLIDES_BN = [
   {
     title: `${GOAL} ধন জমাও`,
-    text: `সবাই একই খাদে খোঁড়ে। ধন ওপরে তুলে আনলে তবেই জমা হয়। প্রথম যে <b>${GOAL}</b> জমাবে, সেই দফা শেষ হলেই খেলা শেষ, আর যার ধন সবচেয়ে বেশি, সে-ই জেতে।`,
+    text: `সবাই একই খাদে খোঁড়ে। ধন ওপরে তুলে আনলে তবেই জমা হয়। প্রথম যে <b>${GOAL}</b> জমাবে, সেই রাউন্ড শেষ হলেই খেলা শেষ। যার ধন সবচেয়ে বেশি, সে-ই জেতে।`,
   },
   {
     title: 'এক এক করে তাস খোঁড়ো',
-    text: `নিজের দানে খাদ থেকে একটা একটা করে তাস ওলটাও। <b>ধন</b> যায় তোমার ঝুড়িতে, দাম 1 থেকে 5। <b>ফাটল</b> সুড়ঙ্গকে দুর্বল করে। <b>শালের খুঁটি</b> সুড়ঙ্গ ঠেকায়, ${TIMBER}টি ফাটল সারিয়ে দেয়।`,
+    text: `নিজের দানে খাদ থেকে একটা একটা করে তাস ওলটাও। <b>ধন</b> যায় তোমার ঝুড়িতে, দাম 1 থেকে 5। <b>ফাটল</b> সুড়ঙ্গকে দুর্বল করে। <b>শালের খুঁটি</b> সুড়ঙ্গ ঠেকায়, ${TIMBER}টো ফাটল সারিয়ে দেয়।`,
   },
   {
-    title: `${CAVE_IN}টি ফাটল মানেই ধস`,
-    text: `এক দানে যত ফাটল ওঠে, সব যোগ হয়। <b>${CAVE_IN}</b>টি হলেই সুড়ঙ্গ ধসে পড়ে: এই দানে ঝুড়িতে যা উঠেছিল, সব যায়।`,
+    title: `${CAVE_IN}টে ফাটল মানেই ধস`,
+    text: `এক দানে যত ফাটল ওঠে, সব যোগ হয়। <b>${CAVE_IN}</b>টে হলেই সুড়ঙ্গ ধসে পড়ে: এই দানে ঝুড়িতে যা উঠেছিল, সব যায়।`,
   },
   {
     title: 'সময় থাকতে ঝুড়ি তোলো',
@@ -43,7 +45,7 @@ const SLIDES_BN = [
   },
   {
     title: 'গভীর স্তর',
-    text: `সাহস করে নামো: এক দানের <b>${DEEP} নম্বর তাস</b> থেকে প্রতিটি ধনের দাম <b>${DEEP_BONUS} বেশি</b>।`,
+    text: `সাহস করে নামো: এক দানের <b>${DEEP} নম্বর তাস</b> থেকে প্রতিটা ধনের দাম <b>${DEEP_BONUS} বেশি</b>।`,
   },
   {
     title: 'খাদের হিসেব রাখো',
@@ -56,11 +58,11 @@ const CAPS_BN = {
   [`34 banked + 10 in the ${BANGLA.cart}, racing to ${GOAL}`]: `34 জমা + 10 ঝুড়িতে, লক্ষ্য ${GOAL}`,
   'Gem': 'ধন', 'Cracks': 'ফাটল',
   [`${BANGLA.caveIn} ${BANGLA.cart} lost`]: `${BANGLA.caveIn} ঝুড়ি গেল`,
-  [`${LANTERNS - 1} left`]: `${LANTERNS - 1}টি বাকি`,
+  [`${LANTERNS - 1} left`]: `${LANTERNS - 1}টে বাকি`,
   [`Next card: a ${BANGLA.caveIns[0]}!`]: 'পরের তাসেই ধস!',
   'Bank it safely': 'নিরাপদে জমা করো',
   [`Cards ${DEEP} and 6 glow: 3 + ${DEEP_BONUS} and 4 + ${DEEP_BONUS}`]: `${DEEP} আর 6 নম্বর তাস জ্বলজ্বল করছে: 3 + ${DEEP_BONUS} আর 4 + ${DEEP_BONUS}`,
-  '2 cracks so far': 'এ পর্যন্ত 2টি ফাটল',
+  '2 cracks so far': 'এ পর্যন্ত 2টো ফাটল',
   [`Next card: 12% ${BANGLA.caveIns[0]}`]: 'পরের তাসে 12% ধসের ভয়',
 };
 

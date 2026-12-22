@@ -70,64 +70,14 @@ export const slides = [
   },
 ];
 
-import { swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
+import { wantsEnglish } from '../reword.js?v=mxyyipqo';
+import { SLIDES_BN, CAPS_BN } from './bangla.js?v=mxyyipqo';
+import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=mxyyipqo';
 
-// The Bangla look's slides, written in Bengali (reviewed), in the same order as `slides`.
-const SLIDES_BN = [
-  {
-    title: 'যার টাকা সবচেয়ে বেশি, জিত তার',
-    text: `নদীর হাটে সবাই শুরু করে <b>${START_COINS} টাকা</b> নিয়ে। নৌকা থেকে সস্তায় মাল কেনো, ঘাটে বেশি দামে বেচো, আর খেলা শেষে সবচেয়ে বেশি টাকা হাতে রাখো।`,
-  },
-  {
-    title: 'নদী থেকে কেনো',
-    text: `নিজের দানে <b>একটাই</b> কাজ করো। একটা নৌকা কেনো, নয়তো <b>একই মাল-বোঝাই দুটো নৌকা</b>। নৌকার দাম সেই মালের ঘাটের দর, তবে সামনের দুটো নৌকায় <b>${DISCOUNT[0]} আর ${DISCOUNT[1]} টাকা ছাড়</b>। হাতে বড়জোর ${HAND}টি মাল রাখা যায়।`,
-  },
-  {
-    title: 'ঘাটে বেচো',
-    text: `একরকম মাল যতগুলো খুশি বেচো, প্রতিটা চলতি দরে। একসঙ্গে 3টি বা বেশি বেচলে বোনাস: 3টিতে <b>+${setBonus(3)}</b>, 4টিতে <b>+${setBonus(4)}</b>, 5টি বা তার বেশিতে <b>+${setBonus(5)}</b>।`,
-  },
-  {
-    title: 'দর ওঠে, দর নামে',
-    text: 'প্রতিটা বিক্রিতে <b>সেই মালের দর নামে</b>, প্রতিটার জন্য এক ধাপ, আর যে মাল অনেকক্ষণ কেউ বেচেনি তার দর <b>বাড়ে</b>। প্রতি দফার <b>হাটের খবর</b> দর আবার নাড়িয়ে দেয়, আর পরের দফার খবর আগেই দেখা যায়।',
-  },
-  {
-    title: 'ফরমাশ মেটাও',
-    text: 'খদ্দেররা ফরমাশ দেয়। ঠিক যে মাল চাওয়া আছে সেটাই জমা দাও, দর যা-ই হোক, পাবে <b>বাঁধা টাকা</b>। তার জায়গায় নতুন ফরমাশ আসে।',
-  },
-  {
-    title: 'টাকায় টান?',
-    text: `তাহলে <b>ঘাটে মুটে খাটো</b>: ${DOCK_PAY} টাকা নাও, দান শেষ। নদীর কোনো নৌকাই কেনার মতো টাকা না থাকলে কাজে লাগে।`,
-  },
-  {
-    title: 'নদী বয়ে চলে',
-    text: `প্রতি দফায় সামনের নৌকা ভেসে যায়, নতুন নৌকা আসে, আর প্রথম দান ঘোরে। নদীর নৌকা বা ফরমাশ ফুরোলে হাট ভাঙে। তখন না-বিকোনো প্রতিটি মালের দাম মাত্র <b>${LEFTOVER} টাকা</b>, তাই আগেভাগে বেচে দাও।`,
-  },
-];
-
-const CAPS_BN = {
-  'You start with': 'শুরুতে হাতে',
-  'Buy low': 'সস্তায় কেনো',
-  'Sell high': 'চড়া দরে বেচো',
-  '← front of the river: cheaper, and drifts away next': '← নদীর সামনের দিক: সস্তা, আর এরপরই ভেসে যাবে',
-  '3 silk at 6 each': '3টি রেশম, প্রতিটা 6',
-  'plus the set bonus': 'সঙ্গে বোনাস',
-  'After selling 3 silk': '3টি রেশম বেচার পর',
-  'Harvest Feast': 'নবান্ন',            // feast.name in the order picture
-  'Fixed payout': 'বাঁধা টাকা',
-  'Work the docks': 'ঘাটে মুটে খাটো',
-  'Your turn': 'তোমার দান',
-  'Coins': 'টাকা',
-  'drifts away': 'ভেসে যায়',
-  'arrives': 'আসে',
-  'Round ends': 'দফা শেষ',
-  'First player rotates': 'প্রথম দান ঘোরে',
-};
-
-/** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
+/** The slides in a table's look: Bengali or Hinglish titles, texts and captions (drawings unchanged). */
 export function skinned(skin) {
-  if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text) })); }
-  if (skin !== 'bangla' || wantsEnglish()) return slides;
-  const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m));
-  return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? capBn(sl.art) : sl.art }));
+  const [SL, CAPS] = skin === 'desi' ? [SLIDES_DESI, CAPS_DESI] : skin === 'bangla' && !wantsEnglish() ? [SLIDES_BN, CAPS_BN] : [];
+  if (!SL) return slides;
+  const cap = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS[t.trim()] ? `>${CAPS[t.trim()]}<` : m));
+  return slides.map((sl, i) => ({ ...sl, ...SL[i], art: typeof sl.art === 'string' ? cap(sl.art) : sl.art }));
 }

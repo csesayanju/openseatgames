@@ -1,12 +1,13 @@
 // Bangla look for Fogbound: "সুন্দরবন", the mangrove islands of the Bengal delta. Same map, rules and numbers;
-// the board is reworded into Bengali by ../reword.js. Content reviewed: the hidden player is a চোরাকারবারি
-// (smuggler, not a dacoit), the patrol are বনরক্ষী (forest guards), and every place is in the Sundarban.
-import { NAMES, SAIL, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxyyipqo';
+// the board is reworded into Bengali by ../reword.js. Written to docs/WORDS.md: the hidden player is a
+// চোরাকারবারি (smuggler, not a dacoit), the patrol are বনরক্ষী (forest guards), lanes are খাঁড়ি (creeks),
+// harbours ঘাট, a fast sail জোর-দাঁড়; দান = a turn, চাল = a move, 0-9 digits. Every place is in the Sundarban.
+import { NAMES, SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxyyipqo';
 import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxyyipqo';
 
 // Same order as NAMES in engine.js. Ghats (harbours): 0, 3, 6, 13, 19, 26, 29, 32. Patrol camps: 9, 15, 16, 22.
 const ISLES = [
-  ['গোসাবা', '১৯০৩ সাল থেকে স্যার ড্যানিয়েল হ্যামিল্টন এখানে জমি নিয়ে সমবায় গ্রাম গড়েন, নিজস্ব ব্যাংক আর ধানকল সমেত। ১৯৩২ সালে রবীন্দ্রনাথও এসেছিলেন। ভোর থেকেই ঘাট গমগম করে।'],
+  ['গোসাবা', '1903 সাল থেকে স্যার ড্যানিয়েল হ্যামিল্টন এখানে জমি নিয়ে সমবায় গ্রাম গড়েন, নিজস্ব ব্যাংক আর ধানকল সমেত। 1932 সালে রবীন্দ্রনাথও এসেছিলেন। ভোর থেকেই ঘাট গমগম করে।'],
   ['কুমিরমারি', 'কুমিরমারি নামেই কুমির। নোনাজলের কুমির আজও সুন্দরবনের খাঁড়িতে দেখা যায়।'],
   ['ছোট মোল্লাখালি', 'চিংড়ির ভেড়ি আর ধানখেতের গ্রাম। মাটির বাঁধ জোয়ার আটকায়, প্রতি বছর বাঁধ মেরামত করতে হয়।'],
   ['বাসন্তী', 'জমজমাট হাটের ঘাট। এক ডজন দ্বীপের নৌকা এখানে মাছ, কাঁকড়া আর মধু বেচতে ভেড়ে।'],
@@ -19,7 +20,7 @@ const ISLES = [
   ['দয়াপুর', 'শান্ত গ্রাম। মৌলেরা মধু আনতে জঙ্গলে ঢোকার আগে বনবিবির পুজো দেয়।'],
   ['সাতজেলিয়া', 'মাটি আর বাঁশের বাঁধ জোয়ার ঠেকায়। বড় ঝড়ে বাঁধ ভাঙলে নোনাজলে খেত বহু বছর নষ্ট থাকে।'],
   ['কলস', 'সমুদ্রের কাছে খোলা, হাওয়া-ভরা দ্বীপ। শোনা যায় অলিভ রিডলে কচ্ছপও এখানে পাড়ে ওঠে।'],
-  ['ক্যানিং', '১৮৬০-এর দশকে কলকাতার সঙ্গে টক্কর দিতে পোর্ট ক্যানিং গড়া হয়েছিল। কিন্তু মাতলা নদী আর ১৮৬৭-র ঝড়ে সেই বন্দরের স্বপ্ন ভেঙে যায়। ঘাট আজও ব্যস্ত।'],
+  ['ক্যানিং', '1860-এর দশকে কলকাতার সঙ্গে টক্কর দিতে পোর্ট ক্যানিং গড়া হয়েছিল। কিন্তু মাতলা নদী আর 1867-র ঝড়ে সেই বন্দরের স্বপ্ন ভেঙে যায়। ঘাট আজও ব্যস্ত।'],
   ['বালি', 'বালি দ্বীপের গ্রামে ইকো-ক্যাম্প আছে। একসময়ের চোরাশিকারিরা আজ এখানে বনের গাইড।'],
   ['সুধন্যখালি', 'মিঠে জলের পুকুরের পাশে নজরমিনার আর বন দপ্তরের ক্যাম্প। জন্তুরা জল খেতে আসে, বনরক্ষীরা খাঁড়িতে নজর রাখে।'],
   ['দোবাঁকি', 'লোহার জালে ঘেরা উঁচু পথ বাদাবনের মাথার ওপর দিয়ে গেছে। পাড়ে বনরক্ষীদের চৌকি।'],
@@ -41,44 +42,52 @@ const ISLES = [
   ['সাগর', 'গঙ্গা যেখানে সাগরে মেশে। প্রতি জানুয়ারিতে গঙ্গাসাগর মেলায় লাখো পুণ্যার্থী স্নান করতে আসেন। এখানে নামা মাল জাহাজে ওঠে, পাড়ি দেয় বঙ্গোপসাগর।'],
 ];
 
+
 const BOARD = [ // whole text nodes
-  ['The night', 'রাত'], ['· tap any island for its story', '· যে-কোনো দ্বীপ ছুঁলে তার গল্প'], ["Ship's log", 'রাতের খাতা'],
+  ['The night', 'রাত'], ['· tap any island for its story', '· যে-কোনো দ্বীপ ছুঁলেই তার গল্প'], ["Ship's log", 'রাতের খাতা'],
   ['Archipelago map', 'সুন্দরবনের মানচিত্র'], ['You', 'তুমি'], ['The smuggler', 'চোরাকারবারি'], ['The Harbour Patrol', 'বনরক্ষী বাহিনী'],
   ['Night falls over the islands.', 'দ্বীপে দ্বীপে রাত নামল।'], ['is the smuggler, hidden in the fog.', 'চোরাকারবারি, কুয়াশায় গা-ঢাকা দিয়েছে।'],
   ['Cargo landed at', 'মাল নামল'], ['! The smuggler was seen there.', 'ঘাটে! চোরাকারবারিকে ওখানে দেখা গেছে।'],
-  ['! The smuggler was seen there after a fast sail.', 'ঘাটে! জোর-দাঁড় টেনে আসা চোরাকারবারিকে ওখানে দেখা গেছে।'],
+  ['! The smuggler was seen there after a fast sail.', 'ঘাটে! জোর-দাঁড় টেনে এসে চোরাকারবারি ওখানে ধরা দিয়েছে।'],
   ['The last cargo is ashore. The smuggler wins!', 'শেষ মালও পাড়ে উঠল। চোরাকারবারি জিতল!'],
   ['The patrol caught the smuggler at', 'বনরক্ষীরা চোরাকারবারিকে ধরে ফেলল:'], ['The smuggler is boxed in at', 'চোরাকারবারি ঘেরাও:'],
-  ['. The patrol wins!', '। বনরক্ষীরা জিতল!'], ['You win', 'তুমি জিতেছ'], ['You lose', 'তুমি হেরেছ'],
+  ['. The patrol wins!', '। বনরক্ষীরা জিতল!'], ['You win', 'তুমি জিতলে!'], ['You lose', 'এবার হার হল'],
   ['The smuggler wins', 'চোরাকারবারি জিতল'], ['The patrol wins', 'বনরক্ষীরা জিতল'],
-  ['Sending your move…', 'তোমার দান পাঠানো হচ্ছে…'], ['Sending…', 'পাঠানো হচ্ছে…'], ['One moment.', 'এক মুহূর্ত।'],
+  ['Sending your move…', 'তোমার চাল পাঠাচ্ছি…'], ['Sending…', 'পাঠাচ্ছি…'], ['One moment.', 'এক সেকেন্ড।'],
   ['Your move, smuggler', 'তোমার দান, চোরাকারবারি'], ['Land cargo here. Everyone will see where you are.', 'এখানে মাল নামাও। সবাই জেনে যাবে তুমি কোথায়।'],
-  ['Choose an island', 'একটা দ্বীপ বাছো'], ['Sail and land cargo', 'নৌকা বেয়ে মাল নামাও'], ['Sail', 'নৌকা বাও'], ['Reset', 'আবার গোড়া থেকে'],
-  ['Your patrol', 'তোমার টহল'], ['Tap where your boat goes, or tap its own island to hold position.', 'নৌকা কোথায় যাবে ছোঁও, নয়তো নিজের দ্বীপ ছুঁয়ে সেখানেই রাখো।'],
-  ['Move boats', 'নৌকা সরাও'], ['Move boat', 'নৌকা সরাও'], ['Stay out of reach of the boats.', 'বনরক্ষীর নৌকার নাগাল এড়িয়ে চলো।'],
-  ['The smuggler is moving in secret.', 'চোরাকারবারি গোপনে সরছে।'], ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
-  ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে উনি অফলাইন। ফিরে না আসা পর্যন্ত খেলা থেমে থাকবে।'],
-  ['Their move appears as soon as they make it.', 'উনি দান দিলেই এখানে দেখা যাবে।'],
+  ['Choose an island', 'একটা দ্বীপ বাছো'], ['Sail and land cargo', 'চলো, মাল নামাও'], ['Sail', 'নৌকা বাও'], ['Reset', 'বাদ দাও'],
+  ['Your patrol', 'তোমার টহল'], ['Tap where your boat goes, or tap its own island to hold position.', 'নৌকা কোথায় যাবে, ছোঁও। নিজের দ্বীপ ছুঁলে সেখানেই থাকবে।'],
+  ['Move boats', 'নৌকা চালাও'], ['Move boat', 'নৌকা চালাও'], ['Stay out of reach of the boats.', 'বনরক্ষীর নৌকার নাগাল এড়িয়ে চলো।'],
+  ['The smuggler is moving in secret.', 'চোরাকারবারি চুপিচুপি সরছে।'], ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
+  ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে ওর নেট গেছে। ও ফিরলে আবার খেলা চলবে।'],
+  ['Their move appears as soon as they make it.', 'ও চাল দিলেই এখানে দেখতে পাবে।'],
   ['You are the', 'তুমি'], ['You crew the', 'তুমি'], ['Your story', 'তোমার গল্প'], ['Smuggler', 'চোরাকারবারি'], ['Patrol', 'বনরক্ষী'],
-  ['Move', 'দান'], ['Cargo landed', 'মাল নেমেছে'], ['Fast sails', 'জোর-দাঁড়'], ['Could be on', 'থাকতে পারে'], ['(smuggler)', '(চোরাকারবারি)'],
+  ['Move', 'চাল'], ['Cargo landed', 'মাল নেমেছে'], ['Fast sails', 'জোর-দাঁড়'], ['Could be on', 'থাকতে পারে'],
   ['Harbour: cargo has already landed here.', 'ঘাট: এখানে মাল নামানো হয়ে গেছে।'], ['Harbour: the smuggler can land cargo here.', 'ঘাট: চোরাকারবারি এখানে মাল নামাতে পারে।'],
   ['No harbour, so no cargo can land here.', 'ঘাট নেই, তাই এখানে মাল নামানো যায় না।'], ['The smuggler could be here.', 'চোরাকারবারি এখানে থাকতে পারে।'],
-  ['See results', 'ফলাফল দেখো'], ['Rematch', 'আবার খেলো'], ['Close', 'বন্ধ করো'], ['Bot', 'বট'], ['Offline', 'অফলাইন'],
+  ['See results', 'ফল দেখো'], ['Rematch', 'আরেকবার'], ['Close', 'বন্ধ করো'], ['Bot', 'বট'], ['Offline', 'অফলাইন'],
+  // engine error messages without numbers
+  ['The night is over.', 'রাত শেষ।'], ['Choose where to sail.', 'কোথায় নৌকা বাইবে, বাছো।'], ['You have no fast sails left.', 'আর জোর-দাঁড় বাকি নেই।'],
+  ['You can only land cargo at a harbour that has not been used.', 'মাল নামানো যায় শুধু এমন ঘাটে, যেখানে আগে নামানো হয়নি।'],
+  ['Choose where each of your boats goes.', 'তোমার প্রতিটা নৌকা কোথায় যাবে, বাছো।'], ['Give a destination for each of your boats.', 'তোমার প্রতিটা নৌকা কোথায় যাবে, বাছো।'],
+  ['Each boat moves one lane or stays put.', 'প্রতিটা নৌকা এক খাঁড়ি এগোয়, নয়তো যেখানে আছে সেখানেই থাকে।'],
+  ['Two boats cannot share an island.', 'এক দ্বীপে দুটো নৌকা থাকতে পারে না।'], ['Unknown move.', 'এই চাল চলবে না।'],
+  ["It isn't your turn.", 'এখন তোমার দান নয়।'],
 ];
 
 export const BANGLA = {
   title: 'সুন্দরবন',
   rules: `<details class="rules" data-keep><summary>সুন্দরবন কীভাবে খেলবে</summary><ul>
-  <li>একজন <b>চোরাকারবারি</b> (smuggler)। বাকিরা মিলে <b>বনরক্ষী</b>দের (patrol) চারটে নৌকা চালায়, নৌকাগুলো তাদের মধ্যে ভাগ করা।</li>
-  <li><b>চোরাকারবারি:</b> প্রতি দানে বড়জোর ${SAIL}টি খাঁড়ি (lane) পেরোও, বনরক্ষীর নৌকার ভেতর দিয়ে নয়। রাতে দু'বার <b>জোর-দাঁড়</b> টেনে ${SAIL + 1}টি খাঁড়ি যেতে পারো। ${DROPS_TO_WIN}টি আলাদা ঘাটে (⚓ নোঙর-চিহ্ন, harbour) মাল নামালেই জয়। মাল নামালে সবাই জেনে যায় তুমি কোথায়।</li>
-  <li><b>বনরক্ষী:</b> নিজের দানে প্রতিটি নৌকা এক খাঁড়ি সরাও, নয়তো যেখানে আছে রেখে দাও। চোরাকারবারির দ্বীপে পৌঁছলেই সে ধরা। চোরাকারবারি নড়তে না পারলে সে ঘেরাও।</li>
-  <li>বনরক্ষীর নৌকা সরার পর চোরাকারবারি এক খাঁড়ি দূরে থাকলে সে নৌকা <b>দাঁড়ের শব্দ শোনে</b>।</li>
-  <li>ছায়া-ঢাকা দ্বীপগুলোর যে-কোনোটায় চোরাকারবারি থাকতে পারে; যা যা দেখা গেছে, তা থেকে হিসেব করা।</li>
-  <li>চোরাকারবারির ${NIGHT_LENGTH} দানের মধ্যে ভোর হয়ে গেলে বনরক্ষীরা জেতে।</li></ul></details>`,
+  <li>একজন <b>চোরাকারবারি</b>। বাকিরা মিলে <b>বনরক্ষী</b>দের চারটে নৌকা চালায়, নৌকাগুলো সবার মধ্যে ভাগ করা।</li>
+  <li><b>চোরাকারবারি:</b> প্রতি দানে বড়জোর ${SAIL}টা খাঁড়ি পেরোও, বনরক্ষীর নৌকা টপকে নয়। রাতে দু'বার <b>জোর-দাঁড়</b> টেনে ${SAIL + 1}টা খাঁড়ি যেতে পারো। ${DROPS_TO_WIN}টা আলাদা ঘাটে (⚓ নোঙর আঁকা) মাল নামালেই জিত। তবে মাল নামালেই সবাই জেনে যায় তুমি কোথায়।</li>
+  <li><b>বনরক্ষী:</b> নিজের দানে প্রতিটা নৌকা এক খাঁড়ি এগোও, নয়তো যেখানে আছে রেখে দাও। চোরাকারবারির দ্বীপে পৌঁছলেই সে ধরা। চোরাকারবারির যাওয়ার জায়গা না থাকলে সে ঘেরাও।</li>
+  <li>বনরক্ষীর নৌকা এগোনোর পর চোরাকারবারি এক খাঁড়ি দূরে থাকলে সেই নৌকা <b>দাঁড়ের শব্দ শোনে</b>।</li>
+  <li>কুয়াশা-ঢাকা দ্বীপগুলোর যে-কোনোটায় চোরাকারবারি থাকতে পারে। যা যা দেখা বা শোনা গেছে, তা থেকেই হিসেব।</li>
+  <li>চোরাকারবারির ${NIGHT_LENGTH}টা চালের মধ্যে কাজ না মিটলে ভোর হয়ে যায়, বনরক্ষীরা জেতে।</li></ul></details>`,
   exact: [
     ...ISLE_LORE.map((t, i) => [t, ISLES[i][1]]),
     [ROLE_LORE.smuggler, 'তুমি চোরাকারবারি। লণ্ঠন নিভিয়ে, দাঁড়ে কাপড় জড়িয়ে তোমার নৌকা চলে বাদাবনের খাঁড়ি দিয়ে। প্রতিটা ঘাটে কেউ না কেউ তোমার মালের অপেক্ষায়। কিন্তু মাল নামানো মাত্র গোটা বনরক্ষী বাহিনী জেনে যাবে তুমি কোথায়।'],
-    [ROLE_LORE.patrol, 'বনরক্ষীরা জোড়ায় জোড়ায় খাঁড়িতে টহল দেয়, চোখের চেয়ে কান বেশি খোলা রাখে। এমন ঘন কুয়াশায় টর্চের আলোর চেয়ে দাঁড়ের ছপছপ অনেক দূর যায়। আর পাড়ে আছে বাঘ; এখানে অনেকে তার নাম মুখে আনে না, বলে \'মামা\'।'],
+    [ROLE_LORE.patrol, 'বনরক্ষীরা জোড়ায় জোড়ায় খাঁড়িতে টহল দেয়, চোখের চেয়ে কান বেশি খোলা রাখে। এমন ঘন কুয়াশায় টর্চের আলোর চেয়ে দাঁড়ের ছপছপ অনেক দূর যায়। আর পাড়ে আছে বাঘ; এখানে অনেকে তার নাম মুখে আনে না, বলে মামা।'],
     ...BOARD,
   ],
   patterns: [
@@ -88,44 +97,41 @@ export const BANGLA = {
     [', harbour, cargo landed', ', ঘাট, মাল নেমেছে'],
     [', harbour', ', ঘাট'],
     [', the smuggler could be here', ', চোরাকারবারি এখানে থাকতে পারে'],
-    // error pop-ups and suggested moves (shown outside the board)
-    ['^The night is over\\.$', 'রাত শেষ।'],
-    ['^Choose where to sail\\.$', 'কোথায় নৌকা বাইবে, বাছো।'],
-    ['^You have no fast sails left\\.$', 'আর জোর-দাঁড় বাকি নেই।'],
-    ['^Sail up to (\\d+) lanes to an island without a patrol boat, never passing a boat\\.$', 'বড়জোর $1টি খাঁড়ি পেরিয়ে এমন দ্বীপে যাও যেখানে বনরক্ষীর নৌকা নেই, পথে কোনো নৌকা পেরিয়ে নয়।'],
-    ['^You can only land cargo at a harbour that has not been used\\.$', 'শুধু এমন ঘাটেই মাল নামানো যায়, যেখানে আগে নামানো হয়নি।'],
-    ['^(Choose where each of your boats goes|Give a destination for each of your boats)\\.$', 'তোমার প্রতিটি নৌকা কোথায় যাবে, বাছো।'],
-    ['^Each boat moves one lane or stays put\\.$', 'প্রতিটি নৌকা এক খাঁড়ি সরে, নয়তো যেখানে আছে থাকে।'],
-    ['^Two boats cannot share an island\\.$', 'একই দ্বীপে দুটো নৌকা থাকতে পারে না।'],
-    ['^Unknown move\\.$', 'এই দান চলে না।'],
-    ['^Fast sail to (.+) and land cargo$', 'জোর-দাঁড়ে $1-এ গিয়ে মাল নামাও'],
+    // engine error messages and suggested moves (shown outside the board)
+    ['^Sail up to (\\d+) lanes to an island without a patrol boat, never passing a boat\\.$', 'বড়জোর $1টা খাঁড়ি পেরিয়ে এমন দ্বীপে যাও, যেখানে বনরক্ষীর নৌকা নেই। পথে কোনো নৌকা টপকানো চলবে না।'],
+    ['^Fast sail to (.+) and land cargo$', 'জোর-দাঁড় টেনে $1-এ গিয়ে মাল নামাও'],
     ['^Sail to (.+) and land cargo$', '$1-এ গিয়ে মাল নামাও'],
+    ['^Fast sail to ([^.]+)$', 'জোর-দাঁড় টেনে $1-এর দিকে'],
     ['^Sail to ([^.]+)$', '$1-এর দিকে নৌকা বাও'],
     ['[Bb]oat (\\d+) holds', 'নৌকা $1 এখানেই'],
     ['[Bb]oat (\\d+) to ([^,]+)', 'নৌকা $1 → $2'],
-    ['^The smuggler slipped through the fog on a fast sail\\. \\(Move (\\d+)\\)$', 'জোর-দাঁড় টেনে চোরাকারবারি কুয়াশায় মিলিয়ে গেল। (দান $1)'],
-    ['^The smuggler slipped through the fog\\. \\(Move (\\d+)\\)$', 'চোরাকারবারি কুয়াশার আড়ালে সরে গেল। (দান $1)'],
-    ['^moved their boats?\\. ', 'নৌকা সরাল। '],
-    ['^moved their boats?\\.$', 'নৌকা সরাল।'],
-    ['Boat (.+?) heard oars nearby!', '$1 নম্বর নৌকা কাছেই দাঁড়ের শব্দ শুনেছে!'],
-    ['No oars heard\\.', 'দাঁড়ের শব্দ নেই।'],
+    // log lines
+    ['^The smuggler slipped through the fog on a fast sail\\. \\(Move (\\d+)\\)$', 'জোর-দাঁড় টেনে চোরাকারবারি কুয়াশায় মিলিয়ে গেল। (চাল $1)'],
+    ['^The smuggler slipped through the fog\\. \\(Move (\\d+)\\)$', 'চোরাকারবারি কুয়াশার আড়ালে সরে গেল। (চাল $1)'],
+    ['^moved their boats?\\. ', 'নৌকা চালাল। '],
+    ['^moved their boats?\\.$', 'নৌকা চালাল।'],
+    ['Boat (.+?) heard oars nearby!', '$1 নম্বর নৌকা কাছেই দাঁড়ের শব্দ পেয়েছে!'],
+    ['No oars heard\\.', 'কোনো দাঁড়ের শব্দ নেই।'],
+    ['^passed\\.$', 'দান ছেড়ে দিল।'],
     ['^Dawn breaks over (.+)\\. The patrol wins!$', '$1-এ ভোর হল। বনরক্ষীরা জিতল!'],
-    ['^(.+) landed (\\d+) cargoes\\.', '$1 $2টি ঘাটে মাল নামিয়েছে।'],
+    // status, end of game
+    ['^(.+) landed (\\d+) cargoes\\.', '$1 $2টা ঘাটে মাল নামিয়েছে।'],
     ['^The patrol caught (.+?)\\.', 'বনরক্ষীরা $1-কে ধরে ফেলেছে।'],
     ['^(.+) was trapped\\.', '$1 ঘেরাও হয়ে গেছে।'],
-    ['^Dawn broke before (.+) landed (\\d+) cargoes\\.', '$1 $2টি মাল নামানোর আগেই ভোর হয়ে গেল।'],
+    ['^Dawn broke before (.+) landed (\\d+) cargoes\\.', '$1 $2টা ঘাটে মাল নামানোর আগেই ভোর হয়ে গেল।'],
     [" The dotted line shows the smuggler's route\\.", ' ফুটকি-দাগে চোরাকারবারির পথ দেখানো আছে।'],
-    ['^Tap a glowing island to sail there \\(up to (\\d+) lanes\\)\\. Harbours with an anchor take your cargo\\.$', 'জ্বলজ্বলে দ্বীপ ছুঁয়ে সেখানে নৌকা বাও (বড়জোর $1টি খাঁড়ি)। নোঙর-চিহ্ন (⚓) দেওয়া ঘাটে মাল নামানো যায়।'],
+    ['^Tap a glowing island to sail there \\(up to (\\d+) lanes\\)\\. Harbours with an anchor take your cargo\\.$', 'জ্বলজ্বলে দ্বীপ ছুঁয়ে সেখানে নৌকা বাও (বড়জোর $1টা খাঁড়ি)। নোঙর আঁকা ঘাটে মাল নামানো যায়।'],
     ['^Sail to (.+)\\.$', '$1-এর দিকে নৌকা বাও।'],
     ['^Fast sail · (\\d+) left$', 'জোর-দাঁড় · আর $1 বার'],
-    ['^Pick a boat, then tap where it goes \\(or tap its own island to hold\\)\\. Boat (\\d+) is selected\\.$', 'একটা নৌকা বাছো, তারপর কোথায় যাবে ছোঁও (সেখানেই রাখতে তার নিজের দ্বীপ ছোঁও)। $1 নম্বর নৌকা বাছা আছে।'],
+    ['^Pick a boat, then tap where it goes \\(or tap its own island to hold\\)\\. Boat (\\d+) is selected\\.$', 'একটা নৌকা বাছো, তারপর ছোঁও কোথায় যাবে (নিজের দ্বীপ ছুঁলে সেখানেই থাকবে)। এখন $1 নম্বর নৌকা বাছা।'],
     ['^Boat (\\d+): hold$', 'নৌকা $1: এখানেই'],
     ['^Boat (\\d+): to (.+)$', 'নৌকা $1: $2-এর দিকে'],
     ['^(.+) is slipping through the fog…$', '$1 কুয়াশার আড়ালে সরে যাচ্ছে…'],
     ['^(.+) is steering the patrol…$', '$1 বনরক্ষীর নৌকা চালাচ্ছে…'],
-    ['^The smuggler could be on (\\d+) islands?\\.$', 'চোরাকারবারি থাকতে পারে $1টি দ্বীপের যে-কোনোটায়।'],
+    ['^The smuggler could be on 1 island\\.$', 'চোরাকারবারি এখন একটাই দ্বীপে থাকতে পারে।'],
+    ['^The smuggler could be on (\\d+) islands?\\.$', 'চোরাকারবারি থাকতে পারে $1টা দ্বীপের যে-কোনোটায়।'],
     ["^(.+)'s turn$", '$1-এর দান'],
-    ['^\\. Land (\\d+) cargoes before dawn without being caught\\.$', '। ধরা না পড়ে ভোরের আগে $1টি ঘাটে মাল নামাও।'],
+    ['^\\. Land (\\d+) cargoes before dawn without being caught\\.$', '। ধরা না পড়ে ভোরের আগে $1টা ঘাটে মাল নামাও।'],
     ['^\\. Catch the smuggler \\((.+)\\)\\.$', '। চোরাকারবারিকে ($1) ধরো।'],
     ['^boat (\\d+)$', 'নৌকা $1'],
     ['^Your boat (\\d+)$', 'তোমার নৌকা $1'],
@@ -135,11 +141,10 @@ export const BANGLA = {
     ['^Landed at: (.+)\\.$', 'মাল নেমেছে: $1।'],
     ['^\\(you\\)$', '(তুমি)'],
     [' · bot', ' · বট'],
-    ['^(\\d+) of (\\d+) cargoes landed in (\\d+) moves\\.$', '$3 দানে $2টির মধ্যে $1টি মাল নেমেছে।'],
+    // results
+    ['^(\\d+) of (\\d+) cargoes landed in (\\d+) moves\\.$', '$3 চালে $2টার মধ্যে $1টা ঘাটে মাল নেমেছে।'],
     ['^Smuggler · won$', 'চোরাকারবারি · জিতেছে'], ['^Smuggler · lost$', 'চোরাকারবারি · হেরেছে'],
     ['^Patrol · won$', 'বনরক্ষী · জিতেছে'], ['^Patrol · lost$', 'বনরক্ষী · হেরেছে'],
-    ['^(Fast sail|Sail) to (.+) and land cargo$', '$2-এ গিয়ে মাল নামাও'],
-    ['^Fast sail to (.+)$', 'জোর-দাঁড়ে $1-এর দিকে'],
     [' and ', ' আর '],
   ],
   words: [
@@ -148,4 +153,49 @@ export const BANGLA = {
     ['boats', 'নৌকা'], ['boat', 'নৌকা'], ['Boat', 'নৌকা'], ['fog', 'কুয়াশা'], ['Fog', 'কুয়াশা'],
     ...NAMES.map((n, i) => [n, ISLES[i][0]]),
   ],
+};
+
+/** How to play slides in Bengali, same order as `slides` in howto.js. */
+export const SLIDES_BN = [
+  {
+    title: 'চোর-পুলিশের রাত',
+    text: 'একজন খেলোয়াড় <b>চোরাকারবারি</b>, কুয়াশায় গা-ঢাকা দিয়ে আছে। বাকিরা মিলে <b>বনরক্ষী</b>দের চারটে নৌকা চালায়। চোরাকারবারি মাল নামাতে চায়, বনরক্ষীরা চায় তাকে ধরতে।',
+  },
+  {
+    title: 'দ্বীপ, খাঁড়ি আর ঘাট',
+    text: 'দ্বীপগুলো খাঁড়ি দিয়ে জোড়া (ফুটকি-দাগগুলো)। যে দ্বীপে <b>নোঙর</b> আঁকা, সেটা ঘাট; সেখানে মাল নামানো যায়।',
+  },
+  {
+    title: 'চোরাকারবারি চলে চুপিচুপি',
+    text: `প্রতি দানে চোরাকারবারি বড়জোর <b>${SAIL}টা খাঁড়ি</b> পেরোয়, বনরক্ষীর নৌকা টপকে কখনও নয়। গোটা খেলায় ${FAST_SAILS === 2 ? 'দু\'বার' : FAST_SAILS + ' বার'} <b>জোর-দাঁড়</b> টেনে ${SAIL + 1}টা খাঁড়ি যাওয়া যায়। সে কোথায় আছে, শুধু সে-ই জানে।`,
+  },
+  {
+    title: `${DROPS_TO_WIN} ঘাটে মাল, তবেই জিত`,
+    text: `খোলা ঘাটে ঢুকে মাল নামাও। <b>${DROPS_TO_WIN}টা আলাদা ঘাটে</b> মাল নামাতে পারলেই চোরাকারবারি জেতে। কিন্তু মাল নামালেই সবাই জেনে যায় তুমি কোথায়।`,
+  },
+  {
+    title: 'বনরক্ষীরা ঘিরে ধরে',
+    text: 'বনরক্ষীদের দানে তোমার প্রতিটা নৌকা <b>এক খাঁড়ি</b> এগোও, নয়তো যেখানে আছে রেখে দাও। চোরাকারবারির দ্বীপে পৌঁছলেই সে <b>ধরা</b>। যাওয়ার জায়গা না থাকলে সে ঘেরাও।',
+  },
+  {
+    title: 'কুয়াশায় কান পাতো',
+    text: 'যে যে দ্বীপে চোরাকারবারি থাকতে পারে, সেগুলো <b>হালকা কুয়াশায়</b> ঢাকা। বনরক্ষীর নৌকা এগোনোর পর চোরাকারবারি এক খাঁড়ি দূরে থাকলে সেই নৌকা <b>দাঁড়ের শব্দ পায়</b>, আর কুয়াশা কমে আসে।',
+  },
+  {
+    title: 'ভোরের সঙ্গে দৌড়',
+    text: `রাত চলে চোরাকারবারির <b>${NIGHT_LENGTH}টা চাল</b> ধরে। মাল নামানোর আগেই ভোর হয়ে গেলে বনরক্ষীরা জেতে।`,
+  },
+];
+
+/** Captions in the slide pictures. */
+export const CAPS_BN = {
+  'Smuggler': 'চোরাকারবারি',
+  'Harbour': 'ঘাট',
+  'from': 'এখান থেকে',
+  '2 lanes': '2 খাঁড়ি',
+  'landed': 'নেমেছে',
+  'Caught!': 'ধরা পড়েছে!',
+  'Oars heard!': 'দাঁড়ের শব্দ!',
+  [`12 of ${NIGHT_LENGTH} moves gone`]: `${NIGHT_LENGTH}টা চালের 12টা শেষ`,
+  'Dawn: Patrol wins': 'ভোর: বনরক্ষীরা জিতল',
 };

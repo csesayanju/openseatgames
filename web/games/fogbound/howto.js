@@ -90,57 +90,14 @@ export const slides = [
   },
 ];
 
-import { swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
+import { wantsEnglish } from '../reword.js?v=mxyyipqo';
+import { SLIDES_BN, CAPS_BN } from './bangla.js?v=mxyyipqo';
+import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=mxyyipqo';
 
-// The Bangla look's slides, written in Bengali (reviewed), in the same order as `slides`.
-const SLIDES_BN = [
-  {
-    title: 'এক চোরাকারবারি, এক দল বনরক্ষী',
-    text: 'একজন খেলোয়াড় <b>চোরাকারবারি</b>, কুয়াশায় গা-ঢাকা দিয়ে আছে। বাকিরা মিলে <b>বনরক্ষী</b>দের চারটে নৌকা চালায়। চোরাকারবারি মাল নামাতে চায়; বনরক্ষীরা চায় তাকে ধরতে।',
-  },
-  {
-    title: 'দ্বীপ, খাঁড়ি আর ঘাট',
-    text: 'দ্বীপগুলো খাঁড়ি দিয়ে জোড়া (ফুটকি-দাগগুলো)। যে দ্বীপে <b>নোঙর ⚓</b> আঁকা, সেটা ঘাট; সেখানে মাল নামানো যায়।',
-  },
-  {
-    title: 'চোরাকারবারি চলে গোপনে',
-    text: `প্রতি দানে চোরাকারবারি বড়জোর <b>${SAIL}টি খাঁড়ি</b> পেরোয়, বনরক্ষীর নৌকার ভেতর দিয়ে কখনও নয়। গোটা খেলায় ${FAST_SAILS === 2 ? 'দুবার' : FAST_SAILS + ' বার'} সে <b>জোর-দাঁড়</b> টেনে ${SAIL + 1}টি খাঁড়ি যেতে পারে। সে কোথায় আছে, শুধু সে-ই জানে।`,
-  },
-  {
-    title: `${DROPS_TO_WIN} বার মাল নামালেই জয়`,
-    text: `খোলা ঘাটে ঢুকে মাল নামাও। <b>${DROPS_TO_WIN}টি আলাদা ঘাটে</b> মাল নামাতে পারলেই চোরাকারবারি জেতে। কিন্তু মাল নামালেই সবাই জেনে যায় তুমি কোথায়।`,
-  },
-  {
-    title: 'বনরক্ষীরা ঘিরে ধরে',
-    text: 'বনরক্ষীদের দানে তোমার প্রতিটি নৌকা <b>এক খাঁড়ি</b> সরাও, নয়তো যেখানে আছে রেখে দাও। চোরাকারবারির দ্বীপে পৌঁছলেই সে <b>ধরা</b>। চোরাকারবারির যাওয়ার জায়গা না থাকলে সে ঘেরাও।',
-  },
-  {
-    title: 'কুয়াশা আর কান পাতা',
-    text: 'যে যে দ্বীপে চোরাকারবারি থাকতে পারে, সেগুলো <b>হালকা কুয়াশায়</b> ঢাকা। বনরক্ষীর নৌকা সরার পর চোরাকারবারি এক খাঁড়ি দূরে থাকলে সেই নৌকা <b>দাঁড়ের শব্দ শোনে</b>, আর কুয়াশা কমে আসে।',
-  },
-  {
-    title: 'ভোরের সঙ্গে দৌড়',
-    text: `রাত চলে চোরাকারবারির <b>${NIGHT_LENGTH} দান</b> ধরে। মাল নামানোর আগেই ভোর হয়ে গেলে বনরক্ষীরা জেতে।`,
-  },
-];
-
-const CAPS_BN = {
-  'Smuggler': 'চোরাকারবারি',
-  'Harbour': 'ঘাট',
-  'from': 'এখান থেকে',
-  '2 lanes': '2 খাঁড়ি',
-  'landed': 'নেমেছে',
-  'Caught!': 'ধরা পড়েছে!',
-  'Oars heard!': 'দাঁড়ের শব্দ!',
-  [`12 of ${NIGHT_LENGTH} moves gone`]: `${NIGHT_LENGTH} দানের 12টা শেষ`,
-  'Dawn: Patrol wins': 'ভোর: বনরক্ষীরা জিতল',
-};
-
-/** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
+/** The slides in a table's look: Bengali or Hinglish titles, texts and captions (drawings unchanged). */
 export function skinned(skin) {
-  if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text) })); }
-  if (skin !== 'bangla' || wantsEnglish()) return slides;
-  const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m));
-  return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: typeof sl.art === 'string' ? capBn(sl.art) : sl.art }));
+  const [SL, CAPS] = skin === 'desi' ? [SLIDES_DESI, CAPS_DESI] : skin === 'bangla' && !wantsEnglish() ? [SLIDES_BN, CAPS_BN] : [];
+  if (!SL) return slides;
+  const cap = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS[t.trim()] ? `>${CAPS[t.trim()]}<` : m));
+  return slides.map((sl, i) => ({ ...sl, ...SL[i], art: typeof sl.art === 'string' ? cap(sl.art) : sl.art }));
 }
