@@ -2,8 +2,8 @@
 // the board is reworded into Bengali by ../reword.js. Written to docs/WORDS.md: the hidden player is a
 // চোরাকারবারি (smuggler, not a dacoit), the patrol are বনরক্ষী (forest guards), lanes are খাঁড়ি (creeks),
 // harbours ঘাট, a fast sail জোর-দাঁড়; দান = a turn, চাল = a move, 0-9 digits. Every place is in the Sundarban.
-import { NAMES, SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxyyipqo';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxyyipqo';
+import { NAMES, SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=mxz1o9cf';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=mxz1o9cf';
 
 // Same order as NAMES in engine.js. Ghats (harbours): 0, 3, 6, 13, 19, 26, 29, 32. Patrol camps: 9, 15, 16, 22.
 const ISLES = [
@@ -115,10 +115,10 @@ export const BANGLA = {
     ['^passed\\.$', 'দান ছেড়ে দিল।'],
     ['^Dawn breaks over (.+)\\. The patrol wins!$', '$1-এ ভোর হল। বনরক্ষীরা জিতল!'],
     // status, end of game
+    ['^Dawn broke before (.+) landed (\\d+) cargoes\\.', '$1 $2টা ঘাটে মাল নামানোর আগেই ভোর হয়ে গেল।'],
     ['^(.+) landed (\\d+) cargoes\\.', '$1 $2টা ঘাটে মাল নামিয়েছে।'],
     ['^The patrol caught (.+?)\\.', 'বনরক্ষীরা $1-কে ধরে ফেলেছে।'],
     ['^(.+) was trapped\\.', '$1 ঘেরাও হয়ে গেছে।'],
-    ['^Dawn broke before (.+) landed (\\d+) cargoes\\.', '$1 $2টা ঘাটে মাল নামানোর আগেই ভোর হয়ে গেল।'],
     [" The dotted line shows the smuggler's route\\.", ' ফুটকি-দাগে চোরাকারবারির পথ দেখানো আছে।'],
     ['^Tap a glowing island to sail there \\(up to (\\d+) lanes\\)\\. Harbours with an anchor take your cargo\\.$', 'জ্বলজ্বলে দ্বীপ ছুঁয়ে সেখানে নৌকা বাও (বড়জোর $1টা খাঁড়ি)। নোঙর আঁকা ঘাটে মাল নামানো যায়।'],
     ['^Sail to (.+)\\.$', '$1-এর দিকে নৌকা বাও।'],

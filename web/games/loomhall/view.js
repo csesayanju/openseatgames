@@ -1,12 +1,12 @@
 // Loomhall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
 import { COLOURS, MOTIFS, CN, MN, SIZE, CELLS, SPACES, ROWS, COLS, LINES, PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT,
-  colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=mxyyipqo';
-import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxyyipqo';
-import { BANGLA } from './bangla.js?v=mxyyipqo';
-import { DESI } from './desi.js?v=mxyyipqo';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxyyipqo';
-import { keyboard } from '../keys.js?v=mxyyipqo';
+  colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=mxz1o9cf';
+import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=mxz1o9cf';
+import { BANGLA } from './bangla.js?v=mxz1o9cf';
+import { DESI } from './desi.js?v=mxz1o9cf';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxz1o9cf';
+import { keyboard } from '../keys.js?v=mxz1o9cf';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

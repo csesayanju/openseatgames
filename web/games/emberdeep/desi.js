@@ -4,7 +4,7 @@
 // Words: baari = a turn, chaal = a move, khadaan = the cave (the deck), khudaai = a dig, patta = a card,
 // ratan = gems, tokri = the cart, daraar = a crack, balli = timber, lalten = a lantern, dhasaan = a cave-in,
 // tokri upar = haul out, jama = banked, jhaanko = peek, gehri tah = the deep seam.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxyyipqo';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=mxz1o9cf';
 
 /** Whole texts (trimmed text nodes, aria-labels and the server's error messages). */
 const EXACT = [

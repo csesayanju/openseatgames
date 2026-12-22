@@ -11,7 +11,7 @@
 //      If everyone bids 0, nobody buys it. The top first-call bidder who does not win it earns the opener's fee.
 // The trunk is opened for all to see (and who glimpsed what). Your score is your coins, plus the items you bought,
 // plus a bonus for each collection (clocks, lamps, records) you hold several of. Cursed items cost you.
-import { stillToPick, hidePicks } from '../together.js?v=mxyyipqo';
+import { stillToPick, hidePicks } from '../together.js?v=mxz1o9cf';
 
 export const meta = {
   id: 'glimpse',
