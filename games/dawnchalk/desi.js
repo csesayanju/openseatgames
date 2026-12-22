@@ -25,19 +25,21 @@ export const DESI = {
     ...Object.keys(COLOUR).flatMap(c => [[COLOUR_LORE[c][0], COLOUR[c][1]], [COLOUR_LORE[c][1], COLOUR[c][2]]]),
     ...Object.keys(MIRROR).map(m => [MIRROR_LORE[m], MIRROR[m][1]]),
     ['This stroke', 'Yeh lakeer'], ['Your doorstep', 'Tumhara aangan'], ['Doorsteps', 'Mohalle ke aangan'], ['Dawn log', 'Subah ki khabar'],
-    ['Chalk and mirrors, tap for a story', 'Rang aur aaine, dabao aur kahani suno'], ['The story', 'Kahani'],
+    ['Chalk and mirrors, tap for a story', 'Rang aur aaine: dabao, kahani padho'],
     ['Place the stroke', 'Lakeer lagao'], ['Drawing your stroke…', 'Tumhari lakeer ban rahi hai…'], ['One moment.', 'Ek second.'],
     ['Tap an empty cell for the stroke, then one next to it.', 'Ek khaali khana dabao, phir uske bagal wala.'],
     ['Now tap a cell next to it.', 'Ab bagal wala khana dabao.'], ['Check where the copy lands, then press Draw.', 'Dekho chhaap kahan girti hai, phir Banao dabao.'],
-    ['Your stroke is in', 'Tumhari lakeer lag gayi'], ['Waiting for 1 more doorstep.', 'Bas ek aangan baaki hai.'],
+    ['Your stroke is in', 'Tumhari lakeer lag gayi'], ['Waiting for 1 more doorstep.', 'Bas ek aangan baaki hai.'], ['Close', 'Band karo'], ['You', 'Tum'], ['Bot', 'Bot'], ['Offline', 'Offline'], ['Total', 'Kul'], ['Unknown move.', 'Yeh chaal nahi chalti.'],
+    ['Start a rematch with the same players, or close the table.', 'Inhi players ke saath ek aur baazi, ya table band karo.'], ['Waiting for the host to start a rematch.', 'Host ek aur baazi shuru karega, tab tak ruko.'],
+    ['See results', 'Result dekho'], ['Rematch', 'Ek aur baazi'],
     ['The street is drawing', 'Mohalla rangoli bana raha hai'], ['You are watching this game.', 'Tum yeh game dekh rahe ho.'],
     ['Your doorstep is the finest on the street', 'Mohalle ka sabse sundar aangan tumhara hai'], ['Sunrise', 'Suraj nikal aaya'], ['Last stroke.', 'Last lakeer!'],
     ['No two empty cells side by side are left.', 'Bagal-bagal do khaali khane nahi bache.'],
     ['The street is still dark. The first stroke is out.', 'Gali mein abhi andhera hai. Pehli lakeer aa gayi.'], ['The sun is up. The doorsteps are done.', 'Suraj nikal aaya. Saare aangan taiyaar.'],
     ['let the stroke go.', 'ne lakeer chhod di.'], ['Let the last stroke go', 'Pichhli lakeer chhod di'], ['Let it go', 'Chhod do'],
     ['Draw', 'Banao'], ['Clear', 'Hatao'], ['⇄ Flip', '⇄ Palto'], ['Flip the stroke: swap its colours', 'Lakeer palto: dono rang badlo'],
-    ['Drawn', 'Ban gayi'], ['Placing…', 'Soch rahe hain…'], ['No shapes yet', 'Abhi koi design nahi'],
-    [`a shape of ${MIN_SHAPE}+ ·`, `${MIN_SHAPE}+ ka design ·`], [`a shape of ${BIG_SHAPE}+ (double) · the dashed line is this step's mirror`, `${BIG_SHAPE}+ ka design (double) · dotted line: is baari ka aaina`],
+    ['Drawn', 'Ban gayi'], ['Placing…', 'Soch rahe hain…'], ['The story', 'Kahani'], ['No shapes yet', 'Abhi koi design nahi'],
+    [`a shape of ${MIN_SHAPE}+ ·`, `${MIN_SHAPE}+ ka design ·`], [`a shape of ${BIG_SHAPE}+ (double) · the dashed line is this step's mirror`, `${BIG_SHAPE}+ ka design (double) · dotted line: is lakeer ka aaina`],
     ['Dawn', 'Subah'], ['Now', 'Abhi'], ['Next', 'Agla'], ['Then', 'Phir'],
     ["It isn't your turn.", 'Abhi tumhari baari nahi hai.'], ['The drawing is over.', 'Rangoli ho gayi.'],
     ['There is still room for this stroke.', 'Is lakeer ke liye abhi jagah hai.'], ['The two cells must be side by side.', 'Dono khane bagal-bagal hone chahiye.'],
@@ -50,11 +52,11 @@ export const DESI = {
     ["^(.+)'s doorstep is the finest on the street$", 'Mohalle ka sabse sundar aangan: $1'],
     ["^Look at (.+)'s doorstep$", '$1 ka aangan dekho'], ["^(.+)'s doorstep$", '$1 ka aangan'],
     ['^This stroke: (.+) and (.+)$', 'Yeh lakeer: $1 aur $2'],
-    ['^Mirror now: (.+)\\. Read its story$', 'Abhi ka aaina: $1. Dabao, kahani suno'],
-    ['^Mirror next: (.+)\\. Read its story$', 'Agla aaina: $1. Dabao, kahani suno'],
-    ['^Mirror then: (.+)\\. Read its story$', 'Uske baad ka aaina: $1. Dabao, kahani suno'],
-    ['^(.+): read its story$', '$1: dabao, kahani suno'],
-    ['^Row (\\d), column (\\d): ', 'Line $1, khana $2: '],
+    ['^Mirror now: (.+)\\. Read its story$', 'Abhi ka aaina: $1. Dabao, kahani padho'],
+    ['^Mirror next: (.+)\\. Read its story$', 'Agla aaina: $1. Dabao, kahani padho'],
+    ['^Mirror then: (.+)\\. Read its story$', 'Uske baad ka aaina: $1. Dabao, kahani padho'],
+    ['^(.+): read its story$', '$1: dabao, kahani padho'],
+    ['^Row (\\d), column (\\d): ', 'Line $1, column $2: '],
     ['^(\\d+) smudges$', '$1 dhabbe'], ['^1 smudge$', 'ek dhabba'],
     ['^This stroke: ([+−]\\d+) now\\.$', 'Is lakeer se: abhi $1.'],
     ['^This stroke: ([+−]\\d+) now, with 1 smudge\\.$', 'Is lakeer se: abhi $1, ek dhabba.'],
@@ -84,11 +86,11 @@ export const DESI = {
     ['doorsteps', 'aangan'], ['doorstep', 'aangan'], ['stroke', 'lakeer'], ['Stroke', 'Lakeer'], ['mirror', 'aaina'], ['Mirror', 'Aaina'], ['chalk', 'rang'],
   ],
   rules: `<details class="rules" data-keep><summary>Rangoli kaise khelte hain</summary><ul>
-  <li><b>Jeet:</b> aakhri lakeer ke baad sabse achha aangan. Sabse zyada points jeette hain; barabari pe kam dhabbe wala.</li>
-  <li>Sabka apna ${SIZE}×${SIZE} aangan hai, aur sabko <b>wahi lakeerein</b> usi kram mein milti hain. Sab ek saath lagaate hain, koi kisi ka intezaar nahi karta.</li>
-  <li><b>Lakeer</b> do rang ke khane hain, bagal-bagal. Use kinhi bhi do khaali bagal wale khanon pe lagao. Palto toh dono rang adal-badal.</li>
+  <li><b>Jeet:</b> aakhri lakeer ke baad mohalle ka sabse sundar aangan. Jiske sabse zyada points, jeet uski; barabari ho toh jiske dhabbe kam.</li>
+  <li>Sabka apna ${SIZE}×${SIZE} aangan hai, aur sabko <b>wahi lakeerein</b> usi order mein milti hain. Sab ek saath lagaate hain, koi kisi ka intezaar nahi karta.</li>
+  <li><b>Lakeer</b> matlab bagal-bagal do rangeen khane. Ise kisi bhi do khaali, bagal-bagal khanon pe lagao. Palto toh dono rang jagah badal lete hain.</li>
   <li>Phir <b>aaina</b> dono khanon ki chhaap banata hai: daayein-baayein, upar-neeche, tirchha ya aadha chakkar. Is baari ka aaina aur agle do dikhte hain.</li>
   <li>Chhaap khaali khane pe gire toh wahan rang lag jaata hai. Usi rang pe gire toh kuch nahi. Doosre rang pe gire toh <b>dhabba: −${SMUDGE}</b>.</li>
   <li><b>Design:</b> ek rang ke khane jo bagal-bagal jude hain. ${MIN_SHAPE} ya zyada khane: har khana 1 point. ${BIG_SHAPE} ya zyada: har khana 2.</li>
-  <li>Bagal-bagal do khaali khane na bachein toh lakeer chhod do, koi point nahi.</li></ul></details>`,
+  <li>Bagal-bagal do khaali khane na bachein toh lakeer chhod do. Us lakeer ka koi point nahi.</li></ul></details>`,
 };

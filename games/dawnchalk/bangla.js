@@ -28,23 +28,23 @@ const BOARD = [ // whole text nodes
   ['You', 'তুমি'], ['Bot', 'বট'], ['Offline', 'অফলাইন'], ['Drawn', 'আঁকা হয়ে গেছে'], ['Placing…', 'ভাবছে…'],
   ['points', 'পয়েন্ট'], ['Total', 'মোট'], ['No shapes yet', 'এখনও কোনো নকশা নেই'],
   ['Sunrise', 'সূর্য উঠল'], ['Last stroke.', 'শেষ টান।'], ['Place the stroke', 'টানটা বসাও'],
-  ['Drawing your stroke…', 'তোমার টান আঁকা হচ্ছে…'], ['One moment.', 'এক মুহূর্ত।'],
+  ['Drawing your stroke…', 'তোমার টান আঁকছি…'], ['One moment.', 'একটু দাঁড়াও।'],
   ['Check where the copy lands, then press Draw.', 'দেখো ছাপ কোথায় পড়ছে, তারপর \'আঁকো\' টেপো।'],
   ['Now tap a cell next to it.', 'এবার তার পাশের একটা ঘর ছোঁও।'],
   ['Tap an empty cell for the stroke, then one next to it.', 'টানের জন্য একটা ফাঁকা ঘর ছোঁও, তারপর তার পাশেরটা।'],
-  ['Your stroke is in', 'তোমার টান দেওয়া হয়ে গেছে'], ['Waiting for 1 more doorstep.', 'আর একটা উঠোনের অপেক্ষা।'],
+  ['Your stroke is in', 'তোমার টান দেওয়া হয়ে গেছে'], ['Waiting for 1 more doorstep.', 'আর একটা উঠোন বাকি।'],
   ['The street is drawing', 'পাড়া আলপনা দিচ্ছে'], ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
   ['Your doorstep is the finest on the street', 'পাড়ার সেরা উঠোন তোমার'],
   ['No two empty cells side by side are left.', 'পাশাপাশি দুটো ফাঁকা ঘর আর নেই।'],
   ['The street is still dark. The first stroke is out.', 'পাড়া এখনও অন্ধকার। প্রথম টান এসে গেছে।'],
-  ['The sun is up. The doorsteps are done.', 'সূর্য উঠেছে। সব উঠোনের আলপনা শেষ।'],
-  ['let the stroke go.', 'টানটা ছেড়ে দিল।'], ['Let the last stroke go', 'আগের টানটা ছেড়ে দিয়েছে'],
+  ['The sun is up. The doorsteps are done.', 'রোদ উঠে গেছে। সব উঠোনে আলপনা শেষ।'],
+  ['let the stroke go.', 'টানটা ছেড়ে দিল।'], ['Let the last stroke go', 'আগের টান ছেড়ে দিয়েছে'],
   ['Flip the stroke: swap its colours', 'টানটা উল্টে দাও: দুটো রং জায়গা বদলাবে'], ['Dawn', 'ভোর'],
   [`a shape of ${MIN_SHAPE}+ ·`, `${MIN_SHAPE}+ ঘরের নকশা ·`],
   [`a shape of ${BIG_SHAPE}+ (double) · the dashed line is this step's mirror`, `${BIG_SHAPE}+ ঘরের নকশা (দ্বিগুণ) · ফুটকি দাগটা এবারের আয়না`],
-  ['Start a rematch with the same players, or close the table.', 'একই খেলোয়াড়দের নিয়ে আবার খেলো, নয়তো টেবিল বন্ধ করো।'],
-  ['Waiting for the host to start a rematch.', 'হোস্ট আবার খেলা শুরু করলেই শুরু হবে।'],
-  ['See results', 'ফলাফল দেখো'], ['Rematch', 'আবার খেলো'],
+  ['Start a rematch with the same players, or close the table.', 'একই খেলোয়াড়দের নিয়ে আরেকবার হোক, নয়তো টেবিল বন্ধ করো।'],
+  ['Waiting for the host to start a rematch.', 'হোস্ট আরেকবার শুরু করলেই খেলা শুরু।'],
+  ['See results', 'ফল দেখো'], ['Rematch', 'আরেকবার হোক'],
   // errors from the server
   ['The drawing is over.', 'আলপনা দেওয়া শেষ।'], ["It isn't your turn.", 'এখন তোমার দান নয়।'], ['Unknown move.', 'এই চাল চলে না।'],
   ['There is still room for this stroke.', 'এই টানের জায়গা এখনও আছে।'], ['Choose two cells for the stroke.', 'টানের জন্য দুটো ঘর বাছো।'],
@@ -54,33 +54,33 @@ const BOARD = [ // whole text nodes
 export const BANGLA = {
   title: 'আলপনা',
   rules: `<details class="rules" data-keep><summary>আলপনা কীভাবে খেলবে</summary><ul>
-  <li><b>লক্ষ্য:</b> শেষ টানের পরে সবচেয়ে সুন্দর উঠোন। যার পয়েন্ট বেশি, সে জেতে; সমান হলে যার ধ্যাবড়া কম।</li>
+  <li><b>লক্ষ্য:</b> শেষ টানের পরে পাড়ার সেরা উঠোন। যার পয়েন্ট সবচেয়ে বেশি, জিত তার; সমান হলে যার ধ্যাবড়া কম।</li>
   <li>প্রত্যেকের নিজের ${SIZE}×${SIZE} উঠোন, আর সবাই পায় <b>একই টান</b>, একই ক্রমে। সবাই একসঙ্গে টান দেয়, কাউকে দানের জন্য বসে থাকতে হয় না।</li>
   <li><b>টান</b> মানে পাশাপাশি দুটো রঙিন ঘর। পাশাপাশি যে-কোনো দুটো ফাঁকা ঘরে বসাও। উল্টে দিলে রং দুটো জায়গা বদলায়।</li>
   <li>তারপর <b>আয়না</b> দুটো ঘরেরই ছাপ ফেলে: বাঁ-ডান, ওপর-নিচ, কোনাকুনি, নয়তো আধপাক। এবারের আয়না আর পরের দুটো আগে থেকেই দেখা যায়।</li>
   <li>ছাপ ফাঁকা ঘরে পড়লে সেখানে রং বসে। একই রঙে পড়লে কিছু হয় না। অন্য রঙে পড়লে <b>ধ্যাবড়া: −${SMUDGE}</b>।</li>
   <li><b>নকশা:</b> একই রঙের ঘর, পাশাপাশি জোড়া। ${MIN_SHAPE} বা তার বেশি ঘর হলে প্রতি ঘরে 1 পয়েন্ট; ${BIG_SHAPE} বা তার বেশি হলে প্রতি ঘরে 2।</li>
-  <li>পাশাপাশি দুটো ফাঁকা ঘর না থাকলে টানটা ছেড়ে দিতে হয়, কোনো পয়েন্ট নেই।</li></ul></details>`,
+  <li>পাশাপাশি দুটো ফাঁকা ঘর না থাকলে টানটা ছেড়ে দাও। সে টানে কোনো পয়েন্ট নেই।</li></ul></details>`,
   exact: [
-    [PROLOGUE, 'কোজাগরী লক্ষ্মীপুজোর ভোরে পাড়ার প্রতিটা বাড়ি সূর্য ওঠার আগেই উঠোনে আলপনা দেয়। কবে থেকে এই চল, কেউ জানে না। নিয়ম পুরোনো আর সোজা: ঠাকুমার আলপনার খাতা থেকে একটা একটা করে টান পড়ে শোনানো হয়, সব বাড়িতে একই টান, আর যে যার উঠোনে যেখানে খুশি বসায়। কিন্তু মোড়ের পুরোনো আয়নাটা হাওয়ায় ঘোরে, আর প্রতিটা টান আরেকবার আঁকা হয়ে যায়, আয়না যেমন দেখায় তেমন। ছাদের ওপর রোদ উঠলেই পাড়া বাড়ি বাড়ি ঘুরে দেখে, কার উঠোনের আলপনা সবচেয়ে সুন্দর।'],
+    [PROLOGUE, 'কোজাগরী লক্ষ্মীপুজোর ভোরে পাড়ার প্রতিটা বাড়ি সূর্য ওঠার আগেই উঠোনে আলপনা দেয়। কবে থেকে এই চল, কেউ জানে না। নিয়ম পুরোনো, আর খুব সোজা: ঠাকুমার আলপনার খাতা থেকে একটা একটা করে টান পড়ে শোনানো হয়, সব বাড়িতে একই টান, আর যে যার উঠোনে যেখানে খুশি বসায়। কিন্তু মোড়ের পুরোনো আয়নাটা হাওয়ায় ঘোরে, আর প্রতিটা টান আরেকবার আঁকা হয়ে যায়, আয়না যেমন দেখায় তেমন। ছাদের ওপর রোদ উঠলেই পাড়া বাড়ি বাড়ি ঘুরে দেখে, কার উঠোনের আলপনা সবচেয়ে সুন্দর।'],
     ...Object.keys(COLOUR).flatMap(c => [[COLOUR_LORE[c][0], COLOUR[c][1]], [COLOUR_LORE[c][1], COLOUR[c][2]]]),
     ...Object.keys(MIRROR).map(m => [MIRROR_LORE[m], MIRROR[m][1]]),
     ...BOARD,
   ],
   patterns: [
-    ['^Stroke (\\d+) of (\\d+)$', '$2টা টানের $1 নম্বর'],
+    ['^Stroke (\\d+) of (\\d+)$', 'টান $1 / $2'],
     ['^Your doorstep · (-?\\d+) points$', 'তোমার উঠোন · $1 পয়েন্ট'],
-    ['^Waiting for (\\d+) more doorsteps\\.$', 'আরও $1টা উঠোনের অপেক্ষা।'],
+    ['^Waiting for (\\d+) more doorsteps\\.$', 'আরও $1টা উঠোন বাকি।'],
     ["^(.+)'s doorstep is the finest on the street$", 'পাড়ার সেরা উঠোন $1-এর'],
     ["^Look at (.+)'s doorstep$", '$1-এর উঠোন দেখো'],
     ["^(.+)'s doorstep$", '$1-এর উঠোন'],
     ['^This stroke: ([+−]\\d+) now\\.$', 'এই টানে এখনই $1।'],
-    ['^This stroke: ([+−]\\d+) now, with 1 smudge\\.$', 'এই টানে এখনই $1, সঙ্গে একটা ধ্যাবড়া।'],
-    ['^This stroke: ([+−]\\d+) now, with (\\d+) smudges\\.$', 'এই টানে এখনই $1, সঙ্গে $2টা ধ্যাবড়া।'],
+    ['^This stroke: ([+−]\\d+) now, with 1 smudge\\.$', 'এই টানে এখনই $1, তবে একটা ধ্যাবড়া।'],
+    ['^This stroke: ([+−]\\d+) now, with (\\d+) smudges\\.$', 'এই টানে এখনই $1, তবে $2টা ধ্যাবড়া।'],
     ['^Your stroke: ([+−]\\d+) once everyone has drawn\\.$', 'তোমার টান: সবাই আঁকলেই $1।'],
     ['^This stroke: (.+) and (.+)$', 'এই টান: $1 আর $2'],
-    ['^Stroke (\\d+): (.+) and (.+), mirror (.+)\\.$', '$1 নম্বর টান: $2 আর $3, আয়না $4।'],
-    ['^scored ([+−]\\d+)\\.$', 'পেল $1।'], ['^scored ([+−]\\d+) with 1 smudge\\.$', 'পেল $1, একটা ধ্যাবড়া।'], ['^scored ([+−]\\d+) with (\\d+) smudges\\.$', 'পেল $1, $2টা ধ্যাবড়া।'],
+    ['^Stroke (\\d+): (.+) and (.+), mirror (.+)\\.$', 'টান $1: $2 আর $3, আয়না $4।'],
+    ['^scored ([+−]\\d+)\\.$', 'পেল $1।'], ['^scored ([+−]\\d+) with 1 smudge\\.$', 'পেল $1, সঙ্গে একটা ধ্যাবড়া।'], ['^scored ([+−]\\d+) with (\\d+) smudges\\.$', 'পেল $1, সঙ্গে $2টা ধ্যাবড়া।'],
     ['^Last stroke ([+−]\\d+)$', 'আগের টানে $1'],
     ['^(\\d+) smudges$', '$1টা ধ্যাবড়া'], ['^1 smudge$', 'একটা ধ্যাবড়া'],
     ['^(\\d+) strokes let go$', '$1টা টান ছেড়ে দেওয়া'], ['^1 stroke let go$', 'একটা টান ছেড়ে দেওয়া'],
@@ -92,9 +92,9 @@ export const BANGLA = {
     ['^Row (\\d), column (\\d): ', 'সারি $1, কলাম $2: '],
     // results
     ['^(.+) wins$', '$1 জিতল'],
-    ['^The doorsteps after (\\d+) strokes\\.$', '$1টা টানের পরে পাড়ার উঠোন।'],
+    ['^The doorsteps after (\\d+) strokes\\.$', '$1টা টানের পরে পাড়ার উঠোনগুলো।'],
     // suggested moves
-    ['^(.+) at row (\\d), column (\\d), (.+) at row (\\d), column (\\d): ([+−]\\d+) now$', '$1 সারি $2 কলাম $3-এ, $4 সারি $5 কলাম $6-এ: এখনই $7'],
+    ['^(.+) at row (\\d), column (\\d), (.+) at row (\\d), column (\\d): ([+−]\\d+) now$', '$1 সারি $2 কলাম $3-এ, $4 সারি $5 কলাম $6-এ: এখনই $7 পয়েন্ট'],
     ['^No room: let this stroke go$', 'জায়গা নেই: টানটা ছেড়ে দাও'],
   ],
   words: [
