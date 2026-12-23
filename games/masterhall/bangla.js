@@ -6,7 +6,7 @@
 import {
   SHOP_NAME, HALL_NAME, ORDER_NAME, TOP, SEATS, SQUEEZE, HIRE_COST, UNFINISHED, COINS_PER, ORDER_LIMIT, MAX_WORKERS, MIN_WORKERS, START_WORKERS, NO_SEAT,
   STORES_MORE, SCHOOL_START, PURSE_COINS, MAKERS_FREE, PATRON_POINTS, BONUS_MAX, STORES_PER, SCHOOL_PER, PURSE_PER, MAKERS_PER, PATRONS_PER,
-} from './engine.js?v=my05ilqi';
+} from './engine.js?v=my06gsnl';
 
 const SHOP = { clay: 'গঙ্গার ঘাট', wood: 'কাঠপট্টি', pig: 'রঙের দোকান', craft: 'গড়ন চালা', take: 'বায়নার খাতা', deliver: 'ঠাকুর রওনা', market: 'মেলার হাট', hire: 'গলির মুখ' };
 const HALL = { stores: 'ভাঁড়ারঘর', school: 'পাঠশালা', purse: 'খাজাঞ্চিখানা', makers: 'কারখানাঘর', patrons: 'বৈঠকখানা' };
