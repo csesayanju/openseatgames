@@ -27,7 +27,7 @@ const only = (s, to) => { s.players.forEach((p, i) => { p.out = i !== to; }); s.
   check(a.rounds === 8 && deal(4, 9, { quick: true }).rounds === 5, 'full and quick lengths');
   check(a.display.length === G.DISPLAY && a.display.length + a.deck.length === 36 && new Set([...a.display, ...a.deck]).size === 36, '36 commissions, 5 shown');
   check(a.players.every(p => p.workers.length === 3 && p.workers.every(w => w.sk === 1)), 'three apprentices at skill 1');
-  check(a.players.map(p => p.coins).join() === '3,5,4,3' && deal(3).players.map(p => p.coins).join() === '2,4,4' && deal(2).players.map(p => p.coins).join() === '3,3' && deal(3, 1, { quick: true }).players.map(p => p.coins).join() === '3,3,4', 'coins by seat');
+  check(a.players.map(p => p.coins).join() === '3,5,4,3' && deal(3).players.map(p => p.coins).join() === '4,3,4' && deal(2).players.map(p => p.coins).join() === '4,3' && deal(3, 1, { quick: true }).players.map(p => p.coins).join() === '4,3,4', 'coins by seat');
   check(a.players.map(p => p.clay + p.wood).join() === '0,0,2,2', 'a small start for seats 3 and 4');
 }
 
@@ -46,7 +46,7 @@ const only = (s, to) => { s.players.forEach((p, i) => { p.out = i !== to; }); s.
 {
   const s = deal(2, 2), p = s.players[0]; p.workers[0].sk = 4;
   yes(s, 0, job(0, 'market'), 'market');
-  check(p.coins === 8 && s.retiring && s.turn === 0 && p.workers.length === 2, 'the fourth job: leaves the house and must choose a hall');
+  check(p.coins === 9 && s.retiring && s.turn === 0 && p.workers.length === 2, 'the fourth job: leaves the house and must choose a hall');
   no(s, 0, job(1, 'clay'), 'a job before the hall'); no(s, 0, { k: 'retire', h: 'kitchen' }, 'an unknown hall'); no(s, 1, { k: 'retire', h: 'purse' }, 'not your turn');
   yes(s, 0, { k: 'retire', h: 'purse' }, 'retire');
   check(p.points === 6 && s.halls.purse.length === 1 && s.turn === 1, 'the first seat gives 6');
@@ -73,8 +73,8 @@ const only = (s, to) => { s.players.forEach((p, i) => { p.out = i !== to; }); s.
   const s = deal(2, 4), [p, q] = s.players;
   yes(s, 0, job(0, 'clay'), 'clay'); no(s, 1, job(0, 'clay'), 'equal skill into a full workshop');
   q.workers[0].sk = 2; q.coins = 0; no(s, 1, job(0, 'clay'), 'no coin to squeeze in');
-  q.coins = 1; yes(s, 1, job(0, 'clay'), 'squeeze in'); check(q.coins === 0 && p.coins === 4 && q.clay === 3 && s.log[0].fee === 1 && s.log[0].to === 0, 'the coin goes to the last player there');
-  s.turn = 1; q.workers[1].sk = 3; q.coins = 2; yes(s, 1, job(1, 'clay'), 'squeeze past your own'); check(q.coins === 1 && p.coins === 4, 'your own place: the coin goes to the bank');
+  q.coins = 1; yes(s, 1, job(0, 'clay'), 'squeeze in'); check(q.coins === 0 && p.coins === 5 && q.clay === 3 && s.log[0].fee === 1 && s.log[0].to === 0, 'the coin goes to the last player there');
+  s.turn = 1; q.workers[1].sk = 3; q.coins = 2; yes(s, 1, job(1, 'clay'), 'squeeze past your own'); check(q.coins === 1 && p.coins === 5, 'your own place: the coin goes to the bank');
   s.turn = 0; yes(s, 0, job(1, 'market'), 'market'); s.turn = 1; yes(s, 1, job(2, 'market'), 'the market is never full');
   const t = deal(3, 4); yes(t, 0, job(0, 'pig'), 'a'); yes(t, 1, job(0, 'pig'), 'two places with three players'); no(t, 2, job(0, 'pig'), 'the third');
 }
@@ -83,8 +83,8 @@ const only = (s, to) => { s.players.forEach((p, i) => { p.out = i !== to; }); s.
   const s = deal(2, 5), p = s.players[0]; const again = () => { only(s, 0); G.SHOPS.forEach(k => { s.shops[k] = []; }); p.workers.forEach(w => { w.at = null; }); };
   s.display = ['doorbell#1', 'tiles#1', 'toys#1', 'greatclock#1', 'oven#1'];
   no(s, 0, job(0, 'deliver', 'doorbell#1'), 'deliver with none open'); no(s, 0, job(0, 'take'), 'no commission named'); no(s, 0, job(0, 'take', 'nothing#1'), 'one not on the board');
-  yes(s, 0, job(0, 'take', 'greatclock#1'), 'take'); check(p.orders.join() === 'greatclock#1' && s.display.length === 5 && p.coins === 3, 'taken and refilled; skill 1 brings no coins');
-  again(); p.workers[1].sk = 4; yes(s, 0, job(1, 'take', 'doorbell#1'), 'take'); yes(s, 0, { k: 'retire', h: 'makers' }, 'retire'); check(p.coins === 6, 'skill 4 brings 3 coins in advance');
+  yes(s, 0, job(0, 'take', 'greatclock#1'), 'take'); check(p.orders.join() === 'greatclock#1' && s.display.length === 5 && p.coins === 4, 'taken and refilled; skill 1 brings no coins');
+  again(); p.workers[1].sk = 4; yes(s, 0, job(1, 'take', 'doorbell#1'), 'take'); yes(s, 0, { k: 'retire', h: 'makers' }, 'retire'); check(p.coins === 7, 'skill 4 brings 3 coins in advance');
   const o = G.order('doorbell#1'), big = G.order('greatclock#1'), fresh = p.workers.find(w => w.id === 2);
   again(); no(s, 0, job(2, 'deliver', 'doorbell#1'), 'goods missing'); no(s, 0, job(2, 'deliver', 'tiles#1'), 'not yours');
   check(G.blocked(s, 0, fresh, 'deliver') === 'You have no commission this worker can deliver yet.', 'nothing deliverable'); errors.add(G.blocked(s, 0, fresh, 'deliver'));
