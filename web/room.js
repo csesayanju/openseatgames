@@ -421,7 +421,8 @@ export function roomView(code, key = '') {
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
     Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxzqaekx`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
-        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
+        artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn',
+          shoalhold: 'sh' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : pageLook === 'desi' ? 'Aage' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo, khelte hain!' : "Let's play" }))
       .catch(() => toast(W.howtoFail));
     return true;
@@ -600,14 +601,14 @@ export function roomView(code, key = '') {
     { const ch = r.you >= 0 ? challengeFor(r.game) : null; if (ch && r.status === 'playing') parts.push(`<span class="pf-quicktag">🏆 ${esc(W.chBeat(ch.score))}</span>`); }
     if (r.weekly && r.status === 'playing') parts.push(`<span class="pf-quicktag">${r.weekly.week[0] === 'd' ? `☀️ ${W.dailyTag}` : `🗓 ${W.weeklyTag}`}</span>`);
     if (r.quick) parts.push(`<span class="pf-quicktag" title="${esc(W.quickWhat[r.game] || '')}">⚡ ${W.quickTag}</span>`);
-    if (r.status === 'playing' && r.together && (r.actors || []).length) { // everyone picks at once: who is done (never what they picked)
+    if (r.status === 'playing' && r.together && !(snap.view && snap.view.oneByOne) && (r.actors || []).length) { // everyone picks at once: who is done (never what they picked)
       const done = r.seats.map((s, i) => (i !== r.you && !r.actors.includes(i) ? s.name : null)).filter(Boolean);
       if (waitingOn(r)) parts.push(`<b>${esc(W.waitingFor(waitingOn(r)))}</b>`);
       if (done.length) parts.push(`<span>${esc(W.pickedBy(done.join(', ')))}</span>`);
     }
     if (r.status === 'playing' && r.due && r.actor !== null && r.seats[r.actor]) {
       const left = r.due - (Date.now() + clockOff), mine = onMove(r), t = clock(left);
-      parts.push(`<b class="pf-clock${left <= 10e3 ? ' urgent' : ''}">⏱ ${mine ? W.yourClock(t) : r.together ? W.pickClock(t) : W.theirClock(esc(r.seats[r.actor].name), t)}</b>`);
+      parts.push(`<b class="pf-clock${left <= 10e3 ? ' urgent' : ''}">⏱ ${mine ? W.yourClock(t) : r.together && !(snap.view && snap.view.oneByOne) ? W.pickClock(t) : W.theirClock(esc(r.seats[r.actor].name), t)}</b>`);
       if (mine && left <= 10e3 && warned !== r.due) { warned = r.due; announce(W.yourClock(t)); }
     }
     r.seats.forEach((s, i) => { if (s.away && i !== r.you) parts.push(`<span>${esc(W.standIn(s.name))}</span>`); });

@@ -35,6 +35,7 @@ export const GAMES = {
   floodward: { meta: META.floodward, engine: null, art: 'linear-gradient(135deg,#173F5C,#2C6E96 55%,#C9973F)', load: () => loadGame('floodward') },
   glimpse: { meta: META.glimpse, engine: null, art: 'linear-gradient(135deg,#2A1D14,#6B3F1F 50%,#C9962E)', load: () => loadGame('glimpse') },
   hopnight: { meta: META.hopnight, engine: null, art: 'linear-gradient(135deg,#141228,#7A2E8A 55%,#FFB347)', load: () => loadGame('hopnight') },
+  shoalhold: { meta: META.shoalhold, engine: null, art: 'linear-gradient(135deg,#1D4756,#4F8494 55%,#E2C98C)', load: () => loadGame('shoalhold') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -53,6 +54,7 @@ export const FIND = {
   floodward: { themes: ['Sea & rivers', 'Cards'], style: 'Cooperative', level: 'Medium', words: 'co-op cooperative team together river flood monsoon embankment villages signals lamps hidden hands kosi bihar sundarbans india desi bangla' },
   glimpse: { themes: ['Mystery', 'Trading'], style: 'Auction and bluffing', level: 'Medium', words: 'auction bidding bluff sealed bids trunks antiques hidden information party 6 players chor bazaar nilam kolkata mumbai india desi bangla' },
   hopnight: { themes: ['Festival', 'Party'], style: 'Secret picks', level: 'Easy', words: 'party fair festival night stalls crowd guess bluff simultaneous 6 players quick mela dussehra navratri garba pandal hopping durga puja india desi bangla' },
+  shoalhold: { themes: ['Sea & rivers', 'Nature'], style: 'Area control', level: 'Hard', words: 'area control majority territory islands river current erosion settlers farming reeds huts hex map drift simultaneous strategy char padma majuli brahmaputra assam bengal india desi bangla' },
 };
 /** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
 export const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
@@ -60,8 +62,10 @@ export const isQuick = g => maxMinutes(g) <= 25, isEasy = g => FIND[g].level ===
 export const LEVELS = ['Easy', 'Medium', 'Hard'];
 /** Looks: the same rules with another story, colours and music, picked per table by the host. */
 export const LOOKS = {
-  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)', dawnchalk: 'Rangoli (रंगोली)', floodward: 'Baandh (बांध)', glimpse: 'Chor Bazaar (चोर बाज़ार)', hopnight: 'Dussehra Mela (दशहरा मेला)' } },
-  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)' } },
+  desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)', dawnchalk: 'Rangoli (रंगोली)', floodward: 'Baandh (बांध)', glimpse: 'Chor Bazaar (चोर बाज़ार)', hopnight: 'Dussehra Mela (दशहरा मेला)',
+    shoalhold: 'Majuli (माजुली)' } },
+  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)',
+    shoalhold: 'চর দখল (Char Dokhol)' } },
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
@@ -106,6 +110,7 @@ export const BLURB_BN = {
   floodward: 'সবাই মিলে এক দল, সামনে ফুঁসে ওঠা নদী। হ্যারিকেন জ্বেলে জানাও হাতে কী আছে, তারপর চুপিচুপি একটা তাস পাঠাও। যে গ্রাম ডোবে, তার জল গড়ায় পাশের গ্রামে।',
   footlight: 'দল গড়ো তাসে তাসে: অভিনেতা, বাজিয়ে, নর্তকী। গাড়ি নিয়ে শহরে শহরে ঘোরো, আর অন্য দলের আগে ঠিক শহরে ঠিক পালা নামাও।',
   dawnchalk: 'সবাই পায় একই টান, একই ক্রমে। নিজের উঠোনে বসাও, আর ঘুরন্ত আয়না প্রতিটা টানের ছাপ ফেলে। ধ্যাবড়া বাঁচিয়ে বড় নকশা গড়ো; কাউকে দানের জন্য বসে থাকতে হয় না।', glimpse: 'তালা-দেওয়া তোরঙ্গের নিলাম। প্রতিটা তোরঙ্গের এক কোণে তুমি উঁকি দিয়েছ, বাকিরা দেখেছে অন্য কোণ। সবাই একসঙ্গে লুকিয়ে ডাকে, আর প্রতিটা ডাকেই ফাঁস হয় কে কী দেখেছে। নাকি ধাপ্পা?', hopnight: 'অষ্টমীর রাতে ঠাকুর দেখা, দলবল মিলে। সবাই লুকিয়ে একটা প্যান্ডেল বাছে, আর যত ভিড় তত কম ভাগ। ফাঁকা প্যান্ডেল খোঁজো, 6 জন পর্যন্ত।',
+  shoalhold: 'পদ্মার বুকে চর জাগে, ভাঙে, আবার জোড়া লাগে। চাষি নামাও, কাশ লাগাও, কুঁড়ে তোলো। তারপর সবাই লুকিয়ে স্রোত টানে, আর গোটা চর সরে যায়। যে চরে তোমার লোক বেশি, পয়েন্ট তোমার।',
 };
 /** Desi Tadka card blurbs for the home page and the lobby (Hinglish, tum). */
 export const BLURB_DESI = {
@@ -123,6 +128,7 @@ export const BLURB_DESI = {
   dawnchalk: 'Sabko ek jaisi lakeerein milti hain. Har lakeer apne aangan mein lagao, aur ghoomta aaina uski chhaap banata hai. Kisi ko baari ka intezaar nahi.',
   glimpse: 'Band petiyon ki neelami, chhupi boli. Har peti ka ek kona tumne jhaank ke dekha hai, baakiyon ne koi aur. Har boli bata deti hai ki kisne kya dekha. Ya sirf bluff hai?',
   hopnight: 'Mele ki raat: sab chupke se ek stall chunte hain, aur stall ke points wahan pahunche sab logon mein bant jaate hain. Jahan bheed nahi, wahan jao. 5 ya 6 khiladiyon mein sabse mazedaar.',
+  shoalhold: 'Brahmaputra ke taapu ek jagah nahi tikte. Kisaan utaaro, kaans lagao, chang ghar banao. Phir sab chupke se bahaav ko dhakka dete hain aur zameen khisak jaati hai. Jis taapu pe tumhare log zyada, points tumhare.',
 };
 /** A game's card blurb in the page's look: Bangla, Desi or the English one from the game's meta. */
 export const blurbFor = id => (bnOn() && BLURB_BN[id]) || (pageLook === 'desi' && BLURB_DESI[id]) || (GAMES[id] ? GAMES[id].meta.blurb : '');

@@ -48,6 +48,8 @@ A game opts in by exporting `actors(state)`; without it the server uses `actor(s
 - `botMove` / `rankMoves` / `suggest` must not read other seats' hidden picks (bots get the full state).
 - Helpers in `web/games/together.js`: `stillToPick(picks)` (seats whose pick is null) and `hidePicks(picks, you)`
   (own pick, `true` for "picked", null for "still to pick").
+- A game that also has ordinary turns (Shoalhold) returns that one seat from `actors()` and sets `oneByOne: true` in
+  its view for that part, so the site shows whose turn it is and not who has picked.
 
 ```js
 import { stillToPick, hidePicks } from '../together.js';
