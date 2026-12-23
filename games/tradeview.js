@@ -6,7 +6,7 @@
 //   desk.tap(dataset)  →  null (not ours), { redraw: true } or { move: {...} } with k 'offer', 'bank', 'answer', 'deal', 'close'
 // Styles: put `<style>${TRADE_CSS}</style>` in the board. They use the board's colours (--panel, --ink, --muted, --line,
 // --accent, --accent-ink, --good, --bad) under the class `.td`.
-import { toAnswer, deals, covers, sizeOf, badOffer } from './trade.js?v=my0fr5jo';
+import { toAnswer, deals, covers, sizeOf, badOffer } from './trade.js?v=my0g0aim';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -39,7 +39,6 @@ export const TRADE_CSS = `
 .td .td-add.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .td .td-less{width:100%;font-size:20px;line-height:1}
 .td .td-less:disabled{visibility:hidden}
-.td-grid.none .td-less{display:none}
 .td button:disabled{opacity:.5;cursor:default}
 .td-row{display:flex;flex-wrap:wrap;gap:8px}
 .td .td-go{flex:1 1 130px;padding:8px 12px;line-height:1.15}

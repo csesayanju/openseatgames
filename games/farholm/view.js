@@ -2,14 +2,14 @@
 // legal. The island is one SVG; places are picked by tap and confirmed with a second tap or the button under the map.
 // Trading is the shared panel in ../tradeview.js.
 import { HEXES, VERTS, EDGES, GOODS, COST, CARDS, PIECES, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, WIN, QUICK_WIN, BANK_SHOWN,
-  actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=my0fr5jo';
-import { PROLOGUE, STORIES } from './lore.js?v=my0fr5jo';
-import { DESI } from './desi.js?v=my0fr5jo';
-import { BANGLA } from './bangla.js?v=my0fr5jo';
-import { covers, sizeOf } from '../trade.js?v=my0fr5jo';
-import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=my0fr5jo';
-import { swapper, wantsEnglish } from '../reword.js?v=my0fr5jo';
-import { keyboard } from '../keys.js?v=my0fr5jo';
+  actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=my0g0aim';
+import { PROLOGUE, STORIES } from './lore.js?v=my0g0aim';
+import { DESI } from './desi.js?v=my0g0aim';
+import { BANGLA } from './bangla.js?v=my0g0aim';
+import { covers, sizeOf } from '../trade.js?v=my0g0aim';
+import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=my0g0aim';
+import { swapper, wantsEnglish } from '../reword.js?v=my0g0aim';
+import { keyboard } from '../keys.js?v=my0g0aim';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -165,7 +165,7 @@ export function mount(el, ctx) {
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
   // mode: what a tap on the island picks ('road', 'village', 'town', 'watch' for the Storm Watch card, or null); sel: the place picked
-  let snap = null, busy = false, mode = null, sel = {}, q = null, picks = {}, ask = null, lore = null, seen = null, desk = tradeDesk({ kinds: GOODS.map(g => ({ id: g, name: S.good[g], icon: ico(g) })), words: S.trades });
+  let snap = null, busy = false, mode = null, sel = {}, q = null, picks = {}, ask = null, lore = null, seen = null, seenOffer = '', desk = tradeDesk({ kinds: GOODS.map(g => ({ id: g, name: S.good[g], icon: ico(g) })), words: S.trades });
 
   const V = () => snap.view, R = () => snap.room;
   const nameOf = i => (R().seats[i] ? R().seats[i].name : `${i + 1}`), names = () => V().players.map((_, i) => nameOf(i));
@@ -248,6 +248,13 @@ export function mount(el, ctx) {
     // the offer on the table
     $('offer').hidden = !v.offer || v.over;
     $('offer').innerHTML = v.offer && !v.over ? desk.offerBox({ offer: v.offer, you: i, name: nameOf, token, have: p ? p.goods : {}, busy }) : '';
+    // a new offer that is yours, or that waits for your answer, comes into view: it sits above the island, the trade desk below it
+    const offerKey = v.offer && !v.over ? JSON.stringify([v.offer.from, v.offer.give, v.offer.get]) : '';
+    if (offerKey && offerKey !== seenOffer && i >= 0 && (v.offer.from === i || v.offer.answers[i] === null)) {
+      const r = $('offer').getBoundingClientRect();
+      if (r.top < 60 || r.bottom > innerHeight) $('offer').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    seenOffer = offerKey;
 
     // the island
     const now = new Set([...v.roads.flatMap((r, e) => (r === null ? [] : ['e' + e])), ...v.corners.flatMap((c, k) => (c ? ['v' + k + (c[1] === 2 ? 't' : '')] : []))]);

@@ -42,7 +42,7 @@
 .fh-die circle{fill:var(--ink)}
 .fh-gains{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;align-items:center;min-height:30px;color:var(--muted)}
 .fh-gains>span{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--ink)}
-.fh-offer{border:2px solid var(--accent)}
+.fh-offer{border:2px solid var(--accent);scroll-margin-top:76px}
 
 /* the island */
 .fh-island{background:linear-gradient(170deg,var(--sea),color-mix(in srgb,var(--sea) 78%,var(--sea2)))}
