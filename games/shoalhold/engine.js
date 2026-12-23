@@ -11,7 +11,7 @@
 //
 // Two kinds of moves in one game (see docs/MAP.md, "Picks at the same time"): in the 'act' phase actors() is the one
 // seat on turn, in the 'tide' phase every seat still to play a card.
-import { stillToPick, hidePicks } from '../together.js?v=my06gsnl';
+import { stillToPick, hidePicks } from '../together.js?v=my0fq3y4';
 
 export const meta = {
   id: 'shoalhold',

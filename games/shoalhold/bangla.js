@@ -2,7 +2,7 @@
 // view.js CLASSIC, and its exact/patterns/words turn the app's pop-ups and suggested moves into Bengali through
 // ../reword.js. চলিত বাংলা, digits 0-9, টা not টি (docs/WORDS.md). The river's own words: land ভাঙে, new land জাগে.
 // settler = চাষি, hut = কুঁড়ে, reeds = কাশ, firm ground = শক্ত মাটি, island = চর, hex = খোপ, current = স্রোত, push = জোর.
-import { STEPS, CROWD, HUT_WORTH, STEADY, STRONG, SETTLERS, HUTS, RIVER_PUSH, DIR_NAME } from './engine.js?v=my06gsnl';
+import { STEPS, CROWD, HUT_WORTH, STEADY, STRONG, SETTLERS, HUTS, RIVER_PUSH, DIR_NAME } from './engine.js?v=my0fq3y4';
 
 const DIR = ['পুব', 'দক্ষিণ-পুব', 'দক্ষিণ-পশ্চিম', 'পশ্চিম', 'উত্তর-পশ্চিম', 'উত্তর-পুব'];
 const both = xs => xs.filter(Boolean).join(' আর ');

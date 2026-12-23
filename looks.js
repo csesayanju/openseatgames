@@ -264,6 +264,10 @@ BN.quickWhat.masterhall = '8-এর জায়গায় 5 রাউন্�
 EN.quickWhat.farholm = 'First to 7 points instead of 10.';
 DESI.quickWhat.farholm = '10 ki jagah 7 points tak.';
 BN.quickWhat.farholm = '10-এর জায়গায় 7 পয়েন্টে জিত।';
+// Railspan's quick game: fewer trains and tickets
+EN.quickWhat.railspan = '18 trains instead of 30, and fewer tickets.';
+DESI.quickWhat.railspan = '30 ki jagah 18 dibbe, aur kam tickets.';
+BN.quickWhat.railspan = '30-এর জায়গায় 18টা বগি, টিকিটও কম।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);

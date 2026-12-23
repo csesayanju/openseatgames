@@ -21,6 +21,7 @@ export const LEVEL_TUNE = {
   masterhall: { easy: { slip: 0.4, span: 8 }, medium: { slip: 0.2 } }, // Easy also plans one move, not the round (botMove reads the level)
 
   farholm: { easy: { slip: 0.42, span: 8 }, medium: { slip: 0.28, span: 4 } }, // many small moves a turn: a few slips cost a lot. Easy also never offers a trade
+  railspan: { easy: { slip: 0.5, span: 8 }, medium: { slip: 0.03 } }, // Medium doesn't see rivals coming, Easy joins its tickets one by one (botMove reads the level)
 };
 
 /** How often a level slips and how far down the ranking it may go, for this game. */

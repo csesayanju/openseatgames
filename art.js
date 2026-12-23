@@ -225,4 +225,11 @@ export const ART = {
     <path d="M122 38l-13 11h3v12h20V49h3z" fill="#5B3E86" stroke="#fff" stroke-width="2.5"/><path d="M148 62V47h13V38l8-8 9 8v9h5v15z" fill="#5B3E86" stroke="#fff" stroke-width="2.5"/>
     <path d="M52 20h64a7 7 0 1 0-7-9M66 30h118a7 7 0 1 1-6 10M150 14h44a5 5 0 1 0-5-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
   </svg>`,
+  // A folded map: coloured track pieces between town dots, two punched tickets and a small train on its way.
+  railspan: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M92 14l34-8 34 8 34-8 30 8v78l-30-8-34 8-34-8-34 8z" fill="rgb(255 255 255 / .16)"/><path d="M126 6v78M160 14v78M194 6v78" stroke="rgb(255 255 255 / .3)" stroke-width="1.4"/>
+    ${[[106, 66, -38, 3, '#E2584E'], [146, 34, 24, 3, '#F4C93E'], [150, 40, 70, 2, '#6FA8E0'], [168, 78, -34, 3, '#7CC58F']].map(([x, y, a, n, c]) => `<g transform="translate(${x} ${y}) rotate(${a})">${Array.from({ length: n }, (_, i) => `<rect x="${6 + i * 15}" y="-3.6" width="13" height="7.2" rx="1.8" fill="${c}" stroke="#0E2F3C" stroke-width="1"/>`).join('')}</g>`).join('')}
+    ${[[104, 68], [146, 34], [196, 57], [165, 80], [214, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#FFFFFF" stroke="#0E2F3C" stroke-width="2.4"/>`).join('')}
+    <g transform="translate(12 -44) rotate(-9 60 70)"><path d="M40 58h50v9a4 4 0 0 0 0 8v9H40v-9a4 4 0 0 0 0-8z" fill="#F7E3A6" stroke="#0E2F3C" stroke-width="1.6"/><path d="M50 66h30M50 72h20" stroke="#0E2F3C" stroke-width="2.4" stroke-linecap="round"/><circle cx="80" cy="76" r="3" fill="#0B6E69"/></g>
+  </svg>`,
 };
