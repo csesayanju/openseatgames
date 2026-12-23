@@ -2,12 +2,12 @@
 // the server decides what is legal. Everyone places the same stroke at once, so the board never waits on a turn:
 // you pick two cells, check where the mirror copy lands, and draw. Others' picks stay hidden until all are in.
 import { SIZE, CELLS, COLOURS, CN, MIRRORS, MN, SMUDGE, MIN_SHAPE, BIG_SHAPE, cellName, mirror, sideBySide, hasRoom, draw,
-  shapesOf, shapePoints, scoreOf, strokeOf, aheadOf, totalSteps } from './engine.js?v=mxzq9ngd';
-import { PROLOGUE, COLOUR_LORE, MIRROR_LORE } from './lore.js?v=mxzq9ngd';
-import { BANGLA } from './bangla.js?v=mxzq9ngd';
-import { DESI } from './desi.js?v=mxzq9ngd';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=mxzq9ngd';
-import { keyboard } from '../keys.js?v=mxzq9ngd';
+  shapesOf, shapePoints, scoreOf, strokeOf, aheadOf, totalSteps } from './engine.js?v=mxzqaekx';
+import { PROLOGUE, COLOUR_LORE, MIRROR_LORE } from './lore.js?v=mxzqaekx';
+import { BANGLA } from './bangla.js?v=mxzqaekx';
+import { DESI } from './desi.js?v=mxzqaekx';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mxzqaekx';
+import { keyboard } from '../keys.js?v=mxzqaekx';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cap = s => s[0].toUpperCase() + s.slice(1);

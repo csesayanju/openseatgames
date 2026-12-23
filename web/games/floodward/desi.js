@@ -1,7 +1,7 @@
 // Desi Tadka look for Floodward: "Baandh", the embankments of the Kosi in north Bihar. Same rules and cards;
 // only names, words, stories and colours change (see view.js CLASSIC for every key). Hinglish in Roman script,
 // tum for the player (see docs/WORDS.md). exact/patterns/words reword the server's messages and suggested picks.
-import { HIGH, DRY_POINTS, VILLAGES as NV } from './engine.js?v=mxzq9ngd';
+import { HIGH, DRY_POINTS, VILLAGES as NV } from './engine.js?v=mxzqaekx';
 
 const PROLOGUE = 'Nepal ke pahadon se utarti Kosi ko log "Bihar ka shok" kehte hain, kyunki har barsaat yeh apna raasta badal leti hai. Pichhle do sau saalon mein yeh sau kilometre se zyada pashchim khisak chuki hai. Agast 2008 mein Kusaha ke paas iska baandh toota aur nadi ek purane raaste pe beh nikli; lakhon log ghar chhodne pe majboor hue. Aaj bhi baandh ke gaon raat bhar pehra dete hain. Baarish mein awaaz nahi pahunchti, toh toli laltain se baat karti hai: laltain uthao aur batao ki tumhare paas kya hai.';
 

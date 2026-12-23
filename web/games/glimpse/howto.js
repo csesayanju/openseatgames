@@ -1,11 +1,11 @@
 // Illustrated How to play slides for Glimpse (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's own items; every word comes
 // from the look's table (HOWTO in words.js, desi.js, bangla.js), with the numbers from the engine.
-import { COINS, FEE, SET } from './engine.js?v=mxzq9ngd';
-import { itemHTML, wordsOf } from './view.js?v=mxzq9ngd';
-import { EN } from './words.js?v=mxzq9ngd';
-import { DESI } from './desi.js?v=mxzq9ngd';
-import { BANGLA } from './bangla.js?v=mxzq9ngd';
+import { COINS, FEE, SET } from './engine.js?v=mxzqaekx';
+import { itemHTML, wordsOf } from './view.js?v=mxzqaekx';
+import { EN } from './words.js?v=mxzqaekx';
+import { DESI } from './desi.js?v=mxzqaekx';
+import { BANGLA } from './bangla.js?v=mxzqaekx';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;
