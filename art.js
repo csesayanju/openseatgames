@@ -217,4 +217,14 @@ export const ART = {
     <path d="M112 74h114v6H112z" fill="rgb(255 255 255 / .9)"/><path d="M120 80h7v18h-7zM211 80h7v18h-7z" fill="rgb(255 255 255 / .6)"/>
     <path d="M118 74v-6h13v-4h6v10zM186 74l2-12-5-3 6-6 6 4 14 1 3 16h-4l-3-9h-9l-3 9z" fill="#FFFFFF"/>
   </svg>`,
+  // Four map tiles coming together: a walled town, a lane over the hills, a shrine lantern, and one tile still in the air.
+  tilewick: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    ${[[104, 8], [146, 8], [104, 50], [146, 50]].map(([x, y]) => `<rect x="${x}" y="${y}" width="41" height="41" rx="2" fill="#E7D9A8"/><path d="M${x + 1} ${y + 13}q12-6 20-1t19-2M${x + 1} ${y + 31}q12-6 20-1t19-2" stroke="#CDB97C" stroke-width="1.2" fill="none"/>`).join('')}
+    <path d="M104 8h83v12q-20 6-24 22-2 5-17 5-22-2-42 2z" fill="#C9BFD6"/><path d="M187 20q-20 6-24 22-2 5-17 5-22-2-42 2" stroke="#40365A" stroke-width="3.4" fill="none"/>
+    ${[[114, 24], [130, 17], [144, 30], [160, 18], [124, 36]].map(([x, y]) => `<path d="M${x - 5} ${y + 6}v-6l5-5 5 5v6z" fill="#FFFFFF"/><path d="M${x - 7} ${y + 1}l7-7 7 7z" fill="#8E4A6B"/>`).join('')}
+    <path d="M125 47v14q0 12 14 12t24 2 24-2" stroke="#8C5A3C" stroke-width="7" fill="none"/><path d="M125 47v14q0 12 14 12t24 2 24-2" stroke="#FFF9EA" stroke-width="4.6" fill="none"/>
+    <g transform="translate(168 62)"><path d="M-9 4h18l2 4h-22zM-10-6Q-4-8 0-15 4-8 10-6z" fill="#3E6F73"/><path d="M-6-6H6V4H-6z" fill="#FFFFFF"/><circle cy="-1" r="3" fill="#FFB531"/></g>
+    <g transform="translate(206 44) rotate(14)"><rect x="-19" y="-19" width="38" height="38" rx="2" fill="#F3E9C4" stroke="#FFFFFF" stroke-width="1.5"/><path d="M-19-2Q0 8 19-2" stroke="#8C5A3C" stroke-width="6.4" fill="none"/><path d="M-19-2Q0 8 19-2" stroke="#FFF9EA" stroke-width="4" fill="none"/><path d="M-19-19h38l-12 8q-7 4-14 0z" fill="#C9BFD6" stroke="#40365A" stroke-width="1.6"/></g>
+    ${[[139, 72, '#B3261E'], [136, 38, '#1F5FA8']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="6.4" fill="${c}" stroke="#FFFFFF" stroke-width="1.4"/><path d="M${x - 8} ${y - 4}q8-3 16 0-3-2-4-3-1-4-4-4t-4 4q-1 1-4 3z" fill="#1E2730" stroke="#FFFFFF" stroke-width=".8"/>`).join('')}
+  </svg>`,
 };

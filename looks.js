@@ -260,6 +260,10 @@ BN.quickWhat.shoalhold = '9 রাউন্ডের বদলে 6, আর প�
 EN.quickWhat.masterhall = '5 rounds instead of 8.';
 DESI.quickWhat.masterhall = '8 ki jagah 5 round.';
 BN.quickWhat.masterhall = '8-এর জায়গায় 5 রাউন্ড।';
+// Tilewick's quick game: fewer tiles, no field helpers
+EN.quickWhat.tilewick = '36 tiles instead of 60, and no helpers on fields.';
+DESI.quickWhat.tilewick = '60 ki jagah 36 tile, aur khet pe saathi nahi.';
+BN.quickWhat.tilewick = '60টার বদলে 36টা টালি, আর মাঠে লোক রাখা যায় না।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);

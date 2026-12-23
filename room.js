@@ -423,7 +423,8 @@ export function roomView(code, key = '') {
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn',
   shoalhold: 'sh',
-  masterhall: 'mh' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
+  masterhall: 'mh',
+  tilewick: 'tw' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : pageLook === 'desi' ? 'Aage' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo, khelte hain!' : "Let's play" }))
       .catch(() => toast(W.howtoFail));
     return true;

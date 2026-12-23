@@ -351,5 +351,30 @@ export const META = {
       "bangla",
       "desi"
     ]
+  },
+  "tilewick": {
+    "id": "tilewick",
+    "name": "Tilewick",
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Build a hill country together, one tile at a time. Roads, walled towns and wayside shrines score when they are finished, and your seven helpers claim them. The map is shared; the points are not.",
+    "time": "25–35 min",
+    "times": {
+      "2": "25 min",
+      "3": "25 min",
+      "4": "30 min",
+      "5": "35 min"
+    },
+    "quick": {
+      "2": "15 min",
+      "3": "15 min",
+      "4": "15 min",
+      "5": "20 min"
+    }
   }
 };

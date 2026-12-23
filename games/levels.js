@@ -19,6 +19,8 @@ export const LEVEL_TUNE = {
   glimpse: { easy: { slip: 0 }, medium: { slip: 0 } }, // each level is its own bidder (botMove reads the level)
 
   masterhall: { easy: { slip: 0.4, span: 8 }, medium: { slip: 0.2 } }, // Easy also plans one move, not the round (botMove reads the level)
+
+  tilewick: { easy: { slip: 0.4, span: 20 }, medium: { slip: 0.25, span: 6 } }, // a long list of close moves: slips reach further; only Hard looks a turn ahead (botMove reads the level)
 };
 
 /** How often a level slips and how far down the ranking it may go, for this game. */
