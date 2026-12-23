@@ -33,6 +33,7 @@ export function applyLook(look) {
 /* ---------- words ---------- */
 const s = n => (n === 1 ? '' : 's');
 const EN = {
+  howtoFail: "Couldn't load How to play. Check your connection.", tourFail: "Couldn't load the tour. Check your connection.",
   brandSub: '',
   lookBtn: 'Look', lookTitle: 'Site look: colours, words and music', lookHead: 'Pick a look for the whole site',
   lookNote: 'Tables you start use this look. In a game, the host picks the look in the lobby.',
@@ -82,6 +83,8 @@ const EN = {
 // Desi Tadka: the same English site with a Hinglish tadka, the way friends actually talk.
 const DESI = {
   ...EN,
+  soundOn: 'Awaaz on', howtoFail: 'Khelne ka tareeka load nahi hua. Net check karo.', tourFail: 'Tour load nahi hua. Net check karo.',
+  foot: { about: 'Open Seat Games pe dosto ke saath original board games khelo, bilkul free. Table banao, 4 letter ka code bhejo, aur sab apne phone ya computer se jud jaate hain. Na kuch download karna, na account banana, aur khaali seat pe bot baith jaate hain.', games: 'Games:', newHere: 'Pehli baar aaye ho?', tour: 'Site ka tour lo', privH: 'Privacy:', priv: 'Na account, na naam save hota hai. Games behtar banane ke liye hum visits bina naam ke ginte hain (browser mein ek random ID, device ka type, mota-mota location, shared link kaise bheja gaya, aur game shuru aur khatam hua ya nahi). Jo browser track na karne ko kehte hain, unhe chhod dete hain.', privLink: 'Privacy ki poori jaankari aur choices', made: 'Banane wala:', bug: 'Bug batao ya naya game suggest karo' },
   brandSub: 'खेल अड्डा', lookBtn: 'Look', lookTitle: 'Site ka look: rang, bhasha aur music', lookHead: 'Poori site ka look chuno',
   lookNote: 'Tum jo table khologe, woh isi look mein khulega. Game ka look lobby mein host ke haath mein hai.',
   lookClassic: 'Classic', lookClassicSub: 'Asli games, English mein', lookDesiSub: 'Desi kahaniyan, rang aur music',
@@ -164,6 +167,8 @@ const DESI = {
 // বাংলা: the whole site in Bengali (চলিত), following docs/WORDS.md: তুমি, 0-9 digits, দান for a turn, চাল for a move.
 const BN = {
   ...EN,
+  howtoFail: 'কীভাবে খেলবে, সেটা আনা গেল না। নেট ঠিক আছে কি না দেখো।', tourFail: 'সাইট ঘোরানোর পাতাটা আনা গেল না। নেট ঠিক আছে কি না দেখো।',
+  foot: { about: 'Open Seat Games-এ বন্ধুদের সঙ্গে অনলাইনে নিজস্ব, নতুন বোর্ড গেম খেলো, একদম বিনা পয়সায়। টেবিল খোলো, 4 অক্ষরের কোডটা পাঠাও, সবাই নিজের ফোন বা কম্পিউটার থেকে যোগ দেবে। কিছু ডাউনলোড করতে হবে না, অ্যাকাউন্টও লাগবে না, আর ফাঁকা সিটে বট বসে যায়।', games: 'খেলাগুলো:', newHere: 'প্রথমবার এলে?', tour: 'সাইটটা ঘুরে দেখো', privH: 'গোপনীয়তা:', priv: 'কোনো অ্যাকাউন্ট নেই, নামও রাখা হয় না। খেলা আরও ভালো করতে আমরা নাম ছাড়াই ভিজিট গুনি (ব্রাউজারে একটা এলোমেলো আইডি, কোন ধরনের যন্ত্র, মোটামুটি কোন এলাকা, শেয়ার করা লিংক কীভাবে পাঠানো হয়েছিল, আর খেলা শুরু ও শেষ হল কি না)। যে ব্রাউজার ট্র্যাক না করতে বলে, তাদের বাদ দিই।', privLink: 'গোপনীয়তার খুঁটিনাটি আর বাছাই', made: 'বানিয়েছে:', bug: 'ভুল চোখে পড়লে জানাও, বা নতুন খেলার কথা বলো' },
   brandSub: 'খেলার আড্ডা', lookBtn: 'রূপ', lookTitle: 'সাইটের রূপ: রং, ভাষা আর গান', lookHead: 'পুরো সাইটের রূপ বেছে নাও',
   lookNote: 'তুমি যে টেবিল খুলবে, সেটা এই রূপেই খুলবে। খেলার রূপ লবিতে হোস্ট ঠিক করে।',
   lookClassic: 'ক্লাসিক', lookClassicSub: 'আসল খেলা, ইংরেজিতে', lookDesiSub: 'ভারতের গল্প, রং আর গান',

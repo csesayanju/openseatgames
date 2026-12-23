@@ -14,7 +14,7 @@
 // was short by spills into the next dry village downstream on the next tide.
 // The team wins if at least KEEP villages are still dry after the last tide. Score: 10 a dry village,
 // 1 a card in the granary.
-import { stillToPick, hidePicks } from '../together.js?v=mxz1o9cf';
+import { stillToPick, hidePicks } from '../together.js?v=mxzq9ngd';
 
 export const meta = {
   id: 'floodward',

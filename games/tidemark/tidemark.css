@@ -138,8 +138,8 @@
   .tm-prow{grid-template-columns:86px minmax(0,1fr) 26px;gap:7px}
   .tm-next{grid-column:1/-1;margin-top:-4px}.tm-next.ph{display:none}
   .tm-pg{font-size:13px}
-  .tm-river{gap:5px;padding:7px}
-  .tm-boat{padding:9px 2px 7px}.tm-boat-ico{font-size:24px}.tm-boat-n{font-size:11px}
+  .tm-river{gap:3px;padding:7px 4px} /* room for the widest label ("Mangoes") at 360 px */
+  .tm-boat{padding:9px 1px 7px}.tm-boat-ico{font-size:24px}.tm-boat-n{font-size:11px;letter-spacing:-.02em}
   .tm-orders{grid-template-columns:minmax(0,1fr)}
   .tm-newsitem{grid-template-columns:minmax(0,1fr) auto}.tm-nk{grid-column:1/-1}
   .tm-drift{font-size:9px;padding:0 4px}

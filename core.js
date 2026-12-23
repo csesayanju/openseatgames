@@ -1,22 +1,22 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=mxz1o9cf'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxz1o9cf';
-import { ART } from './art.js?v=mxz1o9cf';
-import { trackVisit, deviceId } from './stats.js?v=mxz1o9cf';
-import { qrSVG } from './qr.js?v=mxz1o9cf';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxz1o9cf';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxz1o9cf';
-import { busyTime } from './busy.js?v=mxz1o9cf';
+import { META } from './games/meta.js?v=mxzq9ngd'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxzq9ngd';
+import { ART } from './art.js?v=mxzq9ngd';
+import { trackVisit, deviceId } from './stats.js?v=mxzq9ngd';
+import { qrSVG } from './qr.js?v=mxzq9ngd';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxzq9ngd';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxzq9ngd';
+import { busyTime } from './busy.js?v=mxzq9ngd';
 
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mxz1o9cf`;
+  const href = `games/${id}/${id}.css?v=mxzq9ngd`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mxz1o9cf`), import(`./games/${id}/engine.js?v=mxz1o9cf`)])
+  return Promise.all([import(`./games/${id}/view.js?v=mxzq9ngd`), import(`./games/${id}/engine.js?v=mxzq9ngd`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -159,9 +159,25 @@ export const botLevel = () => (LEVELS_BOT.includes(lsGet('level')) ? lsGet('leve
 export const levelChips = (cur, attr) => `<span class="pf-note" style="width:100%;max-width:none">${W.levelQ}</span>${LEVELS_BOT.map(l => `<button type="button" class="pf-chip" ${attr}="${l}" aria-pressed="${l === cur}">${W.lv[l]}</button>`).join('')}`;
 export const sideChips = (id, cur, attr) => `<span class="pf-note" style="width:100%;max-width:none">${W.sideQ}</span>${['', ...SIDES[id]].map(s => `<button type="button" class="pf-chip" ${attr}="${s}" aria-pressed="${s === cur}">${s ? W.sides[s] : W.sideAny}</button>`).join('')}`;
 /** The look on screen: the player's site look, or at a table the table's own. W holds the app's words in that look. */
+/** The static home-page footer (English in the HTML, for search engines) in the look's words, and back to English for
+ *  Classic. Each tagged element keeps its English in data-en; game links show the look's game names. */
+function drawFooter() {
+  const f = W.foot, foot = document.querySelector('.pf-foot'); if (!foot) return;
+  foot.querySelectorAll('[data-foot]').forEach(e => {
+    if (e.dataset.en === undefined) e.dataset.en = e.dataset.foot === 'about' ? e.innerHTML : e.textContent;
+    const v = f && f[e.dataset.foot];
+    if (e.dataset.foot === 'about') e.innerHTML = v ? esc(v).replace('Open Seat Games', '<b>Open Seat Games</b>') : e.dataset.en;
+    else e.textContent = v || e.dataset.en;
+  });
+  foot.querySelectorAll('[data-foot-nav] a[href]').forEach(a => {
+    if (a.dataset.en === undefined) a.dataset.en = a.textContent;
+    const id = a.getAttribute('href').replace(/\/$/, ''), n = f && lookName(id, pageLook);
+    a.textContent = n ? n.replace(/ \(.*\)$/, '') : a.dataset.en;
+  });
+}
 export let pageLook = siteLook(), W = wordsFor(pageLook);
 export function showLook(look) {
-  pageLook = look || ''; W = wordsFor(pageLook); applyLook(pageLook);
+  pageLook = look || ''; W = wordsFor(pageLook); applyLook(pageLook); drawFooter();
   drawSoundButton(); setTourButton(!!(current && current.kind === 'room' && current.inGame && current.inGame()));
   if (picker) picker.draw();
 }
@@ -227,7 +243,7 @@ export const busyHTML = (retryAt, more = '') => `<div class="pf-card pf-busy" ro
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=mxz1o9cf');
+export const tourMod = () => import('./tour.js?v=mxzq9ngd');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on

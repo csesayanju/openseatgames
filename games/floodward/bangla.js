@@ -2,7 +2,7 @@
 // Same rules and cards. BANGLA has every key of view.js CLASSIC, written in চলিত Bengali (see docs/WORDS.md):
 // তুমি for the player, দান for a turn, চাল for a move, জোয়ার for a tide, digits 0-9.
 // exact/patterns/words reword the server's messages and the suggested picks through ../reword.js.
-import { HIGH, DRY_POINTS, VILLAGES as NV } from './engine.js?v=mxz1o9cf';
+import { HIGH, DRY_POINTS, VILLAGES as NV } from './engine.js?v=mxzq9ngd';
 
 const PROLOGUE = 'সুন্দরবনের দ্বীপগুলো ঘিরে আছে মাটির বাঁধ, হাজার হাজার কিলোমিটার জুড়ে। জোয়ারের সময় নদী অনেক জায়গায় গ্রামের মাটির চেয়েও উঁচুতে ওঠে, তাই বাঁধ ভাঙলেই নোনা জল ঢোকে খেতে আর পুকুরে। 2009 সালের মে মাসে ঘূর্ণিঝড় আয়লায় বহু জায়গায় বাঁধ ভেঙেছিল, নোনা জলে অনেক খেতে বছরের পর বছর ধান হয়নি। বাদাবনের লোকে জঙ্গলে ঢোকার আগে বনবিবির নাম নেয়, হিন্দু-মুসলমান সবাই। ঝড়-জলের রাতে চিৎকার কানে পৌঁছোয় না, তাই বাঁধের দল কথা বলে হ্যারিকেনে: আলো তুলে জানিয়ে দাও, তোমার হাতে কী আছে।';
 

@@ -1,12 +1,12 @@
 // Floodward board for the Open Seat Games website. Draws the server's view and sends picks;
 // the server decides what is legal. Everyone picks at once (see engine.js), so the board only
 // shows your own pick and who else has picked, never what.
-import { KINDS, HIGH, cardOf, helpOf, threatAt, dryCount, lampFits } from './engine.js?v=mxz1o9cf';
-import { PROLOGUE, LORE } from './lore.js?v=mxz1o9cf';
-import { DESI } from './desi.js?v=mxz1o9cf';
-import { BANGLA } from './bangla.js?v=mxz1o9cf';
-import { swapper, wantsEnglish } from '../reword.js?v=mxz1o9cf';
-import { keyboard } from '../keys.js?v=mxz1o9cf';
+import { KINDS, HIGH, cardOf, helpOf, threatAt, dryCount, lampFits } from './engine.js?v=mxzq9ngd';
+import { PROLOGUE, LORE } from './lore.js?v=mxzq9ngd';
+import { DESI } from './desi.js?v=mxzq9ngd';
+import { BANGLA } from './bangla.js?v=mxzq9ngd';
+import { swapper, wantsEnglish } from '../reword.js?v=mxzq9ngd';
+import { keyboard } from '../keys.js?v=mxzq9ngd';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** Every player-facing word. Desi Tadka (Baandh, the Kosi) lives in desi.js, Bangla (বাদাবন, the Sundarbans) in

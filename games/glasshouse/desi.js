@@ -4,8 +4,8 @@
 // matched to the same element and tier; every visitor is a fictional guest from a different corner of the country.
 // Every story is true. Words: baari = a turn, chaal = a move, saamaan = elements, bhandaar = the supply,
 // pankhudi = bloom, cutting = a cutting, tokri = a tray, mehmaan = a naturalist, Ankur / Bahaar / Nageena = the tiers.
-import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=mxz1o9cf';
-import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=mxz1o9cf';
+import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=mxzq9ngd';
+import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=mxzq9ngd';
 
 const EL = { Sun: 'Dhoop', Rain: 'Baarish', Soil: 'Mitti', Wind: 'Hawa', Moonlight: 'Chandni', Moon: 'Chandni', Honey: 'Shahad', honey: 'Shahad' };
 const TIERS = { Seedling: 'Ankur', Shrub: 'Bahaar', 'Rare bloom': 'Nageena', Seedlings: 'Ankur', Shrubs: 'Bahaar', 'Rare blooms': 'Nageene',
