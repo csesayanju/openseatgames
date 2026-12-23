@@ -120,7 +120,8 @@ const DRIVER = (id, bots) => `(async () => {
     // tap a suggestion once per board: the panel is redrawn when the server answers. Tapping the same button again every 250 ms
     // on a slow machine passes the server's 40-messages-per-10-s limit, and then real moves are dropped too (a CI flake).
     const b = document.querySelector('button[data-hint="0"]');
-    if (b && (b !== lastTap || Date.now() - tapAt > 3000)) { lastTap = b; tapAt = Date.now(); b.click(); moves++; if (moves % 4 === 1) scan(); }
+    // and never faster than one tap per 300 ms: the server drops (silently) more than 40 messages in 10 s from one connection
+    if (b && Date.now() - tapAt >= 300 && (b !== lastTap || Date.now() - tapAt > 3000)) { lastTap = b; tapAt = Date.now(); b.click(); moves++; if (moves % 4 === 1) scan(); }
     await sleep(250);
   }
   out.error = started ? 'did not finish in 4 minutes' : 'game did not start'; out.moves = moves; return out;

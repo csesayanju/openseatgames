@@ -1,14 +1,14 @@
 // Open Seat Games website: start-up and routing (home page or a table room). The parts live in core.js, home.js and room.js.
-import { META } from './games/meta.js?v=mxz1o9cf'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxz1o9cf';
-import { ART } from './art.js?v=mxz1o9cf';
-import { trackVisit, deviceId } from './stats.js?v=mxz1o9cf';
-import { qrSVG } from './qr.js?v=mxz1o9cf';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxz1o9cf';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxz1o9cf';
-import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=mxz1o9cf';
-import { homeView } from './home.js?v=mxz1o9cf';
-import { roomView } from './room.js?v=mxz1o9cf';
+import { META } from './games/meta.js?v=mxzq9ngd'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxzq9ngd';
+import { ART } from './art.js?v=mxzq9ngd';
+import { trackVisit, deviceId } from './stats.js?v=mxzq9ngd';
+import { qrSVG } from './qr.js?v=mxzq9ngd';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxzq9ngd';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxzq9ngd';
+import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=mxzq9ngd';
+import { homeView } from './home.js?v=mxzq9ngd';
+import { roomView } from './room.js?v=mxzq9ngd';
 
 /* ================= routing ================= */
 // current (the page part on screen) lives in core.js, so the look switcher can see it
@@ -23,7 +23,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 function launchTour() {
-  const go = () => tourMod().then(t => t.startTour()).catch(() => toast("Couldn't load the tour. Check your connection."));
+  const go = () => tourMod().then(t => t.startTour()).catch(() => toast(W.tourFail));
   if (current && current.kind === 'home') { go(); return; }
   if (current && current.tour && current.tour()) return; // a game is on screen: tour its board
   setPendingTour(true); location.hash = ''; // back to the home page, where the tour points at things
@@ -47,6 +47,6 @@ if (!API) {
 
 // Installable app and a friendly offline page (see sw.js). Register now if the page has already loaded.
 if ('serviceWorker' in navigator) {
-  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxz1o9cf', import.meta.url)).catch(() => {});
+  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mxzq9ngd', import.meta.url)).catch(() => {});
   if (document.readyState === 'complete') sw(); else addEventListener('load', sw);
 }

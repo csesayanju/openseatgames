@@ -1,13 +1,13 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { META } from './games/meta.js?v=mxz1o9cf'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxz1o9cf';
-import { ART } from './art.js?v=mxz1o9cf';
-import { trackVisit, deviceId , track } from './stats.js?v=mxz1o9cf';
-import { qrSVG } from './qr.js?v=mxz1o9cf';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxz1o9cf';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxz1o9cf';
-import { GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew , API, busyHTML } from './core.js?v=mxz1o9cf';
-import { busyAt, busyRecheck } from './busy.js?v=mxz1o9cf';
+import { META } from './games/meta.js?v=mxzq9ngd'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mxzq9ngd';
+import { ART } from './art.js?v=mxzq9ngd';
+import { trackVisit, deviceId , track } from './stats.js?v=mxzq9ngd';
+import { qrSVG } from './qr.js?v=mxzq9ngd';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=mxzq9ngd';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mxzq9ngd';
+import { GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew , API, busyHTML } from './core.js?v=mxzq9ngd';
+import { busyAt, busyRecheck } from './busy.js?v=mxzq9ngd';
 
 /* ================= room ================= */
 export function roomView(code, key = '') {
@@ -49,7 +49,7 @@ export function roomView(code, key = '') {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'state') onState(m);
       else if (m.t === 'error' && m.code === 'name') toast(W.nameHidden);
-      else if (m.t === 'error' && m.code === 'turn') { play('error'); toast(W.notYourTurn); if (gameView) gameView.error(); }
+      else if (m.t === 'error' && m.code === 'turn') { play('error'); toast(W.notYourTurn); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'react') showReaction(m);
       else if (m.t === 'preview') askConfirm(m);
@@ -159,6 +159,7 @@ export function roomView(code, key = '') {
   const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast(W.offline); };
   /* "Confirm each move" (per device): the server checks and describes the move, then you send it or change it */
   const confirmOn = () => lsGet('confirm') === '1';
+  let hintBack = 0; // the timer that gives the suggestion buttons back if a tapped move gets no answer
   const sendMove = move => (confirmOn() ? send({ t: 'preview', move }) : send({ t: 'move', move }));
   function closeConfirm(resetBoard) {
     const box = $('pf-confirm'); if (!box) return;
@@ -232,6 +233,8 @@ export function roomView(code, key = '') {
         $('pf-hints').querySelectorAll('button').forEach(x => { x.disabled = true; });
         play('hint');
         send({ t: 'move', move: h.move });
+        // a new board redraws the suggestions; if none comes (a dropped message), give the buttons back instead of leaving them dead
+        clearTimeout(hintBack); hintBack = setTimeout(() => { if (mode === 'game' && snap) renderHints(); }, 4000);
       });
       gameEl = $('pf-game');
       watchDialogs(gameEl);
@@ -416,11 +419,11 @@ export function roomView(code, key = '') {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxz1o9cf`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=mxzq9ngd`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : pageLook === 'desi' ? 'Aage' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo, khelte hain!' : "Let's play" }))
-      .catch(() => toast("Couldn't load How to play. Check your connection."));
+      .catch(() => toast(W.howtoFail));
     return true;
   }
   /** A few seconds of a look's music when the host picks it in the lobby (if music is on). */
