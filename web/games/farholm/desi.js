@@ -3,7 +3,7 @@
 // sentence flow (docs/WORDS.md): tum for the player, no gender guesses for other players.
 // timber = lakdi, turf = mitti (laal jambha mitti), fish = machhli, barley = chawal, stone = patthar; village = gaon,
 // town = shehar, gale = toofan, harbour = bandargah, Storm Watch = Pehredaar, Landmark = Purana Qila, levy = Lagaan.
-import { RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, WIN, QUICK_WIN, PIECES, CARDS } from './engine.js?v=my0g0aim';
+import { RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, WIN, QUICK_WIN, PIECES, CARDS } from './engine.js?v=my0g8dt7';
 
 const aur = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} aur ${xs[xs.length - 1]}`);
 const GOOD = { wood: 'Lakdi', turf: 'Mitti', fish: 'Machhli', grain: 'Chawal', stone: 'Patthar' };

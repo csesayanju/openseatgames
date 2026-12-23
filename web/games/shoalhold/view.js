@@ -2,12 +2,12 @@
 // legal. The river is one SVG of 37 hexes; the forecast (what a current would do) is worked out here with the engine's
 // own drift(), so what a player sees is exactly what the rules will do.
 import { HEXES, NEAR, HEX_NAME, N, STEPS, CROWD, HUT_WORTH, STEADY, STRONG, SETTLERS, HUTS, RIVER_PUSH, DIR_NAME, STRENGTH_NAME, cardDir, cardStrength,
-  combine, forecast, islandsOf, scoreNow, scoringRounds, whyNot, actors } from './engine.js?v=my0g0aim';
-import { PROLOGUE, STORIES } from './lore.js?v=my0g0aim';
-import { DESI } from './desi.js?v=my0g0aim';
-import { BANGLA } from './bangla.js?v=my0g0aim';
-import { swapper, wantsEnglish } from '../reword.js?v=my0g0aim';
-import { keyboard } from '../keys.js?v=my0g0aim';
+  combine, forecast, islandsOf, scoreNow, scoringRounds, whyNot, actors } from './engine.js?v=my0g8dt7';
+import { PROLOGUE, STORIES } from './lore.js?v=my0g8dt7';
+import { DESI } from './desi.js?v=my0g8dt7';
+import { BANGLA } from './bangla.js?v=my0g8dt7';
+import { swapper, wantsEnglish } from '../reword.js?v=my0g8dt7';
+import { keyboard } from '../keys.js?v=my0g8dt7';
 
 const join = (xs, and = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
 const s1 = n => (n === 1 ? '' : 's'), hexes = n => `${n} hex${n === 1 ? '' : 'es'}`;

@@ -3,7 +3,7 @@
 // (every key the classic board has, see view.js skinOf); DESI_RW rewords the English sentences the board still
 // writes (see ../reword.js). Hinglish as friends talk (docs/WORDS.md): baari = a turn, chaal = a move, boli = a bid,
 // pech = one kite fight (a trick), hawa ka rukh = the gust, patte = cards.
-import { HANDS, EXACT_BASE, PER_TRICK, MISS } from './engine.js?v=my0g0aim';
+import { HANDS, EXACT_BASE, PER_TRICK, MISS } from './engine.js?v=my0g8dt7';
 
 const CN = { r: 'Laal', b: 'Neela', y: 'Kesariya', g: 'Hara' };
 const EN = { Crimson: 'Laal', Azure: 'Neela', Saffron: 'Kesariya', Jade: 'Hara' }; // the engine's own colour names
