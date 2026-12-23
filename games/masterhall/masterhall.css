@@ -1,0 +1,202 @@
+/* Masterhall board styles, scoped to .mh. An old guild town: your house, the workshops, the commission board and the
+   five halls on the left; the craft houses and the town news on the right. Stacks on phones. */
+.mh{
+  --bg:#F3EEE6; --pane:#FBF8F2; --panel:#FFFFFF; --ink:#2A2118; --muted:#6E6051; --line:#E1D6C6; --accent:#8A4B14; --accent-ink:#FFFFFF;
+  --clay:#A8502E; --wood:#7A5A2B; --pig:#2F6F8F; --piece:#8A5A00; --coin:#8F6A0A; --gold:#9A6E00; --good:#2E6B48;
+  --c0:#B23A2E; --c1:#24679A; --c2:#237A48; --c3:#8450A0;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mh-cut:#FBF8F2;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mh{
+  --bg:#15110C; --pane:#1E1913; --panel:#28211A; --ink:#F3EADD; --muted:#B9A993; --line:#40362B; --accent:#E8A45C; --accent-ink:#241503;
+  --clay:#E58E68; --wood:#CFA766; --pig:#7CBAD8; --piece:#EDBE5A; --coin:#E6BC4C; --gold:#EDBE5A; --good:#7CC797;
+  --c0:#F08A7C; --c1:#7DB8E6; --c2:#74CC95; --c3:#C79BE0; --mh-cut:#1E1913; color-scheme:dark}}
+:root[data-theme="dark"] .mh{
+  --bg:#15110C; --pane:#1E1913; --panel:#28211A; --ink:#F3EADD; --muted:#B9A993; --line:#40362B; --accent:#E8A45C; --accent-ink:#241503;
+  --clay:#E58E68; --wood:#CFA766; --pig:#7CBAD8; --piece:#EDBE5A; --coin:#E6BC4C; --gold:#EDBE5A; --good:#7CC797;
+  --c0:#F08A7C; --c1:#7DB8E6; --c2:#74CC95; --c3:#C79BE0; --mh-cut:#1E1913; color-scheme:dark}
+
+.mh{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.mh *{box-sizing:border-box}
+.mh button{font:inherit;color:inherit}
+.mh :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mh .ico{width:1em;height:1em;flex:none;fill:currentColor}
+.mh .c0{--w:var(--c0)} .mh .c1{--w:var(--c1)} .mh .c2{--w:var(--c2)} .mh .c3{--w:var(--c3)}
+.mh .g-clay{--g:var(--clay)} .mh .g-wood{--g:var(--wood)} .mh .g-pig{--g:var(--pig)} .mh .g-p{--g:var(--piece)} .mh .g-coin{--g:var(--coin)}
+
+.mh-board{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.mh-left,.mh-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mh-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mh-pane[hidden]{display:none}
+.mh-label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:0 6px;align-items:center}
+.mh-sub{font-size:13px;color:var(--muted);font-weight:700;margin:14px 0 8px}
+.mh-hint{color:var(--muted);font-size:13px;margin:0}
+.mh-status{font-family:var(--display);font-size:22px;font-weight:700;margin:0 0 2px;line-height:1.2;overflow-wrap:anywhere}
+.mh-btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 13px;cursor:pointer;font-weight:600;min-height:44px}
+.mh-btn:hover:not(:disabled){border-color:var(--accent)}
+.mh-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mh-btn:disabled{opacity:.5;cursor:not-allowed}
+.mh-actrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.mh-mypts,.mh-plp{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:18px;letter-spacing:0;color:var(--ink);font-family:var(--display);font-weight:700}
+.mh-mypts .ico,.mh-plp .ico{color:var(--gold);font-size:16px}
+
+/* a worker's token: the house colour and the skill */
+.mh-tok,.mh-av{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--w);color:var(--pane);font-size:13px;font-weight:800;line-height:1;flex:none}
+.mh-tok.done{background:transparent;color:var(--w);box-shadow:inset 0 0 0 2px var(--w)}
+.mh-tok.free{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.mh-av{border-radius:7px} .mh-av.sm{width:22px;height:22px;font-size:12px}
+.mh-pips{display:inline-flex;gap:3px}
+.mh-pips i{width:8px;height:8px;border-radius:2px;background:color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+.mh-pips i.on{background:var(--accent)}
+
+/* your house */
+.mh-workers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mh-worker{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel);cursor:pointer;min-height:64px;min-width:0}
+.mh-worker:hover:not(:disabled){border-color:var(--accent)}
+.mh-worker.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.mh-worker.busy{border-style:dashed;cursor:default;background:transparent}
+.mh-wn{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.mh-wsk{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.mh-wst{font-size:12px;color:var(--muted);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.mh-worker.top .mh-wst{color:var(--accent)}
+.mh-stock{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mh-g{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:15px;background:color-mix(in srgb,var(--g) 13%,var(--panel));border:1px solid color-mix(in srgb,var(--g) 35%,var(--line))}
+.mh-g .ico{color:var(--g);font-size:17px}
+.mh-stock.sm{margin-top:8px;gap:4px} .mh-stock.sm .mh-g{padding:1px 7px;font-size:13px;gap:3px} .mh-stock.sm .ico{font-size:14px}
+
+/* the workshops */
+.mh-shops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mh-shop{position:relative;min-width:0;display:flex}
+.mh-go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:128px}
+.mh-shop.can .mh-go{border-color:color-mix(in srgb,var(--accent) 65%,var(--line));box-shadow:inset 0 -3px 0 var(--accent)}
+.mh-shop.can .mh-go:hover{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.mh-shop.no .mh-go{background:transparent;border-style:dashed}
+.mh-shop.no .mh-si,.mh-shop.no .mh-sg{opacity:.65}
+.mh-si{font-size:24px;line-height:1;color:var(--g,var(--accent))}
+.mh .k-clay{--g:var(--clay)} .mh .k-wood{--g:var(--wood)} .mh .k-pig{--g:var(--pig)} .mh .k-craft{--g:var(--piece)} .mh .k-market{--g:var(--coin)}
+.mh-sn{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.mh-sg{font-size:13px;font-weight:600;line-height:1.3}
+.mh-spots{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto;padding-top:4px;min-height:28px;align-items:center}
+.mh-open{font-size:12px;color:var(--muted)}
+.mh-snote{font-size:12px;font-weight:700;color:var(--accent);line-height:1.25}
+.mh-info{position:absolute;right:0;top:0;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;color:var(--muted);font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:15px}
+.mh-info::before{content:"";position:absolute;inset:10px;border-radius:50%;border:1.5px solid var(--line)}
+.mh-info:hover::before{border-color:var(--accent)}
+
+/* commissions */
+.mh-orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.mh-orders>.mh-hint{grid-column:1/-1}
+.mh-order{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-content:start;text-align:left;padding:10px;border-radius:4px 10px 10px 4px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel);cursor:pointer;min-height:74px}
+.mh-order:hover{border-color:var(--accent)}
+.mh-order.ready{border-color:var(--good);border-left-color:var(--good)}
+.mh-on{font-family:var(--display);font-weight:700;font-size:14.5px;line-height:1.2;overflow-wrap:anywhere}
+.mh-op{font-family:var(--display);font-size:19px;line-height:1;color:var(--gold)}
+.mh-needs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.mh-need{display:inline-flex;align-items:center;gap:3px;font-size:13px;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--g) 13%,transparent)}
+.mh-need .ico{color:var(--g);font-size:15px}
+.mh-need.ok{box-shadow:inset 0 0 0 1.5px var(--good)}
+.mh-needs.big .mh-need{font-size:16px;padding:4px 10px} .mh-needs.big .ico{font-size:19px}
+.mh-min{font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.mh-ready{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--good);margin:0}
+
+/* the halls */
+.mh-halls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mh-hall{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:10px;border-radius:10px 10px 4px 4px;border:1px solid var(--line);border-bottom:4px solid var(--line);background:var(--panel);cursor:pointer;min-width:0}
+.mh-hall:hover{border-color:var(--accent)}
+.mh-hall.mine{border-bottom-color:var(--good)}
+.mh-hall.pick{border-color:var(--accent)}
+.mh-hall.full{opacity:.8}
+.mh-hh{display:flex;align-items:center;gap:7px;min-width:0}
+.mh-hi{font-size:20px;line-height:1;color:var(--accent)}
+.mh-hn{font-family:var(--display);font-weight:700;font-size:14.5px;line-height:1.2;overflow-wrap:anywhere}
+.mh-hp{font-size:12.5px;color:var(--muted);font-weight:600}
+.mh-seats{display:flex;gap:4px;margin-top:auto}
+.mh-seat{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;font-size:12px;font-weight:700;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.mh-seat.next{color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+
+/* the craft houses */
+.mh-pl{border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--panel);margin-bottom:8px}
+.mh-pl:last-child{margin-bottom:0}
+.mh-pl.cur{border-color:var(--w);box-shadow:inset 3px 0 0 var(--w)}
+.mh-plh{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mh-pln{font-weight:700;overflow-wrap:anywhere;min-width:0}
+.mh-tag{font-size:12px;font-weight:700;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.mh-plw{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:wrap}
+.mh-plm{display:inline-flex;gap:5px;margin-left:auto;color:var(--accent);font-size:17px;flex-wrap:wrap}
+.mh-plm span{display:inline-flex}
+.mh-plf{display:flex;gap:2px 10px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:6px}
+
+.mh-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:280px;overflow:auto}
+.mh-log li{color:var(--muted)}
+.mh-log li:first-child{color:var(--ink)}
+.mh-log b{color:var(--ink);font-weight:600}
+.mh details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mh details.rules summary{cursor:pointer;font-weight:700}
+.mh details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+
+/* sheets */
+.mh-overlay{position:fixed;inset:0;background:rgb(24 16 8 / .55);display:grid;place-items:center;z-index:20;padding:16px}
+.mh-sheet{background:var(--pane);color:var(--ink);border-radius:14px;border:1px solid var(--line);padding:18px;width:min(560px,100%);max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgb(0 0 0 / .3)}
+.mh-sheet:has(.mh-pick){width:min(840px,100%)}
+.mh-sheet:focus{outline:none}
+.mh-sheet h2{font-family:var(--display);margin:0;font-size:22px;line-height:1.2}
+.mh-sheet p{margin:0}
+.mh-sheet .mh-actrow{margin-top:0}
+.mh-big{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:10px;font-size:25px;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);flex:none}
+.mh-miss{color:var(--accent);font-weight:600}
+.mh-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.mh-hpick{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--panel)}
+.mh-hpick .mh-hh b{font-family:var(--display);font-size:16px}
+.mh-hpick .mh-power b{font-weight:600;font-size:13.5px}
+.mh-hpick .mh-btn{margin-top:auto}
+
+@media (max-width:1080px){.mh-board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){
+  .mh-pane{padding:12px 10px}
+  .mh-shops{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .mh-go{min-height:112px;padding:9px}
+  .mh-orders{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .mh-halls{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .mh-workers{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .mh-order{padding:9px 8px}
+  .mh-overlay{align-items:end;padding:0}
+  .mh-sheet{width:100%;max-height:86vh;border-radius:16px 16px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+}
+
+/* Bangla look (কুমারটুলি): river clay, sindoor and shola white. Same board. */
+.mh.bangla{
+  --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", Georgia, serif;
+  --bg:#F4EFE7; --pane:#FFFCF6; --panel:#FFFFFF; --ink:#2C1A12; --muted:#755B4B; --line:#E8D8C6; --accent:#B1221B; --accent-ink:#FFFFFF;
+  --clay:#8C6A4F; --pig:#C2386B; --mh-cut:#FFFCF6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mh.bangla{
+  --bg:#170F0B; --pane:#211712; --panel:#2B1F18; --ink:#F7EBDF; --muted:#C4AB98; --line:#463428; --accent:#FF8272; --accent-ink:#2A0805;
+  --clay:#CDA788; --pig:#F08DB2; --mh-cut:#211712}}
+:root[data-theme="dark"] .mh.bangla{
+  --bg:#170F0B; --pane:#211712; --panel:#2B1F18; --ink:#F7EBDF; --muted:#C4AB98; --line:#463428; --accent:#FF8272; --accent-ink:#2A0805;
+  --clay:#CDA788; --pig:#F08DB2; --mh-cut:#211712}
+.mh.bangla .mh-pane{border-top:3px solid var(--accent)}
+.mh.bangla .mh-label{font-size:13px;letter-spacing:0;text-transform:none}
+.mh.bangla .mh-left::before{content:"কুমারটুলি";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.3;color:var(--accent);
+  padding:0 4px 8px;margin-bottom:-6px;background:radial-gradient(circle at 50% 100%,var(--clay) 4px,transparent 4.5px) left bottom/14px 7px repeat-x}
+
+/* Desi look (Ustad): an old craft bazaar in indigo and brass. Same board. */
+.mh.desi{
+  --bg:#EFF0EE; --pane:#FAFBF8; --panel:#FFFFFF; --ink:#1B2030; --muted:#5C6377; --line:#D8DCD6; --accent:#2E3F8F; --accent-ink:#FFFFFF;
+  --pig:#B0275E; --mh-cut:#FAFBF8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mh.desi{
+  --bg:#0E1119; --pane:#151A26; --panel:#1D2433; --ink:#EDF0F7; --muted:#A5AEC4; --line:#313A4F; --accent:#9DB0FF; --accent-ink:#0B1130;
+  --pig:#F291B6; --mh-cut:#151A26}}
+:root[data-theme="dark"] .mh.desi{
+  --bg:#0E1119; --pane:#151A26; --panel:#1D2433; --ink:#EDF0F7; --muted:#A5AEC4; --line:#313A4F; --accent:#9DB0FF; --accent-ink:#0B1130;
+  --pig:#F291B6; --mh-cut:#151A26}
+.mh.desi .mh-pane{border-top:3px solid var(--gold)}
+.mh.desi .mh-left::before{content:"उस्ताद";font-family:"Tiro Devanagari Hindi",serif;font-size:36px;line-height:1.35;color:var(--accent);
+  padding:0 4px 8px;margin-bottom:-6px;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,transparent 8px 12px,var(--accent) 12px 14px,transparent 14px 18px) left bottom/18px 3px repeat-x}
+
+@media (pointer:coarse){
+  .mh button.lore-btn{position:relative}
+  .mh button.lore-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .mh details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (prefers-reduced-motion:reduce){.mh *,.mh *::before,.mh *::after{animation:none!important;transition:none!important}}
