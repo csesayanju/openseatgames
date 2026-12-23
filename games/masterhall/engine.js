@@ -26,8 +26,8 @@ export const TOP = 4;             // a job at this skill is a worker's last
 export const START_WORKERS = 3, MIN_WORKERS = 2, MAX_WORKERS = 4;
 /** Coins each seat starts with, by number of players; seats 3 and 4 also start with 1 clay and 1 timber. Tuned by bot
  *  games so that going first is worth no more than going last. */
-export const START_COINS = { 2: [3, 3], 3: [2, 4, 4], 4: [3, 5, 4, 3] };
-export const QUICK_COINS = { 2: [4, 3], 3: [3, 3, 4], 4: [4, 3, 3, 3] };
+export const START_COINS = { 2: [4, 3], 3: [4, 3, 4], 4: [3, 5, 4, 3] };
+export const QUICK_COINS = { 2: [5, 4], 3: [4, 3, 4], 4: [5, 5, 3, 3] };
 export const ORDER_LIMIT = 3;     // commissions a house may have open
 export const DISPLAY = 5;         // commissions on the board
 export const SQUEEZE = 1;         // coins paid to squeeze into a full workshop
