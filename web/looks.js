@@ -252,6 +252,10 @@ const BN = {
 
 // Hopnight's quick game: 5 hours instead of 8
 EN.quickWhat.hopnight = 'The fair runs 5 hours instead of 8.';
+// Masterhall's quick game: 5 rounds instead of 8
+EN.quickWhat.masterhall = '5 rounds instead of 8.';
+DESI.quickWhat.masterhall = '8 ki jagah 5 round.';
+BN.quickWhat.masterhall = '8-এর জায়গায় 5 রাউন্ড।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);

@@ -139,7 +139,8 @@ check(g1.last.room.skin === '', 'an unknown look falls back to classic');
 const gb = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'glasshouse', skin: 'bangla' }) })).body.code;
 const g2 = client(gb, 'Gb'); await g2.open(); await g2.until(s => s.room.code === gb);
 check(g2.last.room.skin === 'bangla', 'Glasshouse takes the Bangla look');
-for (const game of ['kitefall', 'emberdeep', 'steamreach', 'ironvale', 'nightfeast', 'loomhall', 'footlight', 'dawnchalk', 'floodward', 'glimpse', 'hopnight']) {
+for (const game of ['kitefall', 'emberdeep', 'steamreach', 'ironvale', 'nightfeast', 'loomhall', 'footlight', 'dawnchalk', 'floodward', 'glimpse', 'hopnight',
+  'masterhall']) {
   const c = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game, skin: 'bangla' }) })).body.code;
   const w = client(c, 'Bn'); await w.open(); await w.until(s => s.room.code === c);
   check(w.last.room.skin === 'bangla', `${game} takes the Bangla look`); try { w.ws.close(); } catch {}
