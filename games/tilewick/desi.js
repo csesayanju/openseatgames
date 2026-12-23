@@ -3,7 +3,7 @@
 // flow (docs/WORDS.md): tum for the player, no gender guesses.
 // baari = a turn, chaal = a move, saathi = a helper, raasta = a road, kasba = a town, chabutra = a shrine (a platform under
 // a neem tree where every traveller stops), khet = a field, mandi = a market, thaili = the bag.
-import { HELPERS, ROAD, TOWN, TOWN_OPEN, MARKET, MARKET_OPEN, SHRINE, FIELD, drawsFor } from './engine.js?v=my06gsnl';
+import { HELPERS, ROAD, TOWN, TOWN_OPEN, MARKET, MARKET_OPEN, SHRINE, FIELD, drawsFor } from './engine.js?v=my0fr5jo';
 
 const KIND = { r: 'raasta', t: 'kasba', s: 'chabutra', f: 'khet' }, CAP = { r: 'Raasta', t: 'Kasba', s: 'Chabutra', f: 'Khet' };
 const ON = { r: 'raaste pe', t: 'kasbe mein', s: 'chabutre pe', f: 'khet mein' };

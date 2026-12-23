@@ -2,8 +2,8 @@
 // food poems. Same rules and numbers; the board is reworded into Bengali by ../reword.js (whole texts, then
 // sentence patterns, then words). চলিত Bengali (docs/WORDS.md): দান = a turn, চাল = a move, রাউন্ড = a round,
 // থালা সাজাও = serve a platter, ভোজ = a feast (one taste), পাঁচমিশালি = a sampler, আবদার = a craving, ফ্রি = free.
-import { PROLOGUE, DISH_LORE, CRAVING_LORE } from './lore.js?v=my0fq3y4';
-import { CRAVINGS, START_HAND, START_COINS, PRICES, HAND, REST, SERVE_PAY, MAX_COINS, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus } from './engine.js?v=my0fq3y4';
+import { PROLOGUE, DISH_LORE, CRAVING_LORE } from './lore.js?v=my0fr5jo';
+import { CRAVINGS, START_HAND, START_COINS, PRICES, HAND, REST, SERVE_PAY, MAX_COINS, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus } from './engine.js?v=my0fr5jo';
 
 const DISH = { // classic → [Bengali name, where from, a true fact]
   Churros: ['জিলিপি', 'রথের মেলার কড়াই থেকে, গরম তেলে প্যাঁচ কাটতে কাটতে।', 'রথের মেলায় পাঁপড়ভাজা আর জিলিপি না খেলে মেলায় যাওয়াই বৃথা, এমনটাই বাঙালির বিশ্বাস। চালের গুঁড়ো মেশানো ব্যাটার গরম তেলে প্যাঁচ কেটে ভেজে রসে ডোবানো হয়।'],

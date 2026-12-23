@@ -1,22 +1,22 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=my0fq3y4'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my0fq3y4';
-import { ART } from './art.js?v=my0fq3y4';
-import { trackVisit, deviceId } from './stats.js?v=my0fq3y4';
-import { qrSVG } from './qr.js?v=my0fq3y4';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my0fq3y4';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my0fq3y4';
-import { busyTime } from './busy.js?v=my0fq3y4';
+import { META } from './games/meta.js?v=my0fr5jo'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my0fr5jo';
+import { ART } from './art.js?v=my0fr5jo';
+import { trackVisit, deviceId } from './stats.js?v=my0fr5jo';
+import { qrSVG } from './qr.js?v=my0fr5jo';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my0fr5jo';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my0fr5jo';
+import { busyTime } from './busy.js?v=my0fr5jo';
 
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=my0fq3y4`;
+  const href = `games/${id}/${id}.css?v=my0fr5jo`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=my0fq3y4`), import(`./games/${id}/engine.js?v=my0fq3y4`)])
+  return Promise.all([import(`./games/${id}/view.js?v=my0fr5jo`), import(`./games/${id}/engine.js?v=my0fr5jo`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -74,16 +74,13 @@ export const LOOKS = {
     shoalhold: 'Majuli (माजुली)',
     masterhall: 'Ustad (उस्ताद)',
     farholm: 'Konkan (कोंकण)',
-    railspan: 'Musafir (मुसाफ़िर)' } },
-  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)',
-    shoalhold: 'চর দখল (Char Dokhol)',
-    masterhall: 'কুমারটুলি (Kumartuli)',
-    farholm: 'সাগরদ্বীপ (Sagardwip)',
-    railspan: 'দূরপাল্লা (Durpalla)' } },
+    railspan: 'Musafir (मुसाफ़िर)',
     tilewick: 'Pagdandi (पगडंडी)' } },
   bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)',
     shoalhold: 'চর দখল (Char Dokhol)',
     masterhall: 'কুমারটুলি (Kumartuli)',
+    farholm: 'সাগরদ্বীপ (Sagardwip)',
+    railspan: 'দূরপাল্লা (Durpalla)',
     tilewick: 'লালমাটি (Lalmati)' } },
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
@@ -276,7 +273,7 @@ export const busyHTML = (retryAt, more = '') => `<div class="pf-card pf-busy" ro
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=my0fq3y4');
+export const tourMod = () => import('./tour.js?v=my0fr5jo');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on

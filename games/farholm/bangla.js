@@ -3,7 +3,7 @@
 // through ../reword.js. চলিত বাংলা, digits 0-9, টা not টি (docs/WORDS.md).
 // timber = কাঠ, turf = মাটি, fish = মাছ, barley = ধান, stone = নুন (the island's old salt pans); village = গ্রাম, town = গঞ্জ,
 // gale = ঝড়, harbour = ঘাট, Storm Watch = পাহারাদার, Landmark = বাতিঘর, Road Crew = রাস্তার দল, Washed Ashore = জোয়ারের দান, levy = খাজনা.
-import { RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, WIN, QUICK_WIN, PIECES, CARDS } from './engine.js?v=my0fq3y4';
+import { RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, WIN, QUICK_WIN, PIECES, CARDS } from './engine.js?v=my0fr5jo';
 
 const aar = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} আর ${xs[xs.length - 1]}`);
 const GOOD = { wood: 'কাঠ', turf: 'মাটি', fish: 'মাছ', grain: 'ধান', stone: 'নুন' };
