@@ -3,13 +3,13 @@
 import {
   COLORS, OPEN, SWEEP, TRAINS, QUICK_TRAINS, LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM,
   CITY, ROUTES, ADJ, TICKETS, routePoints, closed, payments, ticketDone,
-} from './engine.js?v=my0g0aim';
-import { mapSVG, MARK } from './map.js?v=my0g0aim';
-import { PROLOGUE, CITY_LORE } from './lore.js?v=my0g0aim';
-import { DESI } from './desi.js?v=my0g0aim';
-import { BANGLA } from './bangla.js?v=my0g0aim';
-import { swapper, wantsEnglish } from '../reword.js?v=my0g0aim';
-import { keyboard } from '../keys.js?v=my0g0aim';
+} from './engine.js?v=my0g8dt7';
+import { mapSVG, MARK } from './map.js?v=my0g8dt7';
+import { PROLOGUE, CITY_LORE } from './lore.js?v=my0g8dt7';
+import { DESI } from './desi.js?v=my0g8dt7';
+import { BANGLA } from './bangla.js?v=my0g8dt7';
+import { swapper, wantsEnglish } from '../reword.js?v=my0g8dt7';
+import { keyboard } from '../keys.js?v=my0g8dt7';
 
 const s1 = n => (n === 1 ? '' : 's');
 const COLOR = { r: 'red', b: 'blue', g: 'green', y: 'yellow', v: 'violet', k: 'black', w: 'wild' };
