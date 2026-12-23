@@ -22,6 +22,7 @@ export const LEVEL_TUNE = {
 
   farholm: { easy: { slip: 0.42, span: 8 }, medium: { slip: 0.28, span: 4 } }, // many small moves a turn: a few slips cost a lot. Easy also never offers a trade
   railspan: { easy: { slip: 0.5, span: 8 }, medium: { slip: 0.03 } }, // Medium doesn't see rivals coming, Easy joins its tickets one by one (botMove reads the level)
+  tilewick: { easy: { slip: 0.4, span: 20 }, medium: { slip: 0.25, span: 6 } }, // a long list of close moves: slips reach further; only Hard looks a turn ahead (botMove reads the level)
 };
 
 /** How often a level slips and how far down the ranking it may go, for this game. */

@@ -268,6 +268,10 @@ BN.quickWhat.farholm = '10-এর জায়গায় 7 পয়েন্�
 EN.quickWhat.railspan = '18 trains instead of 30, and fewer tickets.';
 DESI.quickWhat.railspan = '30 ki jagah 18 dibbe, aur kam tickets.';
 BN.quickWhat.railspan = '30-এর জায়গায় 18টা বগি, টিকিটও কম।';
+// Tilewick's quick game: fewer tiles, no field helpers
+EN.quickWhat.tilewick = '36 tiles instead of 60, and no helpers on fields.';
+DESI.quickWhat.tilewick = '60 ki jagah 36 tile, aur khet pe saathi nahi.';
+BN.quickWhat.tilewick = '60টার বদলে 36টা টালি, আর মাঠে লোক রাখা যায় না।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);

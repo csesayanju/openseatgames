@@ -39,6 +39,7 @@ export const GAMES = {
   masterhall: { meta: META.masterhall, engine: null, art: 'linear-gradient(135deg,#2B1A10,#8A4B14 55%,#E0A04A)', load: () => loadGame('masterhall') },
   farholm: { meta: META.farholm, engine: null, art: 'linear-gradient(135deg,#1C3A4A,#4F8C8A 55%,#CDB9E0)', load: () => loadGame('farholm') },
   railspan: { meta: META.railspan, engine: null, art: 'linear-gradient(135deg,#0E2F3C,#0B6E69 55%,#EDB924)', load: () => loadGame('railspan') },
+  tilewick: { meta: META.tilewick, engine: null, art: 'linear-gradient(135deg,#40365A,#7A3E73 52%,#E7D9A8)', load: () => loadGame('tilewick') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -61,6 +62,7 @@ export const FIND = {
   masterhall: { themes: ['Crafts', 'Town'], style: 'Worker placement', level: 'Hard', words: 'worker placement craft guild workshop apprentice master hall bell glass wood commission strategy heavy kumartuli kumortuli durga puja idol potter ustad shagird karigar bazaar india desi bangla' },
   farholm: { popular: true, themes: ['Nature', 'Trading', 'Sea & rivers'], style: 'Trade and build', level: 'Medium', words: 'popular classic trade trading build island hex dice roads villages towns harbour goods bank offer negotiate family strategy konkan malvan sagardwip sagar island gangasagar india desi bangla' },
   railspan: { themes: ['Industry & trains', 'Cards'], style: 'Route building', level: 'Medium', popular: true, words: 'train trains railway railroad route routes tracks tickets destinations cities map set collection family classic easy to learn musafir safar rail india durpalla bengal desi bangla' },
+  tilewick: { themes: ['Town', 'Nature'], style: 'Tile laying', level: 'Easy', popular: true, words: 'tile laying tile placement map building roads towns fields shrine medieval countryside classic popular family helpers majority landscape lalmati lal mati birbhum bankura pagdandi rajasthan india desi bangla' },
 };
 /** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
 export const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
@@ -78,6 +80,11 @@ export const LOOKS = {
     masterhall: 'কুমারটুলি (Kumartuli)',
     farholm: 'সাগরদ্বীপ (Sagardwip)',
     railspan: 'দূরপাল্লা (Durpalla)' } },
+    tilewick: 'Pagdandi (पगडंडी)' } },
+  bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)',
+    shoalhold: 'চর দখল (Char Dokhol)',
+    masterhall: 'কুমারটুলি (Kumartuli)',
+    tilewick: 'লালমাটি (Lalmati)' } },
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
@@ -126,6 +133,7 @@ export const BLURB_BN = {
   masterhall: 'পুজোর আগে একটা কুমোরঘর চালাও। প্রতিটা কাজে কারিগরের হাতযশ বাড়ে, আর চার নম্বর কাজের পরে সে ওস্তাদ হয়ে দালানে গদি নেয়। সবচেয়ে পাকা কারিগরটাই সবার আগে বিদায় নেবে, তাই তার শেষ কাজটা ভেবে দিও।',
   farholm: 'গঙ্গা যেখানে সাগরে মেশে, সেই দ্বীপে ঘর বাঁধো। কাঠ, মাটি, মাছ, ধান আর নুন জোগাড় করো, পড়শির সঙ্গে লেনদেন করো, গ্রাম বাড়িয়ে গঞ্জ বানাও। আর ঝড়ের দিকে নজর রেখো।',
   railspan: 'রঙিন তাস জমিয়ে শহর থেকে শহরে লাইন পাতো, আর পকেটের লুকোনো টিকিটের স্টেশনগুলো জুড়ে ফেলো। দার্জিলিং থেকে কক্সবাজার, লম্বা লাইনেই বেশি লাভ। তবে ওই লাইনে আরও কারও চোখ আছে।',
+  tilewick: 'লালমাটির দেশের একটাই মানচিত্র, সবাই মিলে পাতে, এক দানে একটা টালি। পথ, গঞ্জ আর থান শেষ হলেই পয়েন্ট, আর তোমার সাতজন লোক সেগুলোর দখল নেয়। মানচিত্র সবার, পয়েন্ট নয়।',
 };
 /** Desi Tadka card blurbs for the home page and the lobby (Hinglish, tum). */
 export const BLURB_DESI = {
@@ -147,6 +155,7 @@ export const BLURB_DESI = {
   masterhall: 'Purane bazaar mein kaarigar ghar chalao. Har kaam se hunar badhta hai, aur chauthe kaam ke baad kaarigar ustad ban ke gharane mein gaddi leta hai. Sabse achha kaarigar hi sabse pehle jaata hai, isliye uska aakhri kaam soch ke do.',
   farholm: 'Konkan ke kinare ek khaali taapu. Lakdi, mitti, machhli, chawal aur patthar jodo, sabse len-den karo, gaon ko shehar banao. Bas 7 aaya toh toofan aata hai.',
   railspan: 'Rang-birange patte jodo, shehar se shehar line bichhao, aur apne chhupe tickets ke station jod do. Lambi line ke points kahin zyada. Bas jaldi karo, usi patri pe kisi aur ki bhi nazar hai.',
+  tilewick: 'Sab milke ek hi naksha banate hain, ek baari mein ek tile. Raaste, kasbe aur chabutre poore hote hi points dete hain, aur tumhare saat saathi un pe haq jamate hain. Naksha sabka, points apne apne.',
 };
 /** A game's card blurb in the page's look: Bangla, Desi or the English one from the game's meta. */
 export const blurbFor = id => (bnOn() && BLURB_BN[id]) || (pageLook === 'desi' && BLURB_DESI[id]) || (GAMES[id] ? GAMES[id].meta.blurb : '');
