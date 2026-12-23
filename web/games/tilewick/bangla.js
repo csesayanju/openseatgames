@@ -3,7 +3,7 @@
 // suggested moves into Bengali through ../reword.js. চলিত বাংলা, digits 0-9, টা not টি (docs/WORDS.md).
 // দান = a turn, চাল = a move, লোক = a helper, পথ = a road, গঞ্জ = a town, থান = a shrine (the open place under an old tree
 // where people of every faith leave a clay horse), মাঠ = a field, হাট = a market, থলি = the bag, টালি = a tile.
-import { HELPERS, ROAD, TOWN, TOWN_OPEN, MARKET, MARKET_OPEN, SHRINE, FIELD, drawsFor } from './engine.js?v=my0fr5jo';
+import { HELPERS, ROAD, TOWN, TOWN_OPEN, MARKET, MARKET_OPEN, SHRINE, FIELD, drawsFor } from './engine.js?v=my0g0aim';
 
 const KIND = { r: 'পথ', t: 'গঞ্জ', s: 'থান', f: 'মাঠ' }, ON = { r: 'পথে', t: 'গঞ্জে', s: 'থানে', f: 'মাঠে' };
 const where = (x, y) => { const h = x ? `${x > 0 ? 'ডাইনে' : 'বাঁয়ে'} ${Math.abs(x)}` : '', v = y ? `${y > 0 ? 'নীচে' : 'ওপরে'} ${Math.abs(y)}` : ''; return h && v ? `${h}, ${v}` : h || v || 'প্রথম টালি'; };

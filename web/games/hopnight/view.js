@@ -1,11 +1,11 @@
 // Hopnight board for the Open Seat Games website. Draws the server's view and sends picks; the server decides
 // what is legal. Everyone picks at once (see engine.js), so the board shows only your own pick until the reveal.
-import { STALLS, FIRST, LONE, WAIT, STALL_NAME, hourOf, hourNow, actors } from './engine.js?v=my0fr5jo';
-import { PROLOGUE, STALL_LORE } from './lore.js?v=my0fr5jo';
-import { DESI } from './desi.js?v=my0fr5jo';
-import { BANGLA } from './bangla.js?v=my0fr5jo';
-import { swapper, wantsEnglish } from '../reword.js?v=my0fr5jo';
-import { keyboard } from '../keys.js?v=my0fr5jo';
+import { STALLS, FIRST, LONE, WAIT, STALL_NAME, hourOf, hourNow, actors } from './engine.js?v=my0g0aim';
+import { PROLOGUE, STALL_LORE } from './lore.js?v=my0g0aim';
+import { DESI } from './desi.js?v=my0g0aim';
+import { BANGLA } from './bangla.js?v=my0g0aim';
+import { swapper, wantsEnglish } from '../reword.js?v=my0g0aim';
+import { keyboard } from '../keys.js?v=my0g0aim';
 
 const join = (xs, and = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
 const s1 = n => (n === 1 ? '' : 's');

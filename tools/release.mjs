@@ -53,7 +53,7 @@ if (flag('--server')) {
 step('Commit and push');
 if (!sh('git status --porcelain').trim()) console.log('nothing to commit');
 else {
-  const msg = `${title}\n\n${opt('--body') ? opt('--body') + '\n\n' : ''}Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n`;
+  const msg = `${title}\n\n${opt('--body') ? opt('--body') + '\n\n' : ''}Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n`;
   const f = path.join(os.tmpdir(), 'osg-release-msg.txt'); fs.writeFileSync(f, msg);
   sh('git add -A');
   sh(`git -c user.name=csesayanju -c user.email=30983416+csesayanju@users.noreply.github.com commit -q -F "${f}"`);

@@ -1,11 +1,11 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=my0fr5jo';
-import { PROLOGUE, CARD_LORE } from './lore.js?v=my0fr5jo';
-import { DESI } from './desi.js?v=my0fr5jo';
-import { BANGLA } from './bangla.js?v=my0fr5jo';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my0fr5jo';
-import { keyboard } from '../keys.js?v=my0fr5jo';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=my0g0aim';
+import { PROLOGUE, CARD_LORE } from './lore.js?v=my0g0aim';
+import { DESI } from './desi.js?v=my0g0aim';
+import { BANGLA } from './bangla.js?v=my0g0aim';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=my0g0aim';
+import { keyboard } from '../keys.js?v=my0g0aim';
 
 /** Every player-facing word a look can change. Desi Tadka (Golconda) lives in desi.js, Bangla (Raniganj) in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Emberdeep', gem: GEM_NAME, crack: 'Crack', cracks: 'Cracks', timber: 'Timber', lantern: 'Lantern',

@@ -1,8 +1,8 @@
 // Desi Tadka look for Dawnchalk: "Rangoli", Diwali morning in a mohalla, where every house makes a rangoli in its
 // aangan before sunrise and the whole lane walks round to see whose is best. Same rules and numbers; ../reword.js
 // re-themes the English board (whole texts, then sentence patterns, then words). Every fact in a story is true.
-import { PROLOGUE, COLOUR_LORE, MIRROR_LORE } from './lore.js?v=my0fr5jo';
-import { SIZE, SMUDGE, MIN_SHAPE, BIG_SHAPE } from './engine.js?v=my0fr5jo';
+import { PROLOGUE, COLOUR_LORE, MIRROR_LORE } from './lore.js?v=my0g0aim';
+import { SIZE, SMUDGE, MIN_SHAPE, BIG_SHAPE } from './engine.js?v=my0g0aim';
 
 const COLOUR = { // classic → [name, where from, a true fact]
   white: ['Safed', 'Chawal ka aata, chutki bhar-bhar ke ungliyon se giraya hua.', 'South India mein kolam aksar chawal ke aate se banta hai. Kehte hain isse cheentiyon aur chidiyon ka bhi pet bharta hai, aur din ki shuruaat daan se hoti hai.'],

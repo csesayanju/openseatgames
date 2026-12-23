@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Masterhall (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each look has its own titles and texts; the pictures
 // use the board's own icons.
-import { ROUNDS, QUICK_ROUNDS, TOP, SEATS, SQUEEZE, HIRE_COST, START_WORKERS, MIN_WORKERS, ORDERS } from './engine.js?v=my0fr5jo';
-import { skinOf } from './view.js?v=my0fr5jo';
-import { wantsEnglish } from '../reword.js?v=my0fr5jo';
+import { ROUNDS, QUICK_ROUNDS, TOP, SEATS, SQUEEZE, HIRE_COST, START_WORKERS, MIN_WORKERS, ORDERS } from './engine.js?v=my0g0aim';
+import { skinOf } from './view.js?v=my0g0aim';
+import { wantsEnglish } from '../reword.js?v=my0g0aim';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;

@@ -186,7 +186,7 @@ export async function writeLangPages() {
       const p = `${L}/${id}/`;
       fs.mkdirSync(path.join(WEB, L, id), { recursive: true });
       fs.writeFileSync(path.join(WEB, L, id, 'index.html'), page({ u, path: p, title: `${name} (${roman(names[id], u.look)}): ${u.titleTail} | Open Seat Games`,
-        desc: words.desc, h1: `${name} · Open Seat Games`, image: `${SITE}${id}/og-${id}.png`, imageAlt: `${name} (${en})`, body, depth: 2 }));
+        desc: words.desc, h1: `${name} · Open Seat Games`, ...(fs.existsSync(path.join(WEB, id, `og-${id}.png`)) ? { image: `${SITE}${id}/og-${id}.png`, imageAlt: `${name} (${en})` } : { image: `${SITE}og-image.png`, imageAlt: 'Open Seat Games' }), body, depth: 2 }));
       urls.push(p);
     }
     // the list page for the language
