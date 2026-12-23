@@ -16,15 +16,12 @@ import * as shoalhold from '../../web/games/shoalhold/engine.js';
 import * as masterhall from '../../web/games/masterhall/engine.js';
 import * as farholm from '../../web/games/farholm/engine.js';
 import * as railspan from '../../web/games/railspan/engine.js';
-
-export const GAMES = { glasshouse, tidemark, fogbound, emberdeep, kitefall, ironvale, steamreach, nightfeast, loomhall, footlight, dawnchalk, floodward, glimpse, hopnight,
-  shoalhold, masterhall,
-  farholm,
-  railspan };
 import * as tilewick from '../../web/games/tilewick/engine.js';
 
 export const GAMES = { glasshouse, tidemark, fogbound, emberdeep, kitefall, ironvale, steamreach, nightfeast, loomhall, footlight, dawnchalk, floodward, glimpse, hopnight,
   shoalhold, masterhall,
+  farholm,
+  railspan,
   tilewick };
 
 // A test-only game (tests/engines/highpick.js: picks at the same time). Tables can use it only on a server started

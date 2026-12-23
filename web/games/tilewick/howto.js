@@ -1,10 +1,10 @@
 // Illustrated How to play slides for Tilewick (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each look has its own titles and texts; the pictures
 // are drawn from the game's own tiles.
-import { HELPERS, ROAD, TOWN, MARKET, SHRINE, FIELD, drawsFor, typeOf } from './engine.js?v=my06gsnl';
-import { tileArt, tileSVG, helperArt, spotOf } from './draw.js?v=my06gsnl';
-import { skinOf } from './view.js?v=my06gsnl';
-import { wantsEnglish } from '../reword.js?v=my06gsnl';
+import { HELPERS, ROAD, TOWN, MARKET, SHRINE, FIELD, drawsFor, typeOf } from './engine.js?v=my0fr5jo';
+import { tileArt, tileSVG, helperArt, spotOf } from './draw.js?v=my0fr5jo';
+import { skinOf } from './view.js?v=my0fr5jo';
+import { wantsEnglish } from '../reword.js?v=my0fr5jo';
 
 const row = (inner, gap = 12) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;

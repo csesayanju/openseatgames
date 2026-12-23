@@ -11,7 +11,7 @@ const IDS = ['tidemark', 'fogbound', 'emberdeep', 'kitefall', 'nightfeast', 'gla
   'shoalhold',
   'masterhall',
   'farholm',
-  'railspan'];
+  'railspan',
   'tilewick'];
 
 /* ---------- the words ---------- */

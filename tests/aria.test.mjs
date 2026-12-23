@@ -13,7 +13,7 @@ const GAMES = ['tidemark', 'fogbound', 'emberdeep', 'kitefall', 'nightfeast', 'g
   'shoalhold',
   'masterhall',
   'farholm',
-  'railspan'].filter(g => !ONLY || g === ONLY);
+  'railspan',
   'tilewick'].filter(g => !ONLY || g === ONLY);
 
 // ---- the labels in an HTML string
