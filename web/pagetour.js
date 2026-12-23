@@ -15,7 +15,8 @@ mountLookPicker({ current: siteLook, onPick: look => { setSiteLook(look); applyL
 const KEY = 'osg-tour-howto-pics';
 const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn',
   shoalhold: 'sh',
-  masterhall: 'mh' };
+  masterhall: 'mh',
+  tilewick: 'tw' };
 const cta = document.querySelector('.pf-cta');
 const id = cta ? new URL(cta.href, location.href).searchParams.get('create') : null;
 const name = (document.querySelector('.pf-banner h1') || {}).textContent || 'this game';
