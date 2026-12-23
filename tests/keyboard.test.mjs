@@ -13,7 +13,8 @@ import { playBoard, tags, fits } from './board-page.mjs';
 const args = process.argv.slice(2);
 const ONLY = args.includes('--game') ? args[args.indexOf('--game') + 1] : '';
 const GAMES = ['tidemark', 'fogbound', 'emberdeep', 'kitefall', 'nightfeast', 'glasshouse', 'ironvale', 'steamreach', 'loomhall', 'footlight', 'dawnchalk', 'floodward', 'glimpse', 'hopnight',
-  'shoalhold'].filter(g => !ONLY || g === ONLY);
+  'shoalhold',
+  'masterhall'].filter(g => !ONLY || g === ONLY);
 const NATIVE = ['button', 'input', 'select', 'textarea', 'summary'];
 const REG = () => globalThis[Symbol.for('osg.keys')];
 

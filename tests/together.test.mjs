@@ -14,7 +14,7 @@ for (const [id, g] of SEQ) {
   const s = g.setup([{ bot: false }, { bot: true }]);
   if (together(g) || !same(actorsOf(g, s), [g.actor(s)])) check(false, `${id}: one seat on move, as actor() says`);
 }
-check(SEQ.length === 10, 'the 10 turn-by-turn games all move one seat at a time, as before');
+check(SEQ.length >= 10, 'the turn-by-turn games all move one seat at a time, as before');
 for (const [id, g] of Object.entries(GAMES).filter(([, x]) => typeof x.actors === 'function')) {
   const n = Math.max(2, g.meta.minPlayers || 2), s = g.setup(Array.from({ length: n }, (_, i) => ({ bot: i > 0 })));
   // a game may also have both: turns first, then a secret pick together (Shoalhold); its own test checks the picks

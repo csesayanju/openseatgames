@@ -20,7 +20,8 @@ const args = process.argv.slice(2), opt = (f, d) => { const i = args.indexOf(f);
 const LOOK = opt('--look', 'bangla') === 'classic' ? '' : opt('--look', 'bangla');
 const PLAYERS = +opt('--players', 3);
 const ALL = ['tidemark', 'fogbound', 'emberdeep', 'kitefall', 'nightfeast', 'glasshouse', 'ironvale', 'steamreach', 'loomhall', 'footlight', 'dawnchalk', 'floodward', 'glimpse', 'hopnight',
-  'shoalhold'];
+  'shoalhold',
+  'masterhall'];
 const GAMES = opt('--game', '') ? opt('--game').split(',') : ALL;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

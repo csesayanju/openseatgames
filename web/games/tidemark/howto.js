@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Tidemark (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { START_COINS, START_PRICE, DISCOUNT, DOCK_PAY, LEFTOVER, HAND, setBonus, ORDERS } from './engine.js?v=mxzqaekx';
+import { START_COINS, START_PRICE, DISCOUNT, DOCK_PAY, LEFTOVER, HAND, setBonus, ORDERS } from './engine.js?v=my05ilqi';
 
 const ico = g => `<svg class="ht-ico"><use href="#tm-i-${g}"/></svg>`;
 const coin = (n, lg) => `<span class="ht-coin${lg ? ' lg' : ''}">${n}</span>`;
@@ -70,9 +70,9 @@ export const slides = [
   },
 ];
 
-import { wantsEnglish } from '../reword.js?v=mxzqaekx';
-import { SLIDES_BN, CAPS_BN } from './bangla.js?v=mxzqaekx';
-import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=mxzqaekx';
+import { wantsEnglish } from '../reword.js?v=my05ilqi';
+import { SLIDES_BN, CAPS_BN } from './bangla.js?v=my05ilqi';
+import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=my05ilqi';
 
 /** The slides in a table's look: Bengali or Hinglish titles, texts and captions (drawings unchanged). */
 export function skinned(skin) {
