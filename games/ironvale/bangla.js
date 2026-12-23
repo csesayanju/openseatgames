@@ -4,8 +4,8 @@
 // board is reworded into Bengali by ../reword.js (whole texts, then sentence patterns, then words). The map is a
 // game map, not a geographic one. Money is shown in rupees (₹). দান = a turn, চাল = a move, রাউন্ড = a round,
 // ঘুঁটি = a cube, পথ = a link, এলাকা = your network.
-import { NODES, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxzq9ngd';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxzq9ngd';
+import { NODES, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mxzqaekx';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mxzqaekx';
 
 // Same order as NODES in engine.js: 15 towns (matched loosely to their industry slots), then the ports
 // (15 west, 16 north, 17 the busy river-mouth port).
