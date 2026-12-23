@@ -252,6 +252,10 @@ const BN = {
 
 // Hopnight's quick game: 5 hours instead of 8
 EN.quickWhat.hopnight = 'The fair runs 5 hours instead of 8.';
+// Shoalhold's quick game: 6 rounds instead of 9
+EN.quickWhat.shoalhold = '6 rounds instead of 9; the islands score every second round.';
+DESI.quickWhat.shoalhold = '9 ki jagah 6 round, aur har doosre round ke baad taapuon ka hisaab.';
+BN.quickWhat.shoalhold = '9 রাউন্ডের বদলে 6, আর প্রতি দু-রাউন্ডে চরের হিসেব।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);

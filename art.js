@@ -199,4 +199,12 @@ export const ART = {
     <g transform="translate(178 40) rotate(-30)"><rect x="-4" y="0" width="8" height="40" rx="3" fill="rgb(255 255 255 / .85)"/><rect x="-14" y="-10" width="28" height="12" rx="3" fill="#F4C34B"/></g>
     <g fill="#F4C34B"><circle cx="30" cy="84" r="6"/><circle cx="42" cy="80" r="6" opacity=".85"/><circle cx="36" cy="72" r="6" opacity=".7"/></g>
   </svg>`,
+  shoalhold: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <g fill="none" stroke="#DDF0F3" stroke-width="2.5" stroke-linecap="round" opacity=".6"><path d="M4 22c8 0 8-5 16-5s8 5 16 5M160 14c8 0 8-5 16-5s8 5 16 5 8-5 16-5M10 88c8 0 8-5 16-5s8 5 16 5M176 90c8 0 8-5 16-5s8 5 16 5"/></g>
+    <g stroke="#F6EFD9" stroke-width="3" stroke-linejoin="round"><path d="M84 26l17 10v20L84 66 67 56V36z" fill="#E9D7A5"/><path d="M118 26l17 10v20l-17 10-17-10V36z" fill="#9DB36B"/><path d="M101 56l17 10v20l-17 10-17-10V66z" fill="#E9D7A5"/><path d="M152 26l17 10v20l-17 10-17-10V36z" fill="#E9D7A5"/></g>
+    <path d="M50 26l17 10v20L50 66 33 56V36z" fill="none" stroke="#F6EFD9" stroke-width="2.5" stroke-dasharray="6 5" opacity=".8"/>
+    <path d="M118 33l-13 11h4v11h18V44h4z" fill="#C8372D" stroke="#fff" stroke-width="2"/>
+    <circle cx="84" cy="47" r="7.5" fill="#2356C5" stroke="#fff" stroke-width="2"/><circle cx="101" cy="77" r="7.5" fill="#C8372D" stroke="#fff" stroke-width="2"/><circle cx="152" cy="47" r="7.5" fill="#F0B400" stroke="#fff" stroke-width="2"/>
+    <path d="M180 42h20v-9l18 14-18 14v-9h-20z" fill="#fff" opacity=".9"/>
+  </svg>`,
 };

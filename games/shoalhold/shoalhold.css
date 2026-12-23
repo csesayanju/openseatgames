@@ -1,0 +1,198 @@
+/* Shoalhold board styles, scoped to .sh. The river (one SVG of 37 hexes) with your steps, cards and the forecast on
+   the left; the last tide, the families, the islands, stories and the log on the right. Stacks on phones. */
+.sh{
+  --bg:#DDE6E8; --pane:#F7FAF9; --panel:#FFFFFF; --ink:#13272E; --muted:#4C636B; --line:#BCCCD0; --accent:#1B5E72; --accent-ink:#FFFFFF;
+  --water:#5F8E9C; --water2:#547F8D; --foam:#EAF6F7; --sand:#E9D7A5; --grain:#B99A5B; --firm:#9DB36B; --tuft:#4E6A2C; --hexink:#2B2410;
+  --bad:#B3261E; --warn:#8A5A00; --good:#1E6B4A; --sh-door:#FFFFFF;
+  --c0:#C8372D; --c1:#2356C5; --c2:#F0B400; --c3:#7B2F9B; --t0:#fff; --t1:#fff; --t2:#241A00; --t3:#fff;
+  --display:"Fraunces", Georgia, serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sh{
+  --bg:#0E1A1F; --pane:#152429; --panel:#1C2F36; --ink:#E6F0F1; --muted:#A3B8BE; --line:#2E464E; --accent:#7CC4D6; --accent-ink:#06222B;
+  --water:#2A5360; --water2:#244955; --foam:#BFE0E6; --sand:#CDB67E; --grain:#8F7439; --firm:#7F9753; --tuft:#34491B;
+  --bad:#FF8A80; --warn:#F2C265; --good:#7FD6AC; color-scheme:dark}}
+:root[data-theme="dark"] .sh{
+  --bg:#0E1A1F; --pane:#152429; --panel:#1C2F36; --ink:#E6F0F1; --muted:#A3B8BE; --line:#2E464E; --accent:#7CC4D6; --accent-ink:#06222B;
+  --water:#2A5360; --water2:#244955; --foam:#BFE0E6; --sand:#CDB67E; --grain:#8F7439; --firm:#7F9753; --tuft:#34491B;
+  --bad:#FF8A80; --warn:#F2C265; --good:#7FD6AC; color-scheme:dark}
+.sh{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;background:var(--bg);border-radius:14px;padding:12px}
+.sh *{box-sizing:border-box}
+.sh button{font:inherit;color:inherit}
+.sh :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sh .ico{width:1em;height:1em;flex:none;fill:currentColor}
+.sh .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sh .c0{--c:var(--c0);--t:var(--t0)} .sh .c1{--c:var(--c1);--t:var(--t1)} .sh .c2{--c:var(--c2);--t:var(--t2)} .sh .c3{--c:var(--c3);--t:var(--t3)}
+
+.sh-board{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.sh-left,.sh-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sh-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.sh-label{font-size:12.5px;letter-spacing:.02em;color:var(--muted);font-weight:700;margin:0 0 8px}
+.sh-label .lore-btn{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;position:relative}
+.sh-label .lore-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sh-status{font-family:var(--display);font-size:22px;font-weight:700;margin:0;line-height:1.2;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.sh-steps{display:inline-flex;gap:5px}
+.sh-steps i{width:13px;height:13px;border-radius:50%;border:2px solid var(--accent)}
+.sh-steps i.on{background:var(--accent)}
+.sh-hint{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+.sh-hint b{color:var(--ink)}
+.sh-purse{display:flex;align-items:baseline;gap:4px 6px;margin:8px 0 0;flex-wrap:wrap}
+.sh-purse b{font-family:var(--display);font-size:26px;line-height:1}
+.sh-stock{display:inline-flex;align-items:center;gap:5px;color:var(--muted);margin-left:10px}
+
+/* the river */
+.sh-map{position:relative;max-width:660px;margin:0 auto}
+.sh-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.sh-push{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:var(--accent)}
+.sh-push .ico{font-size:30px}
+.sh-ground{fill:var(--water);stroke:var(--water2);stroke-width:2.5}
+.l1 .sh-ground{fill:var(--sand);stroke:var(--grain);stroke-width:1.5}
+.l2 .sh-ground{fill:var(--firm);stroke:var(--tuft);stroke-width:1.5}
+.sh-foam{fill:none;stroke:var(--foam);stroke-width:6;stroke-linecap:round}
+.sh-grain{fill:none;stroke:var(--grain);stroke-width:5;stroke-linecap:round}
+.sh-tuft{fill:none;stroke:var(--tuft);stroke-width:3;stroke-linecap:round}
+.sh-name{font:700 16px var(--body);text-anchor:middle;fill:var(--hexink)}
+.sh-hex[data-h]{cursor:pointer;outline:none}
+.sh-ring{fill:none;stroke-width:4;pointer-events:none;stroke:var(--hexink);stroke-dasharray:3 8;stroke-linecap:round}
+.can .sh-ring{stroke:var(--accent);stroke-width:5;stroke-dasharray:none}
+.from .sh-ring{stroke:var(--ink);stroke-width:7;stroke-dasharray:none}
+.sh-hex.can:hover .sh-ground{filter:brightness(1.08)}
+.sh-hex[data-h]:focus-visible .sh-ground{stroke:var(--ink);stroke-width:8;paint-order:stroke}
+.sh-man circle{fill:var(--c);stroke:#fff;stroke-width:2.5}
+.sh-man text,.sh-hutp text{font:800 17px var(--body);text-anchor:middle;fill:var(--t)}
+.sh-hutp path{fill:var(--c);stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+.sh-man,.sh-hutp,.sh-name,.sh-mark{pointer-events:none}
+/* the forecast on the board: a cross on land that goes, a dent on ground that turns to sand, a plus on new sand */
+.sh-mark path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sh-mark{color:#B3261E}
+.sh-mark path{stroke:currentColor;stroke-width:6}
+.sh-mark.dn{color:#5A3A00}
+.sh-mark.up{color:#fff}
+.wash .sh-ground{fill:color-mix(in srgb,var(--sand) 55%,var(--water));stroke:#B3261E;stroke-width:4;stroke-dasharray:9 6}
+.worn .sh-ground{fill:color-mix(in srgb,var(--firm) 45%,var(--sand))}
+.grown.l0 .sh-ground{fill:color-mix(in srgb,var(--sand) 45%,var(--water));stroke:var(--sand);stroke-width:4;stroke-dasharray:9 6}
+.sh-flow path{fill:var(--accent);opacity:.75}
+.fresh .sh-ground{animation:sh-rise .9s ease-out both}
+@keyframes sh-rise{from{fill:var(--water)}}
+.sh-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:13px;font-weight:700}
+.k-wash{color:var(--bad)} .k-worn{color:var(--warn)} .k-grown{color:var(--good)}
+
+/* buttons */
+.sh-row,.sh-modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sh-modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.sh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;line-height:1.15}
+.sh-btn .ico{font-size:20px;color:var(--accent)}
+.sh-btn:hover:not(:disabled){border-color:var(--accent)}
+.sh-btn.on,.sh-btn.go:not(:disabled){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sh-btn.on .ico,.sh-btn.go .ico{color:inherit}
+.sh-btn.quiet{background:transparent}
+.sh-btn:disabled{opacity:.5;cursor:default}
+.sh-btn.go{margin-top:10px;width:100%}
+.sh-waves{display:inline-flex;flex-direction:column;line-height:0}
+.sh-waves .ico{font-size:18px;height:8px}
+.sh-dirs{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px}
+.sh-btn.dir{padding:6px 0}
+.sh-btn.dir .ico{font-size:26px}
+
+/* current cards */
+.sh-hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sh-card{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;padding:8px 2px;border-radius:12px;border:2px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--water) 26%,var(--panel)),var(--panel));cursor:pointer;font-size:12.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.sh-card .ico{font-size:34px;color:var(--accent)}
+.sh-card b{font-family:var(--display);font-size:22px;line-height:1}
+.sh-card:hover{border-color:var(--accent)}
+.sh-card.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.sh-card.mine{border-color:var(--good);box-shadow:0 0 0 2px var(--good)}
+
+/* the last tide, the families, the islands */
+.sh-tok{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:var(--t);font-weight:800;font-size:12px;flex:none}
+.sh-tok.big{width:32px;height:32px;font-size:15px}
+.sh-tide{list-style:none;margin:0;padding:0}
+.sh-tide li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}
+.sh-who{display:flex;align-items:center;gap:8px;min-width:0}
+.sh-who>.ico{font-size:22px;color:var(--accent)}
+.sh-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px}
+.sh-chip .ico{font-size:20px;color:var(--accent)}
+.sh-ran{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:17px;line-height:1.25;border-top:1px solid var(--line);margin:8px 0 0;padding-top:8px}
+.sh-ran .ico{font-size:28px;color:var(--accent)}
+.sh-sc{margin:12px 0 4px}
+.sh-pl{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;border:1px solid transparent}
+.sh-pl.cur{border-color:var(--accent);background:var(--panel)}
+.sh-plm{flex:1;min-width:0}
+.sh-plh{display:flex;align-items:center;gap:6px;min-width:0}
+.sh-pln{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--muted);white-space:nowrap}
+.sh-plf{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12.5px;color:var(--muted)}
+.sh-plf .st{color:var(--accent);font-weight:700}
+.sh-plb{font-family:var(--display);font-size:22px}
+.sh-isles{list-style:none;margin:0;padding:0}
+.sh-isles li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:7px 0;border-top:1px solid var(--line)}
+.sh-isles li:first-child{border-top:0}
+.sh-in{font-weight:700}
+.sh-ip{display:flex;flex-wrap:wrap;gap:4px 12px}
+.sh-ip .sh-hint{margin:0}
+.sh-pt{position:relative;display:inline-flex;align-items:center;gap:5px}
+.sh-pt b{color:var(--good)}
+.sh-log{margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted);max-height:260px;overflow:auto}
+.sh-log li{padding:3px 6px;border-radius:6px}
+.sh-log b{color:var(--ink)}
+.sh details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sh details.rules summary{cursor:pointer;font-weight:700}
+.sh details.rules ul{margin:8px 0 0;padding-left:18px}
+.sh details.rules li{margin:5px 0}
+
+.sh-overlay{position:fixed;inset:0;background:rgba(6,18,22,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.sh-sheet{background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(460px,100%);max-height:90vh;overflow:auto}
+.sh-sheet h2{font-family:var(--display);margin:0 0 8px}
+
+/* Desi Tadka look (Majuli): monsoon green water, turmeric sand, a gamosa's red border */
+.sh.desi{--bg:#F1E9D6; --pane:#FFFBF1; --panel:#FFFFFF; --ink:#2A1C12; --muted:#6B5644; --line:#DEC9A6; --accent:#A61F2B; --accent-ink:#FFFFFF;
+  --water:#6F9A86; --water2:#618C78; --foam:#F3FBF2; --sand:#F0D08A; --grain:#BD8A34; --firm:#93B455; --tuft:#3F641D; --bad:#A3170F; --warn:#7A4E00; --good:#256B35; color-scheme:light}
+.sh.desi .sh-pane{border-top:4px solid var(--accent)}
+.sh.desi .sh-left::before{content:"माजुली";font-family:"Tiro Devanagari Hindi",serif;font-size:32px;line-height:1.3;color:var(--accent);margin-bottom:-8px;padding:0 4px}
+/* Bangla look (চর দখল): the Padma in autumn, silt-brown water, pale sand and white kash */
+.sh.bangla{--body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", serif;
+  --bg:#E9EDE4; --pane:#FCFCF7; --panel:#FFFFFF; --ink:#1E2A22; --muted:#54645A; --line:#C9D3C4; --accent:#1F6B4F; --accent-ink:#FFFFFF;
+  --water:#A08E72; --water2:#907F64; --foam:#FBF6EA; --sand:#F1E3BE; --grain:#C0A263; --firm:#A9BE77; --tuft:#FFFFFF; --bad:#A3231A; --warn:#7A5200; --good:#1F6B4F; color-scheme:light}
+.sh.bangla .sh-left::before{content:"চর দখল";font-family:"Tiro Bangla",serif;font-size:32px;line-height:1.25;color:var(--accent);margin-bottom:-8px;padding:0 4px}
+.sh.bangla .sh-label{letter-spacing:0;font-size:13px}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .sh.desi{--bg:#1B120C; --pane:#261A12; --panel:#312219; --ink:#FBEFDD; --muted:#CDB59B; --line:#4B3627; --accent:#FF9A8B; --accent-ink:#3A0A08; --water:#3F6656; --water2:#37594B; --foam:#D5EBDD; --sand:#D9B765; --firm:#7F9E47; --bad:#FF9185; --warn:#F2C265; --good:#8FD79B; color-scheme:dark}
+  :root:not([data-theme="light"]) .sh.bangla{--bg:#111712; --pane:#1A211B; --panel:#232C25; --ink:#EDF3EA; --muted:#AFBEB1; --line:#354238; --accent:#86D3AE; --accent-ink:#06281A; --water:#6A5B45; --water2:#5D503C; --foam:#EFE5D0; --sand:#D8C592; --firm:#8AA05A; --bad:#FF8F84; --warn:#F2C265; --good:#86D3AE; color-scheme:dark}
+}
+:root[data-theme="dark"] .sh.desi{--bg:#1B120C; --pane:#261A12; --panel:#312219; --ink:#FBEFDD; --muted:#CDB59B; --line:#4B3627; --accent:#FF9A8B; --accent-ink:#3A0A08; --water:#3F6656; --water2:#37594B; --foam:#D5EBDD; --sand:#D9B765; --firm:#7F9E47; --bad:#FF9185; --warn:#F2C265; --good:#8FD79B; color-scheme:dark}
+:root[data-theme="dark"] .sh.bangla{--bg:#111712; --pane:#1A211B; --panel:#232C25; --ink:#EDF3EA; --muted:#AFBEB1; --line:#354238; --accent:#86D3AE; --accent-ink:#06281A; --water:#6A5B45; --water2:#5D503C; --foam:#EFE5D0; --sand:#D8C592; --firm:#8AA05A; --bad:#FF8F84; --warn:#F2C265; --good:#86D3AE; color-scheme:dark}
+/* the ring round a hex you can use is drawn on sand and grass, which stay light in every theme */
+.sh .can .sh-ring{stroke:#0B4A5C}
+.sh.desi .can .sh-ring{stroke:#8E1520}
+.sh.bangla .can .sh-ring{stroke:#0F5138}
+.sh .from .sh-ring{stroke:#14110A}
+
+@media (max-width:900px){.sh-board{grid-template-columns:minmax(0,1fr)}}
+.sh-mini .sh-name{display:none}
+@media (max-width:520px){
+  .pf-tour-dots{flex-wrap:wrap;min-width:0;flex:0 1 auto}
+  .sh{padding:6px}
+  .sh-pane{padding:10px}
+  .sh-river{padding:10px 4px}
+  .sh-river>.sh-label,.sh-river .sh-hint,.sh-river .sh-key{padding-inline:6px}
+  .sh-push{flex-direction:column;align-items:flex-start;gap:0;left:4px;line-height:1.2}
+  .sh-push .ico{font-size:24px}
+  .sh-name{font-size:24.5px}
+  .sh-man text,.sh-hutp text{font-size:24.5px}
+  .sh-man text{transform:translateY(1.5px)}
+  .sh-modes{gap:5px;padding-inline:4px}
+  .sh-modes .sh-btn{flex-direction:column;gap:3px;padding:7px 1px;font-size:12.5px;text-align:center}
+  .sh-hand{gap:6px}
+  .sh-overlay{align-items:end;padding:0}
+  .sh-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+/* phone pass: every control at least 44px to tap; reduced motion stops the animations */
+@media (pointer:coarse){
+  .sh-label .lore-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .sh details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sh *,.sh *::before,.sh *::after{animation:none!important;transition:none!important}
+}

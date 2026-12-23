@@ -265,6 +265,29 @@ export const META = {
       "desi"
     ]
   },
+  "shoalhold": {
+    "id": "shoalhold",
+    "name": "Shoalhold",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Settle river islands that drift, split and join. Everyone secretly pushes the current, sand washes off one shore and settles on another, and the most people on each island score it.",
+    "time": "20–40 min",
+    "times": {
+      "2": "20–25 min",
+      "3": "30 min",
+      "4": "35–40 min"
+    },
+    "quick": {
+      "2": "15 min",
+      "3": "20 min",
+      "4": "25 min"
+    }
+  },
   "steamreach": {
     "id": "steamreach",
     "name": "Steamreach",
