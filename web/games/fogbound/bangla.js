@@ -2,8 +2,8 @@
 // the board is reworded into Bengali by ../reword.js. Written to docs/WORDS.md: the hidden player is a
 // চোরাকারবারি (smuggler, not a dacoit), the patrol are বনরক্ষী (forest guards), lanes are খাঁড়ি (creeks),
 // harbours ঘাট, a fast sail জোর-দাঁড়; দান = a turn, চাল = a move, 0-9 digits. Every place is in the Sundarban.
-import { NAMES, SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=my05ilqi';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=my05ilqi';
+import { NAMES, SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=my06gsnl';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=my06gsnl';
 
 // Same order as NAMES in engine.js. Ghats (harbours): 0, 3, 6, 13, 19, 26, 29, 32. Patrol camps: 9, 15, 16, 22.
 const ISLES = [

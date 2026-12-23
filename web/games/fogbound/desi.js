@@ -5,8 +5,8 @@
 // Coast Guard = the patrol, naav = a boat, jetty = a harbour, raasta = a lane, dhundh = the fog,
 // full speed = a fast sail, maal utaaro = land cargo. The smuggler's lines speak of "smuggler ki naav" so no
 // sentence has to guess whether the player is a man or a woman.
-import { NAMES, SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=my05ilqi';
-import { PROLOGUE, ROLE_LORE, ISLE_LORE } from './lore.js?v=my05ilqi';
+import { NAMES, SAIL, FAST_SAILS, DROPS_TO_WIN, NIGHT_LENGTH } from './engine.js?v=my06gsnl';
+import { PROLOGUE, ROLE_LORE, ISLE_LORE } from './lore.js?v=my06gsnl';
 
 // Same order as NAMES in engine.js. Jetties (harbours): 0, 3, 6, 13, 19, 26, 29, 32. Coast Guard posts: 9, 15, 16, 22.
 const ISLES = [
