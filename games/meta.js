@@ -288,6 +288,31 @@ export const META = {
       "desi"
     ]
   },
+  "railspan": {
+    "id": "railspan",
+    "name": "Railspan",
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Collect train cards, claim routes across the mountains and join the cities on your secret tickets. Long routes pay best, but someone else may want the same pass.",
+    "time": "20–40 min",
+    "times": {
+      "2": "20 min",
+      "3": "25 min",
+      "4": "35 min",
+      "5": "40 min"
+    },
+    "quick": {
+      "2": "12 min",
+      "3": "15 min",
+      "4": "20 min",
+      "5": "25 min"
+    }
+  },
   "shoalhold": {
     "id": "shoalhold",
     "name": "Shoalhold",
