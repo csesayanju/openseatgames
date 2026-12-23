@@ -246,6 +246,29 @@ export const META = {
       "desi"
     ]
   },
+  "masterhall": {
+    "id": "masterhall",
+    "name": "Masterhall",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Train apprentices in an old guild town. Every job makes a worker better, and after the fourth they retire as a master into a hall that helps you for the rest of the game. Your best worker is always about to leave.",
+    "time": "25–50 min",
+    "times": {
+      "2": "25 min",
+      "3": "35 min",
+      "4": "50 min"
+    },
+    "quick": {
+      "2": "15 min",
+      "3": "20 min",
+      "4": "30 min"
+    }
+  },
   "nightfeast": {
     "id": "nightfeast",
     "name": "Nightfeast",

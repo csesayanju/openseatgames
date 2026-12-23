@@ -207,4 +207,14 @@ export const ART = {
     <circle cx="84" cy="47" r="7.5" fill="#2356C5" stroke="#fff" stroke-width="2"/><circle cx="101" cy="77" r="7.5" fill="#C8372D" stroke="#fff" stroke-width="2"/><circle cx="152" cy="47" r="7.5" fill="#F0B400" stroke="#fff" stroke-width="2"/>
     <path d="M180 42h20v-9l18 14-18 14v-9h-20z" fill="#fff" opacity=".9"/>
   </svg>`,
+  // A guild hall's round glass window between two hanging bells, a workbench below with an apprentice's tools and a wooden horse.
+  masterhall: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M123 74V34q0-24 32-28 32 4 32 28v40" fill="rgb(255 255 255 / .14)" stroke="rgb(255 255 255 / .8)" stroke-width="1.6"/>
+    <circle cx="155" cy="40" r="22" fill="rgb(255 255 255 / .2)" stroke="#FFFFFF" stroke-width="2"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M155 40L${(155 + 22 * Math.cos(i * Math.PI / 4)).toFixed(1)} ${(40 + 22 * Math.sin(i * Math.PI / 4)).toFixed(1)}A22 22 0 0 1 ${(155 + 22 * Math.cos((i + 1) * Math.PI / 4)).toFixed(1)} ${(40 + 22 * Math.sin((i + 1) * Math.PI / 4)).toFixed(1)}z" fill="${['#7CC4E8', '#F4C34B', '#E8705A', '#8FCB8B'][i % 4]}" opacity=".85" stroke="#FFFFFF" stroke-width="1.2"/>`).join('')}
+    <circle cx="155" cy="40" r="6" fill="#FFFFFF"/>
+    ${[[96, 18], [208, 18]].map(([x, y]) => `<path d="M${x} 2v${y - 8}" stroke="rgb(255 255 255 / .7)" stroke-width="1.6"/><path d="M${x - 14} ${y + 24}q5-5 5-14 0-14 9-14t9 14q0 9 5 14z" fill="#F4C34B"/><circle cx="${x}" cy="${y + 27}" r="3.4" fill="#F4C34B"/>`).join('')}
+    <path d="M112 74h114v6H112z" fill="rgb(255 255 255 / .9)"/><path d="M120 80h7v18h-7zM211 80h7v18h-7z" fill="rgb(255 255 255 / .6)"/>
+    <path d="M118 74v-6h13v-4h6v10zM186 74l2-12-5-3 6-6 6 4 14 1 3 16h-4l-3-9h-9l-3 9z" fill="#FFFFFF"/>
+  </svg>`,
 };
