@@ -11,7 +11,8 @@ const LOOK = args.includes('--look') ? args[args.indexOf('--look') + 1] : 'bangl
 const ONLY = args.includes('--game') ? args[args.indexOf('--game') + 1] : '';
 const GAMES = ['tidemark', 'fogbound', 'emberdeep', 'kitefall', 'nightfeast', 'glasshouse', 'ironvale', 'steamreach', 'loomhall', 'footlight', 'dawnchalk', 'floodward', 'glimpse', 'hopnight',
   'shoalhold',
-  'masterhall'].filter(g => !ONLY || g === ONLY);
+  'masterhall',
+  'farholm'].filter(g => !ONLY || g === ONLY);
 
 // ---- the labels in an HTML string
 const unesc = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');

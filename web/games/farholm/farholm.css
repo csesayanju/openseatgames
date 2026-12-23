@@ -1,0 +1,209 @@
+/* Farholm board styles, scoped to .fh. The island (one SVG), your goods and what they build on the left; players, news,
+   stories and rules on the right. Stacks on phones. Slate blues, heather and lichen: a cold, bright, windy place. */
+.fh{
+  --bg:#DDE3EA; --pane:#F8FAFB; --panel:#FFFFFF; --ink:#18242F; --muted:#4D5D6B; --line:#BFCAD4; --accent:#5B3E86; --accent-ink:#FFFFFF;
+  --sea:#A9C3D3; --sea2:#7FA0B4; --good:#1E6B4A; --bad:#B3261E; --warn:#8A4B00;
+  --wood:#5F8F86; --turf:#A98467; --fish:#9CC7E4; --grain:#EBD084; --stone:#AEB5C2; --bare:#D9D3CB; --edge:#F6F3EA; --hexink:#17222B;
+  --plate:#FFFDF6; --plate-ink:#1B2530; --hot:#7A1F5C; --port:#FFFDF6; --port-ink:#22323E; --pier:#6B4A2C; --storm:#2B2147;
+  --c0:#C2331F; --c1:#1F4FB8; --c2:#F2B705; --c3:#1D7A4C; --t0:#fff; --t1:#fff; --t2:#241A00; --t3:#fff;
+  --display:"Fraunces", Georgia, serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fh{
+  --bg:#10161C; --pane:#18212A; --panel:#212C37; --ink:#E8EEF3; --muted:#A9B7C3; --line:#364552; --accent:#C3A6EE; --accent-ink:#22103F;
+  --sea:#2B4454; --sea2:#456577; --good:#7FD6AC; --bad:#FF8A80; --warn:#F2C265; color-scheme:dark}}
+:root[data-theme="dark"] .fh{
+  --bg:#10161C; --pane:#18212A; --panel:#212C37; --ink:#E8EEF3; --muted:#A9B7C3; --line:#364552; --accent:#C3A6EE; --accent-ink:#22103F;
+  --sea:#2B4454; --sea2:#456577; --good:#7FD6AC; --bad:#FF8A80; --warn:#F2C265; color-scheme:dark}
+.fh{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;background:var(--bg);border-radius:14px;padding:12px}
+.fh *{box-sizing:border-box}
+.fh button{font:inherit;color:inherit}
+.fh :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fh .ico{width:1em;height:1em;flex:none;display:inline-block;vertical-align:middle}
+.fh .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fh .c0{--c:var(--c0);--t:var(--t0)} .fh .c1{--c:var(--c1);--t:var(--t1)} .fh .c2{--c:var(--c2);--t:var(--t2)} .fh .c3{--c:var(--c3);--t:var(--t3)}
+
+.fh-board{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.fh-left,.fh-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fh-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.fh [hidden]{display:none!important}
+.fh-label{font-size:12.5px;letter-spacing:.02em;color:var(--muted);font-weight:700;margin:0 0 8px}
+.fh-label .lore-btn{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;position:relative}
+.fh-label .lore-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fh-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.fh-status{font-family:var(--display);font-size:22px;font-weight:700;margin:0;line-height:1.2}
+.fh-hint{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+.fh-hint b{color:var(--ink)}
+.fh-hint.warn{color:var(--warn);font-weight:700}
+.fh-dice{display:inline-flex;gap:6px;flex:none}
+.fh-die{width:40px;height:40px;display:block}
+.fh-die rect{fill:var(--panel);stroke:var(--ink);stroke-width:1.4}
+.fh-die circle{fill:var(--ink)}
+.fh-gains{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;align-items:center;min-height:30px;color:var(--muted)}
+.fh-gains>span{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--ink)}
+.fh-offer{border:2px solid var(--accent)}
+
+/* the island */
+.fh-island{background:linear-gradient(170deg,var(--sea),color-mix(in srgb,var(--sea) 78%,var(--sea2)))}
+.fh-map{max-width:clamp(360px,58vh,560px);margin:0 auto}
+.fh-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.fh-act{background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;position:sticky;bottom:8px;z-index:5}
+.fh-act:empty{display:none}
+.fh-act .fh-hint{margin-top:0}
+.fh-hex .g{stroke:var(--edge);stroke-width:4;stroke-linejoin:round}
+.l-wood .g{fill:var(--wood)} .l-turf .g{fill:var(--turf)} .l-fish .g{fill:var(--fish)} .l-grain .g{fill:var(--grain)} .l-stone .g{fill:var(--stone)} .l-bare .g{fill:var(--bare)}
+.fh-rock{fill:none;stroke:#8B8277;stroke-width:4;stroke-linejoin:round;transform:translateY(-22px)}
+.fh-num rect{fill:var(--plate);stroke:rgb(0 0 0 / .25);stroke-width:1}
+.fh-num text{font:800 21px var(--body);text-anchor:middle;fill:var(--plate-ink)}
+.fh-num path{stroke:var(--plate-ink);stroke-width:3.4;stroke-linecap:round;fill:none}
+.fh-num.hot rect{fill:var(--hot)} .fh-num.hot text{fill:#fff} .fh-num.hot path{stroke:#fff}
+.paid .fh-num rect{stroke:#14110A;stroke-width:3.5}
+.gale .g{filter:grayscale(.7) brightness(.82)}
+.gale .fh-num,.gale .fh-glyph{opacity:.38}
+.fh-gale{color:#fff} .fh-gale circle{fill:var(--storm);stroke:#fff;stroke-width:2.5}
+.fh-ring{fill:none;stroke:var(--storm);stroke-width:4;stroke-dasharray:8 7}
+.fh-hex.can{cursor:pointer;outline:none}
+.fh-hex.can:hover .g{filter:brightness(1.1)}
+.fh-hex.sel .fh-ring{stroke-dasharray:none;stroke-width:7}
+.fh-hex.can:focus-visible .fh-ring{stroke-dasharray:none;stroke:#000;stroke-width:7}
+.fh-port path{fill:none;stroke:var(--pier);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.fh-port rect{fill:var(--port);stroke:var(--pier);stroke-width:2}
+.fh-port text{font:800 16px var(--body);text-anchor:middle;fill:var(--port-ink)}
+.fh-road path{fill:none;stroke-linecap:round}
+.fh-road .o{stroke:#fff;stroke-width:13}
+.fh-road .f{stroke:var(--c);stroke-width:8.5}
+.fh-road .p{stroke:var(--t);stroke-width:2;opacity:.85;stroke-linecap:butt} .fh-road .p0{display:none} .fh-road .p2{stroke-dasharray:5 5} .fh-road .p3{stroke-dasharray:2 4}
+.fh-home path{fill:var(--c);stroke:#fff;stroke-width:3;stroke-linejoin:round;paint-order:stroke}
+.fh-home text{font:800 16px var(--body);text-anchor:middle;fill:var(--t)}
+.fh-spot,.fh-edge{cursor:pointer;outline:none}
+.fh-spot .hit,.fh-edge .hit{fill:transparent;stroke:transparent}
+.fh-edge .hit{stroke-width:26}
+.fh-spot .s{fill:rgb(255 255 255 / .92);stroke:var(--storm);stroke-width:3}
+.fh-spot .fh-home+.hit+.s{fill:none;stroke-dasharray:7 6}
+.fh-edge .s{stroke:#fff;stroke-width:9;stroke-linecap:round;fill:none;opacity:.95;filter:drop-shadow(0 0 1.5px var(--storm)) drop-shadow(0 0 1px var(--storm))}
+.fh-spot:hover .s{fill:var(--storm)} .fh-spot .fh-home+.hit+.s,.fh-spot:hover .fh-home+.hit+.s{fill:none}
+.fh-edge:hover .s,.fh-edge.sel .s{stroke:var(--storm)}
+.fh-spot.sel .s{fill:var(--storm);stroke:#fff;stroke-width:4}
+.fh-spot.sel .fh-home+.hit+.s{fill:none;stroke:var(--storm);stroke-dasharray:none;stroke-width:5}
+.fh-spot:focus-visible .s{stroke:#000;stroke-width:6} .fh-edge:focus-visible .s{stroke:#000;stroke-width:13}
+.fresh{animation:fh-pop .5s ease-out both}
+.fh-home.fresh>*,.fh-road.fresh{animation:fh-in .6s ease-out both}
+.fh-home.fresh{animation:none}
+@keyframes fh-in{from{opacity:0}}
+@keyframes fh-pop{from{opacity:0}}
+
+/* buttons and goods */
+.fh-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.fh-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;line-height:1.15;text-align:center}
+.fh-btn .ico{font-size:20px}
+.fh-btn:hover:not(:disabled){border-color:var(--accent)}
+.fh-btn.on,.fh-btn.go:not(:disabled){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fh-btn:disabled{opacity:.5;cursor:default}
+.fh-btn.go{width:100%;margin-top:0;font-size:16px}
+.fh-btn.grow{flex:1 1 120px;width:auto}
+.fh-btn.go .fh-die{width:24px;height:24px}
+.fh-goods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}
+.fh-good{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0;border:1px solid var(--line);background:var(--panel);border-radius:10px;font-size:12px;letter-spacing:-.01em;line-height:1.2;min-height:44px;width:100%;overflow-wrap:anywhere;text-align:center}
+.fh-good .ico{font-size:30px}
+.fh-good b{font-family:var(--display);font-size:21px;line-height:1.1}
+.fh-good.zero{opacity:.55}
+button.fh-good{cursor:pointer;font-weight:700}
+button.fh-good:disabled{opacity:.6;cursor:default}
+button.fh-good.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.fh-lose{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fh-btn.min{width:100%;font-size:20px;padding:0}
+.fh-btn.min:disabled{visibility:hidden}
+.fh-goods.none .min{display:none}
+.fh-build{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.fh-b{flex-direction:column;gap:5px;padding:9px 4px}
+.fh-b .t{display:inline-flex;align-items:center;gap:6px}
+.fh-b .c{display:inline-flex;flex-wrap:wrap;justify-content:center;font-size:12.5px;font-weight:600;background:#fff;color:#1B2530;border-radius:999px;padding:2px 7px;min-height:24px;align-items:center}
+.fh-b .c .ico{font-size:18px}
+.fh-b:disabled{opacity:1} .fh-b:disabled .t{opacity:.55} .fh-b:disabled .c{opacity:.85}
+.fh-cards{list-style:none;margin:0;padding:0}
+.fh-cards li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.fh-cards li:first-child{border-top:0}
+.fh-cards .fh-hint{grid-column:1;margin:0}
+.fh-cards button{grid-column:2;grid-row:1/span 2}
+.fh-cn{display:flex;align-items:center;gap:7px;color:var(--accent)} .fh-cn b{color:var(--ink)} .fh-cn .ico{font-size:22px}
+
+/* the players */
+.fh-tok{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--c);color:var(--t);font-weight:800;font-size:13px;flex:none}
+.fh-tok.big{width:34px;height:34px;font-size:16px;border-radius:9px}
+.fh-pl{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;border:1px solid transparent}
+.fh-pl.cur{border-color:var(--accent);background:var(--panel)}
+.fh-plm{flex:1;min-width:0}
+.fh-plh{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.fh-pln{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.fh-plh .st{color:var(--accent);font-weight:700;font-size:12.5px}
+.fh-tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--muted);white-space:nowrap}
+.fh-plf{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12.5px;color:var(--muted)}
+.fh-titles{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px}
+.fh-titles span{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--accent)}
+.fh-plb{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+.fh-plb b{font-family:var(--display);font-size:26px}
+.fh-plb small{font-size:12px;color:var(--muted)}
+.fh-log{margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted);max-height:260px;overflow:auto}
+.fh-log li{padding:3px 6px;border-radius:6px}
+.fh-log b{color:var(--ink)}
+.fh details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fh details.rules summary{cursor:pointer;font-weight:700}
+.fh details.rules ul{margin:8px 0 0;padding-left:18px}
+.fh details.rules li{margin:6px 0}
+
+.fh-overlay{position:fixed;inset:0;background:rgba(8,12,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.fh-sheet{background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(460px,100%);max-height:90vh;overflow:auto}
+.fh-sheet h2{font-family:var(--display);margin:0 0 8px}
+
+/* Desi Tadka look (Konkan): laterite red, palm green, Arabian Sea teal */
+.fh.desi{--bg:#EFE6D8; --pane:#FFFBF3; --panel:#FFFFFF; --ink:#2B1A10; --muted:#6A5341; --line:#DCC7AB; --accent:#9A3412; --accent-ink:#FFFFFF;
+  --sea:#8CC6C0; --sea2:#4F9C97; --wood:#6FA36B; --turf:#C9835F; --fish:#8FD0DD; --grain:#E8DE8A; --stone:#B9AFA6; --bare:#EADBBE; --hot:#9A3412; --pier:#5B3A1E; --storm:#1E3A46; color-scheme:light}
+.fh.desi .fh-left::before{content:"कोंकण";font-family:"Tiro Devanagari Hindi",serif;font-size:32px;line-height:1.3;color:var(--accent);margin-bottom:-8px;padding:0 4px}
+/* Bangla look (সাগরদ্বীপ): estuary grey-green, paddy, wet clay and salt white */
+.fh.bangla{--body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", serif;
+  --rock:0; --salt:1; --bg:#E4EAE3; --pane:#FBFCF7; --panel:#FFFFFF; --ink:#1B2A24; --muted:#4F6259; --line:#C6D2C8; --accent:#0F5F66; --accent-ink:#FFFFFF;
+  --sea:#A8BFB2; --sea2:#7C9A8A; --wood:#6E9B62; --turf:#B08A6A; --fish:#93C3D6; --grain:#DDD37A; --stone:#ECEDE8; --bare:#CFC3A6; --hot:#A3231A; --pier:#5A4630; --storm:#26313F; color-scheme:light}
+.fh.bangla .fh-left::before{content:"সাগরদ্বীপ";font-family:"Tiro Bangla",serif;font-size:32px;line-height:1.25;color:var(--accent);margin-bottom:-8px;padding:0 4px}
+.fh.bangla .fh-label{letter-spacing:0;font-size:13px}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .fh.desi{--bg:#1A110B; --pane:#251911; --panel:#312217; --ink:#FBEFE0; --muted:#CFB79E; --line:#4B3626; --accent:#FFB08A; --accent-ink:#3B1203; --sea:#235450; --sea2:#3B7974; --good:#8FD79B; --bad:#FF9185; --warn:#F2C265; color-scheme:dark}
+  :root:not([data-theme="light"]) .fh.bangla{--bg:#0F1714; --pane:#18221E; --panel:#212E28; --ink:#EBF3EE; --muted:#AEBFB6; --line:#35463E; --accent:#86D0D6; --accent-ink:#04282B; --sea:#2F473D; --sea2:#4B6A5C; --good:#86D3AE; --bad:#FF8F84; --warn:#F2C265; color-scheme:dark}
+}
+:root[data-theme="dark"] .fh.desi{--bg:#1A110B; --pane:#251911; --panel:#312217; --ink:#FBEFE0; --muted:#CFB79E; --line:#4B3626; --accent:#FFB08A; --accent-ink:#3B1203; --sea:#235450; --sea2:#3B7974; --good:#8FD79B; --bad:#FF9185; --warn:#F2C265; color-scheme:dark}
+:root[data-theme="dark"] .fh.bangla{--bg:#0F1714; --pane:#18221E; --panel:#212E28; --ink:#EBF3EE; --muted:#AEBFB6; --line:#35463E; --accent:#86D0D6; --accent-ink:#04282B; --sea:#2F473D; --sea2:#4B6A5C; --good:#86D3AE; --bad:#FF8F84; --warn:#F2C265; color-scheme:dark}
+
+@media (max-width:900px){.fh-board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){
+  .fh{padding:6px}
+  .fh-board,.fh-left,.fh-right{gap:10px}
+  .fh-pane{padding:10px}
+  .fh-island{padding:4px 0 8px}
+  .fh-act{margin:6px 8px 0}
+  .fh-port text,.fh-home text{font-size:17px}
+  .fh-top{min-height:44px}
+  .fh-die{width:34px;height:34px}
+  .fh-build{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fh-offer{position:sticky;top:60px;z-index:20;box-shadow:0 6px 18px rgb(0 0 0 / .25);max-height:calc(100vh - 80px);overflow:auto}
+  .fh-overlay{align-items:end;padding:0}
+  .fh-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+/* phone pass: every control at least 44px to tap; reduced motion stops the animations */
+@media (pointer:coarse){
+  .fh-label .lore-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .fh details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fh *,.fh *::before,.fh *::after{animation:none!important;transition:none!important}
+}
+/* wide screens: your goods, trading and cards stand beside the island, so a turn needs no scrolling */
+@media (min-width:1180px){
+  .fh-left{display:grid;grid-template-columns:minmax(0,1fr) 312px;grid-template-rows:auto auto auto auto auto 1fr;align-items:start}
+  .fh-left::before,.fh-left>[data-r="status"],.fh-left>[data-r="offer"]{grid-column:1/-1}
+  .fh-island{grid-column:1;grid-row:4/span 3}
+  .fh-left>[data-r="hand"],.fh-left>[data-r="desk"],.fh-left>[data-r="cards"]{grid-column:2}
+  .fh-left>[data-r="hand"]{grid-row:4} .fh-left>[data-r="desk"]{grid-row:5} .fh-left>[data-r="cards"]{grid-row:6}
+  .fh-island:has(~[data-r="hand"][hidden]):has(~[data-r="cards"][hidden]){grid-column:1/-1}
+  .fh-build{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1180px){.fh-left{row-gap:0} .fh-left>.fh-pane{margin-bottom:14px}}

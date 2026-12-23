@@ -37,6 +37,7 @@ export const GAMES = {
   hopnight: { meta: META.hopnight, engine: null, art: 'linear-gradient(135deg,#141228,#7A2E8A 55%,#FFB347)', load: () => loadGame('hopnight') },
   shoalhold: { meta: META.shoalhold, engine: null, art: 'linear-gradient(135deg,#1D4756,#4F8494 55%,#E2C98C)', load: () => loadGame('shoalhold') },
   masterhall: { meta: META.masterhall, engine: null, art: 'linear-gradient(135deg,#2B1A10,#8A4B14 55%,#E0A04A)', load: () => loadGame('masterhall') },
+  farholm: { meta: META.farholm, engine: null, art: 'linear-gradient(135deg,#1C3A4A,#4F8C8A 55%,#CDB9E0)', load: () => loadGame('farholm') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -57,6 +58,7 @@ export const FIND = {
   hopnight: { themes: ['Festival', 'Party'], style: 'Secret picks', level: 'Easy', words: 'party fair festival night stalls crowd guess bluff simultaneous 6 players quick mela dussehra navratri garba pandal hopping durga puja india desi bangla' },
   shoalhold: { themes: ['Sea & rivers', 'Nature'], style: 'Area control', level: 'Hard', words: 'area control majority territory islands river current erosion settlers farming reeds huts hex map drift simultaneous strategy char padma majuli brahmaputra assam bengal india desi bangla' },
   masterhall: { themes: ['Crafts', 'Town'], style: 'Worker placement', level: 'Hard', words: 'worker placement craft guild workshop apprentice master hall bell glass wood commission strategy heavy kumartuli kumortuli durga puja idol potter ustad shagird karigar bazaar india desi bangla' },
+  farholm: { popular: true, themes: ['Nature', 'Trading', 'Sea & rivers'], style: 'Trade and build', level: 'Medium', words: 'popular classic trade trading build island hex dice roads villages towns harbour goods bank offer negotiate family strategy konkan malvan sagardwip sagar island gangasagar india desi bangla' },
 };
 /** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
 export const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
@@ -66,10 +68,12 @@ export const LEVELS = ['Easy', 'Medium', 'Hard'];
 export const LOOKS = {
   desi: { label: 'Desi Tadka', what: 'an Indian', games: { kitefall: 'Patangbaazi (पतंगबाज़ी)', emberdeep: 'Golconda (गोलकुंडा)', steamreach: 'Rail Gaadi (रेलगाड़ी)', glasshouse: 'Lalbagh (लालबाग)', tidemark: 'Kochi Bazaar (कोच्चि बाज़ार)', fogbound: 'Andaman (अंडमान)', ironvale: 'Karkhana (कारख़ाना)', nightfeast: 'Khau Galli (खाऊ गली)', loomhall: 'Banarasi (बनारसी)', footlight: 'Natak Company (नाटक कंपनी)', dawnchalk: 'Rangoli (रंगोली)', floodward: 'Baandh (बांध)', glimpse: 'Chor Bazaar (चोर बाज़ार)', hopnight: 'Dussehra Mela (दशहरा मेला)',
     shoalhold: 'Majuli (माजुली)',
-    masterhall: 'Ustad (उस्ताद)' } },
+    masterhall: 'Ustad (उस्ताद)',
+    farholm: 'Konkan (कोंकण)' } },
   bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)',
     shoalhold: 'চর দখল (Char Dokhol)',
-    masterhall: 'কুমারটুলি (Kumartuli)' } },
+    masterhall: 'কুমারটুলি (Kumartuli)',
+    farholm: 'সাগরদ্বীপ (Sagardwip)' } },
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
@@ -116,6 +120,7 @@ export const BLURB_BN = {
   dawnchalk: 'সবাই পায় একই টান, একই ক্রমে। নিজের উঠোনে বসাও, আর ঘুরন্ত আয়না প্রতিটা টানের ছাপ ফেলে। ধ্যাবড়া বাঁচিয়ে বড় নকশা গড়ো; কাউকে দানের জন্য বসে থাকতে হয় না।', glimpse: 'তালা-দেওয়া তোরঙ্গের নিলাম। প্রতিটা তোরঙ্গের এক কোণে তুমি উঁকি দিয়েছ, বাকিরা দেখেছে অন্য কোণ। সবাই একসঙ্গে লুকিয়ে ডাকে, আর প্রতিটা ডাকেই ফাঁস হয় কে কী দেখেছে। নাকি ধাপ্পা?', hopnight: 'অষ্টমীর রাতে ঠাকুর দেখা, দলবল মিলে। সবাই লুকিয়ে একটা প্যান্ডেল বাছে, আর যত ভিড় তত কম ভাগ। ফাঁকা প্যান্ডেল খোঁজো, 6 জন পর্যন্ত।',
   shoalhold: 'পদ্মার বুকে চর জাগে, ভাঙে, আবার জোড়া লাগে। চাষি নামাও, কাশ লাগাও, কুঁড়ে তোলো। তারপর সবাই লুকিয়ে স্রোত টানে, আর গোটা চর সরে যায়। যে চরে তোমার লোক বেশি, পয়েন্ট তোমার।',
   masterhall: 'পুজোর আগে একটা কুমোরঘর চালাও। প্রতিটা কাজে কারিগরের হাতযশ বাড়ে, আর চার নম্বর কাজের পরে সে ওস্তাদ হয়ে দালানে গদি নেয়। সবচেয়ে পাকা কারিগরটাই সবার আগে বিদায় নেবে, তাই তার শেষ কাজটা ভেবে দিও।',
+  farholm: 'গঙ্গা যেখানে সাগরে মেশে, সেই দ্বীপে ঘর বাঁধো। কাঠ, মাটি, মাছ, ধান আর নুন জোগাড় করো, পড়শির সঙ্গে লেনদেন করো, গ্রাম বাড়িয়ে গঞ্জ বানাও। আর ঝড়ের দিকে নজর রেখো।',
 };
 /** Desi Tadka card blurbs for the home page and the lobby (Hinglish, tum). */
 export const BLURB_DESI = {
@@ -135,6 +140,7 @@ export const BLURB_DESI = {
   hopnight: 'Mele ki raat: sab chupke se ek stall chunte hain, aur stall ke points wahan pahunche sab logon mein bant jaate hain. Jahan bheed nahi, wahan jao. 5 ya 6 khiladiyon mein sabse mazedaar.',
   shoalhold: 'Brahmaputra ke taapu ek jagah nahi tikte. Kisaan utaaro, kaans lagao, chang ghar banao. Phir sab chupke se bahaav ko dhakka dete hain aur zameen khisak jaati hai. Jis taapu pe tumhare log zyada, points tumhare.',
   masterhall: 'Purane bazaar mein kaarigar ghar chalao. Har kaam se hunar badhta hai, aur chauthe kaam ke baad kaarigar ustad ban ke gharane mein gaddi leta hai. Sabse achha kaarigar hi sabse pehle jaata hai, isliye uska aakhri kaam soch ke do.',
+  farholm: 'Konkan ke kinare ek khaali taapu. Lakdi, mitti, machhli, chawal aur patthar jodo, sabse len-den karo, gaon ko shehar banao. Bas 7 aaya toh toofan aata hai.',
 };
 /** A game's card blurb in the page's look: Bangla, Desi or the English one from the game's meta. */
 export const blurbFor = id => (bnOn() && BLURB_BN[id]) || (pageLook === 'desi' && BLURB_DESI[id]) || (GAMES[id] ? GAMES[id].meta.blurb : '');

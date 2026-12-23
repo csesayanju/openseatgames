@@ -48,6 +48,29 @@ export const META = {
       "5": "20 min"
     }
   },
+  "farholm": {
+    "id": "farholm",
+    "name": "Farholm",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Settle a windy northern island. The dice decide which land pays, so choose your corners well, trade with the whole table, and grow villages into towns. First to 10 points wins.",
+    "time": "20–45 min",
+    "times": {
+      "2": "20 min",
+      "3": "35 min",
+      "4": "45 min"
+    },
+    "quick": {
+      "2": "12 min",
+      "3": "20 min",
+      "4": "25 min"
+    }
+  },
   "floodward": {
     "id": "floodward",
     "name": "Floodward",

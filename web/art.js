@@ -217,4 +217,12 @@ export const ART = {
     <path d="M112 74h114v6H112z" fill="rgb(255 255 255 / .9)"/><path d="M120 80h7v18h-7zM211 80h7v18h-7z" fill="rgb(255 255 255 / .6)"/>
     <path d="M118 74v-6h13v-4h6v10zM186 74l2-12-5-3 6-6 6 4 14 1 3 16h-4l-3-9h-9l-3 9z" fill="#FFFFFF"/>
   </svg>`,
+  // A headland of six-sided fields in a cold sea, a village and a town joined by a road, and the wind over all of it.
+  farholm: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M101 18l21 12v24l-21 12-21-12v-24z" fill="#5F8F86" stroke="#F6F3EA" stroke-width="2.5"/><path d="M143 18l21 12v24l-21 12-21-12v-24z" fill="#EBD084" stroke="#F6F3EA" stroke-width="2.5"/><path d="M185 18l21 12v24l-21 12-21-12v-24z" fill="#AEB5C2" stroke="#F6F3EA" stroke-width="2.5"/>
+    <path d="M122 54l21 12v24l-21 12-21-12v-24z" fill="#9CC7E4" stroke="#F6F3EA" stroke-width="2.5"/><path d="M164 54l21 12v24l-21 12-21-12v-24z" fill="#A98467" stroke="#F6F3EA" stroke-width="2.5"/>
+    <path d="M122 54l21 12 21-12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 54l21 12 21-12" fill="none" stroke="#5B3E86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M122 38l-13 11h3v12h20V49h3z" fill="#5B3E86" stroke="#fff" stroke-width="2.5"/><path d="M148 62V47h13V38l8-8 9 8v9h5v15z" fill="#5B3E86" stroke="#fff" stroke-width="2.5"/>
+    <path d="M52 20h64a7 7 0 1 0-7-9M66 30h118a7 7 0 1 1-6 10M150 14h44a5 5 0 1 0-5-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+  </svg>`,
 };
