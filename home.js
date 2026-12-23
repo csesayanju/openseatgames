@@ -169,9 +169,11 @@ export function homeView() {
         <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button><a class="pf-link" href="${id}/">${W.howto}</a></div>
       </div>
     </article>`; };
-  const group = (light, h) => `<section class="pf-group" aria-labelledby="pf-g-${light ? 'l' : 'd'}"><h3 class="pf-grouph" id="pf-g-${light ? 'l' : 'd'}">${h}</h3>
-    <div class="pf-games">${Object.entries(GAMES).filter(([id]) => isLight(id) === light).map(card).join('')}</div></section>`;
-  const gameCards = group(true, W.groupLight) + group(false, W.groupDeep);
+  // Popular games (FIND: popular) come first and show only there; the rest are split into light and deep
+  const sort = id => (FIND[id].popular ? 'p' : isLight(id) ? 'l' : 'd');
+  const group = (k, h) => `<section class="pf-group" aria-labelledby="pf-g-${k}"><h3 class="pf-grouph" id="pf-g-${k}">${h}</h3>
+    <div class="pf-games">${Object.entries(GAMES).filter(([id]) => sort(id) === k).map(card).join('')}</div></section>`;
+  const gameCards = group('p', W.groupPopular) + group('l', W.groupLight) + group('d', W.groupDeep);
   main.innerHTML = `
     <section class="pf-hero">
       <div><h1>${W.h1}</h1>
