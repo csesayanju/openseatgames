@@ -142,7 +142,8 @@ check(g2.last.room.skin === 'bangla', 'Glasshouse takes the Bangla look');
 for (const game of ['kitefall', 'emberdeep', 'steamreach', 'ironvale', 'nightfeast', 'loomhall', 'footlight', 'dawnchalk', 'floodward', 'glimpse', 'hopnight',
   'shoalhold',
   'masterhall',
-  'farholm']) {
+  'farholm',
+  'railspan']) {
   const c = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game, skin: 'bangla' }) })).body.code;
   const w = client(c, 'Bn'); await w.open(); await w.until(s => s.room.code === c);
   check(w.last.room.skin === 'bangla', `${game} takes the Bangla look`); try { w.ws.close(); } catch {}

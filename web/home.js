@@ -1,13 +1,13 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=my06gsnl'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my06gsnl';
-import { ART } from './art.js?v=my06gsnl';
-import { trackVisit, deviceId , track } from './stats.js?v=my06gsnl';
-import { qrSVG } from './qr.js?v=my06gsnl';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my06gsnl';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my06gsnl';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes , busyHTML } from './core.js?v=my06gsnl';
-import { busyAt, busyRecheck } from './busy.js?v=my06gsnl';
+import { META } from './games/meta.js?v=my0fq3y4'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my0fq3y4';
+import { ART } from './art.js?v=my0fq3y4';
+import { trackVisit, deviceId , track } from './stats.js?v=my0fq3y4';
+import { qrSVG } from './qr.js?v=my0fq3y4';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my0fq3y4';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my0fq3y4';
+import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes , busyHTML } from './core.js?v=my0fq3y4';
+import { busyAt, busyRecheck } from './busy.js?v=my0fq3y4';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
