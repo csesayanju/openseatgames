@@ -18,7 +18,8 @@ const GAMES = ['tidemark', 'fogbound', 'emberdeep', 'kitefall', 'nightfeast', 'g
   'farholm',
   'railspan',
   'tilewick',
-  'marchmoor'].filter(g => !ONLY || g === ONLY);
+  'marchmoor',
+  'deedham'].filter(g => !ONLY || g === ONLY);
 const NATIVE = ['button', 'input', 'select', 'textarea', 'summary'];
 const REG = () => globalThis[Symbol.for('osg.keys')];
 

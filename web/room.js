@@ -427,7 +427,8 @@ export function roomView(code, key = '') {
   farholm: 'fh',
   railspan: 'rs',
   tilewick: 'tw',
-  marchmoor: 'mm' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
+  marchmoor: 'mm',
+  deedham: 'dd' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : pageLook === 'desi' ? 'Aage' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo, khelte hain!' : "Let's play" }))
       .catch(() => toast(W.howtoFail));
     return true;

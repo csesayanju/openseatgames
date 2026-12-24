@@ -249,4 +249,11 @@ export const ART = {
     <path d="M150 74v14c0 4 7 7 15 7s15-3 15-7V74z" fill="#C24A33" stroke="#2E1736" stroke-width="1.6"/><ellipse cx="165" cy="74" rx="15" ry="6" fill="#F9EBD0" stroke="#2E1736" stroke-width="1.6"/><path d="M151 79l7 14 7-13 7 13 7-14" stroke="#F9EBD0" stroke-width="1.8" fill="none"/>
     <path d="M98 90q5 1 9-2l2-13q1-7 7-7 4 0 5 4l5 2-5 2q-1 4-2 6 7 2 7 8 0 8-12 8-13 0-16-8z" fill="#fff" stroke="#2E1736" stroke-width="1.4"/><path d="M121 72l5 2-5 2z" fill="#F0932B"/><circle cx="117" cy="72" r="1.300" fill="#2E1736"/>
   </svg>`,
+  deedham: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M60 94h170" stroke="#5A231B" stroke-width="3"/>
+    ${[[66, 48, '#1F7A7D'], [98, 30, '#FBF3DF'], [130, 14, '#8F2338'], [162, 38, '#E3B53C']].map(([x, y, c]) => `<path d="M${x} ${y + 10}h28V94h-28z" fill="${c}" stroke="#5A231B" stroke-width="1.5"/><path d="M${x - 3} ${y + 11}L${x + 14} ${y - 4}l17 15z" fill="#4A2A20"/>${Array.from({ length: Math.floor((70 - y) / 16) }, (_, k) => `<path d="M${x + 5} ${y + 17 + k * 16}h7v8h-7zM${x + 16} ${y + 17 + k * 16}h7v8h-7z" fill="#FFF3C4" stroke="#5A231B" stroke-width=".9"/>`).join('')}<path d="M${x + 10} 94V81q4-5 8 0v13z" fill="#5A231B"/>`).join('')}
+    <g transform="translate(212 70) rotate(12)"><rect x="-14" y="-14" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#5A231B" stroke-width="1.6"/><path d="M-7-7h.1M7 7h.1M0 0h.1M-7 7h.1M7-7h.1" stroke="#5A231B" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(212 28) rotate(-9)"><path d="M-14-18h28v34q-14 5-28 0z" fill="#FFF9EA" stroke="#5A231B" stroke-width="1.6"/><path d="M-8-10H8M-8-4H8M-8 2H3" stroke="#8C6A54" stroke-width="1.8"/><circle cx="6" cy="10" r="4.5" fill="#B3261E"/></g>
+    ${[[42, 84], [42, 78], [42, 72], [28, 84], [28, 78]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4" fill="#F2C24B" stroke="#7A4B12" stroke-width="1.3"/>`).join('')}
+  </svg>`,
 };

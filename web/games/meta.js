@@ -29,6 +29,33 @@ export const META = {
       "desi"
     ]
   },
+  "deedham": {
+    "id": "deedham",
+    "name": "Deedham",
+    "minPlayers": 2,
+    "maxPlayers": 6,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Stroll round a small market town with a purse of coins. Buy streets, bid for the ones others leave, trade for the last piece of a district and build it up floor by floor. The richest neighbour when the bell rings wins.",
+    "time": "25–45 min",
+    "times": {
+      "2": "25 min",
+      "3": "30 min",
+      "4": "35 min",
+      "5": "40 min",
+      "6": "45 min"
+    },
+    "quick": {
+      "2": "12 min",
+      "3": "15 min",
+      "4": "18 min",
+      "5": "20 min",
+      "6": "22 min"
+    }
+  },
   "emberdeep": {
     "id": "emberdeep",
     "name": "Emberdeep",

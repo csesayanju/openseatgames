@@ -18,13 +18,15 @@ import * as farholm from '../../web/games/farholm/engine.js';
 import * as railspan from '../../web/games/railspan/engine.js';
 import * as tilewick from '../../web/games/tilewick/engine.js';
 import * as marchmoor from '../../web/games/marchmoor/engine.js';
+import * as deedham from '../../web/games/deedham/engine.js';
 
 export const GAMES = { glasshouse, tidemark, fogbound, emberdeep, kitefall, ironvale, steamreach, nightfeast, loomhall, footlight, dawnchalk, floodward, glimpse, hopnight,
   shoalhold, masterhall,
   farholm,
   railspan,
   tilewick,
-  marchmoor };
+  marchmoor,
+  deedham };
 
 // A test-only game (tests/engines/highpick.js: picks at the same time). Tables can use it only on a server started
 // with TEST_GAMES=1 (tools/devserver.mjs does); it is never listed on the site.

@@ -15,7 +15,8 @@ const GAMES = ['tidemark', 'fogbound', 'emberdeep', 'kitefall', 'nightfeast', 'g
   'farholm',
   'railspan',
   'tilewick',
-  'marchmoor'].filter(g => !ONLY || g === ONLY);
+  'marchmoor',
+  'deedham'].filter(g => !ONLY || g === ONLY);
 
 // ---- the labels in an HTML string
 const unesc = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');

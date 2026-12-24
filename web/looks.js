@@ -276,6 +276,10 @@ BN.quickWhat.tilewick = '60টার বদলে 36টা টালি, আর 
 EN.quickWhat.marchmoor = '4 to 6 rounds instead of 7 to 10.';
 DESI.quickWhat.marchmoor = '7 se 10 ki jagah 4 se 6 round.';
 BN.quickWhat.marchmoor = '7 থেকে 10 রাউন্ডের বদলে 4 থেকে 6।';
+// Deedham's quick game: about half the rounds
+EN.quickWhat.deedham = 'About half the rounds: 9 instead of 17 with four players.';
+DESI.quickWhat.deedham = 'Lagbhag aadhe round: chaar players mein 17 ki jagah 9.';
+BN.quickWhat.deedham = 'মোটামুটি অর্ধেক রাউন্ড: চারজনে 17-র বদলে 9।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);

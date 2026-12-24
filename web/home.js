@@ -14,7 +14,7 @@ export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home pa
 /* ================= players picker (the one filter on the home page) ================= */
 function finderHTML() {
   return `<div class="pf-finder"><div class="pf-pick" role="group" aria-label="${W.howMany}"><span>${W.howMany}</span>
-    ${['', '2', '3', '4', '5'].map(n => `<button type="button" class="pf-chip" data-n="${n}" aria-pressed="${wantPlayers === n}">${n || W.any}</button>`).join('')}</div>
+    ${['', '2', '3', '4', '5', '6'].map(n => `<button type="button" class="pf-chip" data-n="${n}" aria-pressed="${wantPlayers === n}">${n || W.any}</button>`).join('')}</div>
     <div class="pf-pick"><button type="button" class="pf-chip" data-f="quick" aria-pressed="${wantQuick}">${W.quick}</button><button type="button" class="pf-chip" data-f="easy" aria-pressed="${wantEasy}">${W.easy}</button></div></div>`;
 }
 function applyFinder() {
