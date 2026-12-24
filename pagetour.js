@@ -18,7 +18,8 @@ const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed'
   masterhall: 'mh',
   farholm: 'fh',
   railspan: 'rs',
-  tilewick: 'tw' };
+  tilewick: 'tw',
+  pollbury: 'pb' };
 const cta = document.querySelector('.pf-cta');
 const id = cta ? new URL(cta.href, location.href).searchParams.get('create') : null;
 const name = (document.querySelector('.pf-banner h1') || {}).textContent || 'this game';
