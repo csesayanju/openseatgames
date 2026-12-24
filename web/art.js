@@ -242,4 +242,11 @@ export const ART = {
     <g transform="translate(206 44) rotate(14)"><rect x="-19" y="-19" width="38" height="38" rx="2" fill="#F3E9C4" stroke="#FFFFFF" stroke-width="1.5"/><path d="M-19-2Q0 8 19-2" stroke="#8C5A3C" stroke-width="6.4" fill="none"/><path d="M-19-2Q0 8 19-2" stroke="#FFF9EA" stroke-width="4" fill="none"/><path d="M-19-19h38l-12 8q-7 4-14 0z" fill="#C9BFD6" stroke="#40365A" stroke-width="1.6"/></g>
     ${[[139, 72, '#B3261E'], [136, 38, '#1F5FA8']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="6.4" fill="${c}" stroke="#FFFFFF" stroke-width="1.4"/><path d="M${x - 8} ${y - 4}q8-3 16 0-3-2-4-3-1-4-4-4t-4 4q-1 1-4 3z" fill="#1E2730" stroke="#FFFFFF" stroke-width=".8"/>`).join('')}
   </svg>`,
+  // Purple hills cut into fields, three banners planted on them, a drum, and a goose that has seen it all.
+  marchmoor: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M70 100q18-46 52-44t46-22 62-8v74z" fill="#A66BB0"/><path d="M96 100q20-34 52-28t82-26v54z" fill="#6E3A7C"/><path d="M122 57l14 43M168 34l-6 66M150 72l80-8" stroke="#F3E2C2" stroke-width="2.4" fill="none" stroke-dasharray="2 5" stroke-linecap="round"/>
+    ${[[124, 14, '#E9604C'], [168, 2, '#F4C43C'], [206, 10, '#6FA3EE']].map(([x, y, c]) => `<path d="M${x} ${y}v48" stroke="#F9EBD0" stroke-width="3.2" stroke-linecap="round"/><path d="M${x + 1.500} ${y + 1}h27l-7 8 7 8h-27z" fill="${c}" stroke="#2E1736" stroke-width="1.4"/>`).join('')}
+    <path d="M150 74v14c0 4 7 7 15 7s15-3 15-7V74z" fill="#C24A33" stroke="#2E1736" stroke-width="1.6"/><ellipse cx="165" cy="74" rx="15" ry="6" fill="#F9EBD0" stroke="#2E1736" stroke-width="1.6"/><path d="M151 79l7 14 7-13 7 13 7-14" stroke="#F9EBD0" stroke-width="1.8" fill="none"/>
+    <path d="M98 90q5 1 9-2l2-13q1-7 7-7 4 0 5 4l5 2-5 2q-1 4-2 6 7 2 7 8 0 8-12 8-13 0-16-8z" fill="#fff" stroke="#2E1736" stroke-width="1.4"/><path d="M121 72l5 2-5 2z" fill="#F0932B"/><circle cx="117" cy="72" r="1.300" fill="#2E1736"/>
+  </svg>`,
 };

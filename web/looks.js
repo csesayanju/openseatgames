@@ -272,6 +272,10 @@ BN.quickWhat.railspan = '30-এর জায়গায় 18টা বগি, 
 EN.quickWhat.tilewick = '36 tiles instead of 60, and no helpers on fields.';
 DESI.quickWhat.tilewick = '60 ki jagah 36 tile, aur khet pe saathi nahi.';
 BN.quickWhat.tilewick = '60টার বদলে 36টা টালি, আর মাঠে লোক রাখা যায় না।';
+// Marchmoor's quick game: fewer rounds
+EN.quickWhat.marchmoor = '4 to 6 rounds instead of 7 to 10.';
+DESI.quickWhat.marchmoor = '7 se 10 ki jagah 4 se 6 round.';
+BN.quickWhat.marchmoor = '7 থেকে 10 রাউন্ডের বদলে 4 থেকে 6।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);

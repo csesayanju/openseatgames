@@ -24,7 +24,8 @@ const ALL = ['tidemark', 'fogbound', 'emberdeep', 'kitefall', 'nightfeast', 'gla
   'masterhall',
   'farholm',
   'railspan',
-  'tilewick'];
+  'tilewick',
+  'marchmoor'];
 const GAMES = opt('--game', '') ? opt('--game').split(',') : ALL;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

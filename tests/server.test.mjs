@@ -144,7 +144,8 @@ for (const game of ['kitefall', 'emberdeep', 'steamreach', 'ironvale', 'nightfea
   'masterhall',
   'farholm',
   'railspan',
-  'tilewick']) {
+  'tilewick',
+  'marchmoor']) {
   const c = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game, skin: 'bangla' }) })).body.code;
   const w = client(c, 'Bn'); await w.open(); await w.until(s => s.room.code === c);
   check(w.last.room.skin === 'bangla', `${game} takes the Bangla look`); try { w.ws.close(); } catch {}
