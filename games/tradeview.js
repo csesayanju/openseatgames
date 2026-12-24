@@ -11,7 +11,7 @@
 // offer. Their words are ONE_WORDS. A game without such kinds is drawn exactly as before.
 // Styles: put `<style>${TRADE_CSS}</style>` in the board. They use the board's colours (--panel, --ink, --muted, --line,
 // --accent, --accent-ink, --good, --bad) under the class `.td`.
-import { toAnswer, deals, covers, sizeOf, badOffer } from './trade.js?v=my17s681';
+import { toAnswer, deals, covers, sizeOf, badOffer } from './trade.js?v=my17vzbl';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

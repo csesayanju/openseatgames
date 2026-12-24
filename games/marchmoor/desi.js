@@ -3,7 +3,7 @@
 // sentence flow (docs/WORDS.md): tum for the player, no gender guesses for other players. All places are made up.
 // region = ilaaka, province = pargana, troops = saathi, attack = dhaava, moorfolk = gaon wale, last march = aakhri kooch,
 // drum = Dhol, pipes = Shehnai, banner = Jhanda, goose = Mor.
-import { PROVINCES, REGIONS, ROUNDS, QUICK_ROUNDS, LAND, CROWN, CARDS, SAME, MIXED, HAND_MAX, PER_TROOP, MIN_TROOPS, BACK_TROOPS, FOLK_TROOPS } from './engine.js?v=my17s681';
+import { PROVINCES, REGIONS, ROUNDS, QUICK_ROUNDS, LAND, CROWN, CARDS, SAME, MIXED, HAND_MAX, PER_TROOP, MIN_TROOPS, BACK_TROOPS, FOLK_TROOPS } from './engine.js?v=my17vzbl';
 
 const aur = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} aur ${xs[xs.length - 1]}`);
 const REG = ['Kesarpur', 'Bulbulia', 'Machhera', 'Panchakki', 'Hansgaon', 'Hawadol', 'Tilakpur', 'Kamalsar', 'Bagulia', 'Titarpur', 'Imlikhet', 'Jugnuha', 'Pattharia', 'Baajgarh', 'Kulhadpur', 'Ghasola', 'Silbatta', 'Mukutgarh', 'Garajpur',
