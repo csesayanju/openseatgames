@@ -3,8 +3,8 @@
 // Hindi sentence flow; see docs/WORDS.md). Every story is true; money is shown in rupees.
 // Words: baari = a turn, chaal = a move, thele = the market, thali = a platter, daawat = a feast (one taste),
 // mix thali = a sampler (all different), farmaish = a craving, rasoi = the kitchens, aaram = rest.
-import { PROLOGUE, DISH_LORE, CRAVING_LORE } from './lore.js?v=my17vzbl';
-import { CRAVINGS, START_HAND, START_COINS, PRICES, HAND, REST, SERVE_PAY, MAX_COINS, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus } from './engine.js?v=my17vzbl';
+import { PROLOGUE, DISH_LORE, CRAVING_LORE } from './lore.js?v=my18135g';
+import { CRAVINGS, START_HAND, START_COINS, PRICES, HAND, REST, SERVE_PAY, MAX_COINS, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus } from './engine.js?v=my18135g';
 
 const DISH = { // classic → [Desi name, where from, a true fact]
   Churros: ['Jalebi', 'Dariba Kalan ke kone pe garam ghee ki kadhai se.', 'Jalebi ka ghol seedha garam ghee mein gol-gol chhoda jaata hai, phir chashni mein dubaya jaata hai. Chandni Chowk ka Old Famous Jalebi Wala 1884 se jalebi tal raha hai.'],

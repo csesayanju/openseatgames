@@ -1,8 +1,8 @@
 // The circuit of Footlight as a drawn map: eight towns on a ring road, in the order the wagons drive them. The land is drawn once
 // for each of two shapes of board (wide, and tall for phones) and for each look: a Victorian vale, the Parsi theatre's cities
 // and rural Bengal. The signs with the plays are HTML on top (view.js), so their print stays readable at any size.
-import { NTOWNS } from './engine.js?v=my15km15';
-import { put, puts, curve, road, river, bridges, waves, field, scatter, near } from '../scenery.js?v=my15km15';
+import { NTOWNS } from './engine.js?v=my18135g';
+import { put, puts, curve, road, river, bridges, waves, field, scatter, near } from '../scenery.js?v=my18135g';
 
 /** Two shapes of the same ring. town: where each town meets the road; sign: the top middle of its sign; art: where its houses stand. */
 export const SHAPES = {
