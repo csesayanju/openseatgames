@@ -1,6 +1,8 @@
-// Pollbury's town map as one SVG: seven districts, their doors, who has won whom, and small pictures.
+// Pollbury's town map as one SVG: seven districts between the streets, each with its landmark, and a house for every voter still to win.
+// The town is a small English one, a mohalla or a para by the river, depending on the look.
 // Voters have a shape as well as a colour for each seat, so nobody has to tell colours apart.
-import { DISTRICTS, VOTES, free } from './engine.js?v=my17vzbl';
+import { DISTRICTS, VOTES, free } from './engine.js?v=my15km15';
+import { put, waves } from '../scenery.js?v=my15km15';
 
 /** A seat's voter, drawn around 0,0: circle, square, triangle, diamond, star. */
 export const SHAPE = [
@@ -36,33 +38,70 @@ const AREA = {
   duck: ['M264 459H456Q470 459 471 472L479 646Q479 660 465 660H255Q241 660 241 646L249 472Q250 459 264 459z', 257, 464],
   orchard: ['M512 344 700 336Q712 336 712 348V648Q712 660 700 660H506Q492 660 491 646L484 500 497 358Q498 345 512 344z', 502, 343],
 };
-// little pictures, faint, at the foot of each district
-const PIC = {
-  station: '<path d="M14 306h200M14 296h200M30 290v20M60 290v20M90 290v20M120 290v20M150 290v20M180 290v20M206 290v20" class="l"/><path d="M96 284v-34a10 10 0 0 1 10-10h54a16 16 0 0 1 16 16v28z"/><circle cx="116" cy="288" r="7"/><circle cx="156" cy="288" r="7"/><path d="M106 250h22v14h-22zM138 250h20v14h-20z" class="w"/>',
-  clock: '<path d="M588 312v-68h38v68zM582 244l25-24 25 24z"/><circle cx="607" cy="259" r="12" class="w"/><path d="M607 259v-8M607 259l6 3" class="l"/><path d="M500 318q50-34 106-12t104-8" class="l"/>',
-  harbour: '<path d="M22 640q18-12 36 0t36 0 36 0 36 0 36 0" class="l"/><path d="M58 622h104l-16 20H76zM108 616v-52l38 46z"/><path d="M102 616v-38l-28 34z"/>',
-  orchard: '<path d="M538 640v-26M607 648v-32M672 638v-26" class="l"/><circle cx="538" cy="598" r="21"/><circle cx="607" cy="594" r="25"/><circle cx="672" cy="596" r="21"/><g class="w"><circle cx="530" cy="594" r="4"/><circle cx="546" cy="604" r="4"/><circle cx="598" cy="586" r="4"/><circle cx="616" cy="598" r="4"/><circle cx="604" cy="606" r="4"/><circle cx="666" cy="590" r="4"/><circle cx="680" cy="602" r="4"/></g>',
-  lantern: '<path d="M248 192q56 22 112 4t112-6" class="l"/><circle cx="284" cy="203" r="7"/><circle cx="324" cy="205" r="7"/><circle cx="364" cy="198" r="7"/><circle cx="404" cy="193" r="7"/><circle cx="444" cy="194" r="7"/>',
-  market: '<path d="M250 432h220M262 424h28v12h-28zM430 424h28v12h-28z" class="l"/>',
-  duck: '<ellipse cx="420" cy="642" rx="46" ry="10"/><path d="M286 640q-14-2-14-14h14q2-8 9-8 8 0 8 8 14 0 24-4-2 18-18 18z"/>',
+// the streets between the districts, with a dashed line down the middle, and where each district's road-works board stands
+const STREETS = 'M235 0 242 150 240 222 230 330 242 452 240 500 235 668M485 0 478 150 480 222 490 330 478 452 480 500 485 668M240 222H480M242 452H478M0 329 226 338M494 338 720 329';
+const BOARD = { station: [118, 226], lantern: [360, 188], clock: [602, 304], harbour: [118, 556], market: [360, 418], duck: [360, 630], orchard: [602, 552] };
+
+/** This game's own drawings: a train, a clock tower, a cinema, a fruit tree and a duck. */
+const train = c => `<g class="sc" transform="translate(140 296)"><path style="fill:${c}" d="M-52-6v-34q0-6 6-6h78q18 0 20 24v16z"/><path class="n" style="fill:#FFF3D6;opacity:.85" d="M-46-22h92v5h-92z"/><path class="a" d="M-44-40h16v13h-16zM-22-40h16v13h-16zM0-40h16v13H0zM24-40h8q9 1 11 13H24z"/><circle class="d" cx="-34" cy="-4" r="7"/><circle class="d" cx="-14" cy="-4" r="7"/><circle class="d" cx="12" cy="-4" r="7"/><circle class="d" cx="34" cy="-4" r="7"/></g>`;
+const tower = (x, y) => `<g class="sc" transform="translate(${x} ${y})"><path class="w" d="M-17 0v-76h34V0z"/><path class="w2" d="M6 0v-76h11V0z"/><path class="r" d="M-22-76 0-102l22 26z"/><circle class="s" cy="-58" r="11"/><path class="k n" d="M0-66v8l6 3" stroke-width="2"/><path class="d" d="M-5 0v-14a5 5 0 0 1 10 0V0z"/><path class="a" d="M-4-38h8v11h-8z"/></g>`;
+const cinema = (x, y) => `<g class="sc" transform="translate(${x} ${y})"><path class="w" d="M-46 0v-30h92V0z"/><path class="r2" d="M-34-30v-14h68v14z"/><path class="s" d="M-28-41h56v8h-56z"/><path class="d" d="M-10 0v-15h20V0z"/><path class="r" d="M-40-22h20v15h-20zM20-22h20v15H20z"/><path class="g" d="m-30-19 2 3h3l-2 3 1 3-4-2-4 2 1-3-2-3h3zM30-19l2 3h3l-2 3 1 3-4-2-4 2 1-3-2-3h3z"/></g>`;
+const fruit = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><use href="#sc-tree"/><g fill="${c}"><circle cx="-5" cy="-14" r="1.600"/><circle cx="1" cy="-19" r="1.600"/><circle cx="6" cy="-13" r="1.600"/><circle cx="0" cy="-11" r="1.600"/></g></g>`;
+const duck = (x, y, k) => `<g class="sc" transform="translate(${x} ${y}) scale(${k} ${Math.abs(k)})"><path class="s" d="M-11-5q-3 0-4-4 6 1 10 0 1-7 6-7t6 6q-1 10-10 10-7 0-8-5z"/><path class="g" d="M6-12l6 2-6 1.500z"/></g>`;
+const lamps = (x, y, w) => `<path class="wire" d="M${x} ${y}q${w / 4} 16 ${w / 2} 4t${w / 2} 0"/>${[0.08, 0.24, 0.4, 0.56, 0.72, 0.88].map((t, i) => `<circle class="lamp l${i % 3}" cx="${x + w * t}" cy="${y + (i % 5 === 0 ? 7 : i < 3 ? 11 : 6)}" r="5"/>`).join('')}`;
+const sea = (y, H, x0, x1) => `<path class="sc-land shore" d="M0 ${y - 9}Q70 ${y - 22} 130 ${y - 6}T250 ${y - 10}V${H}H0z"/><path class="sc-water" d="M0 ${y}Q70 ${y - 13} 130 ${y + 3}T250 ${y - 2}V${H}H0z"/>${waves([[x0, y + 22], [x1, y + 14], [x0 + 90, y + 34]])}`;
+const pond = '<ellipse class="sc-water" cx="350" cy="638" rx="78" ry="17"/>', hill = '<path class="hill2" d="M480 330V262q50-46 110-30t140 4v94z"/><path class="hill1" d="M480 330v-30q60-50 130-28t120-4v62z"/>';
+const rails = '<path class="tie" d="M0 306h240" stroke-dasharray="4 9"/><path class="rail" d="M0 302h240M0 309h240"/>';
+const row = list => list.map(a => put(...a)).join('');
+
+/** What stands in each district, drawn over its land and cut to its edges. The middle of a district stays clear for the voters. */
+const LAND = {
+  classic: {
+    station: `${row([['pine', 20, 246, 1.4], ['hall', 58, 250, 1.6], ['house', 128, 246, 1.5], ['tree', 172, 248, 1.6], ['house', 208, 242, 1.3]])}${rails}${train('#A8483A')}`,
+    lantern: `${row([['house', 284, 212, 1.3], ['tall', 330, 212, 1.2], ['house', 378, 212, 1.3], ['tree', 416, 211, 1.3], ['house', 448, 212, 1.2]])}${lamps(250, 160, 222)}`,
+    clock: `${hill}${tower(600, 272)}${row([['house', 544, 288, 1.4], ['tree', 654, 280, 1.7], ['house', 690, 300, 1.4], ['pine', 512, 306, 1.4], ['bush', 636, 312, 1.4]])}`,
+    harbour: `${sea(606, 668, 24, 150)}${row([['light', 200, 602, 1.7], ['hut', 38, 580, 1.5], ['house', 88, 580, 1.4], ['boat', 78, 642, 1.9], ['boat', 164, 644, 1.4]])}`,
+    market: row([['stall', 288, 440, 1.3], ['stall', 336, 440, 1.3], ['stall', 384, 440, 1.3], ['stall', 432, 440, 1.3]]),
+    duck: `${pond}${duck(330, 640, 1.2)}${duck(372, 634, -1.1)}${duck(300, 644, 0.8)}${row([['tree', 268, 650, 1.6], ['tree', 454, 648, 1.7], ['bush', 430, 656, 1.2]])}`,
+    orchard: `${[[528, 556], [576, 550], [624, 556], [672, 550], [544, 600], [596, 606], [648, 600], [698, 604], [522, 650], [572, 652], [676, 650]].map(([x, y]) => fruit(x, y, 1.7, '#C8402E')).join('')}${put('hut', 624, 650, 1.6)}`,
+  },
+  desi: {
+    station: `${row([['palm', 20, 248, 1.5], ['hall', 62, 250, 1.6], ['flat', 132, 246, 1.5], ['tree', 176, 248, 1.6], ['flat', 208, 242, 1.2]])}${rails}${train('#2F5FA3')}`,
+    lantern: `${row([['flat', 272, 212, 1.2], ['flat', 446, 212, 1.3]])}${cinema(360, 212)}${lamps(250, 158, 222)}`,
+    clock: `${hill}${tower(600, 272)}${row([['flat', 544, 288, 1.4], ['tree', 654, 280, 1.7], ['temple', 690, 304, 1.1], ['palm', 512, 308, 1.4], ['bush', 636, 312, 1.4]])}`,
+    harbour: `${sea(606, 668, 24, 150)}${row([['palm', 204, 598, 1.8], ['flat', 38, 580, 1.4], ['flat', 92, 580, 1.3], ['nouka', 78, 642, 1.9], ['nouka', 170, 646, 1.4]])}`,
+    market: row([['stall', 288, 440, 1.3], ['stall', 336, 440, 1.3], ['stall', 384, 440, 1.3], ['stall', 432, 440, 1.3]]),
+    duck: `${pond}${duck(330, 640, 1.2)}${duck(372, 634, -1.1)}${duck(300, 644, 0.8)}${row([['palm', 268, 652, 1.4], ['tree', 454, 648, 1.7], ['bush', 430, 656, 1.2]])}`,
+    orchard: `${[[528, 556], [576, 550], [624, 556], [672, 550], [544, 600], [596, 606], [648, 600], [698, 604], [522, 650], [572, 652], [676, 650]].map(([x, y]) => fruit(x, y, 1.7, '#F0A81E')).join('')}${put('cow', 624, 650, 1.6)}`,
+  },
+  bangla: {
+    station: `${row([['banana', 20, 248, 1.5], ['hall', 62, 250, 1.6], ['house', 132, 246, 1.5], ['palm', 176, 250, 1.6], ['flat', 208, 242, 1.2]])}${rails}${train('#2E7A55')}`,
+    lantern: `${row([['flat', 272, 212, 1.2], ['house', 446, 212, 1.3]])}${cinema(360, 212)}${lamps(250, 158, 222)}`,
+    clock: `${hill}${tower(600, 272)}${row([['flat', 544, 288, 1.4], ['tree', 654, 280, 1.7], ['chala', 690, 304, 1.3], ['palm', 512, 308, 1.4], ['banana', 636, 314, 1.3]])}`,
+    harbour: `${sea(606, 668, 24, 150)}${row([['palm', 204, 598, 1.8], ['hut', 40, 580, 1.6], ['hut', 96, 580, 1.4], ['nouka', 78, 642, 1.9], ['nouka', 170, 646, 1.4]])}`,
+    market: row([['stall', 288, 440, 1.3], ['stall', 336, 440, 1.3], ['stall', 384, 440, 1.3], ['stall', 432, 440, 1.3]]),
+    duck: `${pond}${duck(330, 640, 1.2)}${duck(372, 634, -1.1)}${duck(300, 644, 0.8)}${row([['banana', 268, 650, 1.5], ['hut', 446, 646, 1.4], ['bush', 418, 656, 1.2]])}`,
+    orchard: `${[[528, 556], [576, 550], [624, 556], [672, 550], [544, 600], [596, 606], [648, 600], [698, 604], [522, 650], [572, 652], [676, 650]].map(([x, y]) => fruit(x, y, 1.7, '#F0B429')).join('')}${put('hut', 624, 650, 1.6)}`,
+  },
 };
 
-/** The map. look: { names, held(seat) → text, shutTag, label(d) → text, title, can: Set of districts to light up, fresh: a district that just changed } */
+/** The map. Its houses and trees are pieces of ../scenery.js, so the page needs SCENE_DEFS once. look: { names, held(seat) → text, shutTag, label(d) → text, title, land: 'desi' or 'bangla', can: Set of districts to light up, fresh: a district that just changed } */
 export function mapSVG(v, look) {
+  const land = LAND[look.land] || LAND.classic;
   const one = (D, d) => {
     const [path, x, y] = AREA[D.id], own = v.held[d], shut = v.shut[d], spots = [];
     v.voters[d].forEach((n, i) => { for (let k = 0; k < n; k++) spots.push(i); });
     const taken = spots.length; for (let k = free(v, d); k > 0; k--) spots.push(null);
     const doors = spots.map((p, k) => { const cx = x + 15 + (k % 6) * 34.5, cy = y + 92 + Math.floor(k / 6) * 34;
-      return p === null ? `<path class="dr" d="M${cx - 9} ${cy + 12}v-16a9 9 0 0 1 18 0v16z"/>` : `<g class="vt c${p}${look.fresh === d && k === taken - 1 ? ' new' : ''}" transform="translate(${cx} ${cy})">${SHAPE[p]}</g>`; }).join('');
+      return p === null ? `<g class="dr" transform="translate(${cx} ${cy})"><path d="M-11.5 13v-15h23v15z"/><path class="rf" d="M-15-1 0-14 15-1z"/><path class="do" d="M-4 13V4h8v9z"/></g>` : `<g class="vt c${p}${look.fresh === d && k === taken - 1 ? ' new' : ''}" transform="translate(${cx} ${cy})">${SHAPE[p]}</g>`; }).join('');
     const icon = (g, ix) => `<svg class="gd g-${g}" x="${ix}" y="${y + 38}" width="27" height="27" viewBox="0 0 24 24">${ICON[g]}</svg>`;
-    const line = own !== null ? `<g class="flag c${own}"><g transform="translate(${x + 80} ${y + 52}) scale(.85)">${SHAPE[own]}</g><text x="${x + 98}" y="${y + 60}">${look.held(own)}</text></g>`
-      : shut !== null ? `<g class="cone"><svg x="${x + 68}" y="${y + 36}" width="28" height="28" viewBox="0 0 24 24">${ICON.cone}</svg><text x="${x + 101}" y="${y + 60}">${look.shutTag}</text></g>`
+    const line = own !== null ? `<g class="flag c${own}"><g transform="translate(${x + 80} ${y + 52}) scale(.85)">${SHAPE[own]}</g><text x="${x + 96}" y="${y + 60}">${look.held(own)}</text></g>`
+      : shut !== null ? `<g class="cone"><svg x="${x + 84}" y="${y + 36}" width="28" height="28" viewBox="0 0 24 24">${ICON.cone}</svg></g>`
         : icon(D.a, x + 84) + icon(D.a, x + 109) + icon(D.b, x + 145);
     return `<g class="ds ${D.id}${own !== null ? ` held c${own}` : ''}${shut !== null ? ' shut' : ''}${look.can && look.can.has(d) ? ' can' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${look.label(d)}">
-      <path class="gr" d="${path}"/><g class="pic">${PIC[D.id]}</g><path class="ed" d="${path}"/>
+      <clipPath id="pb-${D.id}"><path d="${path}"/></clipPath><path class="gr" d="${path}"/><g class="pic" clip-path="url(#pb-${D.id})">${land[D.id]}</g><path class="ed" d="${path}"/>
       <text class="nm" x="${x}" y="${y + 26}">${look.names[d]}</text>
-      <svg class="vo" x="${x - 2}" y="${y + 37}" width="29" height="29" viewBox="0 0 24 24">${ICON.vote}</svg><text class="vn" x="${x + 31}" y="${y + 61}">${VOTES[v.doors[d]]}</text>${line}${doors}</g>`;
+      <svg class="vo" x="${x - 2}" y="${y + 37}" width="29" height="29" viewBox="0 0 24 24">${ICON.vote}</svg><text class="vn" x="${x + 31}" y="${y + 61}">${VOTES[v.doors[d]]}</text>${line}${doors}${shut !== null ? `<g class="board" transform="translate(${BOARD[D.id].join(' ')})"><path d="M-70 16v16M70 16v16"/><rect x="-88" y="-18" width="176" height="36" rx="5"/><text y="9">${look.shutTag}</text></g>` : ''}</g>`;
   };
-  return `<svg class="pb-map" viewBox="0 0 720 668" role="group" aria-label="${look.title}">${DISTRICTS.map(one).join('')}</svg>`;
+  return `<svg class="pb-map" viewBox="0 0 720 668" role="group" aria-label="${look.title}"><path class="street" d="${STREETS}"/>${DISTRICTS.map(one).join('')}</svg>`;
 }

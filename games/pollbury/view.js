@@ -5,14 +5,15 @@ import {
   GOODS, STYLES, DISTRICTS, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, VOTES, DAYS, QUICK_DAYS,
   step1, step2, skill, free, open, price, covers, brings, favourPrice, majority, movePrice, spare, swapRate, answerGain, tally, sizeOf,
   cardPlays, voterMoves, winMoves, canBuy, growMoves, charmMoves, swapMoves,
-} from './engine.js?v=my17vzbl';
-import { QUESTIONS } from './questions.js?v=my17vzbl';
-import { mapSVG, seatMark, ico } from './map.js?v=my17vzbl';
-import { PROLOGUE, DISTRICT_LORE } from './lore.js?v=my17vzbl';
-import { DESI } from './desi.js?v=my17vzbl';
-import { BANGLA } from './bangla.js?v=my17vzbl';
-import { swapper, wantsEnglish } from '../reword.js?v=my17vzbl';
-import { keyboard } from '../keys.js?v=my17vzbl';
+} from './engine.js?v=my15km15';
+import { QUESTIONS } from './questions.js?v=my15km15';
+import { mapSVG, seatMark, ico } from './map.js?v=my15km15';
+import { SCENE_DEFS } from '../scenery.js?v=my15km15';
+import { PROLOGUE, DISTRICT_LORE } from './lore.js?v=my15km15';
+import { DESI } from './desi.js?v=my15km15';
+import { BANGLA } from './bangla.js?v=my15km15';
+import { swapper, wantsEnglish } from '../reword.js?v=my15km15';
+import { keyboard } from '../keys.js?v=my15km15';
 
 const s1 = n => (n === 1 ? '' : 's');
 const GOOD = { pie: 'Pie', poster: 'Poster', tea: 'Tea', tune: 'Tune' };
@@ -102,7 +103,7 @@ export function mount(el, ctx) {
       <section class="pb-pane p-log"><h2 class="pb-label">${S.logH}</h2><ol class="pb-log" data-r="log"></ol></section>
     </div>
     <div class="pb-main">
-      <section class="pb-pane p-map"><div class="pb-label"><h2>${S.mapH}</h2><span class="lore-tip"> ${S.mapTip}</span></div><div class="pb-mapbox" data-r="map"></div></section>
+      <section class="pb-pane p-map"><div class="pb-label"><h2>${S.mapH}</h2><span class="lore-tip"> ${S.mapTip}</span></div>${SCENE_DEFS}<div class="pb-mapbox" data-r="map"></div></section>
       ${S.rules || RULES}
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
@@ -215,7 +216,7 @@ export function mount(el, ctx) {
     const ask = pick && asking(), can = new Set();
     if (ask && (ask[0] === 'd' || ask[0] === 'e')) fitting().forEach(m => can.add(m[ask[0]])); else if (canAct() && !pick) winMoves(v, i0).forEach(m => can.add(m.d));
     const last = v.log.find(e => e.k === 'win' || e.k === 'grow' || e.k === 'charm');
-    $('map').innerHTML = mapSVG(v, { names: S.district.map(esc), title: esc(S.mapH), held: i => esc(cut(nameOf(i))), shutTag: esc(S.roadWorks), can, fresh: last && last === v.log[0] ? last.d : null, label: d => esc(districtLabel(d)) });
+    $('map').innerHTML = mapSVG(v, { land: ctx.skin, names: S.district.map(esc), title: esc(S.mapH), held: i => esc(cut(nameOf(i), 8)), shutTag: esc(S.roadWorks), can, fresh: last && last === v.log[0] ? last.d : null, label: d => esc(districtLabel(d)) });
 
     // the candidates
     $('players').innerHTML = v.players.map((q, i) => {
@@ -228,7 +229,7 @@ export function mount(el, ctx) {
     $('log').innerHTML = v.log.slice(0, 18).map(e => `<li class="${e.k === 'day' ? 'day' : ''}">${e.k === 'answer' ? `<span class="pb-lq">${esc(S.questions[e.q][0])}</span>` : ''}${logText(e)}</li>`).join('');
     renderSheet();
   }
-  const cut = n => ([...n].length > 11 ? `${[...n].slice(0, 10).join('')}…` : n);
+  const cut = (n, most = 11) => ([...n].length > most ? `${[...n].slice(0, most - 1).join('')}…` : n);
   function districtLabel(d) {
     const v = V(), who = v.voters[d].map((n, i) => (n ? S.whoOne(nameOf(i), n) : '')).filter(Boolean).join(', ') || S.dNone;
     return S.districtLabel(S.district[d], VOTES[v.doors[d]], who, free(v, d), majority(v.doors[d]), v.held[d] !== null ? S.stateHeld(nameOf(v.held[d])) : v.shut[d] !== null ? S.stateShut : S.stateOpen);
