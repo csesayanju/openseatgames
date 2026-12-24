@@ -48,28 +48,64 @@
 .fw-meter i.wet{background:repeating-linear-gradient(135deg,var(--water) 0 4px,color-mix(in srgb,var(--water) 55%,var(--panel)) 4px 8px)}
 .fw-meter i.mark{box-shadow:0 0 0 2px var(--ink)}
 
-/* the river: villages from upstream to downstream, the water as a band down the side */
-.fw-river{background:linear-gradient(90deg,color-mix(in srgb,var(--water) 16%,var(--pane)) 0 8px,var(--pane) 8px)}
-.fw-villages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:v}
-.fw-villages li{display:flex;min-width:0}
-.fw-v{position:relative;flex:1;min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
-  background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
-button.fw-v{cursor:pointer}
-.fw-v.risk{border-color:color-mix(in srgb,var(--water) 60%,var(--line))}
-.fw-v.can{border-style:dashed;border-color:var(--accent)}
-.fw-v.sel{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
-.fw-v.wet{background:repeating-linear-gradient(160deg,color-mix(in srgb,var(--water) 18%,var(--panel)) 0 10px,color-mix(in srgb,var(--water) 30%,var(--panel)) 10px 20px);color:var(--muted)}
-.fw-vn{display:flex;align-items:center;gap:5px;font-weight:700;line-height:1.2;min-width:0}
+/* the river: a drawn map (map.js) with the villages in order along it, from the hills to the sea. Two shapes of the same map: wide,
+   and tall where the board is narrow. Signs are placed by shares of the map, so their print never shrinks. */
+.fw{
+  --sc-grass:#D2DFB4; --sc-field:#E6DA9A; --sc-field2:#BDD295; --sc-water:#86BBD6; --sc-shore:#E6D8AE; --sc-wave:#FFFFFF; --bund:#A5814F; --sc-ink:#3F4038; --sc-roof2:#B99A5B;
+  --sc-hill:#AFC58B; --sc-hill2:#98B177; --sign:#3C5C6E; --sign-ink:#FFFFFF; --map-edge:#8FA3A0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fw{
+  --sc-grass:#22302A; --sc-field:#35371F; --sc-field2:#2A3B25; --sc-water:#24536B; --sc-shore:#3E3B28; --sc-wave:#8FC1D8; --bund:#4B3B28; --sc-ink:#0B0D0E; --sc-wall:#8B7D6B; --sc-wall2:#685C4E;
+  --sc-roof:#8A4438; --sc-roof2:#5C5A48; --sc-door:#33241C; --sc-win:#FFD66E; --sc-stone:#8C8271; --sc-hay:#7A6638; --sc-leaf:#47663A; --sc-leaf2:#365439; --sc-trunk:#55402F; --sc-hill:#33422A; --sc-hill2:#2B3824; --sign:#33505F; --map-edge:#3B4C54}}
+:root[data-theme="dark"] .fw{
+  --sc-grass:#22302A; --sc-field:#35371F; --sc-field2:#2A3B25; --sc-water:#24536B; --sc-shore:#3E3B28; --sc-wave:#8FC1D8; --bund:#4B3B28; --sc-ink:#0B0D0E; --sc-wall:#8B7D6B; --sc-wall2:#685C4E;
+  --sc-roof:#8A4438; --sc-roof2:#5C5A48; --sc-door:#33241C; --sc-win:#FFD66E; --sc-stone:#8C8271; --sc-hay:#7A6638; --sc-leaf:#47663A; --sc-leaf2:#365439; --sc-trunk:#55402F; --sc-hill:#33422A; --sc-hill2:#2B3824; --sign:#33505F; --map-edge:#3B4C54}
+.fw.desi{--sc-grass:#E3DBAE; --sc-field:#EDCB62; --sc-field2:#C8CC85; --sc-water:#A9BDBF; --sc-shore:#EFE2BF; --bund:#A97745; --sc-roof2:#C49A54; --sc-leaf:#8BA15A; --sc-hill:#C9B68A; --sc-hill2:#B39E72; --sign:#6B4A2C}
+.fw.bangla{--sc-grass:#BBD69A; --sc-field:#D6D88A; --sc-field2:#9CC67E; --sc-water:#86BDB9; --sc-shore:#C9BE94; --bund:#8F7350; --sc-roof2:#C9A15A; --sc-leaf:#548C4C; --sign:#2F5B4B}
+.fw-mapbox{container-type:inline-size}
+.fw-map{position:relative;border-radius:10px;overflow:hidden;border:2px solid var(--map-edge)}
+.fw-land{display:block;width:100%;height:auto}
+.fw-land.tall,.fw-flood.tall{display:none}
+.fw-flood{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fw-pool .w{fill:var(--sc-water);opacity:.82}
+.fw-pool.full .w{opacity:.94}
+.fw-bund{fill:none;stroke:var(--bund);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7;opacity:.75}
+.fw-way{fill:none;stroke:var(--sc-wave);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.fw-villages{list-style:none;margin:0;padding:0}
+.fw-villages li{position:absolute;left:var(--widex);top:var(--widey);width:21.2%;transform:translateX(-50%);display:flex;justify-content:center}
+.fw-v{position:relative;min-width:84px;max-width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
+  background:var(--panel);border:1.5px solid var(--sign);border-radius:7px;padding:0 8px 6px;font-size:13px;box-shadow:0 2px 5px rgb(10 25 35 / .25)}
+.fw-v.risk{width:100%}
+button.fw-v{cursor:pointer;min-height:48px}
+button.fw-v::before{content:"";position:absolute;left:0;right:0;top:100%;height:44px} /* the houses are part of the village: a tap there picks it too */
+.fw-villages li:nth-child(even) button.fw-v::before{top:auto;bottom:100%}
+.fw-v.can{outline:2px dashed var(--accent);outline-offset:2px}
+.fw-v.can:focus-visible{outline:3px solid var(--accent)}
+.fw-v.sel{border-color:var(--accent);outline:3px solid var(--accent);outline-offset:0}
+.fw-v.wet{background:color-mix(in srgb,var(--water) 26%,var(--panel));border-color:var(--water)}
+.fw-vn{display:flex;align-items:center;gap:5px;align-self:stretch;margin:0 -8px 1px;padding:2px 8px;border-radius:5px 5px 0 0;background:var(--sign);color:var(--sign-ink);font-weight:700;line-height:1.25;min-width:0}
 .fw-vn span{overflow-wrap:anywhere}
-.fw-vn .ico{font-size:16px;color:var(--dry)}
-.fw-v.wet .fw-vn .ico{color:var(--water)}
+.fw-vn .ico{font-size:15px}
+.fw-v.wet .fw-vn{background:var(--water);color:var(--fw-on)}
+.fw-v.sel .fw-vn{background:var(--accent);color:var(--accent-ink)}
+@container (min-width:640px){.fw-villages li:nth-child(odd){transform:translate(-50%,-100%)}}
+@container (max-width:639px){
+  .fw-map{max-width:460px;margin-inline:auto}
+  .fw-land.wide,.fw-flood.wide{display:none}
+  .fw-land.tall,.fw-flood.tall{display:block}
+  .fw-villages li{left:var(--tallx);top:var(--tally);width:44%} .fw-villages li:has(.risk){z-index:1}
+  .fw-v .fw-lamps{gap:3px;order:2} .fw-v .fw-res{order:3} .fw-v .fw-lamp{padding:1px 4px 1px 1px;gap:2px} .fw-v .fw-lamp .ico{font-size:13px}
+  .fw-v .fw-add{position:static;order:1;align-self:flex-end;margin-top:-23px} /* beside the need, clear of the names */
+  .fw-v{padding:0 6px 4px;gap:2px}
+  .fw-vn{margin:0 -6px 1px;padding:1px 6px}
+  .fw-villages li button.fw-v::before{top:auto;bottom:100%;height:34px}
+}
 .fw-threat{--c:var(--water);display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--c);font-weight:700}
 .fw-threat .ico{font-size:18px}
 .fw-threat b{font-family:var(--display);font-size:20px;line-height:1}
 .fw-threat span{font-size:12px;color:var(--muted);font-weight:600}
 .fw-threat em{font-style:normal;font-size:12px;color:var(--fw-on);background:var(--water);border-radius:4px;padding:0 5px}
 .fw-calm{color:var(--muted);font-size:12px}
-.fw-add{position:absolute;right:6px;top:6px;font-family:var(--display);font-weight:800;color:var(--accent)}
+.fw-add{position:absolute;right:6px;bottom:4px;font-size:16px;font-family:var(--display);font-weight:800;color:var(--accent)}
 .fw-res{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px}
 .fw-res.ok{background:color-mix(in srgb,var(--ok) 16%,var(--panel));color:var(--ok)}
 .fw-res.bad{background:color-mix(in srgb,var(--danger) 14%,var(--panel));color:var(--danger)}
@@ -137,8 +173,6 @@ button.fw-card{cursor:pointer}
 @media (max-width:900px){.fw-board{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){
   .fw-pane{padding:11px}
-  .fw-villages{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .fw-v{min-height:84px;padding:7px}
   .fw-hand{gap:8px}
   .fw-card{width:62px;height:84px}.fw-card .ico{font-size:26px}
   .fw-actrow .fw-btn{flex:1}
