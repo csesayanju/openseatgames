@@ -311,6 +311,31 @@ export const META = {
       "desi"
     ]
   },
+  "pollbury": {
+    "id": "pollbury",
+    "name": "Pollbury",
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Run for mayor of a town with strong opinions about ducks. Take a stand on its silliest questions, win voters door by door, and hold more than half a district to lock in its votes.",
+    "time": "20–45 min",
+    "times": {
+      "2": "20 min",
+      "3": "30 min",
+      "4": "40 min",
+      "5": "45 min"
+    },
+    "quick": {
+      "2": "12 min",
+      "3": "18 min",
+      "4": "22 min",
+      "5": "25 min"
+    }
+  },
   "railspan": {
     "id": "railspan",
     "name": "Railspan",
