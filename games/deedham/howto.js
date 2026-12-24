@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Deedham (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each look has its own titles and texts; the pictures
 // are drawn by the board itself.
-import { DEEDS, SPACES, GROUPS, ROUNDS, QUICK_ROUNDS, WAGE, START, FIRST, OFFERS, TOP, LOAN } from './engine.js?v=my18135g';
-import { skinOf, spaceHTML, icon, die } from './view.js?v=my18135g';
-import { wantsEnglish } from '../reword.js?v=my18135g';
+import { DEEDS, SPACES, GROUPS, ROUNDS, QUICK_ROUNDS, WAGE, START, FIRST, OFFERS, TOP, LOAN } from './engine.js?v=my183q87';
+import { skinOf, spaceHTML, icon, die } from './view.js?v=my183q87';
+import { wantsEnglish } from '../reword.js?v=my183q87';
 
 const row = (inner, gap = 10) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;

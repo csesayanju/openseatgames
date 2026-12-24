@@ -1,11 +1,11 @@
 // Nightfeast board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=my18135g';
-import { DISH_LORE, CRAVING_LORE } from './lore.js?v=my18135g';
-import { BANGLA } from './bangla.js?v=my18135g';
-import { DESI } from './desi.js?v=my18135g';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my18135g';
-import { keyboard } from '../keys.js?v=my18135g';
+import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=my183q87';
+import { DISH_LORE, CRAVING_LORE } from './lore.js?v=my183q87';
+import { BANGLA } from './bangla.js?v=my183q87';
+import { DESI } from './desi.js?v=my183q87';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=my183q87';
+import { keyboard } from '../keys.js?v=my183q87';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

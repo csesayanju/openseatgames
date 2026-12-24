@@ -1,8 +1,8 @@
 // Desi Tadka look for Pollbury: "Mohalla (मोहल्ला)", the race to run the neighbourhood committee of Gulmohar Nagar, in
 // Hinglish. The rules never change. Same keys as CLASSIC in view.js. The 60 questions are this look's own, in the same
 // order as questions.js: each one still pits the same two styles against each other.
-import { DISTRICTS, FAVOURS, FAVOUR_NAME, GOODS, GOOD_NAME, STYLES, STYLE_NAME, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, DAYS, QUICK_DAYS } from './engine.js?v=my18135g';
-import { QUESTIONS } from './questions.js?v=my18135g';
+import { DISTRICTS, FAVOURS, FAVOUR_NAME, GOODS, GOOD_NAME, STYLES, STYLE_NAME, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, DAYS, QUICK_DAYS } from './engine.js?v=my183q87';
+import { QUESTIONS } from './questions.js?v=my183q87';
 
 const PLACE = ['Station Road', 'Cinema Gali', 'Ghanta Ghar', 'Nadi Ghat', 'Sabzi Bazaar', 'Talab Kinara', 'Aam Bagh'];
 const GOOD = { pie: 'Samosa', poster: 'Poster', tea: 'Chai', tune: 'Dhol' };

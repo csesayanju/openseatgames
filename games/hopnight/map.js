@@ -1,7 +1,7 @@
 // The fairground of Hopnight as a drawn map at night: six stalls along a lit promenade, for each look (an English fair, a Dussehra
 // mela, and Kolkata's pandals during Durga Puja). Two shapes of the same map: wide, and tall for phones. The signs with the points
 // are HTML on top (view.js); the visitors walk about on the map.
-import { put, puts, road, curve, field, scatter, near, person, markOf } from '../scenery.js?v=my18135g';
+import { put, puts, road, curve, field, scatter, near, person, markOf } from '../scenery.js?v=my183q87';
 
 /** at: the foot of each stall; its sign hangs just below. gate: where everyone comes in. */
 export const SHAPES = {

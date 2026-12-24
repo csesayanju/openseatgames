@@ -1,8 +1,8 @@
 // Pollbury's town map as one SVG: seven districts between the streets, each with its landmark, and a house for every voter still to win.
 // The town is a small English one, a mohalla or a para by the river, depending on the look.
 // Voters have a shape as well as a colour for each seat, so nobody has to tell colours apart.
-import { DISTRICTS, VOTES, free } from './engine.js?v=my18135g';
-import { put, waves } from '../scenery.js?v=my18135g';
+import { DISTRICTS, VOTES, free } from './engine.js?v=my183q87';
+import { put, waves } from '../scenery.js?v=my183q87';
 
 /** A seat's voter, drawn around 0,0: circle, square, triangle, diamond, star. */
 export const SHAPE = [
