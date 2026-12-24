@@ -35,32 +35,32 @@ const CRAVE = { // id → [Bengali patron, what they want, the story]
   wide: ['ট্রামের কন্ডাক্টররা', '4 বা বেশি পদের পাঁচমিশালি', 'কলকাতায় 1873 সালে ঘোড়ায় টানা ট্রাম চলা শুরু হয়, 1902 সালে আসে বিদ্যুতের ট্রাম। শেষ ট্রিপের পর কন্ডাক্টরদের দলের প্রত্যেকে আলাদা আলাদা খাবার চায়।'],
   big: ['পালোয়ান', 'মোট মান 10 বা বেশি', 'কাল আখড়ায় বড় লড়াই। বাঙালি কুস্তিগির গোবর গুহ 1921 সালে আমেরিকার সান ফ্রান্সিসকোয় বিশ্ব লাইট-হেভিওয়েট খেতাব জিতেছিলেন। আজ রাতে চাই সবচেয়ে ভারী থালা।'],
   twin3: ['জমিদারবাবু', 'দুটো 3-এর পদসহ থালা', 'গিলে-করা পাঞ্জাবি পরে জমিদারবাবু গলিতে হাঁটতে বেরিয়েছেন। সেরা দুটো পদ এক থালায় না পেলে তিনি মুখেও তুলবেন না।'],
-  ones: ['কলেজ স্ট্রিটের পড়ুয়ারা', 'শুধু 1-এর পদের থালা', 'বইপাড়া থেকে বেরিয়ে মাসের শেষের পকেট ঝেড়ে কটা পয়সা জোটানো গেছে। সস্তা, সাদামাটা, আর পেট ভরা চাই।'],
+  ones: ['কলেজ স্ট্রিটের পড়ুয়ারা', 'শুধু 1-এর পদের থালা', 'বইপাড়া থেকে বেরিয়ে মাসের শেষের পকেট ঝেড়ে কয়েকটা পয়সা জোটানো গেছে। সস্তা, সাদামাটা, আর পেট ভরা চাই।'],
   feast5: ['বরযাত্রী', '5 বা বেশি পদের ভোজ', 'বিয়েবাড়ি থেকে বরযাত্রীরা গলিতে নেমে পড়েছে। একই স্বাদের খাবার চাই, অনেকটা, আর এক্ষুনি।'],
 };
 const WANT = Object.fromEntries(Object.entries(CRAVE).map(([id, [, want]]) => [CRAVINGS[id][1], want]));
 
 const BOARD = [ // whole text nodes
   ['The market', 'দোকান'], ['Cravings', 'আবদার'], ["· tap one to meet who's hungry", '· ছুঁলেই দেখবে কার খিদে পেয়েছে'], ['Diners', 'খদ্দের'], ['Market log', 'গলির খবর'],
-  ['goes cold next', 'এরপর জুড়োবে'], ['Free', 'ফ্রি'], ['The market is empty.', 'দোকান ফাঁকা।'],
+  ['goes cold next', 'এবার জুড়োবে'], ['Free', 'ফ্রি'], ['The market is empty.', 'দোকান ফাঁকা, সব সাবাড়।'],
   ['Tap a dish to read about it and take it. Stalls on the left are cheaper.', 'পদ ছুঁলেই তার গল্প, সেখান থেকেই নিতে পারো। বাঁদিকের দোকান সস্তা।'],
   ['Tap a dish to read about it.', 'পদ ছুঁলেই তার গল্প।'],
   ['You won the night', 'আজ রাত তোমার!'],
   ['Start a rematch with the same players, or close the table.', 'একই দল নিয়ে আরেকবার খেলো, নয়তো টেবিল বন্ধ করো।'],
   ['Waiting for the host to start a rematch.', 'হোস্ট আবার শুরু করলেই খেলা শুরু।'],
-  ['Sending your move…', 'তোমার চাল পাঠাচ্ছি…'], ['One moment.', 'এক সেকেন্ড।'], ['Your turn', 'তোমার দান'],
+  ['Sending your move…', 'পাঠাচ্ছি…'], ['One moment.', 'একটু দাঁড়াও।'], ['Your turn', 'তোমার দান'],
   ['Take a dish from the market, pick 3 or more dishes in your hand to serve a platter, or rest.', 'দোকান থেকে একটা পদ নাও, হাতের 3টে বা বেশি পদ বেছে থালা সাজাও, নয়তো জিরিয়ে নাও।'],
   ['Last round.', 'শেষ রাউন্ড।'], ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
   ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে ওর নেট গেছে। ও ফিরলে আবার খেলা চলবে।'],
-  ['Their move appears as soon as they make it.', 'ও চাল দিলেই এখানে দেখতে পাবে।'],
-  ['Not a platter', 'এটা থালা হয়নি'], ['A platter is 3 or more dishes, all one cuisine or all different.', 'থালা মানে 3টে বা বেশি পদ: হয় সব একই স্বাদের, নয় সব আলাদা।'],
+  ['Their move appears as soon as they make it.', 'গন্ধ শোঁকো আর একটু সবুর করো, ও এখনই বাছবে।'],
+  ['Not a platter', 'এতে থালা জমবে না'], ['A platter is 3 or more dishes, all one cuisine or all different.', 'থালা মানে 3টে বা বেশি পদ: হয় সব একই স্বাদের, নয় সব আলাদা।'],
   ['Serve platter', 'থালা সাজাও'], ['Clear', 'বাদ দাও'], ['Your lanterns', 'তোমার টাকা'], ['Your hands are empty.', 'হাত খালি।'],
   ['Market closed', 'গলি বন্ধ'], ['Last round', 'শেষ রাউন্ড'], ['See results', 'ফল দেখো'], ['Rematch', 'আরেকবার'],
   ['You', 'তুমি'], ['Bot', 'বট'], ['Offline', 'অফলাইন'], ['Feast', 'ভোজ'], ['Sampler', 'পাঁচমিশালি'], ['Left in hand', 'হাতে রয়ে গেল'],
   ['The lanterns are lit.', 'গলিতে আলো জ্বলল।'], ['goes first.', 'শুরু করবে।'], ['rested.', 'জিরিয়ে নিল।'],
   ['The kitchens are empty. This is the last round.', 'হেঁশেল খালি! এটাই শেষ রাউন্ড।'],
   ['The lanterns are out. The night market has closed.', 'আলো নিভল। খাবারের গলির ঝাঁপ বন্ধ।'],
-  ['had no move and passed.', 'কোনো চাল নেই, দান ছেড়ে দিল।'],
+  ['had no move and passed.', 'করার মতো কিছু পেল না, দান ছেড়ে দিল।'],
   ['Your hands are full. Serve a platter first.', 'হাত ভর্তি। আগে একটা থালা সাজাও।'],
   ['Take it for free', 'ফ্রিতে নাও'], ['Close', 'বন্ধ করো'],
   // engine errors (shown by the app in a pop-up)
@@ -75,7 +75,7 @@ export const BANGLA = {
   rules: `<details class="rules" data-keep><summary>খাই খাই কীভাবে খেলবে</summary><ul>
   <li><b>জিত:</b> গলির ঝাঁপ বন্ধ হওয়ার সময় যার পয়েন্ট সবচেয়ে বেশি। শুরুতে সবার হাতে ${START_HAND}টা পদ আর ${START_COINS} টাকা।</li>
   <li>নিজের দানে একটাই কাজ: পদ <b>নাও</b>, থালা <b>সাজাও</b>, নয়তো <b>জিরিয়ে নাও</b>।</li>
-  <li><b>পদ নাও:</b> দোকানের যে-কোনো পদ নাও, দাম দাও সেই দোকানের: বাঁদিক থেকে ডানদিকে ${PRICES.join(', ')} টাকা। সারিটা বাঁদিকে সরে, ডানদিকে নতুন পদ আসে। হাতে বড়জোর ${HAND}টা পদ।</li>
+  <li><b>পদ নাও:</b> দোকানের যেকোনো পদ নাও, দাম দাও সেই দোকানের: বাঁদিক থেকে ডানদিকে ${PRICES.join(', ')} টাকা। সারিটা বাঁদিকে সরে, ডানদিকে নতুন পদ আসে। হাতে বড়জোর ${HAND}টা পদ।</li>
   <li><b>থালা সাজাও:</b> হাত থেকে 3টে বা বেশি পদ নামাও: সব একই স্বাদের (<b>ভোজ</b>), নয়তো সব আলাদা স্বাদের (<b>পাঁচমিশালি</b>)। পদের মান যোগ করো, সঙ্গে বোনাস। ভোজ: 3টেয় +${feastBonus(3)}, 4টেয় +${feastBonus(4)}, 5টা বা বেশিতে +${feastBonus(5)}। পাঁচমিশালি: 3টেয় +${samplerBonus(3)}, 4টেয় +${samplerBonus(4)}, 5টায় +${samplerBonus(5)}। থালা সাজালে ${SERVE_PAY} টাকাও মেলে।</li>
   <li><b>জিরিয়ে নাও:</b> ${REST} টাকা নাও। হাতে বড়জোর ${MAX_COINS} টাকা।</li>
   <li><b>আবদার:</b> যার থালা প্রথম কোনো আবদারের সঙ্গে মেলে, আবদারটা তার, সঙ্গে +${CRAVING_PTS} পয়েন্ট।</li>
@@ -118,7 +118,7 @@ export const BANGLA = {
     ['^Round (\\d+)\\.$', 'রাউন্ড $1।'],
     ['^Round (\\d+)$', 'রাউন্ড $1'],
     ['^(.+) won the night$', 'আজ রাত $1-এর!'],
-    ['^(.+) is choosing…$', '$1 ভাবছে…'],
+    ['^(.+) is choosing…$', '$1 কী খাবে ভাবছে…'],
     ["^(.+)'s turn$", '$1-এর দান'],
     ['^(.+) wins$', '$1 জিতল'],
     ['\\bPlayer (\\d+)\\b', 'খেলোয়াড় $1'],

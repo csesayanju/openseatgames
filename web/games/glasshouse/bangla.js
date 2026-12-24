@@ -151,12 +151,12 @@ const BOARD = [ // whole text nodes
   ['Nursery', 'নার্সারি'], ['· tap a plant for its story', '· গাছ ছুঁলেই তার গল্প'], ['Growers', 'মালিরা'], ['Garden journal', 'বাগানের খাতা'],
   ['The glasshouses on Lantern Hill open for the season.', 'গঙ্গার ধারের বাগানবাড়ির ফটক খুলল, নতুন মরসুম শুরু!'], ['goes first.', 'শুরু করবে।'],
   ['returned elements to keep 10.', 'বাড়তি রসদ ফেরত দিল, হাতে রইল 10।'], ['The season is over.', 'মরসুম শেষ।'],
-  ['had no move and passed.', 'কোনো চাল নেই, দান ছেড়ে দিল।'],
+  ['had no move and passed.', 'চাল দেওয়ার মতো কিছু পেল না, দান ছেড়ে দিল।'],
   ['Every naturalist has found a host this season.', 'এ মরসুমের সব অতিথিই কোনো না কোনো বাগানে ঠাঁই পেয়েছেন।'],
   ['You win the season', 'এই মরসুম তোমার!'],
   ['Start a rematch with the same players, or close the table.', 'একই দল নিয়ে আরেকবার খেলো, নয়তো টেবিল বন্ধ করো।'],
   ['Waiting for the host to start a rematch.', 'হোস্ট আবার শুরু করলেই খেলা শুরু।'],
-  ['Sending your move…', 'তোমার চাল পাঠাচ্ছি…'], ['One moment.', 'এক সেকেন্ড।'], ['Your turn', 'তোমার দান'],
+  ['Sending your move…', 'তোমার চাল পাঠাচ্ছি…'], ['One moment.', 'একটু দাঁড়াও।'], ['Your turn', 'তোমার দান'],
   ['You can hold 10. Tap your elements in your grower panel to put them back.', 'হাতে 10টার বেশি রসদ রাখা যায় না। নিজের প্যানেলে রসদ ছুঁয়ে ফেরত দাও।'],
   ['Tap elements to collect, or tap a plant to grow or reserve it. Outlined plants are affordable.', 'রসদ ছুঁয়ে তোলো, নয়তো গাছ ছুঁয়ে লাগাও বা কলম রাখো। দাগ দেওয়া গাছগুলো এখনই লাগানো যায়।'],
   ['Final round.', 'শেষ রাউন্ড।'], ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
@@ -174,7 +174,7 @@ const BOARD = [ // whole text nodes
   ['Return elements until you hold 10.', 'আগে বাড়তি রসদ ফেরত দাও, হাতে থাকুক 10।'], ["You don't have that element.", 'ওই রসদ তোমার কাছে নেই।'],
   ['Take 3 different elements, or 2 of one when the supply has at least 4.', 'তিনটে আলাদা রসদ নাও। নয়তো ভাঁড়ারে অন্তত 4টা থাকলে একই রসদ দুটো।'],
   ['That plant is not available.', 'ওই গাছ এখন পাওয়া যাবে না।'], ["You can't afford that plant yet.", 'ওই গাছ লাগানোর মতো রসদ এখনও নেই।'],
-  ['You already hold 3 cuttings.', 'তোমার হাতে আগেই 3টা কলম।'], ['Unknown tray.', 'এমন ঝুড়ি নেই।'], ['That tray is empty.', 'ঝুড়িটা খালি।'],
+  ['You already hold 3 cuttings.', 'তোমার হাতে তো 3টা কলম আছেই।'], ['Unknown tray.', 'এমন ঝুড়ি নেই।'], ['That tray is empty.', 'ঝুড়িটা খালি।'],
 ];
 
 export const BANGLA = {
@@ -184,7 +184,7 @@ export const BANGLA = {
   <li>নিজের দানে একটাই কাজ: <b>রসদ তোলো</b>, <b>গাছ লাগাও</b>, নয়তো <b>কলম নাও</b>।</li>
   <li><b>রসদ তোলো:</b> তিনটে আলাদা রসদ, নয়তো একই রসদ দুটো (ভাঁড়ারে অন্তত 4টা থাকলে)। একই রসদ দু'বার ছুঁলে দুটো নেবে।</li>
   <li><b>গাছ লাগাও:</b> গাছের দাম রসদে মেটাও। তারপর থেকে সারা খেলা ধরে প্রতিটা গাছ নিজের রঙের 1টা রসদ বিনা পয়সায় দেয়।</li>
-  <li><b>কলম নাও:</b> একটা গাছ পরে লাগাবে বলে রেখে দাও (বা ঝুড়ি থেকে না দেখে একটা), সঙ্গে পাও 1 মধু। মধু যে-কোনো রসদের কাজ চালায়। কলম রাখা যায় বড়জোর ${MAX_CUTTINGS}টা।</li>
+  <li><b>কলম নাও:</b> একটা গাছ পরে লাগাবে বলে রেখে দাও (বা ঝুড়ি থেকে না দেখে একটা), সঙ্গে পাও 1 মধু। মধু যেকোনো রসদের কাজ চালায়। কলম রাখা যায় বড়জোর ${MAX_CUTTINGS}টা।</li>
   <li>অতিথিরা কয়েকটা রঙের গাছ দেখতে চান। তোমার বাগানে মিলে গেলে নিজে থেকেই চলে আসেন, সঙ্গে 3 পাপড়ি।</li>
   <li>হাতে বড়জোর ${HAND_LIMIT}টা রসদ, বেশি হলে দানের শেষে ফেরত দাও। শেষে পাপড়ি সমান হলে জেতে যে কম গাছ লাগিয়েছে।</li></ul></details>`,
   exact: [
@@ -290,7 +290,7 @@ export const SLIDES_BN = [
   },
   {
     title: 'কলম নাও',
-    text: `একটা গাছ পরে লাগাবে বলে রেখে দাও, বা ঝুড়ি থেকে না দেখে একটা। সঙ্গে পাবে <b>1 মধু</b>, যা যে-কোনো রসদের কাজ চালায়। কলম রাখা যায় ${MAX_CUTTINGS}টা পর্যন্ত।`,
+    text: `একটা গাছ পরে লাগাবে বলে রেখে দাও, বা ঝুড়ি থেকে না দেখে একটা। সঙ্গে পাবে <b>1 মধু</b>, যা যেকোনো রসদের কাজ চালায়। কলম রাখা যায় ${MAX_CUTTINGS}টা পর্যন্ত।`,
   },
   {
     title: 'অতিথিরা আসছেন',
@@ -314,7 +314,7 @@ export const CAPS_BN = {
   'Costs 3 sun, 2 rain': 'দাম 3 রোদ, 2 বৃষ্টি',
   'You pay only': 'দিতে হবে শুধু',
   'Saved for later': 'পরে লাগাবে',
-  'Honey: any element': 'মধু: যে-কোনো রসদ',
+  'Honey: any element': 'মধু: যেকোনো রসদ',
   'Wants 4 rain + 4 moon plants': 'চান 4টা বৃষ্টির + 4টা জ্যোৎস্নার গাছ',
   'Visits the first to match': 'যার আগে মেলে, তার বাগানে',
   [`Max ${HAND_LIMIT} elements`]: `বড়জোর ${HAND_LIMIT}টা রসদ`,
