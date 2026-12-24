@@ -1,6 +1,6 @@
 // Pollbury's town map as one SVG: seven districts, their doors, who has won whom, and small pictures.
 // Voters have a shape as well as a colour for each seat, so nobody has to tell colours apart.
-import { DISTRICTS, VOTES, free } from './engine.js?v=my15j0yv';
+import { DISTRICTS, VOTES, free } from './engine.js?v=my15km15';
 
 /** A seat's voter, drawn around 0,0: circle, square, triangle, diamond, star. */
 export const SHAPE = [

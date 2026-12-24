@@ -3,7 +3,7 @@
 // prologue), and its exact/patterns/words reword the board's remaining English through ../reword.js.
 // Written to docs/WORDS.md: দান = a turn, চাল = a move, রাউন্ড = a round, 0-9 digits; ধন = gems, তাস = a card,
 // ঝুড়ি = the cart, খাদ = the cave (the deck), ধস = a cave-in, ঝুড়ি তোলো = haul out, জমা = banked.
-import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=my15j0yv';
+import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER } from './engine.js?v=my15km15';
 
 const PROLOGUE = 'ভারতে কয়লা তোলার শুরু বাংলায়। 1774 সালে ইস্ট ইন্ডিয়া কোম্পানির জন সামনার আর সুয়েটোনিয়াস গ্রান্ট হিটলি দামোদরের পাড়ে রানিগঞ্জে প্রথম কয়লা খোঁড়ার অনুমতি পান। পরে 1830-এর দশকে রবীন্দ্রনাথের ঠাকুরদা দ্বারকানাথ ঠাকুরও রানিগঞ্জের কয়লাখনির মালিক হন। খাদের লোকেরা বলে, মাটির যত গভীরে নামবে, তত দামি জিনিস উঠবে, আর গাঁয়ের বুড়োরা বলেন, মাটির নিচে পোঁতা যক্ষের ধনও মাঝেমধ্যে বেরিয়ে পড়ে। কিন্তু খাদ যতটা দেয়, তার বেশি চাইলেই ছাদ ধসে পড়ে। প্রতি দানে একজন করে ঝুড়ি আর লণ্ঠন নিয়ে সুড়ঙ্গে নামে।';
 

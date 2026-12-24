@@ -4,8 +4,8 @@
 // Facts are true; money is in rupees. Words: baari = a turn, chaal = a move, card chalo = play a card,
 // natak khelo = stage a play, kalakar rakho = hire, chhutti do = retire, phenke card = the discard pile,
 // gaddi = a deck, shohrat = fame, mandali = a troupe, mela = the festival, Abhinay / Sangeet / Naach = the talents.
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=my15j0yv';
-import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL } from './engine.js?v=my15j0yv';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=my15km15';
+import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL } from './engine.js?v=my15km15';
 
 const TOWNS = { // classic → [real town, a true line about it]
   Ashcombe: ['Bombay', '1853 mein Parsi Natak Mandali ne Bombay ke Grant Road Theatre mein "Rustam aur Sohrab" khela. Yahin se Parsi theatre shuru hua.'],

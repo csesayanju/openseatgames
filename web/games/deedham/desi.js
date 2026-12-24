@@ -3,7 +3,7 @@
 // flow (docs/WORDS.md): tum for the player, no gender guesses for other players.
 // coins = sikke, deed = kaagaz, district = mohalla, floor = manzil, rent = kiraya, pledge = girvi, redeem = chhudana,
 // auction = neelami, bid = boli, letter = chitthi, fresh start = nayi shuruaat, worth = daulat.
-import { START, FIRST, WAGE, LOAN, OFFERS, TOP, TOLL, FAVOUR, STROLL, ROUNDS, QUICK_ROUNDS, POST, DEED_NAME, KEPT } from './engine.js?v=my15j0yv';
+import { START, FIRST, WAGE, LOAN, OFFERS, TOP, TOLL, FAVOUR, STROLL, ROUNDS, QUICK_ROUNDS, POST, DEED_NAME, KEPT } from './engine.js?v=my15km15';
 
 const aur = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} aur ${xs[xs.length - 1]}`);
 const sikke = n => `${n} sikk${n === 1 ? 'a' : 'e'}`;

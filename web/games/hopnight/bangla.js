@@ -2,7 +2,7 @@
 // the stalls are six neighbourhoods' pujas. BANGLA has every word of view.js CLASSIC, and its exact/patterns/words
 // turn the app's pop-ups and suggested moves into Bengali through ../reword.js. চলিত বাংলা, digits 0-9, টা not টি
 // (docs/WORDS.md). দান = a turn, চাল = a move; the shortcut is a চোরাগলি, a back lane only locals know.
-import { FIRST, LONE, STALL_NAME } from './engine.js?v=my15j0yv';
+import { FIRST, LONE, STALL_NAME } from './engine.js?v=my15km15';
 
 const tail = n => (n === 2 ? 'টো' : n === 3 ? 'টে' : 'টা');
 const hour = h => { const n = h % 12 || 12; return `${h >= 17 && h < 20 ? 'সন্ধে' : 'রাত'} ${n}${tail(n)}`; };
