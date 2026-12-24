@@ -72,10 +72,10 @@ seat, each only for its own pick; `r.last` names each pick's seat. The snapshot 
 or the first person's). The site shows "Waiting for 2 players…" after your pick and who has picked (never what).
 A full test game: `tests/engines/highpick.js` (highest unique number wins), run by the server only with `TEST_GAMES=1`.
 
-Games: tidemark, fogbound, emberdeep, kitefall, nightfeast, glasshouse, ironvale, steamreach, loomhall, footlight. Popular section: farholm.
+Games: tidemark, fogbound, emberdeep, kitefall, nightfeast, glasshouse, ironvale, steamreach, loomhall, footlight. Popular section: farholm, deedham.
 
 ### Trading between players
-For games where the player on turn offers goods to the table and everyone answers at once (Farholm; made to be reused).
+For games where the player on turn offers goods to the table and everyone answers at once (Farholm, Deedham; made to be reused).
 `web/games/trade.js` is the rules part and `web/games/tradeview.js` the panel. Goods are any ids with counts: `{ wood: 2 }`.
 - Engine: put `openOffer(from, seats, give, get, out)` in the state as `offer` (first check `badOffer(give, get)` and
   `covers(stock, give)`; `out` lists seats that can't trade, answered "no" for them). While it is open, `actors(state)`
@@ -91,6 +91,10 @@ For games where the player on turn offers goods to the table and everyone answer
   offersLeft, bankWhy })` and `offerBox({ offer, you, name, token, have })`, put `TRADE_CSS` in a `<style>`, and hand taps on
   `data-t` to `tap(dataset)`: it returns null, `{ redraw: true }` or `{ move }`. Moves are `offer`, `answer`, `deal`, `close`
   and `bank`. `TRADE_WORDS` is the English; a look passes the same keys in its own words.
+- Deeds and money (Deedham): a kind with `one: true` is a single thing, drawn as a tile to tap on or off, and one with
+  `money: true` gets steps of 1 and 10. Such games also need the words in `ONE_WORDS`. Optional: `ask` (what the others
+  hold, so only those tiles are offered), `notes` (a mark per tile, such as its owner), `skip(seat)` (leave out seats that
+  were never asked) and `tradeDesk({ same: true })` (a counter-offer starts from the whole offer).
 
 ## Game server (`server/`, Cloudflare Worker)
 | File | What it holds |

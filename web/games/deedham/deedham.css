@@ -1,0 +1,220 @@
+/* Deedham board styles, scoped to .dd. The lane (a ring of 28 buttons with the dice and choices in the middle), your purse
+   and deeds on the left; players, news, stories and rules on the right. Stacks on phones. Brick, cream and slate. */
+.dd{
+  --bg:#EAE4D6; --pane:#FBF8F0; --panel:#FFFFFF; --ink:#2A211B; --muted:#625549; --line:#D3C7B2; --accent:#8A2F22; --accent-ink:#FFFFFF;
+  --good:#1E6B4A; --bad:#B3261E; --warn:#8A4B00; --lane:#C9B99C; --cell:#FFFDF7; --corner:#F1E4C6; --post:#F6ECE4; --green:#DCE4CC;
+  --g0:#1F7A7D; --g1:#A9512B; --g2:#4B7A25; --g3:#8B3F78; --g4:#E3B53C; --g5:#35508F; --g6:#8F2338; --g7:#5B6068;
+  --c0:#C2331F; --c1:#1F4FB8; --c2:#F2B705; --c3:#1D7A4C; --c4:#7A2E9B; --c5:#23323C; --t0:#fff; --t1:#fff; --t2:#241A00; --t3:#fff; --t4:#fff; --t5:#fff;
+  --display:"Fraunces", Georgia, serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dd{
+  --bg:#17130F; --pane:#211B16; --panel:#2C251E; --ink:#F3EBDF; --muted:#BFB0A0; --line:#463B30; --accent:#F0A38F; --accent-ink:#3A0F07;
+  --good:#7FD6AC; --bad:#FF8A80; --warn:#F2C265; --lane:#3B3127; --cell:#2A231C; --corner:#3A3022; --post:#33291F; --green:#263022; --c5:#8FA3AF; --t5:#10181D; color-scheme:dark}}
+:root[data-theme="dark"] .dd{
+  --bg:#17130F; --pane:#211B16; --panel:#2C251E; --ink:#F3EBDF; --muted:#BFB0A0; --line:#463B30; --accent:#F0A38F; --accent-ink:#3A0F07;
+  --good:#7FD6AC; --bad:#FF8A80; --warn:#F2C265; --lane:#3B3127; --cell:#2A231C; --corner:#3A3022; --post:#33291F; --green:#263022; --c5:#8FA3AF; --t5:#10181D; color-scheme:dark}
+.dd{color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;background:var(--bg);border-radius:14px;padding:12px}
+.dd *{box-sizing:border-box}
+.dd button{font:inherit;color:inherit}
+.dd :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dd .ico{width:1em;height:1em;flex:none;display:inline-block;vertical-align:-.14em}
+.dd .c0{--c:var(--c0);--t:var(--t0)} .dd .c1{--c:var(--c1);--t:var(--t1)} .dd .c2{--c:var(--c2);--t:var(--t2)} .dd .c3{--c:var(--c3);--t:var(--t3)} .dd .c4{--c:var(--c4);--t:var(--t4)} .dd .c5{--c:var(--c5);--t:var(--t5)}
+.dd .g0{--g:var(--g0);--gt:#fff} .dd .g1{--g:var(--g1);--gt:#fff} .dd .g2{--g:var(--g2);--gt:#fff} .dd .g3{--g:var(--g3);--gt:#fff} .dd .g4{--g:var(--g4);--gt:#2A1D00} .dd .g5{--g:var(--g5);--gt:#fff} .dd .g6{--g:var(--g6);--gt:#fff} .dd .g7{--g:var(--g7);--gt:#fff}
+
+.dd-board{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.dd-left,.dd-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dd-pane{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.dd [hidden]{display:none!important}
+.dd-label{font-size:12.5px;letter-spacing:.02em;color:var(--muted);font-weight:700;margin:0 0 8px}
+.dd-label .lore-btn{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;position:relative}
+.dd-label .lore-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dd .warn{color:var(--warn)}
+.dd-status{font-family:var(--display);font-size:22px;font-weight:700;margin:0;line-height:1.2}
+.dd-hint{color:var(--muted);font-size:13.5px;margin:4px 0 0}
+.dd-offer{border:2px solid var(--accent);scroll-margin-top:76px}
+.dd [data-r="desk"]{scroll-margin-top:76px}
+
+/* the lane */
+.dd-town{padding:10px}
+.dd-ring{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(74px,auto);grid-template-rows:repeat(9,minmax(74px,auto));gap:4px;background:var(--lane);border-radius:12px;padding:5px;max-width:760px;margin:0 auto}
+.dd-sp{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--cell);cursor:pointer;overflow:hidden;text-align:center;line-height:1.12;touch-action:manipulation}
+.dd-sp:hover{border-color:var(--ink)}
+.dd-sp:focus-visible{z-index:3;outline-offset:1px}
+.dd-sp .bd{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--g);color:var(--gt);min-height:21px;padding:2px 3px}
+.dd-sp .bd .ico{font-size:16px}
+.dd-sp .fl{display:inline-flex;align-items:flex-end;gap:2px}
+.dd-sp .fl i{width:5px;height:10px;background:var(--gt);border-radius:1px}
+.dd-sp .nm{font-size:12px;font-weight:700;padding:3px 2px 0;overflow-wrap:break-word;flex:1}
+.dd-sp .ft{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;min-height:20px;padding:0 2px 3px}
+.dd-sp .pr{display:inline-flex;align-items:center;justify-content:center;gap:2px;font-weight:700}
+.dd-sp .mk{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;border-radius:4px;background:var(--c);color:var(--t);font-size:12px;font-weight:800;padding:0 3px}
+.dd-sp.own{border-color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.dd-sp.out .bd{background:repeating-linear-gradient(135deg,var(--g) 0 5px,color-mix(in srgb,var(--g) 55%,#888) 5px 9px)}
+.dd-sp.out .nm{opacity:.7}
+.dd-sp.t-cross,.dd-sp.t-coach,.dd-sp.t-ford,.dd-sp.t-rates,.dd-sp.t-post{align-items:center;justify-content:center;background:var(--corner);--cell:var(--corner);padding:3px 1px;gap:2px}
+.dd-sp.t-post{background:var(--post);--cell:var(--post)}
+.dd-sp .ico.big{font-size:28px;color:var(--accent)}
+.dd-sp[class*=" t-"] .nm{flex:none;padding:0 1px}
+.dd-sp .wk{position:absolute;left:0;right:0;bottom:1px;display:flex;justify-content:center;pointer-events:none}
+.dd-man{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50% 50% 50% 4px;background:var(--c);color:var(--t);border:2px solid #fff;font-size:12px;font-weight:800;box-shadow:0 1px 4px rgb(0 0 0 / .55)}
+.dd-man+.dd-man{margin-left:-5px}
+.dd-sp .wk:not(.n1):not(.n2) .dd-man+.dd-man{margin-left:-11px}
+.dd-sp.sel{outline:3px solid var(--accent);outline-offset:0;z-index:2}
+.dd-ring.ride .dd-sp:not(.can){opacity:.45}
+.dd-ring.ride .can{border:2px dashed var(--ink)}
+.dd-man.moved{animation:dd-hop .55s ease-out both}
+.dd-sp.fresh .ft,.dd-sp.fresh .fl{animation:dd-in .7s ease-out both}
+@keyframes dd-hop{from{transform:translateY(-16px) scale(1.25);opacity:.2}}
+@keyframes dd-in{from{opacity:0}}
+
+/* the middle: dice, choices, news */
+.dd-mid{grid-area:2/2/9/7;background:var(--green);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:stretch;overflow:auto;min-width:0;min-height:0;contain:size}
+.dd-dice{display:flex;justify-content:center;gap:10px;min-height:44px}
+.dd-die{width:44px;height:44px;display:block}
+.dd-die rect{fill:var(--panel);stroke:var(--ink);stroke-width:1.4} .dd-die circle{fill:var(--ink)}
+.dd-act{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin:0 auto}
+.dd-act .dd-hint{margin:0;text-align:center;color:var(--ink)}
+.dd-lot{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;margin:0}
+.dd-lot .dd-gi{grid-row:1/3} .dd-lot b{font-family:var(--display);font-size:18px;line-height:1.15} .dd-lot small{font-size:12.5px;color:var(--ink)}
+.dd-gi{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:var(--g);color:var(--gt);font-size:19px;flex:none} .dd-gi .ico{font-size:19px!important}
+.dd-bid{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:6px}
+.dd-bid .sum{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1}
+.dd-bid .dd-btn,.dd-six .dd-btn{padding:4px}
+.dd-six{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:6px}
+.dd-news{font-size:13.5px;width:100%;max-width:420px;margin:0 auto}
+.dd-news h3{font-size:12.5px;color:var(--ink);opacity:.8;margin:0 0 2px;font-weight:700}
+.dd-news p{margin:0 0 3px;line-height:1.3}
+.dd-news.me{border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);padding-top:6px}
+
+/* buttons and lists */
+.dd-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.dd-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;line-height:1.15;text-align:center}
+.dd-btn .ico{font-size:20px}
+.dd-btn .amt{display:inline-flex;align-items:center;gap:2px;white-space:nowrap} .dd-btn .amt .ico{font-size:15px}
+.dd-btn:hover:not(:disabled){border-color:var(--accent)}
+.dd-btn.on,.dd-btn.go:not(:disabled){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dd-btn:disabled{opacity:.5;cursor:default}
+.dd-btn.go{font-size:16px}
+.dd-btn.go .dd-die{width:24px;height:24px}
+.dd-youh{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;margin-bottom:8px}
+.dd-youh .dd-btn{margin-left:auto} .dd-youh .dd-hint{margin:0}
+.dd-purse{font-family:var(--display);font-size:19px;margin:0;line-height:1.2}
+.dd-deeds,.dd-cards{list-style:none;margin:0;padding:0}
+.dd-deeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 12px}
+.dd-deeds li{display:flex;align-items:center;gap:8px;min-width:0;border-top:1px solid var(--line);padding:3px 0}
+.dd-deed{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;flex:1;min-width:0}
+.dd .dd-deed:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-radius:6px}
+.dd-deeds .t{display:flex;flex-direction:column;line-height:1.25;flex:1;min-width:0} .dd-deeds small{font-size:12.5px;color:var(--muted)}
+.dd-cards{margin-bottom:10px}
+.dd-cards li{display:flex;align-items:center;gap:8px;padding:4px 0} .dd-cards li>.ico{font-size:24px;color:var(--accent)} .dd-cards li>span{flex:1}
+.dd-bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0} .dd-bar i{display:block;height:100%;background:var(--accent)}
+.dd [data-r="debt"] .dd-btn.go{width:100%;margin:8px 0}
+
+/* the players */
+.dd-tok{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--c);color:var(--t);font-weight:800;font-size:13px;flex:none;vertical-align:middle}
+.dd-tok.big{width:34px;height:34px;font-size:16px;border-radius:9px}
+.dd-pl{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;border:1px solid transparent}
+.dd-pl.cur{border-color:var(--accent);background:var(--panel)}
+.dd-plm{flex:1;min-width:0}
+.dd-plh{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.dd-pln{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.dd-plh .st{color:var(--accent);font-weight:700;font-size:12.5px}
+.dd-tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--muted);white-space:nowrap}
+.dd-plf{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12.5px;color:var(--muted)}
+.dd-own{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.dd-own span{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px 1px 4px;border:1.5px solid var(--g)}
+.dd-own span .ico{color:var(--g);font-size:14px} .dd-own span.g4 .ico{color:var(--ink)}
+.dd-own span.all{background:var(--g);color:var(--gt)} .dd-own span.all .ico{color:var(--gt)}
+.dd-plb{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+.dd-plb b{font-family:var(--display);font-size:24px} .dd-plb small{font-size:12px;color:var(--muted)}
+.dd-log{margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted);max-height:300px;overflow:auto}
+.dd-log li{padding:3px 6px;border-radius:6px} .dd-log b{color:var(--ink)}
+.dd details.rules{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dd details.rules summary{cursor:pointer;font-weight:700}
+.dd details.rules ul{margin:8px 0 0;padding-left:18px} .dd details.rules li{margin:6px 0}
+
+.dd-overlay{position:fixed;inset:0;background:rgba(18,12,8,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dd-sheet{background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.dd-sheet h2{font-family:var(--display);margin:0 0 6px} .dd-sheet p{margin:6px 0} .dd-sheet .dd-row .dd-hint{flex-basis:100%;margin:0}
+.dd-dist{display:inline-flex;align-items:center;gap:7px;background:var(--g);color:var(--gt);border-radius:8px;padding:4px 10px}
+.dd-rent{width:100%;border-collapse:collapse} .dd-rent caption{text-align:left;font-weight:700;font-size:12.5px;color:var(--muted)}
+.dd-rent th{font-weight:500;text-align:left;padding:3px 8px} .dd-rent td{text-align:right;font-weight:700;padding:3px 8px}
+.dd-rent tr{border-top:1px solid var(--line)} .dd-rent tr.now{background:color-mix(in srgb,var(--accent) 16%,transparent)} .dd-rent tr.now th{font-weight:800} .dd-rent tr.now th::before{content:"▸ "}
+
+/* Desi Tadka look (Nukkad): painted shutters of an old city, haldi walls and gulal pink */
+.dd.desi{--bg:#F3E3C8; --pane:#FFF9EC; --panel:#FFFFFF; --ink:#33180F; --muted:#6F4E3D; --line:#E3C99E; --accent:#A81C55; --lane:#E0B66A; --cell:#FFFDF5; --corner:#FFE9B0; --post:#FFE7DC; --green:#D9EBDD; color-scheme:light}
+.dd.desi .dd-left::before{content:"नुक्कड़";font-family:"Tiro Devanagari Hindi",serif;font-size:32px;line-height:1.3;color:var(--accent);margin-bottom:-8px;padding:0 4px}
+/* Bangla look (পাড়া): lime-washed walls, green shutters and red floors of an old Kolkata neighbourhood */
+.dd.bangla{--body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", serif;
+  --bg:#E9E7D6; --pane:#FCFBF2; --panel:#FFFFFF; --ink:#23291F; --muted:#55604E; --line:#CFD0B8; --accent:#14573F; --lane:#B7654C; --cell:#FFFEF6; --corner:#F4E6BE; --post:#F7E9E2; --green:#DDE8D3; color-scheme:light}
+.dd.bangla .dd-left::before{content:"পাড়া";font-family:"Tiro Bangla",serif;font-size:32px;line-height:1.25;color:var(--accent);margin-bottom:-8px;padding:0 4px}
+.dd.bangla .dd-label{letter-spacing:0;font-size:13px}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .dd.desi{--bg:#1C100B; --pane:#281911; --panel:#352318; --ink:#FCEEDD; --muted:#D2B59C; --line:#523A29; --accent:#FF9CC0; --accent-ink:#3D0419; --lane:#5A3E18; --cell:#2E1F15; --corner:#453313; --post:#40281D; --green:#20332A; color-scheme:dark}
+  :root:not([data-theme="light"]) .dd.bangla{--bg:#121611; --pane:#1B211A; --panel:#262E25; --ink:#EEF2E8; --muted:#B4C0AC; --line:#3B4638; --accent:#8AD9B4; --accent-ink:#04291B; --lane:#5C2F22; --cell:#222920; --corner:#3B361F; --post:#372A24; --green:#22301F; color-scheme:dark}
+}
+:root[data-theme="dark"] .dd.desi{--bg:#1C100B; --pane:#281911; --panel:#352318; --ink:#FCEEDD; --muted:#D2B59C; --line:#523A29; --accent:#FF9CC0; --accent-ink:#3D0419; --lane:#5A3E18; --cell:#2E1F15; --corner:#453313; --post:#40281D; --green:#20332A; color-scheme:dark}
+:root[data-theme="dark"] .dd.bangla{--bg:#121611; --pane:#1B211A; --panel:#262E25; --ink:#EEF2E8; --muted:#B4C0AC; --line:#3B4638; --accent:#8AD9B4; --accent-ink:#04291B; --lane:#5C2F22; --cell:#222920; --corner:#3B361F; --post:#372A24; --green:#22301F; color-scheme:dark}
+
+@media (max-width:900px){.dd-board{grid-template-columns:minmax(0,1fr)}}
+/* phones: the names give way to the district's picture and the number; a tap shows the rest */
+@media (max-width:560px){
+  .dd{padding:4px}
+  .dd-board,.dd-left,.dd-right{gap:8px}
+  .dd-pane{padding:10px}
+  .dd-town{padding:0;border-radius:12px}
+  .dd-ring{gap:1px;padding:1px;grid-auto-rows:60px;grid-template-rows:repeat(9,60px)}
+  .dd-sp{border-radius:6px}
+  .dd-sp .nm{display:none}
+  .dd-sp .bd{min-height:18px;padding:0 1px;gap:2px} .dd-sp .bd .ico{font-size:15px}
+  .dd-sp .fl{gap:1px} .dd-sp .fl i{width:4px}
+  .dd-sp .ft{flex:1;gap:3px;padding:0;align-items:center}
+  .dd-sp:has(.wk) .ft{align-items:flex-start;padding-top:1px}
+  .dd-ring .dd-sp[class*=" t-"]:has(.wk){justify-content:flex-start} .dd-sp:has(.wk)>.pr{display:none} .dd-sp .pr .ico{font-size:13px}
+  .dd-man{width:20px;height:20px;border-width:1.5px}
+  .dd-sp .ico.big{font-size:26px}
+  .dd-mid{padding:8px;gap:7px}
+  .dd-die{width:34px;height:34px} .dd-dice{min-height:34px}
+  .dd-mid:has([data-a="bid"]) .dd-dice{display:none}
+  .dd-act{gap:6px}
+  .dd-status{font-size:20px}
+  .dd [data-r="status"] .dd-hint{min-height:3.0em}
+  .dd-offer{position:sticky;top:60px;z-index:20;box-shadow:0 6px 18px rgb(0 0 0 / .25);max-height:calc(100vh - 80px);overflow:auto}
+  .dd-overlay{align-items:end;padding:0}
+  .dd-sheet{width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@media (pointer:coarse){
+  .dd-label .lore-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .dd details.rules>summary{padding-block:12px;margin-block:-12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dd *,.dd *::before,.dd *::after{animation:none!important;transition:none!important}
+}
+/* wide screens: your deeds and the trade desk stand beside the lane */
+@media (min-width:1240px){
+  .dd-board{grid-template-columns:minmax(0,1fr) 290px}
+  .dd-left{display:grid;grid-template-columns:minmax(0,1fr) 262px;grid-template-rows:repeat(5,auto) 1fr;align-items:start;row-gap:0}
+  .dd-left>.dd-pane{margin-bottom:14px} .dd-left>.dd-town{padding:6px} .dd-ring{gap:3px;padding:3px}
+  .dd-left::before,.dd-left>[data-r="status"],.dd-left>.dd-offer{grid-column:1/-1}
+  .dd-town{grid-column:1;grid-row:5/span 2}
+  .dd-left>[data-r="mine"]{grid-column:2;grid-row:5} .dd-left>[data-r="desk"]{grid-column:2;grid-row:6}
+  .dd-left>[data-r="mine"][hidden]~*,.dd-town:has(~[data-r="mine"][hidden]){grid-column:1/-1}
+  .dd-deeds{grid-template-columns:minmax(0,1fr)}
+}
+/* spaces in the How to play pictures */
+.dd-pic{display:inline-flex;gap:4px}
+.dd-pic .dd-sp{width:78px;height:80px;cursor:default;color:var(--ink)}
+.dd-pic .dd-sp .nm{display:block}
+/* somebody stands here: the owner and the rent make room */
+@media (min-width:561px){
+  .dd-ring .dd-sp:has(.wk) .ft{justify-content:flex-start;padding-left:5px}
+  .dd-ring .dd-sp:not([class*=" t-"]) .wk{justify-content:flex-end;padding-right:3px}
+  .dd-ring .dd-sp[class*=" t-"]:has(.wk){justify-content:flex-start}
+}
+/* a crowd on one space of a phone: two short rows */
+@media (max-width:560px){
+  .dd-ring .dd-sp .wk:not(.n1):not(.n2){flex-wrap:wrap}
+  .dd-ring .dd-sp .wk:not(.n1):not(.n2) .dd-man{width:15px;height:15px;font-size:10px;border-width:1px;margin-left:0;margin-right:-1px}
+}
