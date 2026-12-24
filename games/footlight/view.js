@@ -9,7 +9,7 @@ import { BANGLA } from './bangla.js?v=my15km15';
 import { DESI } from './desi.js?v=my15km15';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my15km15';
 import { keyboard } from '../keys.js?v=my15km15';
-import { SCENE_DEFS } from '../scenery.js?v=my15km15';
+import { SCENE_DEFS, traveller, markOf } from '../scenery.js?v=my15km15';
 import { SHAPES, drive, landSVG, wagonSVG } from './map.js?v=my15km15';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
@@ -74,7 +74,6 @@ export function mount(el, ctx) {
   const $ = k => el.querySelector(`[data-r="${k}"]`);
   let snap = null, sheet = null, busy = false, back = null;
 
-  let stood = null, rolls = {}; // where each wagon stood on the last board, and the drives being shown: seat -> { from, to, t0 }
 
   const V = () => snap.view, R = () => snap.room;
   const nameOf = i => (R().seats[i] ? R().seats[i].name : `Troupe ${i + 1}`);
@@ -119,29 +118,19 @@ export function mount(el, ctx) {
     return '';
   }
 
-  /** The wagons on the road, side by side in the same town. A seat's mark is its first letter (its number when two start alike). */
+  /** The wagons on the road, side by side in the same town. */
   function wagons(shape) {
-    const v = V(), s = SHAPES[shape], first = i => ([...String(nameOf(i)).trim()][0] || '?').toUpperCase(), all = v.players.map((_, i) => first(i));
+    const v = V(), s = SHAPES[shape], names = v.players.map((_, i) => nameOf(i));
     return `<svg class="fl-carts ${shape}" viewBox="0 0 ${s.W} ${s.H}" aria-hidden="true">${v.players.map((q, i) => {
       const here = v.players.flatMap((x, k) => (x.town === q.town ? [k] : [])), dx = (here.indexOf(i) - (here.length - 1) / 2) * (shape === 'wide' ? 36 : 25);
-      return `<g transform="translate(${s.town[q.town][0] + dx} ${s.town[q.town][1] + (shape === 'wide' ? 7 : 5)})"><g data-cart="${i}" class="${i === v.turn && !v.over ? 'cur' : ''}"><g transform="scale(${shape === 'wide' ? 1.2 : 1})">${wagonSVG(i, esc(all.filter(x => x === all[i]).length > 1 ? String(i + 1) : all[i]))}</g></g></g>`;
+      return `<g transform="translate(${s.town[q.town][0] + dx} ${s.town[q.town][1] + (shape === 'wide' ? 7 : 5)})"><g data-cart="${i}" class="${i === v.turn && !v.over ? 'cur' : ''}"><g transform="scale(${shape === 'wide' ? 1.2 : 1})">${wagonSVG(i, esc(markOf(names, i)))}</g></g></g>`;
     }).join('')}</svg>`;
   }
-  /** Show a drive: the wagon rolls along the road to its new town (not with reduced motion). A redraw picks it up where it was. */
-  function rollWagons() {
-    const v = V(), now = Date.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (stood) v.players.forEach((q, i) => { if (stood[i] !== undefined && stood[i] !== q.town) rolls[i] = { from: stood[i], to: q.town, t0: now }; });
-    stood = v.players.map(q => q.town);
-    for (const [i, m] of Object.entries(rolls)) {
-      const steps = ringDist(m.from, m.to), time = 450 + 350 * steps;
-      if (still || now - m.t0 >= time) { delete rolls[i]; continue; }
-      for (const shape of Object.keys(SHAPES)) {
-        const g = el.querySelector(`.fl-carts.${shape} [data-cart="${i}"]`); if (!g || !g.animate) continue;
-        const [x, y] = SHAPES[shape].town[m.to], a = g.animate(drive(shape, m.from, m.to).map(p => ({ transform: `translate(${(p[0] - x).toFixed(1)}px,${(p[1] - y).toFixed(1)}px)` })), { duration: time, easing: 'ease-in-out' });
-        a.currentTime = now - m.t0;
-      }
-    }
-  }
+  /** Show a drive: the wagon rolls along the road to its new town. */
+  const roll = traveller({
+    find: i => Object.keys(SHAPES).map(k => [el.querySelector(`.fl-carts.${k} [data-cart="${i}"]`), k]), time: (a, b) => 450 + 350 * ringDist(a, b),
+    route: (k, a, b) => { const [x, y] = SHAPES[k].town[b]; return drive(k, a, b).map(p => [p[0] - x, p[1] - y]); },
+  });
 
   function render() {
     if (!snap || !snap.view) return;
@@ -164,7 +153,7 @@ export function mount(el, ctx) {
         ${go ? `<span class="fl-go">${ico('wagon')}${c}</span>` : ''}</button>`;
     }).join('')}<div class="fl-mid"><span class="fl-mround">${v.over ? 'Curtain' : v.last ? 'Last round' : `Round ${v.round}`}</span>
       <span class="fl-hint">${plural(v.showDeckCount, 'play')} left in the deck</span></div>`;
-    rollWagons();
+    roll(Object.fromEntries(v.players.map((q, i) => [i, q.town])));
 
     $('mktlabel').textContent = `Market · ${v.troupeCount} more in the troupe deck`;
     $('market').innerHTML = v.market.map(id => cardFace(id, 'market', act && (CARDS[kindOf(id)].cost <= v.t.coin || (v.t.freeCard && CARDS[kindOf(id)].cost <= FREE_CARD_MAX)) ? 'data-afford="1"' : '')).join('') || '<p class="fl-hint">The market is empty.</p>';

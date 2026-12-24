@@ -2,7 +2,7 @@
 // Everything is plain SVG coloured by CSS variables (--sc-…), so a game sets its palette for each look and for dark mode in its
 // own stylesheet and shares the shapes. Purely decoration: always inside aria-hidden, no words, no taps.
 //
-// Use: put SCENE_DEFS once in the board, then draw with put('house', x, y, size). A piece stands on (x, y): the middle of its foot.
+// Use: put sceneDefs() once in the board, then draw with put('house', x, y, size). A piece stands on (x, y): the middle of its foot.
 // curve(points) gives a smooth line as sampled points (for a road and for things that move along it).
 
 /** A small steady random number (0 to 1) for a key, so a map looks the same every time. */
@@ -19,7 +19,7 @@ const PIECES = {
   hall: '<path class="w" d="M-23 0v-19h46V0z"/><path class="r" d="M-27-19 0-33l27 14z"/><path class="s" d="M-20-18h4V0h-4zM-10-18h4V0h-4zM6-18h4V0H6zM16-18h4V0h-4z"/><path class="d" d="M-3 0v-10a3 3 0 0 1 6 0V0z"/><circle class="g" cy="-24.5" r="3"/><path class="s" d="M-26-2h52v3h-52z"/>',
   dome: '<path class="w" d="M-20 0v-17h40V0z"/><path class="w2" d="M9 0v-17h11V0z"/><path class="r2" d="M-11-17c-5-8 3-14 11-21 8 7 16 13 11 21z"/><path class="n k" d="M0-38v-6"/><path class="w" d="M-28 0v-30h5V0zM23 0v-30h5V0z"/><path class="r2" d="M-29-30q3.5-8 7 0zM22-30q3.5-8 7 0z"/><path class="d" d="M-5 0v-9q5-6 10 0v9z"/><path class="g" d="M-15 0v-7q2.5-4 5 0v7zM11 0v-7q2.5-4 5 0v7z"/>',
   temple: '<path class="w2" d="M4 0v-13h18V0z"/><path class="r" d="M3-13 13-23l10 10z"/><path class="w" d="M-14 0v-14c1-14 5-20 8-28 3 8 7 14 8 28V0z"/><path class="n k" d="M-12.5-18H.5M-11-25H-1M-9-32h6M-6-42v-7"/><path class="r2" d="M-6-49l9 3-9 3z"/><path class="d" d="M-9.5 0v-8q3.5-4 7 0v8z"/><path class="g" d="M10 0v-7h6v7z"/>',
-  chala: '<path class="w" d="M-15 0v-14h30V0z"/><path class="r" d="M-19-12Q0-19 19-12 11-22 0-24-11-22-19-12z"/><path class="w" d="M-8-23v-6H8v6z"/><path class="r" d="M-11-28Q0-32.5 11-28 6-36 0-38-6-36-11-28z"/><path class="n k" d="M0-38v-7M-2.5-42h5"/><path class="d" d="M-4 0v-8q4-5 8 0v8z"/><path class="g" d="M-12 0v-7q2-3 4 0v7zM8 0v-7q2-3 4 0v7z"/>',
+  chala: '<path class="w" d="M-15 0v-14h30V0z"/><path class="r" d="M-19-12Q0-19 19-12 11-22 0-24-11-22-19-12z"/><path class="w" d="M-8-23v-6H8v6z"/><path class="r" d="M-11-28Q0-32.5 11-28 6-36 0-38-6-36-11-28z"/><path class="n k" d="M0-38v-9"/><circle class="g" cy="-41" r="2"/><path class="d" d="M-4 0v-8q4-5 8 0v8z"/><path class="g" d="M-12 0v-7q2-3 4 0v7zM8 0v-7q2-3 4 0v7z"/>',
   gate: '<path class="w" d="M-22 0v-26h11V0zM11 0v-26h11V0z"/><path class="w2" d="M-11-6v-16h22v16z"/><path class="s" d="M-24-26v-6h3.500v3h3v-3h3v3h3v-3H-9v6zM9-26v-6h2.500v3h3v-3h3v3h3v-3H24v6zM-11-22v-4h4v2h5v-2h4v2h5v-2h4v4z"/><path class="d" d="M-8 0v-9q8-10 16 0V0z"/><path class="g" d="M-18-19h3v5h-3zM15-19h3v5h-3z"/>',
   mill: '<path class="s" d="M12 0v-46h6V0zM21 0v-38h5V0z"/><path class="w" d="M-24 0v-20h38V0z"/><path class="r" d="M-26-20-18-28v8l9-8v8l9-8v8l9-8v8h7v2h-42z"/><path class="g" d="M-20-14h5v4h-5zM-11-14h5v4h-5zM-2-14h5v4h-5zM7-14h5v4H7zM-20-7h5v4h-5zM-11-7h5v4h-5zM7-7h5v4H7z"/><path class="d" d="M-2 0v-7h5v7z"/><path class="n a" d="M15-49q-6-5 1-9t0-9 10-6q7 3 1 8t2 9-7 7z"/>',
   windmill: '<path class="w" d="M-9 0-6-26H6L9 0z"/><path class="r2" d="M-7-26Q0-37 7-26z"/><path class="d" d="M-3 0v-7h6v7z"/><path class="n k" d="m-17-41 34 26M-13-11 13-45" stroke-width="1.8"/><path class="s" d="m-17-41 11 8.5-2.5 3.5-11-8.500zM17-15 6-23.500l2.5-3.5 11 8.500zM-13-11l8.5-11 3.5 2.500L-9.5-8.500zM13-45 4.5-34 1-36.5 9.5-47.500z"/>',
@@ -38,8 +38,8 @@ const PIECES = {
   hill: '<path class="n h" d="M-60 0Q-42-8-28-26T4-40 34-20 60 0z"/><path class="n h2" d="M4-40Q-6-30 4-22T8 0H60Q46-8 34-20T4-40z"/>',
   peak: '<path class="n h" d="M-44 0-6-48 2-42 44 0z"/><path class="n h2" d="M-6-48 2-42 44 0H8L0-16l5-12z"/>',
 };
-/** The shapes and their colours, once per board. */
-export const SCENE_DEFS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${Object.entries(PIECES).map(([k, d]) => `<g id="sc-${k}" class="sc">${d}</g>`).join('')}</defs></svg><style>
+/** The shapes and their colours, once per board. extra: more pieces of the game's own, { name: svg }. */
+export const sceneDefs = (extra = {}) => `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${Object.entries({ ...PIECES, ...extra }).map(([k, d]) => `<g id="sc-${k}" class="sc">${d}</g>`).join('')}</defs></svg><style>
 .sc{stroke:var(--sc-ink,#4a3b2a);stroke-width:.9;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .sc .n{stroke:none}.sc .k{stroke:var(--sc-ink,#4a3b2a);fill:none}
 .sc .w{fill:var(--sc-wall,#f6ead2)}.sc .w2{fill:var(--sc-wall2,#e2cfaa)}.sc .r{fill:var(--sc-roof,#b5533c)}.sc .r2{fill:var(--sc-roof2,#6c7f8d)}
@@ -51,8 +51,10 @@ export const SCENE_DEFS = `<svg style="position:absolute;width:0;height:0;overfl
 .sc-road{fill:none;stroke:var(--sc-road,#f1e2bd);stroke-linejoin:round;stroke-linecap:round}.sc-kerb{fill:none;stroke:var(--sc-kerb,#b99d6b);stroke-linejoin:round;stroke-linecap:round}
 .sc-wave{fill:none;stroke:var(--sc-wave,#fff);stroke-width:1.6;stroke-linecap:round;opacity:.65}
 .sc-field{fill:var(--sc-field,#dfd48f)}.sc-field2{fill:var(--sc-field2,#bccf87)}.sc-rows{fill:none;stroke:var(--sc-ink,#4a3b2a);stroke-width:1;opacity:.16}
+.sc-man .b{fill:var(--w);stroke:var(--sc-ink,#4a3b2a);stroke-width:1.2}.sc-man .z{fill:#000;opacity:.25}.sc-man text{font:800 12.5px var(--body);text-anchor:middle;fill:var(--man-ink,#fff)}
 .sc-plank{fill:var(--sc-stone,#ddd3c0);stroke:var(--sc-ink,#4a3b2a);stroke-width:1}
 </style>`;
+export const SCENE_DEFS = sceneDefs();
 /** One piece standing on (x, y). style: colours of its own, such as '--sc-roof:red'. */
 export const put = (k, x, y, s = 1, style = '') => `<use href="#sc-${k}" transform="translate(${f1(x)} ${f1(y)})${s === 1 ? '' : ` scale(${f1(s * 10) / 10})`}"${style ? ` style="${style}"` : ''}/>`;
 /** Pieces [name, x, y, size, style] drawn from the back of the map to the front. */
@@ -104,3 +106,27 @@ export function scatter(W, H, gap, kinds, free, seed = 1) {
 }
 /** Distance from a place to a sampled line. */
 export const near = (pts, x, y) => pts.reduce((m, p) => Math.min(m, Math.hypot(p[0] - x, p[1] - y)), 1e9);
+
+/**
+ * Pieces that travel over the map (wagons, workers, visitors). A board draws every piece already standing at its new place; the
+ * returned function, called after each redraw with where each piece is now ({ piece: place }), plays the way there from the last
+ * place, and picks a trip up where it was when the board redraws half-way. Nothing moves with reduced motion.
+ * find(piece): its elements, as [element, shape]; route(shape, from, to, piece): the points it passes, relative to where it stands now.
+ */
+export function traveller({ find, route, time = () => 900 }) {
+  let was = null; const trips = {};
+  return at => {
+    const now = Date.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (was) for (const k in at) if (was[k] !== undefined && was[k] !== at[k]) trips[k] = { from: was[k], to: at[k], t0: now };
+    was = { ...at };
+    for (const [k, m] of Object.entries(trips)) {
+      const ms = time(m.from, m.to);
+      if (still || now - m.t0 >= ms || at[k] !== m.to) { delete trips[k]; continue; }
+      for (const [g, shape] of find(k)) if (g && g.animate) g.animate(route(shape, m.from, m.to, k).map(([x, y]) => ({ transform: `translate(${f1(x)}px,${f1(y)}px)` })), { duration: ms, easing: 'ease-in-out' }).currentTime = now - m.t0;
+    }
+  };
+}
+/** The mark on a player's piece: the first letter of the name, or the seat's number when two start alike. */
+export const markOf = (names, i) => { const L = names.map(n => ([...String(n).trim()][0] || '?').toUpperCase()); return L.filter(x => x === L[i]).length > 1 ? String(i + 1) : L[i]; };
+/** A person on the map: a little figure in the seat's colour (--w on the class c0, c1…) with their mark. */
+export const person = (seat, mark, cls = '') => `<g class="sc-man c${seat} ${cls}"><ellipse class="z" cy="0" rx="9" ry="3"/><path class="b" d="M-9.500 0Q-10-17-4-18.500h8Q10-17 9.500 0z"/><circle class="b" cy="-23" r="6"/><text y="-4">${mark}</text></g>`;
