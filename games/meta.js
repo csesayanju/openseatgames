@@ -269,6 +269,31 @@ export const META = {
       "desi"
     ]
   },
+  "marchmoor": {
+    "id": "marchmoor",
+    "name": "Marchmoor",
+    "minPlayers": 2,
+    "maxPlayers": 5,
+    "bots": true,
+    "skins": [
+      "bangla",
+      "desi"
+    ],
+    "blurb": "Drums, banners and dice on a windy moor. Place your troops, march on your neighbours and hold whole provinces for extra points. The most points after the last round win, and nobody is ever knocked out for good.",
+    "time": "20–45 min",
+    "times": {
+      "2": "20 min",
+      "3": "30 min",
+      "4": "40 min",
+      "5": "45 min"
+    },
+    "quick": {
+      "2": "12 min",
+      "3": "18 min",
+      "4": "22 min",
+      "5": "25 min"
+    }
+  },
   "masterhall": {
     "id": "masterhall",
     "name": "Masterhall",
