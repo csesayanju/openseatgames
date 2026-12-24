@@ -1,7 +1,7 @@
 // Draws the moor of Marchmoor as one SVG: the shape of every region, worked out once from the grid in map.js, with the
 // banners, ferries and crags on top. Used by the board (view.js) and the How to play pictures (howto.js).
-import { REGIONS, PROVINCES, CRAGS, FERRIES, ROWS, COLS, at } from './map.js?v=my18135g';
-import { FOLK } from './engine.js?v=my18135g';
+import { REGIONS, PROVINCES, CRAGS, FERRIES, ROWS, COLS, at } from './map.js?v=my183q87';
+import { FOLK } from './engine.js?v=my183q87';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** The mark on a player's banner: the first letter of the name, or the seat's number when two start alike. */

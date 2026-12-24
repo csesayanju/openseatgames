@@ -1,8 +1,8 @@
 // Bangla look for Pollbury: "পাড়ার ভোট", the race to be secretary of the Kadamtala neighbourhood committee. The rules never
 // change. Same keys as CLASSIC in view.js. The 60 questions are this look's own, in the same order as questions.js: each
 // one still pits the same two styles against each other.
-import { DISTRICTS, FAVOURS, FAVOUR_NAME, GOODS, GOOD_NAME, STYLES, STYLE_NAME, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, DAYS, QUICK_DAYS } from './engine.js?v=my18135g';
-import { QUESTIONS } from './questions.js?v=my18135g';
+import { DISTRICTS, FAVOURS, FAVOUR_NAME, GOODS, GOOD_NAME, STYLES, STYLE_NAME, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, DAYS, QUICK_DAYS } from './engine.js?v=my183q87';
+import { QUESTIONS } from './questions.js?v=my183q87';
 
 const PLACE = ['স্টেশন রোড', 'সিনেমাতলা', 'ঘড়ির মোড়', 'খেয়াঘাট', 'বাজারপাড়া', 'পুকুরপাড়', 'আমবাগান'];
 const GOOD = { pie: 'শিঙাড়া', poster: 'পোস্টার', tea: 'চা', tune: 'গান' };

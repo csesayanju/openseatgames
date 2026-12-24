@@ -4,8 +4,8 @@
 // Words: baari = a turn, chaal = a move, maal = goods, naav = a boat, bhaav = a price, jetty = the pier,
 // order = an order, backwaters = the river, mazdoori = working the docks, ₹ = coins. Goods have short real names that
 // fit a boat at phone width: Matta (rice), Hapus (Alphonso mango), Meen (Malayalam for fish), Chai, Kanchi (silk).
-import { PROLOGUE, GOOD_LORE, ORDER_LORE } from './lore.js?v=my18135g';
-import { START_COINS, DOCK_PAY, DISCOUNT, HAND, LEFTOVER, setBonus } from './engine.js?v=my18135g';
+import { PROLOGUE, GOOD_LORE, ORDER_LORE } from './lore.js?v=my183q87';
+import { START_COINS, DOCK_PAY, DISCOUNT, HAND, LEFTOVER, setBonus } from './engine.js?v=my183q87';
 
 const GOOD = { // classic → [name in sentences, name on labels, where from (replaces "From …"), a true fact]
   rice: ['Matta', 'Matta', 'Palakkad ke dhaan ke kheton se, jise Kerala ka rice bowl kehte hain.', 'Palakkadan Matta laal-bhoora chawal hai, aur iska GI tag hai. Kerala ise ubaal ke khaata hai, fish curry ke saath: subah, dopahar, raat.'],
