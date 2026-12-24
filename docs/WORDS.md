@@ -236,3 +236,6 @@ place known for a crime or a tragedy.
 
 **Blurbs and search pages** (`BLURB_BN`, `tools/langpages.mjs`) use the words the board uses. When a game's words change, change
 these too: Nightfeast's still said রান্নার ভোজ and চাখনা long after the board said ভোজ and পাঁচমিশালি.
+
+**Approved by the owner (2026-12-24), do not reopen:** the Marchmoor region names, and রদবদল, এসপার-ওসপার, বাজিমাত, মজুরের দল,
+দরাদরি করো and ভোটার টানো.
