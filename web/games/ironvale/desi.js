@@ -5,8 +5,8 @@
 // built by workers as much as by owners. Words: baari = a turn, chaal = a move, kaam = an action, daur = an age,
 // nahar = a canal, rail line = a railway, raasta = a link, ilaaka = your network, goti = a cube, mandi = the market,
 // aamdani = income, loan = a loan. Lines about an industry avoid ka/ki so they read right for every industry name.
-import { NODES, TILES, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=my15km15';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=my15km15';
+import { NODES, TILES, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=my17s681';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=my17s681';
 
 // Same order as NODES in engine.js: 15 towns, then the ports (15 west, 16 north, 17 south-east).
 const TOWNS = [ // matched to each town's industry slots
