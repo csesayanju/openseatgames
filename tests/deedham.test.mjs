@@ -153,7 +153,7 @@ const coins = s => s.players.map(p => p.coins);
 // ---- whole games at every level: no leaks, no refusals, coins accounted for
 {
   const words = { desi: swapper(DESI), bangla: swapper(BANGLA) }; let slowest = 0, moves = 0, spent = 0, trades = 0, broke = 0;
-  for (let g = 0; g < 60; g++) {
+  for (let g = 0; g < 60 || (!broke && g < 600); g++) { // fresh starts are rare: play on until one has been seen
     const n = 2 + g % 5, s = G.setup(seats(n), seeded(900 + g), { quick: g % 2 === 1 }), lv = i => ['hard', 'medium', 'easy'][(i + g) % 3]; let k = 0;
     while (!G.isOver(s) && k++ < 3000) {
       const as = G.actors(s), i = as[k % as.length];
