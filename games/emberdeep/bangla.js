@@ -22,14 +22,14 @@ const LORE = {
 /** Whole texts (trimmed text nodes, aria-labels and the server's error messages). */
 const EXACT = [
   // headings, labels and buttons
-  ['· tap a card for its story', '· তাস ছুঁলেই তার গল্প'], ['Face-down card', 'উলটানো তাস'],
+  ['· tap a card for its story', '· তাস ছুঁলেই তার গল্প'], ['Face-down card', 'উপুড় করা তাস'],
   ['next', 'পরের'], ['peeked', 'দেখা হল'], ['Dig', 'খোঁড়ো'], ['Haul out', 'ঝুড়ি তোলো'], ['Haul out!', 'ঝুড়ি তোলো!'],
   ['Next card:', 'পরের তাস:'], ['Last round', 'শেষ রাউন্ড'], ['Last round.', 'শেষ রাউন্ড!'], ["You've banked", 'তোমার জমা'],
   ['See results', 'ফল দেখো'], ['Rematch', 'আরেকবার'], ['Close', 'বন্ধ করো'], ['You', 'তুমি'], ['Bot', 'বট'], ['Offline', 'অফলাইন'],
   // status
   ['Start a rematch with the same players, or close the table.', 'একই দল নিয়ে আরেকবার খেলো, নয়তো টেবিল বন্ধ করো।'],
   ['Waiting for the host to start a rematch.', 'হোস্ট আবার শুরু করলেই খেলা শুরু।'],
-  ['Sending…', 'পাঠাচ্ছি…'], ['One moment.', 'এক সেকেন্ড।'], ['Your turn to dig', 'তোমার দান, খোঁড়ো'], ['Flip your first card.', 'প্রথম তাসটা ওলটাও।'],
+  ['Sending…', 'পাঠাচ্ছি…'], ['One moment.', 'একটু দাঁড়াও।'], ['Your turn to dig', 'তোমার দান, খোঁড়ো'], ['Flip your first card.', 'প্রথম তাসটা ওলটাও।'],
   ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
   ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে ওর নেট গেছে। ও ফিরলে আবার খেলা চলবে।'],
   // log lines (the part after the bold name)
@@ -72,7 +72,7 @@ const PATTERNS = [
   ['^Round (\\d+)\\.$', 'রাউন্ড $1।'],
   ['^Round (\\d+)$', 'রাউন্ড $1'],
   ['^Dig deeper, haul out to bank your (.+), or peek with your (.+)\\.$', 'আরও গভীরে খোঁড়ো, $1 তুলে জমা করো, নয়তো $2 জ্বেলে উঁকি দাও।'],
-  ['^Watch their (.+), and hope for a (.+)\\.$', 'ওর $1-এর দিকে চোখ রাখো, আর মনে মনে চাও যেন ধস নামে।'],
+  ['^Watch their (.+), and hope for a (.+)\\.$', 'ওর $1-এর দিকে নজর রাখো, আর মনে মনে বলো: নামুক ধস!'],
   ['^(.+) · first to (\\d+)$', '$1 · লক্ষ্য $2'],
   ['^best haul (\\d+)$', 'সেরা ঝুড়ি $1'],
   ['^(\\d+) ধস$', '$1 বার ধস'],

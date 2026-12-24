@@ -32,12 +32,12 @@ const BOARD = [ // whole text nodes
   ['Check where the copy lands, then press Draw.', 'দেখো ছাপ কোথায় পড়ছে, তারপর \'আঁকো\' টেপো।'],
   ['Now tap a cell next to it.', 'এবার তার পাশের একটা ঘর ছোঁও।'],
   ['Tap an empty cell for the stroke, then one next to it.', 'টানের জন্য একটা ফাঁকা ঘর ছোঁও, তারপর তার পাশেরটা।'],
-  ['Your stroke is in', 'তোমার টান দেওয়া হয়ে গেছে'], ['Waiting for 1 more doorstep.', 'আর একটা উঠোন বাকি।'],
-  ['The street is drawing', 'পাড়া আলপনা দিচ্ছে'], ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
+  ['Your stroke is in', 'তোমার টান পড়ে গেছে'], ['Waiting for 1 more doorstep.', 'আর একটা উঠোন বাকি।'],
+  ['The street is drawing', 'গোটা পাড়া আলপনা দিচ্ছে'], ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
   ['Your doorstep is the finest on the street', 'পাড়ার সেরা উঠোন তোমার'],
   ['No two empty cells side by side are left.', 'পাশাপাশি দুটো ফাঁকা ঘর আর নেই।'],
   ['The street is still dark. The first stroke is out.', 'পাড়া এখনও অন্ধকার। প্রথম টান এসে গেছে।'],
-  ['The sun is up. The doorsteps are done.', 'রোদ উঠে গেছে। সব উঠোনে আলপনা শেষ।'],
+  ['The sun is up. The doorsteps are done.', 'রোদ উঠে গেছে। সব উঠোনে আলপনা পড়ে গেছে।'],
   ['let the stroke go.', 'টানটা ছেড়ে দিল।'], ['Let the last stroke go', 'আগের টান ছেড়ে দিয়েছে'],
   ['Flip the stroke: swap its colours', 'টানটা উল্টে দাও: দুটো রং জায়গা বদলাবে'], ['Dawn', 'ভোর'],
   [`a shape of ${MIN_SHAPE}+ ·`, `${MIN_SHAPE}+ ঘরের নকশা ·`],
@@ -56,7 +56,7 @@ export const BANGLA = {
   rules: `<details class="rules" data-keep><summary>আলপনা কীভাবে খেলবে</summary><ul>
   <li><b>লক্ষ্য:</b> শেষ টানের পরে পাড়ার সেরা উঠোন। যার পয়েন্ট সবচেয়ে বেশি, জিত তার; সমান হলে যার ধ্যাবড়া কম।</li>
   <li>প্রত্যেকের নিজের ${SIZE}×${SIZE} উঠোন, আর সবাই পায় <b>একই টান</b>, একই ক্রমে। সবাই একসঙ্গে টান দেয়, কাউকে দানের জন্য বসে থাকতে হয় না।</li>
-  <li><b>টান</b> মানে পাশাপাশি দুটো রঙিন ঘর। পাশাপাশি যে-কোনো দুটো ফাঁকা ঘরে বসাও। উল্টে দিলে রং দুটো জায়গা বদলায়।</li>
+  <li><b>টান</b> মানে পাশাপাশি দুটো রঙিন ঘর। পাশাপাশি যেকোনো দুটো ফাঁকা ঘরে বসাও। উল্টে দিলে রং দুটো জায়গা বদলায়।</li>
   <li>তারপর <b>আয়না</b> দুটো ঘরেরই ছাপ ফেলে: বাঁ-ডান, ওপর-নিচ, কোনাকুনি, নয়তো আধপাক। এবারের আয়না আর পরের দুটো আগে থেকেই দেখা যায়।</li>
   <li>ছাপ ফাঁকা ঘরে পড়লে সেখানে রং বসে। একই রঙে পড়লে কিছু হয় না। অন্য রঙে পড়লে <b>ধ্যাবড়া: −${SMUDGE}</b>।</li>
   <li><b>নকশা:</b> একই রঙের ঘর, পাশাপাশি জোড়া। ${MIN_SHAPE} বা তার বেশি ঘর হলে প্রতি ঘরে 1 পয়েন্ট; ${BIG_SHAPE} বা তার বেশি হলে প্রতি ঘরে 2।</li>

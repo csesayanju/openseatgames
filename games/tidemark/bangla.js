@@ -35,13 +35,13 @@ const NEWS = {
   'Monsoon floods the paddies': 'বর্ষার জলে ধানখেত ডুবল',
   'A royal wedding is announced': 'জমিদারবাড়িতে বিয়ের সানাই',
   'Blight in the upriver orchards': 'কালবৈশাখীতে মালদার আমবাগান তছনছ',
-  'Record catch at the reef': 'ডায়মন্ড হারবারে রেকর্ড ইলিশ',
+  'Record catch at the reef': 'ডায়মন্ড হারবারে জাল-ভরা ইলিশ',
   'Tea clippers held up by storms': 'ধসে আটকে গেল দার্জিলিংয়ের টয়ট্রেন',
   'The silk road reopens': 'মুর্শিদাবাদের তাঁতে আবার ব্যস্ততা',
-  'Temple festival week': 'পুজোর সপ্তাহ',
-  'Drought in the lowlands': 'বাঁকুড়ায় বৃষ্টি নেই, খরা',
+  'Temple festival week': 'পুজোর বাজার জমে উঠেছে',
+  'Drought in the lowlands': 'বাঁকুড়ায় খরা, আকাশে মেঘ নেই',
   'Fishing ban for the spawning season': 'ডিম পাড়ার মরসুমে ইলিশ ধরা বন্ধ',
-  'Bumper tea harvest': 'দার্জিলিংয়ে ফার্স্ট ফ্লাশের বাম্পার ফলন',
+  'Bumper tea harvest': 'দার্জিলিংয়ে চায়ের ঢালাও ফলন',
   'A merchant fleet drops anchor': 'কলকাতা বন্দরে সওদাগরি জাহাজ',
   'Mango season peaks': 'হিমসাগরের ভরা মরসুম',
   'Calm waters, a quiet market': 'শান্ত নদী, হাট ঝিমোচ্ছে',
@@ -60,7 +60,7 @@ const BOARD = [ // whole text nodes
   ['You made the most coins', 'সবচেয়ে বেশি টাকা তোমার!'],
   ['Start a rematch with the same players, or close the table.', 'একই দল নিয়ে আরেকবার খেলো, নয়তো টেবিল বন্ধ করো।'],
   ['Waiting for the host to start a rematch.', 'হোস্ট আবার শুরু করলেই খেলা শুরু।'],
-  ['Sending your move…', 'তোমার চাল পাঠাচ্ছি…'], ['Sending…', 'পাঠাচ্ছি…'], ['One moment.', 'এক সেকেন্ড।'], ['Your turn', 'তোমার দান'],
+  ['Sending your move…', 'তোমার চাল পাঠাচ্ছি…'], ['Sending…', 'পাঠাচ্ছি…'], ['One moment.', 'একটু দাঁড়াও।'], ['Your turn', 'তোমার দান'],
   ['Buy from the river, tap a good in your hand to sell it, tap an order to fill it, or work the docks.', 'নদী থেকে কেনো, হাতের মাল ছুঁয়ে বেচো, ফরমাশ ছুঁয়ে মেটাও, নয়তো ঘাটে মুটে খাটো।'],
   ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
   ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে ওর নেট গেছে। ও ফিরলে আবার খেলা চলবে।'],
@@ -70,7 +70,7 @@ const BOARD = [ // whole text nodes
   ['Pays', 'পাবে'], ['One fewer', 'এক ঝুড়ি কম'], ['One more', 'এক ঝুড়ি বেশি'],
   ['The market opens at dawn.', 'ভোরে হাট বসল।'], ['goes first.', 'শুরু করবে।'], ['filled', 'ফরমাশ মেটাল:'], ['News:', 'খবর:'],
   ['The river is running dry. This is the last round.', 'নদীতে নৌকা ফুরিয়ে আসছে। এটাই শেষ রাউন্ড!'], ['The market has closed.', 'হাট ভাঙল।'],
-  ['had no move and passed.', 'কোনো চাল নেই, দান ছেড়ে দিল।'],
+  ['had no move and passed.', 'চাল দেওয়ার মতো কিছু পেল না, দান ছেড়ে দিল।'],
   // engine error messages without numbers
   ['Pick one boat, or two boats with the same good.', 'একটা নৌকা বাছো, নয়তো একই মালের দুটো নৌকা।'],
   ['Two boats must carry the same good.', 'দুটো নৌকায় একই মাল থাকতে হবে।'],
@@ -89,7 +89,7 @@ export const BANGLA = {
   <li><b>দর ওঠানামা:</b> যে মাল বেচলে, প্রতি ঝুড়িতে তার দর এক ধাপ নামে। বাকি মালের দর মোট ততটাই চড়ে, আগে চড়ে যেটা সবচেয়ে বেশিক্ষণ বিকোয়নি।</li>
   <li><b>হাটের খবর:</b> প্রতি রাউন্ডের শুরুতে খবর আসে, কিছু দর বদলে যায়। পরের খবর সবাই আগেই দেখতে পায়।</li>
   <li><b>ফরমাশ মেটাও:</b> ঠিক যে মাল চাওয়া আছে সেটাই জমা দাও, বাঁধা টাকা নাও।</li>
-  <li><b>নদী বয়ে চলে:</b> প্রতি রাউন্ডের শেষে ভাটির নৌকাটা ভেসে যায়, উজানে নতুন নৌকা আসে, আর প্রথম দান ঘোরে।</li>
+  <li><b>নদী বয়ে চলে:</b> প্রতি রাউন্ডের শেষে ভাটির নৌকাটা ভেসে যায়, উজানে নতুন নৌকা আসে, আর পরের রাউন্ড শুরু করে পাশের জন।</li>
   <li>নদীতে নতুন নৌকা আসা বন্ধ হলে, বা ফরমাশ ফুরোলে, সেই রাউন্ড শেষ হয়েই হাট ভাঙে। না-বিকোনো প্রতি ঝুড়ি মাল তখন ${LEFTOVER} টাকা।</li></ul></details>`,
   exact: [
     ...Object.keys(GOOD).flatMap(g => [[from(GOOD_LORE[g][0]), GOOD[g][1]], [GOOD_LORE[g][1], GOOD[g][2]]]),
@@ -133,7 +133,7 @@ export const BANGLA = {
     // buying
     ['^Buy both for (\\d+)$', 'দুটোই $1 টাকায় কেনো'],
     ['^Buy for (\\d+)$', '$1 টাকায় কেনো'],
-    ['^You can hold (\\d+)\\. Sell something first\\.$', 'হাতে $1 ঝুড়ির বেশি ধরে না। আগে কিছু বেচো।'],
+    ['^You can hold (\\d+)\\. Sell something first\\.$', 'হাতে $1 ঝুড়ির বেশি মাল ধরে না। আগে কিছু বেচো।'],
     ['^You have (\\d+) coins\\.$', 'তোমার কাছে আছে $1 টাকা।'],
     ['^Tap another (\\w+) boat to buy two\\.$', 'আরেকটা $1-বোঝাই নৌকা ছুঁলে দুটোই কিনবে।'],
     // selling sheet
@@ -204,7 +204,7 @@ export const SLIDES_BN = [
   },
   {
     title: 'নদী বয়ে চলে',
-    text: `প্রতি রাউন্ডে সামনের নৌকা ভেসে যায়, নতুন নৌকা আসে, আর প্রথম দান ঘোরে। নৌকা বা ফরমাশ ফুরোলেই হাট ভাঙে। তখন না-বিকোনো প্রতি ঝুড়ি মালের দাম মাত্র <b>${LEFTOVER} টাকা</b>, তাই আগেভাগে বেচে দাও।`,
+    text: `প্রতি রাউন্ডে সামনের নৌকা ভেসে যায়, নতুন নৌকা আসে, আর পরের রাউন্ড শুরু করে পাশের জন। নৌকা বা ফরমাশ ফুরোলেই হাট ভাঙে। তখন না-বিকোনো প্রতি ঝুড়ি মালের দাম মাত্র <b>${LEFTOVER} টাকা</b>, তাই আগেভাগে বেচে দাও।`,
   },
 ];
 
@@ -225,5 +225,5 @@ export const CAPS_BN = {
   'drifts away': 'ভেসে যায়',
   'arrives': 'আসে',
   'Round ends': 'রাউন্ড শেষ',
-  'First player rotates': 'প্রথম দান ঘোরে',
+  'First player rotates': 'এবার শুরু পাশের জনের',
 };
