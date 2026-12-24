@@ -19,7 +19,8 @@ const ROOT = { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed'
   farholm: 'fh',
   railspan: 'rs',
   tilewick: 'tw',
-  marchmoor: 'mm' };
+  marchmoor: 'mm',
+  deedham: 'dd' };
 const cta = document.querySelector('.pf-cta');
 const id = cta ? new URL(cta.href, location.href).searchParams.get('create') : null;
 const name = (document.querySelector('.pf-banner h1') || {}).textContent || 'this game';

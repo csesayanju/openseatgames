@@ -41,6 +41,7 @@ export const GAMES = {
   railspan: { meta: META.railspan, engine: null, art: 'linear-gradient(135deg,#0E2F3C,#0B6E69 55%,#EDB924)', load: () => loadGame('railspan') },
   tilewick: { meta: META.tilewick, engine: null, art: 'linear-gradient(135deg,#40365A,#7A3E73 52%,#E7D9A8)', load: () => loadGame('tilewick') },
   marchmoor: { meta: META.marchmoor, engine: null, art: 'linear-gradient(135deg,#2E1736,#7B3F86 52%,#D9A95B)', load: () => loadGame('marchmoor') },
+  deedham: { meta: META.deedham, engine: null, art: 'linear-gradient(135deg,#5A231B,#A9512B 52%,#EBD9B4)', load: () => loadGame('deedham') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -65,6 +66,7 @@ export const FIND = {
   railspan: { themes: ['Industry & trains', 'Cards'], style: 'Route building', level: 'Medium', popular: true, words: 'train trains railway railroad route routes tracks tickets destinations cities map set collection family classic easy to learn musafir safar rail india durpalla bengal desi bangla' },
   tilewick: { themes: ['Town', 'Nature'], style: 'Tile laying', level: 'Easy', popular: true, words: 'tile laying tile placement map building roads towns fields shrine medieval countryside classic popular family helpers majority landscape lalmati lal mati birbhum bankura pagdandi rajasthan india desi bangla' },
   marchmoor: { themes: ['Adventure', 'Nature'], style: 'Conquest with dice', level: 'Medium', popular: true, words: 'popular classic conquest territory area control map regions provinces troops armies dice attack defend cards banners drums moor family strategy world domination nagada tepantar tepantor india desi bangla' },
+  deedham: { popular: true, themes: ['Town', 'Trading'], style: 'Buy and build', level: 'Easy', words: 'popular classic property buying streets rent auction bid deeds town houses dice roll money trade trading negotiate mortgage family economic rich para kolkata nukkad old city india desi bangla' },
 };
 /** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
 export const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
@@ -78,14 +80,16 @@ export const LOOKS = {
     farholm: 'Konkan (कोंकण)',
     railspan: 'Musafir (मुसाफ़िर)',
     tilewick: 'Pagdandi (पगडंडी)',
-    marchmoor: 'Nagada (नगाड़ा)' } },
+    marchmoor: 'Nagada (नगाड़ा)',
+    deedham: 'Nukkad (नुक्कड़)' } },
   bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)',
     shoalhold: 'চর দখল (Char Dokhol)',
     masterhall: 'কুমারটুলি (Kumartuli)',
     farholm: 'সাগরদ্বীপ (Sagardwip)',
     railspan: 'দূরপাল্লা (Durpalla)',
     tilewick: 'লালমাটি (Lalmati)',
-    marchmoor: 'তেপান্তর (Tepantor)' } },
+    marchmoor: 'তেপান্তর (Tepantor)',
+    deedham: 'পাড়া (Para)' } },
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
@@ -136,6 +140,7 @@ export const BLURB_BN = {
   railspan: 'রঙিন তাস জমিয়ে শহর থেকে শহরে লাইন পাতো, আর পকেটের লুকোনো টিকিটের স্টেশনগুলো জুড়ে ফেলো। দার্জিলিং থেকে কক্সবাজার, লম্বা লাইনেই বেশি লাভ। তবে ওই লাইনে আরও কারও চোখ আছে।',
   tilewick: 'লালমাটির দেশের একটাই মানচিত্র, সবাই মিলে পাতে, এক দানে একটা টালি। পথ, গঞ্জ আর থান শেষ হলেই পয়েন্ট, আর তোমার সাতজন লোক সেগুলোর দখল নেয়। মানচিত্র সবার, পয়েন্ট নয়।',
   marchmoor: 'রূপকথার সেই ধু-ধু মাঠ। ঢাক বাজিয়ে, নিশান উড়িয়ে পড়শির এলাকায় চড়াও হও, ছক্কায় ঠিক হবে কে থাকবে। গোটা মহল দখলে রাখলে বাড়তি পয়েন্ট। আর কেউ কখনও পুরোপুরি বাদ পড়ে না।',
+  deedham: 'পাড়ার গলি ঘুরে সেই একই মোড়ে ফেরে। ছক্কা চেলে হাঁটো, গলি কেনো, নিলামে চুপিচুপি দর দাও, লেনদেন করে গোটা পাড়াটা নিজের করো, তারপর তলার পর তলা তোলো। শেষে যার সম্পত্তি বেশি, সে জেতে।',
 };
 /** Desi Tadka card blurbs for the home page and the lobby (Hinglish, tum). */
 export const BLURB_DESI = {
@@ -159,6 +164,7 @@ export const BLURB_DESI = {
   railspan: 'Rang-birange patte jodo, shehar se shehar line bichhao, aur apne chhupe tickets ke station jod do. Lambi line ke points kahin zyada. Bas jaldi karo, usi patri pe kisi aur ki bhi nazar hai.',
   tilewick: 'Sab milke ek hi naksha banate hain, ek baari mein ek tile. Raaste, kasbe aur chabutre poore hote hi points dete hain, aur tumhare saat saathi un pe haq jamate hain. Naksha sabka, points apne apne.',
   marchmoor: 'Nagada bajao, jhanda uthao, padosi ke ilaake pe dhaava bolo. Faisla paase karenge. Poora pargana tumhara toh extra points, aur haar ke bhi koi game se baahar nahi hota.',
+  deedham: 'Purane shehar ki ek hi gali, jo ghoom ke wahin aa jaati hai. Paase phenko, galiyan khareedo, chupke se boli lagao, saude karke poora mohalla apna karo aur manzil pe manzil banao. Aakhir mein jiski daulat zyada, uski jeet.',
 };
 /** A game's card blurb in the page's look: Bangla, Desi or the English one from the game's meta. */
 export const blurbFor = id => (bnOn() && BLURB_BN[id]) || (pageLook === 'desi' && BLURB_DESI[id]) || (GAMES[id] ? GAMES[id].meta.blurb : '');
