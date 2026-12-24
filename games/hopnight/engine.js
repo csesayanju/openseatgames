@@ -8,7 +8,7 @@
 // Before picking you may post one public "heading to…" sign an hour; it may be a bluff. Once a game you may take
 // the shortcut: you pick after everyone else's picks are shown. Most points after the last hour wins; a tie goes
 // to whoever has more stamps.
-import { stillToPick, hidePicks } from '../together.js?v=my15j0yv';
+import { stillToPick, hidePicks } from '../together.js?v=my15km15';
 
 export const meta = {
   id: 'hopnight',

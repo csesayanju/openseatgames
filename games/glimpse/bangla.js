@@ -1,7 +1,7 @@
 // Bangla look for Glimpse: "নিলামঘর", the Sunday auction rooms of Russell Street in Kolkata. Same rules and keys as
 // words.js (EN), written in চলিত বাংলা as people speak it (see docs/WORDS.md): তুমি for the player, টা/টো/টে counters,
 // digits 0-9, দান for a turn and চাল for a move. exact/patterns reword the server's English errors and suggested bids.
-import { SLOTS, COINS, FEE, SET } from './engine.js?v=my15j0yv';
+import { SLOTS, COINS, FEE, SET } from './engine.js?v=my15km15';
 
 const PROLOGUE = 'পার্ক স্ট্রিটের পাশের রাসেল স্ট্রিটে বহু দিন ধরে রবিবার সকালে নিলাম বসে। শোনা যায়, 1947-এর পরে দেশে ফেরা সাহেবদের সংসারের জিনিস এখানেই নিলামে উঠত। এই খেলায় তালা-দেওয়া তোরঙ্গ নিলামে ওঠে: পুরোনো জমিদারবাড়ির, বিক্রি হওয়া জাহাজের, উঠে যাওয়া থিয়েটারের। নিয়ম হল, বিক্রির আগে কেউ তোরঙ্গ খুলবে না। কিন্তু মুটেরা কথা বলে, আর ঘরে আনার সময় ডালা একটু ফাঁক হয়েছিল। তাই প্রত্যেক খদ্দের প্রতিটা তোরঙ্গের একটা করে জিনিসে উঁকি দিয়েছে। পুরোটা কেউ জানে না। সবাই সবার ডাকের দিকে চেয়ে থাকে।';
 
