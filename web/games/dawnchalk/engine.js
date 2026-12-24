@@ -6,7 +6,7 @@
 // doorstep in secret. Then the step's mirror copies the stroke: left–right, top–bottom, across the diagonal
 // or a half turn. A copy that lands on chalk of another colour smudges (−2). Shapes of one colour score.
 // Everyone picks at the same time (the `actors` contract, see docs/MAP.md), so nobody waits for a turn.
-import { stillToPick, hidePicks } from '../together.js?v=my17vzbl';
+import { stillToPick, hidePicks } from '../together.js?v=my18135g';
 
 export const meta = {
   id: 'dawnchalk',
