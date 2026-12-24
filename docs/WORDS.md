@@ -3,6 +3,7 @@
 Every visible word in Open Seat Games exists three times: Classic (English), Desi Tadka (Hinglish, Roman script) and
 বাংলা. The looks were first made by translating English line by line, and it shows. This guide is how we write them
 from now on. The writer role (`.claude/agents/writer.md`) follows it; `docs/samples/glasshouse-words.md` shows it applied.
+Bangla has its own writer (`.claude/agents/bangla-writer.md`), whose settled points are in section 9.
 
 The one rule above all: **write what a player would say out loud at the table**, then check it says the same thing as the
 English. Never start from the English word order.
@@ -202,3 +203,39 @@ The owner approved the Glasshouse sample as written, so every choice below is no
 - **tum** in Desi (see 3.2), and **pankhudi** for bloom (clear, but a little poetic for texting; "points" is the plain
   alternative).
 - **"surprise cutting"** for a blind cutting: playful and clear to us; could read as too English.
+
+## 9. Bangla: more points settled (2026-12-24)
+
+From the pass that made all 22 games more Bengali. `docs/samples/bangla-pass.md` shows lines before and after.
+
+**Spelling, one way everywhere:** পুরোনো (not পুরনো) · নিচে, নিচু (not নীচে) · পৌঁছোয়, পৌঁছোতে, পৌঁছোলে (not পৌঁছায়, পৌঁছতে) · হল
+(not হলো) · যেকোনো · কুমারটুলি · রানিগঞ্জ.
+
+**Lines after a bold name** must join into one sentence.
+- "had no move and passed" is "চাল দেওয়ার মতো কিছু পেল না, দান ছেড়ে দিল।", never "কোনো চাল নেই" (**রিয়া** কোনো চাল নেই is broken).
+- "One moment." is "একটু দাঁড়াও।", not "এক সেকেন্ড।"
+- Endings are joined, never hyphenated: বাগবাজারে, কুমারটুলিতে, একডালিয়ায়.
+
+**Waiting lines say something alive**, in the game's own scene, instead of "ও চাল দিলেই এখানে দেখতে পাবে": "কনসার্ট বাজছে, ওর
+পালা উঠল বলে।" The offline line stays plain, because it is information the player needs.
+
+**Idioms with one job each**
+
+| Idea | Say |
+|---|---|
+| win outright | বাজিমাত; কেল্লা ফতে (an area is yours for good) |
+| fight to a finish | এসপার-ওসপার |
+| go bankrupt | লালবাতি জ্বালা |
+| send to auction / counter-offer | নিলামে তোলা / দরাদরি করা |
+| win a voter / take a rival's voter | ভোটার টানা / ভোটার ভাঙানো |
+| the supply has run out | বাড়ন্ত |
+| move troops at the end of a turn | রদবদল (never শেষ যাত্রা, which means a funeral) |
+
+**Made-up places** get endings real places have: -ডাঙা, -তলা, -ঘাটা, -পুকুর, -বিল, -চর. Check each name before using it: no
+place known for a crime or a tragedy.
+
+**Blurbs and search pages** (`BLURB_BN`, `tools/langpages.mjs`) use the words the board uses. When a game's words change, change
+these too: Nightfeast's still said রান্নার ভোজ and চাখনা long after the board said ভোজ and পাঁচমিশালি.
+
+**Approved by the owner (2026-12-24), do not reopen:** the Marchmoor region names, and রদবদল, এসপার-ওসপার, বাজিমাত, মজুরের দল,
+দরাদরি করো and ভোটার টানো.

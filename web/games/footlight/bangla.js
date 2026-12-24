@@ -66,15 +66,15 @@ const BOARD = [ // whole text nodes
   ['The circuit', 'সফরের পথ'], ['Market', 'শিল্পীর হাট'], ['· tap a town for its play and story', '· শহর ছুঁলেই তার পালা আর গল্প'],
   ['Troupes', 'যাত্রাদল'], ['Playbill', 'আসরের খবর'], ['No play', 'পালা নেই'], ['No play.', 'পালা নেই।'], ['fading', 'উঠে যাবে'],
   ['Last round', 'শেষ রাউন্ড'], ['Last round.', 'শেষ রাউন্ড।'], ['Curtain', 'যবনিকা'], ['The market is empty.', 'শিল্পীর হাট ফাঁকা।'],
-  ['You won the festival', 'উৎসব তোমার!'],
+  ['You won the festival', 'আসর মাত করলে তুমি!'],
   ['Start a rematch with the same players, or close the table.', 'একই দল নিয়ে আরেকবার খেলো, নয়তো টেবিল বন্ধ করো।'],
   ['Waiting for the host to start a rematch.', 'হোস্ট আবার শুরু করলেই খেলা শুরু।'],
-  ['Sending your move…', 'তোমার চাল পাঠাচ্ছি…'], ['One moment.', 'এক সেকেন্ড।'], ['Your turn', 'তোমার দান'],
+  ['Sending your move…', 'পাঠাচ্ছি…'], ['One moment.', 'একটু দাঁড়াও।'], ['Your turn', 'তোমার দান'],
   ['Play your cards to pool talent and coins, then drive, hire and stage.', 'তাস খেলে গুণ আর টাকা জমাও, তারপর গাড়ি চালাও, শিল্পী নাও, পালা নামাও।'],
   ['Drive, hire from the market or stage the play in your town, then end your turn.', 'গাড়ি চালাও, হাট থেকে শিল্পী নাও বা এই শহরের পালা নামাও, তারপর দান শেষ করো।'],
   ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
   ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে ওর নেট গেছে। ও ফিরলে আবার খেলা চলবে।'],
-  ['Their move appears as soon as they make it.', 'ও চাল দিলেই এখানে দেখতে পাবে।'],
+  ['Their move appears as soon as they make it.', 'কনসার্ট বাজছে, ওর পালা উঠল বলে।'],
   ['Coins', 'টাকা'], ['Play staged', 'পালা নামানো হয়েছে'],
   ['Play all', 'সব তাস খেলো'], ['Stage', 'পালা নামাও'], ['Stage it', 'পালা নামাও'], ['Retire a card', 'একজনকে বিদায় দাও'], ['End turn', 'দান শেষ'],
   ['See results', 'ফল দেখো'], ['Rematch', 'আরেকবার'], ['Close', 'বন্ধ করো'], ['Not now', 'এখন থাক'],
@@ -84,13 +84,13 @@ const BOARD = [ // whole text nodes
   ['Drive here free', 'বিনা খরচে এখানে যাও'], ['No play is on the bill here.', 'এখানে এখন কোনো পালা নেই।'],
   ['Choose a card from your hand or discard pile to leave your company for good. Weak cards retired means strong cards drawn more often.',
     'হাতের তাস বা বাতিলের গাদা থেকে একজনকে বাছো, সে চিরকালের মতো দল ছাড়বে। দুর্বলরা বিদায় নিলে ভালো শিল্পীরা ঘনঘন হাতে আসে।'],
-  ['No cards in your hand or discard pile.', 'হাতেও তাস নেই, বাতিলের গাদাতেও নেই।'],
-  ['Your discard pile', 'তোমার বাতিলের গাদা'], ['These cards are shuffled into your deck when it runs out. Tap one for its story.', 'গোছা ফুরোলে এই তাসগুলো ফেটিয়ে আবার গোছায় যায়। যে কোনোটা ছুঁলে তার গল্প।'],
+  ['No cards in your hand or discard pile.', 'হাতেও তাস নেই, বাতিলের গাদাতেও না।'],
+  ['Your discard pile', 'তোমার বাতিলের গাদা'], ['These cards are shuffled into your deck when it runs out. Tap one for its story.', 'গোছা ফুরোলে এই তাসগুলো ফেটিয়ে আবার গোছায় যায়। যেকোনোটা ছুঁলে তার গল্প।'],
   ['Your discard pile is empty.', 'বাতিলের গাদা ফাঁকা।'],
-  ['The touring season opens.', 'যাত্রার মরসুম শুরু হল।'], ['sets out first.', 'আগে রওনা দেবে।'],
+  ['The touring season opens.', 'রথের দড়িতে টান পড়ল, যাত্রার মরসুম শুরু।'], ['sets out first.', 'আগে রওনা দেবে।'],
   ['The last play is on the bill. This is the last round.', 'শেষ পালাটা আসরে উঠেছে। এটাই শেষ রাউন্ড।'],
   ['The season is ending. This is the last round.', 'মরসুম ফুরিয়ে এল। এটাই শেষ রাউন্ড।'],
-  ['The festival is over.', 'উৎসব শেষ।'], ['wins.', 'জিতল।'],
+  ['The festival is over.', 'উৎসব শেষ, আসরের আলো নিভল।'], ['wins.', 'জিতল।'],
   // errors from the game server
   ["It isn't your turn.", 'এখন তোমার দান নয়।'], ['Unknown move.', 'এই চাল চলবে না।'], ["That card isn't in your hand.", 'এই তাস তোমার হাতে নেই।'],
   ['Your hand is empty.', 'তোমার হাত খালি।'], ['Choose a town on the circuit.', 'সফরের পথের একটা শহর বাছো।'], ['Your wagon is already there.', 'তোমার গাড়ি তো ওখানেই।'],
@@ -104,11 +104,11 @@ export const BANGLA = {
   rules: `<details class="rules" data-keep><summary>যাত্রাদল কীভাবে খেলবে</summary><ul>
   <li>তুমি এক যাত্রাদলের অধিকারী। তোমার তাসগুলোই তোমার দল: শুরুতে 10টা তাস, প্রতি দানে হাতে ${HAND}টা। যার <b>খ্যাতি</b> সবচেয়ে বেশি, সে-ই জেতে।</li>
   <li>হাত থেকে <b>তাস খেলো</b>: তাদের <b>অভিনয়</b>, <b>গান</b>, <b>নাচ</b> আর টাকা জমা হয়। কেউ কেউ আরও তাস তোলে, কেউ দুর্বল শিল্পীকে বিদায় দেয়।</li>
-  <li>তারপর যে কোনো ক্রমে: সফরের পথে <b>গাড়ি চালাও</b> (প্রতি দানে প্রথম ধাপ বিনা খরচে, তারপর প্রতি শহর ${MOVE_COST} টাকা), টাকা দিয়ে হাট থেকে <b>শিল্পী নাও</b> (সে যায় তোমার বাতিলের গাদায়), আর নিজের শহরে বড়জোর একটা <b>পালা নামাও</b>।</li>
+  <li>তারপর যেকোনো ক্রমে: সফরের পথে <b>গাড়ি চালাও</b> (প্রতি দানে প্রথম ধাপ বিনা খরচে, তারপর প্রতি শহর ${MOVE_COST} টাকা), টাকা দিয়ে হাট থেকে <b>শিল্পী নাও</b> (সে যায় তোমার বাতিলের গাদায়), আর নিজের শহরে বড়জোর একটা <b>পালা নামাও</b>।</li>
   <li>খেলা তাসের গুণ পালার চাহিদা মেটালে <b>পালা নামানো</b> যায়। খ্যাতি আর পুরস্কার তোমার, সেই শহরে নতুন পালা ওঠে। একই শহরে অন্য দলের গাড়ি থাকলে আরও ${COMPETE} টাকা লাগে।</li>
   <li>পুরস্কার: এই দানেই +${REWARD_COIN} টাকা, একজনকে বিদায়, নয়তো ${FREE_CARD_MAX} টাকা পর্যন্ত দামের একটা তাস বিনা পয়সায়।</li>
   <li>দান শেষ করলে খেলা তাস আর হাতে বাকি তাস বাতিলের গাদায় যায়, তুমি নতুন ${HAND}টা তাস তোলো। গোছা ফুরোলে বাতিলের গাদা ফেটিয়ে নতুন গোছা হয়।</li>
-  <li>প্রতি রাউন্ডর শেষে হাটের সবচেয়ে পুরোনো শিল্পী চলে যায়, আর ${FADE} রাউন্ড ধরে কেউ না নামানো পালা আসর থেকে উঠে যায়।</li>
+  <li>প্রতি রাউন্ডের শেষে হাটের সবচেয়ে পুরোনো শিল্পী চলে যায়, আর ${FADE} রাউন্ড ধরে কেউ না নামানো পালা আসর থেকে উঠে যায়।</li>
   <li>পালার গোছা ফুরোলে, বা কারও খ্যাতি ${FAME_GOAL} ছুঁলে, সেই রাউন্ড শেষ হয়ে উৎসব শেষ। সমান হলে যে বেশি পালা নামিয়েছে সে এগিয়ে, তাতেও সমান হলে যার তাস কম।</li></ul></details>`,
   exact: [
     ...from(TOWNS, TOWN_LORE),
@@ -147,7 +147,7 @@ export const BANGLA = {
     ['^A rival troupe is in town: staging here costs (\\d+) coin and you have (\\d+)\\.$', 'এই শহরে অন্য দল আছে: পালা নামাতে $1 টাকা লাগবে, তোমার আছে $2 টাকা।'],
     ['Your company must keep at least (\\d+) cards\\.', 'দলে অন্তত $1টা তাস রাখতেই হবে।'],
     // status, pool and stage line
-    ['^(.+) won the festival$', '$1 উৎসবে জিতল'],
+    ['^(.+) won the festival$', 'আসর মাত করল $1'],
     ['^(.+) is rehearsing…$', '$1 মহড়া দিচ্ছে…'],
     ["^(.+)'s turn$", '$1-এর দান'],
     ['^Your pool: ', 'তোমার জমা: '],
