@@ -3,7 +3,7 @@
 // suggested moves into Bengali through ../reword.js. চলিত বাংলা, digits 0-9, টা not টি (docs/WORDS.md).
 // coins = মোহর, deed = দলিল, district = পাড়া, floor = তলা, rent = ভাড়া, pledge = বন্ধক, redeem = ছাড়ানো, auction = নিলাম,
 // bid = দর, letter = চিঠি, fresh start = নতুন শুরু, worth = সম্পত্তি.
-import { START, FIRST, WAGE, LOAN, OFFERS, TOP, TOLL, FAVOUR, STROLL, ROUNDS, QUICK_ROUNDS, POST, DEED_NAME, KEPT } from './engine.js?v=my17s681';
+import { START, FIRST, WAGE, LOAN, OFFERS, TOP, TOLL, FAVOUR, STROLL, ROUNDS, QUICK_ROUNDS, POST, DEED_NAME, KEPT } from './engine.js?v=my17vzbl';
 
 const aar = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} আর ${xs[xs.length - 1]}`);
 const mohor = n => `${n} মোহর`;

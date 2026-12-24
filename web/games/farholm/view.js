@@ -2,14 +2,14 @@
 // legal. The island is one SVG; places are picked by tap and confirmed with a second tap or the button under the map.
 // Trading is the shared panel in ../tradeview.js.
 import { HEXES, VERTS, EDGES, GOODS, COST, CARDS, PIECES, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, WIN, QUICK_WIN, BANK_SHOWN,
-  actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=my17s681';
-import { PROLOGUE, STORIES } from './lore.js?v=my17s681';
-import { DESI } from './desi.js?v=my17s681';
-import { BANGLA } from './bangla.js?v=my17s681';
-import { covers, sizeOf } from '../trade.js?v=my17s681';
-import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=my17s681';
-import { swapper, wantsEnglish } from '../reword.js?v=my17s681';
-import { keyboard } from '../keys.js?v=my17s681';
+  actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=my17vzbl';
+import { PROLOGUE, STORIES } from './lore.js?v=my17vzbl';
+import { DESI } from './desi.js?v=my17vzbl';
+import { BANGLA } from './bangla.js?v=my17vzbl';
+import { covers, sizeOf } from '../trade.js?v=my17vzbl';
+import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=my17vzbl';
+import { swapper, wantsEnglish } from '../reword.js?v=my17vzbl';
+import { keyboard } from '../keys.js?v=my17vzbl';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
