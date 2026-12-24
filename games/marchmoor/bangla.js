@@ -3,7 +3,7 @@
 // ../reword.js. চলিত বাংলা, digits 0-9, টা not টি (docs/WORDS.md). All places are made up.
 // region = এলাকা, province = মহল, troops = সেপাই, attack = চড়াও, moorfolk = গাঁয়ের লোক, last march = শেষ যাত্রা,
 // drum = ঢাক, pipes = শিঙা, banner = নিশান, goose = ব্যাঙ্গমা (the talking bird of the tales).
-import { PROVINCES, REGIONS, ROUNDS, QUICK_ROUNDS, LAND, CROWN, CARDS, SAME, MIXED, HAND_MAX, PER_TROOP, MIN_TROOPS, BACK_TROOPS, FOLK_TROOPS } from './engine.js?v=my15km15';
+import { PROVINCES, REGIONS, ROUNDS, QUICK_ROUNDS, LAND, CROWN, CARDS, SAME, MIXED, HAND_MAX, PER_TROOP, MIN_TROOPS, BACK_TROOPS, FOLK_TROOPS } from './engine.js?v=my17s681';
 
 const aar = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} আর ${xs[xs.length - 1]}`);
 const REG = ['কাশতলা', 'ফিঙেডাঙা', 'শাপলাবিল', 'জলটুঙি', 'হাঁসখালি', 'হাওয়াপুর', 'শেষপাড়া', 'বোয়ালদহ', 'পানকৌড়ি', 'ডাহুকডাঙা', 'ঘুঁটেপাড়া', 'জোনাকি', 'নুড়িতলা', 'বাজপাহাড়', 'হাঁড়িভাঙা', 'শরবন', 'শিলতলা', 'মুকুটটিলা', 'মেঘডাকা',

@@ -3,7 +3,7 @@
 // word dictionary the board reads, and DESI_RW rewords the rest of the board into Hinglish with ../reword.js.
 // Words (docs/WORDS.md): baari = a turn, chaal = a move, line = a link of track, trip = one haul,
 // maal = goods, kamai = income, kharcha = bills, share becho = issue a share, chhota station = a town.
-import { NODES, BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=my15km15';
+import { NODES, BUILDS, SHARE_CASH, SHARE_POINTS, INCOME_POINTS, MAX_LOCO } from './engine.js?v=my17s681';
 
 const CN = { r: 'Laal', b: 'Neela', y: 'Peela', p: 'Baingani', k: 'Kaala' };
 const GOOD = { r: 'Masala', b: 'Neel', y: 'Patsan', p: 'Chai', k: 'Koyla' };

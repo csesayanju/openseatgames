@@ -1,12 +1,12 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
-import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=my15km15';
-import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=my15km15';
-import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=my15km15';
-import { BANGLA } from './bangla.js?v=my15km15';
-import { DESI } from './desi.js?v=my15km15';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my15km15';
-import { keyboard } from '../keys.js?v=my15km15';
+import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=my17s681';
+import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=my17s681';
+import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=my17s681';
+import { BANGLA } from './bangla.js?v=my17s681';
+import { DESI } from './desi.js?v=my17s681';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=my17s681';
+import { keyboard } from '../keys.js?v=my17s681';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

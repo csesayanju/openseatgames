@@ -2,7 +2,7 @@
 // rules and numbers; only names, words, stories and colours change (see view.js). Hinglish in Roman script with a
 // Hindi sentence flow (docs/WORDS.md): tum for the player, no gender guesses for other players.
 // settler = kisaan, hut = chang ghar, reeds = kaans, firm ground = pakki zameen, island = taapu, current = bahaav, push = zor.
-import { STEPS, CROWD, HUT_WORTH, STEADY, STRONG, SETTLERS, HUTS, RIVER_PUSH, DIR_NAME } from './engine.js?v=my15km15';
+import { STEPS, CROWD, HUT_WORTH, STEADY, STRONG, SETTLERS, HUTS, RIVER_PUSH, DIR_NAME } from './engine.js?v=my17s681';
 
 const DIR = ['East', 'South-East', 'South-West', 'West', 'North-West', 'North-East'];
 const both = xs => xs.filter(Boolean).join(' aur ');

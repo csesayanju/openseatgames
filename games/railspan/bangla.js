@@ -3,7 +3,7 @@
 // suggested moves into Bengali through ../reword.js. চলিত বাংলা, digits 0-9, টা not টি (docs/WORDS.md).
 // দান = a turn, চাল = a move, তাস = a card, বগি = the trains a player has, লাইন পাতা = to claim a route, টিকিট = a ticket,
 // জোকার = a wild card, গাদা = the deck, স্টেশন = a city.
-import { OPEN, SWEEP, TRAINS, QUICK_TRAINS, LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM, CITY, routePoints } from './engine.js?v=my15km15';
+import { OPEN, SWEEP, TRAINS, QUICK_TRAINS, LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM, CITY, routePoints } from './engine.js?v=my17s681';
 
 const CITIES = ['দার্জিলিং', 'কোচবিহার', 'রংপুর', 'ময়মনসিংহ', 'সিলেট', 'মালদা', 'রাজশাহী', 'বহরমপুর', 'পুরুলিয়া', 'বর্ধমান', 'কৃষ্ণনগর', 'বগুড়া',
   'আখাউড়া', 'কুমিল্লা', 'ঢাকা', 'যশোর', 'কলকাতা', 'খুলনা', 'বরিশাল', 'চট্টগ্রাম', 'নোয়াখালী', 'কুয়াকাটা', 'কক্সবাজার', 'খড়্গপুর'];

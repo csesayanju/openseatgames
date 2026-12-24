@@ -1,7 +1,7 @@
 // How a Tilewick tile looks: drawn in SVG from what is on it, so the same tiles serve every look (view.js, howto.js).
 // A tile is 100 wide with its middle at 0,0. Land, walls and lanes turn with the tile; houses, shrines and helpers
 // stand upright on their turned places. Colours come from tilewick.css.
-import { TILES } from './engine.js?v=my15km15';
+import { TILES } from './engine.js?v=my17s681';
 
 /** A point of the tile after r quarter turns clockwise. */
 export const turned = ([x, y], r) => (r === 1 ? [-y, x] : r === 2 ? [-x, -y] : r === 3 ? [y, -x] : [x, y]);

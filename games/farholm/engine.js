@@ -6,7 +6,7 @@
 // hands lose half, and the gale shuts one hex and blows a card from one player to another. First to WIN points on
 // their own turn wins.
 
-import { bundle, sizeOf, covers, handOver, badOffer, openOffer, toAnswer, traders, answer, deals, sameBundle } from '../trade.js?v=my15km15';
+import { bundle, sizeOf, covers, handOver, badOffer, openOffer, toAnswer, traders, answer, deals, sameBundle } from '../trade.js?v=my17s681';
 
 export const meta = {
   id: 'farholm',

@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Dawnchalk (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's chalk colours and mirror icons.
-import { SIZE, SMUDGE, MIN_SHAPE, BIG_SHAPE, STEPS, mirror } from './engine.js?v=my15km15';
-import { mirrorIcon } from './view.js?v=my15km15';
-import { swapper, wantsEnglish } from '../reword.js?v=my15km15';
-import { DESI } from './desi.js?v=my15km15';
+import { SIZE, SMUDGE, MIN_SHAPE, BIG_SHAPE, STEPS, mirror } from './engine.js?v=my17s681';
+import { mirrorIcon } from './view.js?v=my17s681';
+import { swapper, wantsEnglish } from '../reword.js?v=my17s681';
+import { DESI } from './desi.js?v=my17s681';
 
 const K = ['white', 'rose', 'ochre', 'blue'];
 const chalk = (c, sz = 26) => `<span class="dc-chalk k-${K[c]}" style="--sz:${sz}px"></span>`;

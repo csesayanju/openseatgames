@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Shoalhold (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each look has its own titles and texts; the pictures
 // are drawn by the board itself, and the moving islands by the engine's own rules.
-import { N, STEPS, CROWD, HUT_WORTH, ROUNDS, QUICK_ROUNDS, RIVER_PUSH, STEADY, STRONG, HEX_NAME, drift } from './engine.js?v=my15km15';
-import { skinOf, riverSVG, arrow, waves } from './view.js?v=my15km15';
-import { wantsEnglish } from '../reword.js?v=my15km15';
+import { N, STEPS, CROWD, HUT_WORTH, ROUNDS, QUICK_ROUNDS, RIVER_PUSH, STEADY, STRONG, HEX_NAME, drift } from './engine.js?v=my17s681';
+import { skinOf, riverSVG, arrow, waves } from './view.js?v=my17s681';
+import { wantsEnglish } from '../reword.js?v=my17s681';
 
 const row = (inner, gap = 10) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;
