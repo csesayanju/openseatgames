@@ -140,7 +140,7 @@ export function mount(el, ctx) {
   let out = {}; // the workers at each workshop, as they stand on the map
   const errand = traveller({ // a worker walks from the square to the workshop
     find: key => Object.keys(SHAPES).map(k => [el.querySelector(`.mh-ground.top.${k} [data-man="${key}"]`), k]),
-    route: (k, a, b, key) => { const here = out[SHOPS[b]] || [], [x, y] = spot(k, b, here.findIndex(w => w.key === key), here.length); return walk(k, spot(k, a), [x, y]).map(p => [p[0] - x, p[1] - y]); },
+    route: (k, a, b, key) => { const here = out[SHOPS[b]]; if (!here) return [[0, 0]]; const [x, y] = spot(k, b, here.findIndex(w => w.key === key), here.length); return walk(k, b, [x, y]).map(p => [p[0] - x, p[1] - y]); },
   });
   let snap = null, busy = false, sel = null, sheet = null, back = null, asked = 0;
 

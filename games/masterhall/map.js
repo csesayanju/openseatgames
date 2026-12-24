@@ -49,9 +49,10 @@ export function spot(name, shop, j = 0, n = 1) {
   const { at, home, k } = SHAPES[name]; if (shop < 0) return home;
   return [at[shop][0] + (j - (n - 1) / 2) * Math.min(21, 150 / n) * k, at[shop][1] + 6];
 }
-/** The way from one place to another along the streets. */
-export function walk(name, a, b) {
-  const [x0, y0] = a, [x, y] = b, m = SHAPES[name].home; return name === 'wide' ? [a, [x0, m[1]], [x, m[1]], b] : [a, [m[0], y0], [m[0], y], b];
+/** The way from the square to a workshop: along the main street, up the lane between the signs, to the spot b. */
+export function walk(name, shop, b) {
+  const { at, home } = SHAPES[name], [x, y] = at[shop], side = x + (shop % 2 ? -99 : 99);
+  return name === 'wide' ? [home, [side, home[1]], [side, shop < 4 ? y + 42 : y - 34], b] : [home, [168, y + 12], b];
 }
 /** The workers out on a job. at: { shop: [{ key, p, sk }] }; they carry their house's letter. */
 export function workersSVG(name, at, names) {

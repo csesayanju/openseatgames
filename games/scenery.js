@@ -107,6 +107,11 @@ export function scatter(W, H, gap, kinds, free, seed = 1) {
 /** Distance from a place to a sampled line. */
 export const near = (pts, x, y) => pts.reduce((m, p) => Math.min(m, Math.hypot(p[0] - x, p[1] - y)), 1e9);
 
+/** Keyframes along a way, each leg taking its share of the time, so a piece keeps one pace. */
+function frames(pts) {
+  let far = 0; const at = pts.map((p, i) => (far += i ? Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0));
+  return pts.map(([x, y], i) => ({ transform: `translate(${f1(x)}px,${f1(y)}px)`, offset: far ? at[i] / far : i / Math.max(1, pts.length - 1) }));
+}
 /**
  * Pieces that travel over the map (wagons, workers, visitors). A board draws every piece already standing at its new place; the
  * returned function, called after each redraw with where each piece is now ({ piece: place }), plays the way there from the last
@@ -122,7 +127,7 @@ export function traveller({ find, route, time = () => 900 }) {
     for (const [k, m] of Object.entries(trips)) {
       const ms = time(m.from, m.to);
       if (still || now - m.t0 >= ms || at[k] !== m.to) { delete trips[k]; continue; }
-      for (const [g, shape] of find(k)) if (g && g.animate) g.animate(route(shape, m.from, m.to, k).map(([x, y]) => ({ transform: `translate(${f1(x)}px,${f1(y)}px)` })), { duration: ms, easing: 'ease-in-out' }).currentTime = now - m.t0;
+      for (const [g, shape] of find(k)) if (g && g.animate) g.animate(frames(route(shape, m.from, m.to, k)), { duration: ms, easing: 'ease-in-out' }).currentTime = now - m.t0;
     }
   };
 }
