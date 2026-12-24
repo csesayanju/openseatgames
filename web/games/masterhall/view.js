@@ -5,12 +5,14 @@ import {
   SHOPS, SHOP_NAME, HALLS, HALL_NAME, GOODS, TOP, SEATS, SQUEEZE, HIRE_COST, UNFINISHED, COINS_PER, ORDER_LIMIT, MAX_WORKERS, MIN_WORKERS, START_WORKERS, NO_SEAT,
   STORES_MORE, SCHOOL_START, PURSE_COINS, MAKERS_FREE, PATRON_POINTS, BONUS_MAX, STORES_PER, SCHOOL_PER, PURSE_PER, MAKERS_PER, PATRONS_PER,
   ORDERS, ORDER_NAME, kindOf, order, placesAt, seatsIn, idle, yieldOf, hireCost, entry, missing, blocked, hasHall, bonusEach, total,
-} from './engine.js?v=my17vzbl';
-import { PROLOGUE, SHOP_LORE, HALL_LORE, ORDER_LORE, WORKERS } from './lore.js?v=my17vzbl';
-import { DESI } from './desi.js?v=my17vzbl';
-import { BANGLA } from './bangla.js?v=my17vzbl';
-import { swapper, wantsEnglish } from '../reword.js?v=my17vzbl';
-import { keyboard } from '../keys.js?v=my17vzbl';
+} from './engine.js?v=my15km15';
+import { PROLOGUE, SHOP_LORE, HALL_LORE, ORDER_LORE, WORKERS } from './lore.js?v=my15km15';
+import { DESI } from './desi.js?v=my15km15';
+import { BANGLA } from './bangla.js?v=my15km15';
+import { swapper, wantsEnglish } from '../reword.js?v=my15km15';
+import { keyboard } from '../keys.js?v=my15km15';
+import { sceneDefs, traveller } from '../scenery.js?v=my15km15';
+import { SHAPES, CRAFT, landSVG, workersSVG, spot, walk } from './map.js?v=my15km15';
 
 const s1 = n => (n === 1 ? '' : 's');
 const pc = n => `${n} piece${s1(n)}`, cn = n => `${n} coin${s1(n)}`;
@@ -119,11 +121,12 @@ export function mount(el, ctx) {
   // Bangla: the Bengali board, unless this player chose English (then the classic board in the Bangla colours)
   const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null;
   const S = LOOK || CLASSIC, say = LOOK ? swapper(LOOK) : t => t, PIECE = ctx.skin === 'bangla' ? 'doll' : 'p';
+  const land = ctx.skin === 'desi' || ctx.skin === 'bangla' ? ctx.skin : 'classic';
   el.innerHTML = `${ICONS}<div class="mh-board">
     <div class="mh-left">
       <section class="mh-pane" data-r="status"></section>
       <section class="mh-pane" data-r="house"></section>
-      <section class="mh-pane"><h2 class="mh-label"><span>${S.shopsH}</span><span class="lore-tip"> ${S.shopsTip}</span></h2><div class="mh-shops" data-r="shops"></div></section>
+      <section class="mh-pane"><h2 class="mh-label"><span>${S.shopsH}</span><span class="lore-tip"> ${S.shopsTip}</span></h2><div class="mh-mapbox"><div class="mh-map">${sceneDefs(CRAFT)}${landSVG('wide', land)}${landSVG('tall', land)}<div data-r="shops"></div></div></div></section>
       <section class="mh-pane"><h2 class="mh-label"><span data-r="boardlabel"></span></h2><div class="mh-orders" data-r="board"></div></section>
       <section class="mh-pane"><h2 class="mh-label"><span>${S.hallsH}</span><span class="lore-tip"> ${S.tapTip}</span></h2><div class="mh-halls" data-r="halls"></div></section>
       ${S.rules || RULES}
@@ -133,6 +136,12 @@ export function mount(el, ctx) {
       <section class="mh-pane"><h2 class="mh-label">${S.logH}</h2><ol class="mh-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const sites = SHOPS.map((_, i) => Object.entries(SHAPES).map(([k, m]) => `--${k}x:${(m.at[i][0] / m.W * 100).toFixed(2)}%;--${k}y:${((m.at[i][1] + 10) / m.H * 100).toFixed(2)}%`).join(';'));
+  let out = {}; // the workers at each workshop, as they stand on the map
+  const errand = traveller({ // a worker walks from the square to the workshop
+    find: key => Object.keys(SHAPES).map(k => [el.querySelector(`.mh-ground.top.${k} [data-man="${key}"]`), k]),
+    route: (k, a, b, key) => { const here = out[SHOPS[b]]; if (!here) return [[0, 0]]; const [x, y] = spot(k, b, here.findIndex(w => w.key === key), here.length); return walk(k, b, [x, y]).map(p => [p[0] - x, p[1] - y]); },
+  });
   let snap = null, busy = false, sel = null, sheet = null, back = null, asked = 0;
 
   const V = () => snap.view, R = () => snap.room;
@@ -226,13 +235,15 @@ export function mount(el, ctx) {
     }
 
     // the workshops
-    $('shops').innerHTML = SHOPS.map(k => {
+    out = Object.fromEntries(SHOPS.map(k => [k, v.shops[k].map(x => ({ key: `${x.p}-${x.w}`, p: x.p }))]));
+    const names = v.players.map((_, i) => esc(nameOf(i)));
+    $('shops').innerHTML = Object.keys(SHAPES).map(k => workersSVG(k, out, names)).join('') + SHOPS.map((k, n) => {
       const here = v.shops[k], cap = placesAt(v, k), fee = w ? entry(v, k, w.sk) : 0;
       const err = w ? blocked(v, meI, w, k) : null, ok = !!w && !err;
       const gives = w ? givesText(p, k, w.sk) : S.givesAny[k];
       const note = w ? (fee === null ? S.full : err ? S.notNow : fee ? S.squeeze(fee) : '') : here.length >= cap ? S.full : '';
       const spots = [...here.map(x => `<span class="mh-tok c${x.p}">${x.sk}</span>`), ...Array(cap === Infinity ? 0 : Math.max(0, cap - here.length)).fill('<span class="mh-tok free"></span>')].join('');
-      return `<div class="mh-shop k-${k} ${ok ? 'can' : ''} ${w && !ok ? 'no' : ''}">
+      return `<div class="mh-shop k-${k} ${ok ? 'can' : ''} ${w && !ok ? 'no' : ''}" style="${sites[n]}">
         <button type="button" class="mh-go" data-shop="${k}" aria-label="${esc(S.shopLabel(S.shop[k], gives, here.map(x => S.insideOne(nameOf(x.p), x.sk)).join('; '), note ? `${note[0].toUpperCase()}${note.slice(1)}.` : ''))}">
           <span class="mh-si">${ico(k)}</span><span class="mh-sn">${esc(S.shop[k])}</span>
           <span class="mh-sg">${esc(gives)}</span>
@@ -240,6 +251,7 @@ export function mount(el, ctx) {
           ${note ? `<span class="mh-snote">${esc(note)}</span>` : ''}</button>
         <button type="button" class="mh-info" data-about="${k}" aria-label="${esc(S.about(S.shop[k]))}">i</button></div>`;
     }).join('');
+    errand({ ...Object.fromEntries(v.players.flatMap((q, i) => q.workers.map(x => [`${i}-${x.id}`, -1]))), ...Object.fromEntries(SHOPS.flatMap((k, n) => out[k].map(x => [x.key, n]))) });
 
     // the commission board
     $('boardlabel').textContent = S.boardH(v.deckCount);

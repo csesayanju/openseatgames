@@ -1,12 +1,14 @@
 // Floodward board for the Open Seat Games website. Draws the server's view and sends picks;
 // the server decides what is legal. Everyone picks at once (see engine.js), so the board only
 // shows your own pick and who else has picked, never what.
-import { KINDS, HIGH, cardOf, helpOf, threatAt, dryCount, lampFits } from './engine.js?v=my17vzbl';
-import { PROLOGUE, LORE } from './lore.js?v=my17vzbl';
-import { DESI } from './desi.js?v=my17vzbl';
-import { BANGLA } from './bangla.js?v=my17vzbl';
-import { swapper, wantsEnglish } from '../reword.js?v=my17vzbl';
-import { keyboard } from '../keys.js?v=my17vzbl';
+import { KINDS, HIGH, cardOf, helpOf, threatAt, dryCount, lampFits } from './engine.js?v=my15km15';
+import { PROLOGUE, LORE } from './lore.js?v=my15km15';
+import { DESI } from './desi.js?v=my15km15';
+import { BANGLA } from './bangla.js?v=my15km15';
+import { swapper, wantsEnglish } from '../reword.js?v=my15km15';
+import { keyboard } from '../keys.js?v=my15km15';
+import { SCENE_DEFS } from '../scenery.js?v=my15km15';
+import { SHAPES, landSVG, floodSVG } from './map.js?v=my15km15';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** Every player-facing word. Desi Tadka (Baandh, the Kosi) lives in desi.js, Bangla (বাদাবন, the Sundarbans) in
@@ -95,10 +97,11 @@ export function mount(el, ctx) {
   // Bangla: the Bengali words, unless this player chose English (then the classic words in the Bangla colours)
   const S = ctx.skin === 'bangla' && wantsEnglish() ? CLASSIC : skinOf(ctx.skin);
   const LOOK = S === CLASSIC ? null : S;
+  const land = ctx.skin === 'bangla' || ctx.skin === 'desi' ? ctx.skin : 'classic';
   el.innerHTML = `${ICONS}<div class="fw-board">
     <div class="fw-main">
       <section class="fw-pane" data-r="status"></section>
-      <section class="fw-pane fw-river"><h2 class="fw-label"><span>${esc(S.river)}</span><span class="fw-sub">${esc(S.upstream)} → ${esc(S.downstream)}</span></h2><div data-r="river"></div></section>
+      <section class="fw-pane fw-river"><h2 class="fw-label"><span>${esc(S.river)}</span><span class="fw-sub">${esc(S.upstream)} → ${esc(S.downstream)}</span></h2><div class="fw-mapbox"><div class="fw-map">${SCENE_DEFS}${landSVG('wide', land)}${landSVG('tall', land)}<div data-r="river"></div></div></div></section>
       <section class="fw-pane"><h2 class="fw-label">${esc(S.hand)}</h2><div data-r="hand"></div><div data-r="act"></div></section>
     </div>
     <div class="fw-side">
@@ -158,7 +161,9 @@ export function mount(el, ctx) {
     // the river: villages from upstream to downstream
     const lampsAt = i => (v.lamps || []).map((l, s) => (l && l.v === i ? { ...l, s } : null)).filter(Boolean);
     const shown = v.shown && v.shown.tide === v.tide - 1 && lampPhase ? v.shown : null; // last tide's result, until the next lamps
-    $('river').innerHTML = `<ol class="fw-villages">${v.villages.map((x, i) => {
+    const at = i => Object.entries(SHAPES).map(([k, s]) => `--${k}x:${(s.sign[i][0] / s.W * 100).toFixed(2)}%;--${k}y:${(s.sign[i][1] / s.H * 100).toFixed(2)}%`).join(';');
+    const wet = new Set(), risk = new Set(); v.villages.forEach((x, i) => { if (!x.dry) wet.add(i); else if (threatAt(v, i)) risk.add(i); });
+    $('river').innerHTML = `${Object.keys(SHAPES).map(k => floodSVG(k, wet, risk)).join('')}<ol class="fw-villages">${v.villages.map((x, i) => {
       const t = threatAt(v, i), lamps = lampsAt(i), res = shown && shown.results.find(r => r.v === i);
       const target = act && t && (lampPhase ? selCard && lampFits(hand, cardOf(selCard).kind, cardOf(selCard).v >= HIGH) : !!selCard);
       const state = !x.dry ? S.flooded : t ? S.threatState(S.kinds[t.kind], t.need, t.spill) : S.calm;
@@ -171,8 +176,8 @@ export function mount(el, ctx) {
       const cls = `fw-v ${x.dry ? '' : 'wet'} ${t ? 'risk' : ''} ${selTo === i ? 'sel' : ''} ${target ? 'can' : ''}`;
       const label = S.villageLabel(vname(i), state) + (lamps.length ? `, ${S.lampsHere(lamps.length)}` : '');
       return target
-        ? `<li><button type="button" class="${cls}" data-to="${i}" aria-pressed="${selTo === i}" aria-label="${esc(label)}">${body}</button></li>`
-        : `<li><div class="${cls}" role="group" aria-label="${esc(label)}">${body}</div></li>`;
+        ? `<li style="${at(i)}"><button type="button" class="${cls}" data-to="${i}" aria-pressed="${selTo === i}" aria-label="${esc(label)}">${body}</button></li>`
+        : `<li style="${at(i)}"><div class="${cls}" role="group" aria-label="${esc(label)}">${body}</div></li>`;
     }).join('')}</ol>`;
 
     // your hand and the pick

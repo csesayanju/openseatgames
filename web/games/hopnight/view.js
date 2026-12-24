@@ -1,11 +1,13 @@
 // Hopnight board for the Open Seat Games website. Draws the server's view and sends picks; the server decides
 // what is legal. Everyone picks at once (see engine.js), so the board shows only your own pick until the reveal.
-import { STALLS, FIRST, LONE, WAIT, STALL_NAME, hourOf, hourNow, actors } from './engine.js?v=my17vzbl';
-import { PROLOGUE, STALL_LORE } from './lore.js?v=my17vzbl';
-import { DESI } from './desi.js?v=my17vzbl';
-import { BANGLA } from './bangla.js?v=my17vzbl';
-import { swapper, wantsEnglish } from '../reword.js?v=my17vzbl';
-import { keyboard } from '../keys.js?v=my17vzbl';
+import { STALLS, FIRST, LONE, WAIT, STALL_NAME, hourOf, hourNow, actors } from './engine.js?v=my15km15';
+import { PROLOGUE, STALL_LORE } from './lore.js?v=my15km15';
+import { DESI } from './desi.js?v=my15km15';
+import { BANGLA } from './bangla.js?v=my15km15';
+import { swapper, wantsEnglish } from '../reword.js?v=my15km15';
+import { keyboard } from '../keys.js?v=my15km15';
+import { sceneDefs, traveller } from '../scenery.js?v=my15km15';
+import { SHAPES, FAIR, landSVG, fairSVG, spot } from './map.js?v=my15km15';
 
 const join = (xs, and = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
 const s1 = n => (n === 1 ? '' : 's');
@@ -85,10 +87,11 @@ export function mount(el, ctx) {
   // Bangla: the Bengali board, unless this player chose English (then the classic board in the Bangla colours)
   const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null;
   const S = LOOK || CLASSIC;
+  const land = ctx.skin === 'bangla' || ctx.skin === 'desi' ? ctx.skin : 'classic';
   el.innerHTML = `${ICONS}<div class="hn-board">
     <div class="hn-left">
       <section class="hn-pane" data-r="status"></section>
-      <section class="hn-pane"><h2 class="hn-label" data-r="fairlabel"></h2><div data-r="stalls"></div><div data-r="act"></div></section>
+      <section class="hn-pane"><h2 class="hn-label" data-r="fairlabel"></h2><div class="hn-mapbox"><div class="hn-map">${sceneDefs(FAIR)}${landSVG('wide', land)}${landSVG('tall', land)}<div data-r="stalls"></div></div></div><p class="hn-hint" data-r="closed"></p><div data-r="act"></div></section>
       <section class="hn-pane" data-r="reveal" hidden></section>
       ${S.rules || rules(S)}
     </div>
@@ -98,6 +101,13 @@ export function mount(el, ctx) {
       <section class="hn-pane"><h2 class="hn-label">${S.logH}</h2><ol class="hn-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
   const $ = k => el.querySelector(`[data-r="${k}"]`);
+  let where = []; // the stall each visitor stands at on the map (-1: at the gate)
+  const stroll = traveller({
+    find: i => Object.keys(SHAPES).map(k => [el.querySelector(`.hn-ground.top.${k} [data-man="${i}"]`), k]),
+    route: (k, a, b, i) => { const [x, y] = spot(k, b, +i, where.flatMap((m, j) => (m === b ? [j] : []))), [x0, y0] = spot(k, a, 0, [0]), s = SHAPES[k];
+      const via = k === 'wide' ? [[x0 < s.W / 2 ? 270 : 530, 238], [x < s.W / 2 ? 270 : 530, 238]] : [[168, y0], [168, y]]; // along the promenade
+      return [[x0, y0], ...via, [x, y]].map(p => [p[0] - x, p[1] - y]); },
+  });
   let snap = null, busy = false, signing = false, lore = null, story = false, landed = -1;
 
   const V = () => snap.view, R = () => snap.room;
@@ -151,22 +161,26 @@ export function mount(el, ctx) {
     $('fairlabel').textContent = v.over ? S.closedTitle : S.fairH;
     const closed = [...Array(STALLS).keys()].filter(n => !h.open.includes(n));
     const early = v.second ? v.picks.map((x, i) => (Number.isInteger(x) && !v.late.includes(i) ? x : null)) : null;
-    $('stalls').innerHTML = v.over ? '' : `<div class="hn-stalls">${h.open.map(n => {
+    const at = n => Object.entries(SHAPES).map(([k, s]) => `--${k}x:${(s.at[n][0] / s.W * 100).toFixed(2)}%;--${k}y:${((s.at[n][1] + 10) / s.H * 100).toFixed(2)}%`).join(';');
+    // the visitors on the map: by the stall of the picks everyone has seen, and you where you have just picked
+    where = v.players.map((_, i) => (i === me && Number.isInteger(mine) && !v.over ? mine : early && early[i] !== null ? early[i] : v.shown ? v.shown.picks[i] : -1));
+    const open = v.over ? [] : h.open, names = v.players.map((_, i) => esc(nameOf(i)));
+    $('stalls').innerHTML = `${Object.keys(SHAPES).map(k => fairSVG(k, land, open, where, names)).join('')}${open.map(n => {
       const first = me >= 0 && !myStamps.includes(n), signs = v.signs.flatMap((x, i) => (x === n ? [i] : []));
       const here = early ? early.flatMap((x, i) => (x === n ? [i] : [])) : [];
       const picked = mine === n, mode = signing ? 'sign' : 'pick';
       const canTap = act && !(signing && v.signs[me] !== null);
-      return `<button type="button" class="hn-stall ${picked ? 'mine' : ''} ${signing ? 'signing' : ''}" data-n="${n}" ${canTap ? '' : 'disabled'}
+      return `<button type="button" class="hn-stall ${picked ? 'mine' : ''} ${signing ? 'signing' : ''}" style="${at(n)}" data-n="${n}" ${canTap ? '' : 'disabled'}
         aria-label="${esc(S.stallLabel(stallName(n), h.val[n], first, mode))}">
-        <span class="hn-sico">${ico(S.icon[n])}</span>
         <span class="hn-snm">${esc(stallName(n))}</span>
         <b class="hn-spts">${h.val[n]}</b>
         ${first ? `<span class="hn-first">${S.first}</span>` : '<span class="hn-first none"></span>'}
         ${here.length ? `<span class="hn-row"><span class="hn-tiny">${S.here}</span>${here.map(i => avatar(nameOf(i), i)).join('')}</span>` : ''}
         ${signs.length ? `<span class="hn-row">${ico('sign')}${signs.map(i => avatar(nameOf(i), i, 'sm')).join('')}</span>` : ''}
         ${picked ? `<span class="hn-mine">${S.yourPick}</span>` : ''}</button>`;
-    }).join('')}</div>
-      <p class="hn-hint">${S.closedNow(closed.map(n => esc(stallName(n))).join(' · '))}</p>`;
+    }).join('')}${(v.over ? [...Array(STALLS).keys()] : closed).map(n => `<span class="hn-shut" style="${at(n)}" aria-hidden="true">${esc(stallName(n))}</span>`).join('')}`;
+    $('closed').textContent = v.over ? '' : S.closedNow(closed.map(n => stallName(n)).join(' · '));
+    stroll({ ...where });
 
     // actions: sign and shortcut
     const canSign = act && !v.second && v.signs[me] === null, canShort = act && !v.second && p && p.shortcut;

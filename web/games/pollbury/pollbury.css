@@ -74,17 +74,30 @@ button.pb-way{cursor:pointer} button.pb-way:hover{background:color-mix(in srgb,v
 .p-map{padding:10px}
 .pb-mapbox{border-radius:12px;overflow:hidden;background:var(--road);padding:3px}
 .pb-map{display:block;width:100%;height:auto;max-height:calc(100vh - 90px);user-select:none;touch-action:manipulation}
-.ds{cursor:pointer} .ds .gr{fill:var(--ground)} .ds .ed{fill:none;stroke:var(--edge);stroke-width:2.5}
-.ds.held .gr{fill:color-mix(in srgb,var(--w) 24%,var(--ground))} .ds.held .ed{stroke:var(--w);stroke-width:6}
+.pb{--sc-grass:#DCE8BF; --sc-water:#9CCADB; --sc-wave:#fff; --sc-ink:#4B4538; --sc-wall:#FFF6E4; --sc-wall2:#EBD8B9; --sc-roof:#C7674A; --sc-roof2:#7C83B5; --sc-door:#75543A; --sc-win:#8FB6C4; --sc-stone:#EDE6D8; --sc-leaf:#86B568; --sc-leaf2:#659853; --sc-trunk:#8A6644; --shore:#EFDFB4; --hill1:#BBD69B; --hill2:#CFE0B4;
+  --l-town:#F6EED8; --l-green:#E3EDC9; --l-pave:#F3E6CD; --l-sand:#F4EBCF; --dash:#fff; --rf:#D9B08C}
+.pb.desi{--sc-roof:#C9563A; --sc-roof2:#2E7F8C; --sc-wall2:#F2CF9E; --sc-leaf:#94AE58; --hill1:#D3CF92; --hill2:#E2DDAE; --l-town:#FFF1D0; --l-green:#EFEBC2; --l-pave:#FBE5BE; --l-sand:#FAECC5; --rf:#E2AE7A}
+.pb.bangla{--sc-roof:#B8432F; --sc-roof2:#3F7D66; --sc-hay:#D9AE55; --sc-leaf:#76AE5B; --hill1:#B4D490; --hill2:#CCE2AC; --l-town:#FAF1DA; --l-green:#E2EEC6; --l-pave:#F7E5CB; --l-sand:#F3ECCB; --rf:#D59A7D}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pb{--sc-grass:#2A3A2C; --sc-water:#24506A; --sc-wave:#86B4CC; --sc-ink:#0D0E12; --sc-wall:#B3A78F; --sc-wall2:#8F836E; --sc-roof:#A4553D; --sc-roof2:#5F669B; --sc-stone:#A39D90; --sc-leaf:#4F7D45; --sc-leaf2:#3C6238; --shore:#5C5236; --hill1:#34492F; --hill2:#2C3D2B;
+  --l-town:#2B2A2B; --l-green:#26322A; --l-pave:#322D28; --l-sand:#2F2D26; --dash:#4A4F60; --rf:#6E5647}}
+:root[data-theme="dark"] .pb{--sc-grass:#2A3A2C; --sc-water:#24506A; --sc-wave:#86B4CC; --sc-ink:#0D0E12; --sc-wall:#B3A78F; --sc-wall2:#8F836E; --sc-roof:#A4553D; --sc-roof2:#5F669B; --sc-stone:#A39D90; --sc-leaf:#4F7D45; --sc-leaf2:#3C6238; --shore:#5C5236; --hill1:#34492F; --hill2:#2C3D2B;
+  --l-town:#2B2A2B; --l-green:#26322A; --l-pave:#322D28; --l-sand:#2F2D26; --dash:#4A4F60; --rf:#6E5647}
+.ds{--land:var(--l-town)} .ds.clock,.ds.duck,.ds.orchard{--land:var(--l-green)} .ds.market{--land:var(--l-pave)} .ds.harbour{--land:var(--l-sand)}
+.pb-map .street{fill:none;stroke:var(--dash);stroke-width:2.5;stroke-dasharray:12 10}
+.ds .pic{pointer-events:none} .ds .shore{fill:var(--shore)} .ds .hill1{fill:var(--hill1)} .ds .hill2{fill:var(--hill2)}
+.ds .tie{stroke:var(--sc-trunk);stroke-width:14} .ds .rail{stroke:var(--sc-ink);stroke-width:2} .ds .wire{fill:none;stroke:var(--sc-ink);stroke-width:1.3}
+.ds .lamp{stroke:var(--sc-ink);stroke-width:1} .ds .l0{fill:#F2B632} .ds .l1{fill:#E4694F} .ds .l2{fill:#5FB0B7}
+.ds .board rect{fill:#F6C945;stroke:#2A2418;stroke-width:2.5} .ds .board path{stroke:#2A2418;stroke-width:5} .ds .board text{fill:#231D10;font-size:26.5px;font-weight:700;text-anchor:middle}
+.ds{cursor:pointer} .ds .gr{fill:var(--land)} .ds .ed{fill:none;stroke:var(--edge);stroke-width:2.5}
+.ds.held .gr{fill:color-mix(in srgb,var(--w) 24%,var(--land))} .ds.held .ed{stroke:var(--w);stroke-width:6}
 .ds.can .ed{stroke:var(--accent);stroke-width:5;stroke-dasharray:13 7}
-.ds.shut .gr{fill:color-mix(in srgb,var(--muted) 30%,var(--ground))}
+.ds.shut .gr{fill:color-mix(in srgb,var(--muted) 30%,var(--land))}
 .ds:hover .ed{stroke:var(--accent);stroke-width:6}
 .ds:focus-visible{outline:none} .ds:focus-visible .ed{stroke:var(--accent);stroke-width:9;stroke-dasharray:none}
-.ds .pic{opacity:.3;fill:var(--edge);pointer-events:none} .ds .pic .l{fill:none;stroke:var(--edge);stroke-width:4;stroke-linecap:round} .ds .pic .w{fill:var(--ground)}
-.ds text{font-family:var(--body);fill:var(--ink)} .ds .nm{font-size:26px;font-weight:750} .ds .vn{font-family:var(--display);font-size:27px;font-weight:800}
-.ds .vo{fill:var(--ink);color:var(--ink);--cut:var(--ground)} .ds .gd{fill:var(--g);color:var(--g);--cut:var(--ground)}
-.ds .flag text,.ds .cone text{font-size:22px;font-weight:700} .ds .flag g{fill:var(--w);stroke:var(--ground);stroke-width:1.5} .ds .cone svg{fill:#C8541A}
-.ds .dr{fill:var(--pane);stroke:var(--door);stroke-width:2} .ds .vt{fill:var(--w);stroke:var(--ground);stroke-width:1.6}
+.ds text{font-family:var(--body);fill:var(--ink)} .ds .nm{font-size:27px;font-weight:750} .ds .vn{font-family:var(--display);font-size:27px;font-weight:800}
+.ds .vo{fill:var(--ink);color:var(--ink);--cut:var(--land)} .ds .gd{fill:var(--g);color:var(--g);--cut:var(--land)}
+.ds .flag text{font-size:27px;font-weight:700} .ds .flag g{fill:var(--w);stroke:var(--land);stroke-width:1.5} .ds .cone svg{fill:#C8541A}
+.ds .dr{fill:var(--pane);stroke:var(--door);stroke-width:1.8;stroke-linejoin:round} .ds .rf{fill:var(--rf)} .ds .do{fill:var(--door);stroke:none} .ds .vt{fill:var(--w);stroke:var(--land);stroke-width:1.6}
 .ds .vt.new{animation:pb-in .5s ease both} @keyframes pb-in{from{opacity:0}}
 .pb-sm{width:18px;height:18px;fill:var(--w);flex:none;vertical-align:-.25em}
 

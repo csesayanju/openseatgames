@@ -43,26 +43,69 @@
 .fl-chip{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:13px;padding:1px 7px 1px 5px;border-radius:999px;background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g)}
 .fl-tagx{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
 
-/* the circuit: eight towns round a ring */
-.fl-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:8px;padding:10px;border-radius:12px;
-  background:radial-gradient(circle at 50% 50%,transparent 30%,color-mix(in srgb,var(--accent) 7%,transparent) 31%,color-mix(in srgb,var(--accent) 7%,transparent) 60%,transparent 61%),
-  linear-gradient(180deg,color-mix(in srgb,var(--gold) 8%,transparent),transparent)}
-.fl-town{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:9px 10px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-width:0}
+/* the circuit: a drawn map (map.js) with the ring road, the wagons on it and a playbill sign at each town. Two shapes of the same
+   map: wide, and tall where the board is narrow. Signs are placed by shares of the map, so their print never shrinks. */
+.fl{
+  --sc-grass:#D3DDAE; --sc-field:#E6D793; --sc-field2:#BFD08A; --sc-water:#9CC9DA; --sc-shore:#EADDB4; --sc-wave:#FFFFFF; --sc-road:#F6E8C6; --sc-kerb:#B4925E;
+  --sc-ink:#54402E; --sc-wall:#FBF1DC; --sc-wall2:#E4CFA9; --sc-roof:#B9533F; --sc-roof2:#6F8494; --sc-hill:#B3C584; --sc-hill2:#9CB26F; --sign:#6B4A36; --sign-ink:#FFF6E6; --map-edge:#A98B5C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fl{
+  --sc-grass:#25301F; --sc-field:#39371F; --sc-field2:#2C3B22; --sc-water:#1F4354; --sc-shore:#3E3B28; --sc-wave:#6FA5BA; --sc-road:#75654A; --sc-kerb:#15120E;
+  --sc-ink:#0E0B0B; --sc-wall:#8B7D6B; --sc-wall2:#685C4E; --sc-roof:#8A4438; --sc-roof2:#4B5C6A; --sc-door:#33241C; --sc-win:#FFD66E; --sc-stone:#8C8271; --sc-smoke:#8D8D94;
+  --sc-hay:#7A6638; --sc-leaf:#47663A; --sc-leaf2:#365439; --sc-trunk:#55402F; --sc-hill:#33422A; --sc-hill2:#2B3824; --sign:#5B4032; --map-edge:#4A3B2C}}
+:root[data-theme="dark"] .fl{
+  --sc-grass:#25301F; --sc-field:#39371F; --sc-field2:#2C3B22; --sc-water:#1F4354; --sc-shore:#3E3B28; --sc-wave:#6FA5BA; --sc-road:#75654A; --sc-kerb:#15120E;
+  --sc-ink:#0E0B0B; --sc-wall:#8B7D6B; --sc-wall2:#685C4E; --sc-roof:#8A4438; --sc-roof2:#4B5C6A; --sc-door:#33241C; --sc-win:#FFD66E; --sc-stone:#8C8271; --sc-smoke:#8D8D94;
+  --sc-hay:#7A6638; --sc-leaf:#47663A; --sc-leaf2:#365439; --sc-trunk:#55402F; --sc-hill:#33422A; --sc-hill2:#2B3824; --sign:#5B4032; --map-edge:#4A3B2C}
+/* the land of the other two looks by day: dry plains and sandstone, and Bengal's wet greens, thatch and red earth */
+.fl.desi{--sc-grass:#E6DBAA; --sc-field:#EBCB74; --sc-field2:#C9CB86; --sc-water:#8FC0CB; --sc-shore:#F3E7C2; --sc-road:#F8EBCF; --sc-kerb:#B98A55; --sc-wall2:#E8CB9C; --sc-roof:#BE5A3A; --sc-hill:#CDB681; --sc-hill2:#B79C67; --sc-leaf:#8BA15A; --sign:#5A4632; --map-edge:#B08F57}
+.fl.bangla{--sc-grass:#C6DDA0; --sc-field:#DDDA86; --sc-field2:#A6CF80; --sc-water:#8CC4C6; --sc-shore:#DCD9AC; --sc-road:#EFCFA6; --sc-kerb:#B0663F; --sc-roof:#B8472F; --sc-roof2:#C9A15A; --sc-leaf:#5F9A4E; --sign:#6E3527; --map-edge:#A5764C}
+.fl-mapbox{container-type:inline-size}
+.fl-map{position:relative;border-radius:12px;overflow:hidden;border:2px solid var(--map-edge)}
+.fl-land{display:block;width:100%;height:auto}
+.fl-land.tall,.fl-carts.tall{display:none}
+.fl-carts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.fl-node{fill:var(--sc-road);stroke:var(--sc-kerb);stroke-width:2.5}
+.fl-cart .c{fill:var(--w);stroke:var(--sc-ink);stroke-width:1.2} .fl-cart .b,.fl-cart .h{fill:var(--sc-trunk,#8A6242);stroke:var(--sc-ink);stroke-width:1}
+.fl-cart .o{fill:var(--sc-stone,#DDD3C0);stroke:var(--sc-ink);stroke-width:1.6} .fl-cart .p{fill:var(--sc-ink)}
+.fl-cart text{font:800 13.5px var(--body);text-anchor:middle;fill:var(--cut,#fff)}
+.fl-carts .cur .c{stroke:var(--gold);stroke-width:2.4}
+.fl-town{position:absolute;left:var(--widex);top:var(--widey);transform:translateX(-50%);width:20.5%;max-width:190px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
+  padding:0 8px 6px;border-radius:7px;border:1.5px solid var(--sign);background:var(--panel);cursor:pointer;min-width:0;box-shadow:0 2px 5px rgb(40 20 10 / .28)}
+.fl-town::before{content:"";position:absolute;left:0;right:0;top:100%;height:56px} /* the houses are part of the town: a tap there opens it too */
+.fl-town.low::before{top:auto;bottom:100%}
+.fl-town:nth-of-type(4)::before,.fl-town:nth-of-type(8)::before{top:auto;bottom:100%}
 .fl-town:hover{border-color:var(--accent)}
-.fl-town.mine{box-shadow:inset 0 0 0 2px var(--accent)}
-.fl-town.can{background:color-mix(in srgb,var(--gold) 14%,var(--panel))}
-.fl-town.can::after{content:"★";position:absolute;right:8px;top:6px;color:var(--gold);font-size:14px}
-.fl-tname{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.fl-play{font-family:var(--display);font-weight:700;font-size:14.5px;line-height:1.15;overflow-wrap:anywhere}
+.fl-town.mine{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 2px 6px rgb(40 20 10 / .3)}
+.fl-town.mine .fl-tname{background:var(--accent);color:var(--accent-ink)}
+.fl-town.go{outline:2px dashed var(--gold);outline-offset:2px}
+.fl-town.go:focus-visible{outline:3px solid var(--accent)}
+.fl-town.can{background:color-mix(in srgb,var(--gold) 18%,var(--panel))}
+.fl-town.can .fl-tname::after{content:"★";margin-left:auto;color:#FFD66E;font-size:13px}
+.fl-tname{display:flex;align-self:stretch;margin:0 -8px 1px;padding:2px 8px;border-radius:5px 5px 0 0;background:var(--sign);color:var(--sign-ink);font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.35}
+.fl-play{font-family:var(--display);font-weight:700;font-size:14.5px;line-height:1.12;overflow-wrap:anywhere}
 .fl-need{display:flex;flex-wrap:wrap;gap:3px}
+.fl-go{position:absolute;right:6px;bottom:6px;display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:0 6px;border-radius:999px;background:var(--gold);color:#221503}
+.fl-mid{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:max-content;max-width:158px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:7px 14px;
+  border-radius:10px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1.5px solid var(--map-edge)}
+@container (max-width:759px){
+  .fl-map{max-width:440px;margin-inline:auto}
+  .fl-land.wide,.fl-carts.wide{display:none}
+  .fl-land.tall,.fl-carts.tall{display:block}
+  .fl-town{left:var(--tallx);top:var(--tally);width:31.8%;max-width:none;padding:0 5px 4px;gap:2px}
+  .fl-town::before{height:44px}
+  .fl-tname{margin:0 -5px 1px;padding:1px 5px;letter-spacing:0}
+  .fl-need{gap:0 5px}
+  .fl-town .fl-chip{font-size:12px;padding:0;background:none;gap:1px}
+  .fl-town .fl-trow{gap:4px;font-size:12px}
+  .fl-go{right:3px;bottom:3px;padding:0 4px}
+  .fl-mid{max-width:27%;padding:4px 5px}
+}
 .fl-need.big .fl-chip{font-size:15px;padding:3px 10px 3px 7px}
 .fl-need.big .fl-fame{font-size:16px;margin-left:6px}
 .fl-trow{display:flex;align-items:center;gap:6px;font-size:13px}
 .fl-rw{display:inline-flex;color:var(--help);font-size:15px}
 .fl-fade{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
-.fl-wags{display:flex;gap:2px;min-height:18px}
 .fl-wag{display:inline-flex;color:var(--w);font-size:18px}
-.fl-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:6px}
 .fl-mround{font-family:var(--display);font-size:20px;font-weight:700}
 
 /* cards */
@@ -129,11 +172,7 @@
 @media (max-width:900px){.fl-board{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){
   .fl-pane{padding:11px}
-  .fl-map{gap:5px;padding:6px}
-  .fl-town{padding:7px 6px 6px;gap:3px}
-  .fl-tname{font-size:9.5px;letter-spacing:.03em}
   .fl-play{font-size:12.5px}
-  .fl-chip{font-size:12px;padding:0 5px 0 4px}
   .fl-mround{font-size:16px}
   .fl-mid .fl-hint{font-size:11.5px}
   .fl-market,.fl-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -160,7 +199,6 @@
 .fl.bangla .fl-left::before{content:"যাত্রাদল";font-family:"Tiro Bangla",serif;font-size:34px;line-height:1.25;color:var(--accent);
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--gold) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
 .fl.bangla .fl-label{font-size:12px;letter-spacing:.02em}
-.fl.bangla .fl-tname{letter-spacing:0;font-size:11.5px}
 
 /* Desi look (Natak Company): a Parsi theatre company on tour, in peacock blue and zari gold. Same board. */
 .fl.desi{
