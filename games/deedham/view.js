@@ -2,13 +2,13 @@
 // legal. The lane is a ring of buttons, 7 across and 9 down, with the dice and the turn's choices in the middle, so a
 // phone needs no scrolling to take a turn. Tap any space to read its deed. Trading is the shared panel in ../tradeview.js.
 import { SPACES, DEEDS, GROUPS, BRIDGES, POST, KEPT, START, FIRST, WAGE, LOAN, OFFERS, TOP, TOLL, FAVOUR, STROLL, ROUNDS, QUICK_ROUNDS,
-  actors, deedsOf, holder, rentOf, worth, whyNot, sellPrice, stockOf } from './engine.js?v=my0g8dt7';
-import { PROLOGUE, STORIES } from './lore.js?v=my0g8dt7';
-import { DESI } from './desi.js?v=my0g8dt7';
-import { BANGLA } from './bangla.js?v=my0g8dt7';
-import { tradeDesk, TRADE_CSS, TRADE_WORDS, ONE_WORDS } from '../tradeview.js?v=my0g8dt7';
-import { swapper, wantsEnglish } from '../reword.js?v=my0g8dt7';
-import { keyboard } from '../keys.js?v=my0g8dt7';
+  actors, deedsOf, holder, rentOf, worth, whyNot, sellPrice, stockOf } from './engine.js?v=my15j0yv';
+import { PROLOGUE, STORIES } from './lore.js?v=my15j0yv';
+import { DESI } from './desi.js?v=my15j0yv';
+import { BANGLA } from './bangla.js?v=my15j0yv';
+import { tradeDesk, TRADE_CSS, TRADE_WORDS, ONE_WORDS } from '../tradeview.js?v=my15j0yv';
+import { swapper, wantsEnglish } from '../reword.js?v=my15j0yv';
+import { keyboard } from '../keys.js?v=my15j0yv';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);

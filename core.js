@@ -1,22 +1,22 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=my0g8dt7'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my0g8dt7';
-import { ART } from './art.js?v=my0g8dt7';
-import { trackVisit, deviceId } from './stats.js?v=my0g8dt7';
-import { qrSVG } from './qr.js?v=my0g8dt7';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my0g8dt7';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my0g8dt7';
-import { busyTime } from './busy.js?v=my0g8dt7';
+import { META } from './games/meta.js?v=my15j0yv'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my15j0yv';
+import { ART } from './art.js?v=my15j0yv';
+import { trackVisit, deviceId } from './stats.js?v=my15j0yv';
+import { qrSVG } from './qr.js?v=my15j0yv';
+import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my15j0yv';
+import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my15j0yv';
+import { busyTime } from './busy.js?v=my15j0yv';
 
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=my0g8dt7`;
+  const href = `games/${id}/${id}.css?v=my15j0yv`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=my0g8dt7`), import(`./games/${id}/engine.js?v=my0g8dt7`)])
+  return Promise.all([import(`./games/${id}/view.js?v=my15j0yv`), import(`./games/${id}/engine.js?v=my15j0yv`)])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -42,6 +42,7 @@ export const GAMES = {
   tilewick: { meta: META.tilewick, engine: null, art: 'linear-gradient(135deg,#40365A,#7A3E73 52%,#E7D9A8)', load: () => loadGame('tilewick') },
   marchmoor: { meta: META.marchmoor, engine: null, art: 'linear-gradient(135deg,#2E1736,#7B3F86 52%,#D9A95B)', load: () => loadGame('marchmoor') },
   deedham: { meta: META.deedham, engine: null, art: 'linear-gradient(135deg,#5A231B,#A9512B 52%,#EBD9B4)', load: () => loadGame('deedham') },
+  pollbury: { meta: META.pollbury, engine: null, art: 'linear-gradient(135deg,#3A2147,#7A3E8E 55%,#E8A33D)', load: () => loadGame('pollbury') },
 };
 
 /** What the game list can be searched and filtered by. Level: how much there is to learn and plan. */
@@ -67,6 +68,7 @@ export const FIND = {
   tilewick: { themes: ['Town', 'Nature'], style: 'Tile laying', level: 'Easy', popular: true, words: 'tile laying tile placement map building roads towns fields shrine medieval countryside classic popular family helpers majority landscape lalmati lal mati birbhum bankura pagdandi rajasthan india desi bangla' },
   marchmoor: { themes: ['Adventure', 'Nature'], style: 'Conquest with dice', level: 'Medium', popular: true, words: 'popular classic conquest territory area control map regions provinces troops armies dice attack defend cards banners drums moor family strategy world domination nagada tepantar tepantor india desi bangla' },
   deedham: { popular: true, themes: ['Town', 'Trading'], style: 'Buy and build', level: 'Easy', words: 'popular classic property buying streets rent auction bid deeds town houses dice roll money trade trading negotiate mortgage family economic rich para kolkata nukkad old city india desi bangla' },
+  pollbury: { themes: ['Town', 'Party'], style: 'Area control', level: 'Medium', popular: true, words: 'election vote votes voters mayor campaign town questions answers majority area control districts funny strategy family popular mohalla chunav samiti india desi parar bhot para committee bengal bangla' },
 };
 /** Short games (25 minutes or less) and easy ones go in "Quick & light"; the rest are "Strategy nights". */
 export const maxMinutes = g => Math.max(...(String(GAMES[g].meta.time).match(/\d+/g) || [99]).map(Number));
@@ -81,7 +83,8 @@ export const LOOKS = {
     railspan: 'Musafir (मुसाफ़िर)',
     tilewick: 'Pagdandi (पगडंडी)',
     marchmoor: 'Nagada (नगाड़ा)',
-    deedham: 'Nukkad (नुक्कड़)' } },
+    deedham: 'Nukkad (नुक्कड़)',
+    pollbury: 'Mohalla (मोहल्ला)' } },
   bangla: { label: 'বাংলা (Bangla)', what: 'a Bengali', games: { tidemark: 'নদীর হাট (Nodir Haat)', fogbound: 'সুন্দরবন (Sundarban)', glasshouse: 'বাগানবাড়ি (Bagan Bari)', emberdeep: 'রানিগঞ্জ (Raniganj)', steamreach: 'কু ঝিক ঝিক (Ku Jhik Jhik)', kitefall: 'ভোকাট্টা (Bhokatta)', ironvale: 'চিমনির দেশ (Chimnir Desh)', nightfeast: 'খাই খাই (Khai Khai)', loomhall: 'তাঁতঘর (Tantghor)', footlight: 'যাত্রাদল (Jatra Dol)', dawnchalk: 'আলপনা (Alpona)', floodward: 'বাদাবন (Badabon)', glimpse: 'নিলামঘর (Nilam Ghar)', hopnight: 'ঠাকুর দেখা (Thakur Dekha)',
     shoalhold: 'চর দখল (Char Dokhol)',
     masterhall: 'কুমারটুলি (Kumartuli)',
@@ -89,7 +92,8 @@ export const LOOKS = {
     railspan: 'দূরপাল্লা (Durpalla)',
     tilewick: 'লালমাটি (Lalmati)',
     marchmoor: 'তেপান্তর (Tepantor)',
-    deedham: 'পাড়া (Para)' } },
+    deedham: 'পাড়া (Para)',
+    pollbury: 'পাড়ার ভোট (Parar Bhot)' } },
 };
 /** "Playing as Priya ✎": the name, editable, once the player has one. */
 export const meHTML = () => (myName() ? `${W.playingAs(esc(myName()))} <button type="button" class="pf-linkbtn" data-act="rename" aria-label="${W.editName}">✎</button>` : '');
@@ -141,6 +145,7 @@ export const BLURB_BN = {
   tilewick: 'লালমাটির দেশের একটাই মানচিত্র, সবাই মিলে পাতে, এক দানে একটা টালি। পথ, গঞ্জ আর থান শেষ হলেই পয়েন্ট, আর তোমার সাতজন লোক সেগুলোর দখল নেয়। মানচিত্র সবার, পয়েন্ট নয়।',
   marchmoor: 'রূপকথার সেই ধু-ধু মাঠ। ঢাক বাজিয়ে, নিশান উড়িয়ে পড়শির এলাকায় চড়াও হও, ছক্কায় ঠিক হবে কে থাকবে। গোটা মহল দখলে রাখলে বাড়তি পয়েন্ট। আর কেউ কখনও পুরোপুরি বাদ পড়ে না।',
   deedham: 'পাড়ার গলি ঘুরে সেই একই মোড়ে ফেরে। ছক্কা চেলে হাঁটো, গলি কেনো, নিলামে চুপিচুপি দর দাও, লেনদেন করে গোটা পাড়াটা নিজের করো, তারপর তলার পর তলা তোলো। শেষে যার সম্পত্তি বেশি, সে জেতে।',
+  pollbury: 'পাড়া কমিটির সেক্রেটারি হতে চাও? আগে ছাগল, ঘড়ি আর বিস্কুট নিয়ে পাড়ার প্রশ্নের উত্তর দাও। তারপর বাড়ি বাড়ি ঘুরে ভোটার জেতো। অর্ধেকের বেশি বাড়ি পেলেই এলাকা তোমার, সব ভোট সমেত।',
 };
 /** Desi Tadka card blurbs for the home page and the lobby (Hinglish, tum). */
 export const BLURB_DESI = {
@@ -165,6 +170,7 @@ export const BLURB_DESI = {
   tilewick: 'Sab milke ek hi naksha banate hain, ek baari mein ek tile. Raaste, kasbe aur chabutre poore hote hi points dete hain, aur tumhare saat saathi un pe haq jamate hain. Naksha sabka, points apne apne.',
   marchmoor: 'Nagada bajao, jhanda uthao, padosi ke ilaake pe dhaava bolo. Faisla paase karenge. Poora pargana tumhara toh extra points, aur haar ke bhi koi game se baahar nahi hota.',
   deedham: 'Purane shehar ki ek hi gali, jo ghoom ke wahin aa jaati hai. Paase phenko, galiyan khareedo, chupke se boli lagao, saude karke poora mohalla apna karo aur manzil pe manzil banao. Aakhir mein jiski daulat zyada, uski jeet.',
+  pollbury: 'Mohalla samiti ka chunav hai. Pehle bakri, ghadi aur biscuit wale sawaalon ka jawab do, phir ghar-ghar jaake voter jeeto. Ilaake ke aadhe se zyada ghar tumhare, toh poora ilaaka tumhara, saare vote ke saath.',
 };
 /** A game's card blurb in the page's look: Bangla, Desi or the English one from the game's meta. */
 export const blurbFor = id => (bnOn() && BLURB_BN[id]) || (pageLook === 'desi' && BLURB_DESI[id]) || (GAMES[id] ? GAMES[id].meta.blurb : '');
@@ -285,7 +291,7 @@ export const busyHTML = (retryAt, more = '') => `<div class="pf-card pf-busy" ro
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=my0g8dt7');
+export const tourMod = () => import('./tour.js?v=my15j0yv');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on

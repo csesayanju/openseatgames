@@ -1,7 +1,7 @@
 // Desi Tadka look for Hopnight: "Dussehra Mela", a night of mela-hopping with friends in Navratri and Dussehra
 // week. Same rules and numbers; only names, words, stories and colours change (see view.js). Hinglish in Roman
 // script with a Hindi sentence flow (docs/WORDS.md): tum for the player, no gender guesses for other players.
-import { FIRST, LONE, STALL_NAME } from './engine.js?v=my0g8dt7';
+import { FIRST, LONE, STALL_NAME } from './engine.js?v=my15j0yv';
 
 const hour = h => (h >= 19 ? `shaam ${h - 12} baje` : h >= 12 ? `raat ${h % 12 || 12} baje` : `raat ${h || 12} baje`).replace(/^shaam (9|10|11) /, 'raat $1 ');
 const STALL = ['Garba Ground', 'Ravan Maidan', 'Bada Jhoola', 'Chaat Gali', 'Ramleela Manch', 'Chudi Bazaar'];

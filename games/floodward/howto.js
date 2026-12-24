@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Floodward (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's own cards, lamps and colours.
 // Each look has its own words for the slides (Classic here, Desi and Bangla below); the pictures are the same.
-import { KEEP, VILLAGES, HIGH, DRY_POINTS } from './engine.js?v=my0g8dt7';
-import { cardHTML, lampHTML, skinOf } from './view.js?v=my0g8dt7';
-import { wantsEnglish } from '../reword.js?v=my0g8dt7';
+import { KEEP, VILLAGES, HIGH, DRY_POINTS } from './engine.js?v=my15j0yv';
+import { cardHTML, lampHTML, skinOf } from './view.js?v=my15j0yv';
+import { wantsEnglish } from '../reword.js?v=my15j0yv';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;

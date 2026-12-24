@@ -4,8 +4,8 @@
 // and tier; every naturalist is a fictional Bengali visitor. Words follow docs/WORDS.md: দান = a turn, চাল = a move,
 // রাউন্ড = a round, পাপড়ি = bloom, কলম = a cutting, রসদ = elements, ভাঁড়ার = the supply, ঝুড়ি = a tray,
 // চারা / বাহার / রত্ন = the three kinds of plant. Digits stay 0-9, as the engine writes them.
-import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=my0g8dt7';
-import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=my0g8dt7';
+import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=my15j0yv';
+import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=my15j0yv';
 
 const ELN = { Sun: 'রোদ', Rain: 'বৃষ্টি', Soil: 'মাটি', Wind: 'হাওয়া', Moonlight: 'জ্যোৎস্না', Moon: 'জ্যোৎস্না', Honey: 'মধু', honey: 'মধু' };
 const TIERN = { Seedling: 'চারা', Shrub: 'বাহার', 'Rare bloom': 'রত্ন', Seedlings: 'চারা', Shrubs: 'বাহার', 'Rare blooms': 'রত্ন',

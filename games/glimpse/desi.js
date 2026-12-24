@@ -2,7 +2,7 @@
 // go under the hathoda. Same rules and keys as words.js (EN); Hinglish with a Hindi sentence flow, tum for the player,
 // gender-free lines about other players (see docs/WORDS.md). exact/patterns reword the server's English errors and
 // suggested bids.
-import { SLOTS, COINS, FEE, SET } from './engine.js?v=my0g8dt7';
+import { SLOTS, COINS, FEE, SET } from './engine.js?v=my15j0yv';
 
 const PROLOGUE = 'Mumbai ka Chor Bazaar, Mutton Street ke aas-paas ki galiyon mein, sau saal se zyada purana hai. Kehte hain naam pehle "Shor Bazaar" tha, shor-sharabe ki wajah se, aur angrezon ke munh se woh "Chor" ban gaya. Yahan purani ghadiyan, laltain, gramophone records aur film posters bikte hain. Is khel mein band petiyan boli pe lagti hain. Palledar baatein karte hain, aur andar laate waqt har peti ka dhakkan thoda khul gaya tha, isliye har khiladi ne har peti mein ek cheez ki jhalak dekhi hai. Poora sach kisi ke paas nahi. Sab ek doosre ki boli padhte hain.';
 

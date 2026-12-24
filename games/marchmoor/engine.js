@@ -5,7 +5,7 @@
 // neighbours with dice as often as you like, then make one last march. Take a region and you earn a card; three cards
 // that match bring more troops. The game lasts a set number of rounds and the most points win, unless somebody holds
 // most of the moor first. Nobody is ever out: a player with no land comes back on their next turn.
-import { REGIONS, PROVINCES, NEXT } from './map.js?v=my0g8dt7';
+import { REGIONS, PROVINCES, NEXT } from './map.js?v=my15j0yv';
 export { REGIONS, PROVINCES, NEXT };
 
 export const meta = {

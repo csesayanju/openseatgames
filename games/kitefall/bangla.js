@@ -3,7 +3,7 @@
 // skinOf); BANGLA_RW rewords the English sentences the board still writes (see ../reword.js). Natural চলিত
 // Bengali (docs/WORDS.md): দান = a turn, চাল = a move, রাউন্ড = a round, ডাক = a bid (as in Bengali card games),
 // প্যাঁচ = one kite fight (a trick), হাওয়ার রং = the gust.
-import { HANDS, EXACT_BASE, PER_TRICK, MISS } from './engine.js?v=my0g8dt7';
+import { HANDS, EXACT_BASE, PER_TRICK, MISS } from './engine.js?v=my15j0yv';
 
 const CN = { r: 'লাল', b: 'নীল', y: 'হলুদ', g: 'সবুজ' };
 const EN = { Crimson: 'লাল', Azure: 'নীল', Saffron: 'হলুদ', Jade: 'সবুজ' }; // the engine's own colour names

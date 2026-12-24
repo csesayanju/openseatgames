@@ -6,7 +6,7 @@
 import {
   SHOP_NAME, HALL_NAME, ORDER_NAME, TOP, SEATS, SQUEEZE, HIRE_COST, UNFINISHED, COINS_PER, ORDER_LIMIT, MAX_WORKERS, MIN_WORKERS, START_WORKERS, NO_SEAT,
   STORES_MORE, SCHOOL_START, PURSE_COINS, MAKERS_FREE, PATRON_POINTS, BONUS_MAX, STORES_PER, SCHOOL_PER, PURSE_PER, MAKERS_PER, PATRONS_PER,
-} from './engine.js?v=my0g8dt7';
+} from './engine.js?v=my15j0yv';
 
 const SHOP = { clay: 'Mitti Maidan', wood: 'Lakdi Mandi', pig: 'Rang Gali', craft: 'Kaarkhana', take: 'Farmaish Khaata', deliver: 'Rawaangi', market: 'Chowk Bazaar', hire: 'Shagird Chaukhat' };
 const HALL = { stores: 'Bhandaar Gharana', school: 'Taaleem Gharana', purse: 'Khazana Gharana', makers: 'Hunar Gharana', patrons: 'Raees Gharana' };

@@ -4,13 +4,13 @@
 import {
   TILES, HELPERS, ROAD, TOWN, TOWN_OPEN, MARKET, MARKET_OPEN, SHRINE, FIELD,
   features, places, preview, standable, pointsOf, worthOf, holders, totals, drawsFor,
-} from './engine.js?v=my0g8dt7';
-import { tileArt, tileSVG, helperArt, spotOf } from './draw.js?v=my0g8dt7';
-import { PROLOGUE, STORIES } from './lore.js?v=my0g8dt7';
-import { DESI } from './desi.js?v=my0g8dt7';
-import { BANGLA } from './bangla.js?v=my0g8dt7';
-import { swapper, wantsEnglish } from '../reword.js?v=my0g8dt7';
-import { keyboard } from '../keys.js?v=my0g8dt7';
+} from './engine.js?v=my15j0yv';
+import { tileArt, tileSVG, helperArt, spotOf } from './draw.js?v=my15j0yv';
+import { PROLOGUE, STORIES } from './lore.js?v=my15j0yv';
+import { DESI } from './desi.js?v=my15j0yv';
+import { BANGLA } from './bangla.js?v=my15j0yv';
+import { swapper, wantsEnglish } from '../reword.js?v=my15j0yv';
+import { keyboard } from '../keys.js?v=my15j0yv';
 
 const s1 = n => (n === 1 ? '' : 's');
 const pt = n => `${n} point${s1(n)}`;

@@ -280,6 +280,10 @@ BN.quickWhat.marchmoor = '7 থেকে 10 রাউন্ডের বদল�
 EN.quickWhat.deedham = 'About half the rounds: 9 instead of 17 with four players.';
 DESI.quickWhat.deedham = 'Lagbhag aadhe round: chaar players mein 17 ki jagah 9.';
 BN.quickWhat.deedham = 'মোটামুটি অর্ধেক রাউন্ড: চারজনে 17-র বদলে 9।';
+// Pollbury's quick game: fewer days and doors, and skills come sooner
+EN.quickWhat.pollbury = 'Smaller districts, fewer days, and skills come sooner.';
+DESI.quickWhat.pollbury = 'Chhote ilaake, kam din, aur hunar jaldi.';
+BN.quickWhat.pollbury = 'এলাকা ছোট, দিন কম, আর গুণ মেলে তাড়াতাড়ি।';
 const WORDS = { '': EN, desi: DESI, bangla: BN };
 /** The app's words for a look (Bangla falls back to English when this player asked for English). */
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);
