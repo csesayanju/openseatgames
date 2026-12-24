@@ -72,7 +72,7 @@ seat, each only for its own pick; `r.last` names each pick's seat. The snapshot 
 or the first person's). The site shows "Waiting for 2 players…" after your pick and who has picked (never what).
 A full test game: `tests/engines/highpick.js` (highest unique number wins), run by the server only with `TEST_GAMES=1`.
 
-Games: tidemark, fogbound, emberdeep, kitefall, nightfeast, glasshouse, ironvale, steamreach, loomhall, footlight. Popular section: farholm, railspan, tilewick, marchmoor, deedham.
+Games: tidemark, fogbound, emberdeep, kitefall, nightfeast, glasshouse, ironvale, steamreach, loomhall, footlight. Popular section: farholm, railspan, tilewick, marchmoor, deedham, pollbury.
 
 ### Trading between players
 For games where the player on turn offers goods to the table and everyone answers at once (Farholm, Deedham; made to be reused).

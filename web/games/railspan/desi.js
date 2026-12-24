@@ -3,7 +3,7 @@
 // Hindi sentence flow (docs/WORDS.md): tum for the player, no gender guesses for players.
 // baari = a turn, chaal = a move, patta = a card, dibbe = the trains a player has, line bichhana = to claim a route,
 // joker = a wild card, gaddi = the deck, patri = one track of a double route. The stations are real cities.
-import { OPEN, SWEEP, TRAINS, QUICK_TRAINS, LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM, CITY, routePoints } from './engine.js?v=my0g8dt7';
+import { OPEN, SWEEP, TRAINS, QUICK_TRAINS, LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM, CITY, routePoints } from './engine.js?v=my15j0yv';
 
 const CITIES = ['Srinagar', 'Amritsar', 'Delhi', 'Jaipur', 'Jodhpur', 'Lucknow', 'Varanasi', 'Patna', 'Guwahati', 'Kolkata', 'Ranchi', 'Bhopal',
   'Ahmedabad', 'Mumbai', 'Nagpur', 'Raipur', 'Bhubaneswar', 'Vizag', 'Hyderabad', 'Goa', 'Bengaluru', 'Chennai', 'Kochi', 'Agartala'];

@@ -4,8 +4,8 @@
 // Words: baari = a turn, chaal = a move, charkha = the wheel, khaana = a space on the wheel or a cell of the cloth,
 // tukda = a thread tile, rang = a colour, buti = a motif, Resham = silk, saree = a cloth, bunkar = a weaver,
 // gaddidar = the guild (the merchant who judges), naksha = a guild pattern.
-import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=my0g8dt7';
-import { PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT, SPACES } from './engine.js?v=my0g8dt7';
+import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=my15j0yv';
+import { PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT, SPACES } from './engine.js?v=my15j0yv';
 
 const COLOUR = { // classic → [name, where from, a true fact]
   indigo: ['Neel', 'Bihar ke neel godown se, jahan rang ki tikiyan dabaakar sukhaayi jaati hain.', '1917 mein Gandhi Bihar ke Champaran gaye, jahan Angrez planter kisaanon se zabardasti unki zameen ke ek hisse pe neel ugwaate the. India mein yeh unka pehla satyagraha tha.'],

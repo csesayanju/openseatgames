@@ -256,4 +256,12 @@ export const ART = {
     <g transform="translate(212 28) rotate(-9)"><path d="M-14-18h28v34q-14 5-28 0z" fill="#FFF9EA" stroke="#5A231B" stroke-width="1.6"/><path d="M-8-10H8M-8-4H8M-8 2H3" stroke="#8C6A54" stroke-width="1.8"/><circle cx="6" cy="10" r="4.5" fill="#B3261E"/></g>
     ${[[42, 84], [42, 78], [42, 72], [28, 84], [28, 78]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4" fill="#F2C24B" stroke="#7A4B12" stroke-width="1.3"/>`).join('')}
   </svg>`,
+  // Election day: a row of town houses under bunting, voters of three shapes on the doorsteps, a ballot box and a duck.
+  pollbury: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M84 12q36 16 72 4t70-2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>${[[96, 16, '#F4C93E'], [114, 21, '#6FD3D3'], [133, 21, '#F28DB0'], [152, 17, '#FFFFFF'], [171, 13, '#F4C93E'], [190, 12, '#6FD3D3'], [209, 13, '#F28DB0']].map(([x, y, c]) => `<path d="M${x - 5} ${y}h10l-5 10z" fill="${c}"/>`).join('')}
+    ${[[88, '#F7E3C4', '#8E3B2E'], [122, '#E3D3EE', '#3A2147'], [156, '#D4E8DD', '#2F6B57']].map(([x, w, r]) => `<path d="M${x} 86V50h30v36z" fill="${w}"/><path d="M${x - 3} 51l18-17 18 17z" fill="${r}"/><path d="M${x + 10} 86V73a5 5 0 0 1 10 0v13z" fill="${r}"/><rect x="${x + 4}" y="56" width="8" height="8" fill="${r}" opacity=".55"/><rect x="${x + 18}" y="56" width="8" height="8" fill="${r}" opacity=".55"/>`).join('')}
+    <g stroke="#FFFFFF" stroke-width="1.6"><circle cx="103" cy="88" r="5.5" fill="#0A7F8C"/><path d="M137 81l6.5 12h-13z" fill="#C8541A"/><path d="M171 81l6 6.5-6 6.5-6-6.5z" fill="#3B47B8"/></g>
+    <g transform="translate(207 72)"><path d="M-15-8h30v26h-30z" fill="#FFF9EA"/><path d="M-18-12h36v6h-36z" fill="#F4C93E"/><path d="M-7-9h14" stroke="#3A2147" stroke-width="2.4"/><path d="M-6-27h13v18H-6z" fill="#FFFFFF" transform="rotate(-8)"/><path d="m-3-19 3 3 5-6" fill="none" stroke="#7A3E8E" stroke-width="2.4" stroke-linecap="round" transform="rotate(-8)"/><path d="m-6 5 4 4 8-9" fill="none" stroke="#7A3E8E" stroke-width="3" stroke-linecap="round"/></g>
+    <path d="M52 88q-2-9 7-10 0-9 8-9 7 0 7 7l5 2-5 2q0 9-9 9z" fill="#FFFFFF"/><circle cx="68" cy="74" r="1.3" fill="#3A2147"/><path d="M74 76l5 2-5 2z" fill="#E8A33D"/>
+  </svg>`,
 };
