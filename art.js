@@ -242,4 +242,11 @@ export const ART = {
     <g transform="translate(206 44) rotate(14)"><rect x="-19" y="-19" width="38" height="38" rx="2" fill="#F3E9C4" stroke="#FFFFFF" stroke-width="1.5"/><path d="M-19-2Q0 8 19-2" stroke="#8C5A3C" stroke-width="6.4" fill="none"/><path d="M-19-2Q0 8 19-2" stroke="#FFF9EA" stroke-width="4" fill="none"/><path d="M-19-19h38l-12 8q-7 4-14 0z" fill="#C9BFD6" stroke="#40365A" stroke-width="1.6"/></g>
     ${[[139, 72, '#B3261E'], [136, 38, '#1F5FA8']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="6.4" fill="${c}" stroke="#FFFFFF" stroke-width="1.4"/><path d="M${x - 8} ${y - 4}q8-3 16 0-3-2-4-3-1-4-4-4t-4 4q-1 1-4 3z" fill="#1E2730" stroke="#FFFFFF" stroke-width=".8"/>`).join('')}
   </svg>`,
+  deedham: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <path d="M60 94h170" stroke="#5A231B" stroke-width="3"/>
+    ${[[66, 48, '#1F7A7D'], [98, 30, '#FBF3DF'], [130, 14, '#8F2338'], [162, 38, '#E3B53C']].map(([x, y, c]) => `<path d="M${x} ${y + 10}h28V94h-28z" fill="${c}" stroke="#5A231B" stroke-width="1.5"/><path d="M${x - 3} ${y + 11}L${x + 14} ${y - 4}l17 15z" fill="#4A2A20"/>${Array.from({ length: Math.floor((70 - y) / 16) }, (_, k) => `<path d="M${x + 5} ${y + 17 + k * 16}h7v8h-7zM${x + 16} ${y + 17 + k * 16}h7v8h-7z" fill="#FFF3C4" stroke="#5A231B" stroke-width=".9"/>`).join('')}<path d="M${x + 10} 94V81q4-5 8 0v13z" fill="#5A231B"/>`).join('')}
+    <g transform="translate(212 70) rotate(12)"><rect x="-14" y="-14" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#5A231B" stroke-width="1.6"/><path d="M-7-7h.1M7 7h.1M0 0h.1M-7 7h.1M7-7h.1" stroke="#5A231B" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(212 28) rotate(-9)"><path d="M-14-18h28v34q-14 5-28 0z" fill="#FFF9EA" stroke="#5A231B" stroke-width="1.6"/><path d="M-8-10H8M-8-4H8M-8 2H3" stroke="#8C6A54" stroke-width="1.8"/><circle cx="6" cy="10" r="4.5" fill="#B3261E"/></g>
+    ${[[42, 84], [42, 78], [42, 72], [28, 84], [28, 78]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4" fill="#F2C24B" stroke="#7A4B12" stroke-width="1.3"/>`).join('')}
+  </svg>`,
 };
