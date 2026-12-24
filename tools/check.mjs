@@ -223,7 +223,7 @@ async function playWeekly(b, g, id, seeded, base, weeklyScore) {
   // smuggler) several bot moves look the same on our board, so we keep them all and later boards rule them out.
   let s = null, S = [], you = -1, last = null, sent = false, sentAt = 0;
   const view = st => g.view(st, you);
-  const uniq = list => { const m = new Map(); for (const x of list) m.set(JSON.stringify(x), x); return [...m.values()].slice(0, 24); }; // a few dozen is plenty, and keeps every bot move fast
+  const uniq = list => { const m = new Map(); for (const x of list) m.set(JSON.stringify(x), x); return [...m.values()].slice(0, 400); }; // too few and the true one can be dropped (Fogbound hides where the smuggler is)
   const botStep = (st, a, want) => { // every bot move that turns this copy into the board the server sent
     const seen = new Set(), tries = [...((g.rankMoves && g.rankMoves(st, a)) || []).map(x => x.m)], fits = [];
     for (let i = 0; i < 300; i++) {
