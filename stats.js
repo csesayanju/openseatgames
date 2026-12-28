@@ -43,7 +43,8 @@ export function trackVisit(page) {
   let tz = '';
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* old browser */ }
   const body = JSON.stringify({
-    did, page, ref: document.referrer || '', src: SRC, // the tag goes with the first visit only screen: `${screen.width}x${screen.height}`,
+    did, page, ref: document.referrer || '', src: SRC, // the tag goes with the first visit only
+    screen: `${screen.width}x${screen.height}`,
     lang: navigator.language || '', tz, touch: navigator.maxTouchPoints > 1,
   });
   SRC = '';

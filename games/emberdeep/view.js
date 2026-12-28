@@ -1,5 +1,6 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, CARD_LORE } from './lore.js?v=my7o3gcl';
 import { DESI } from './desi.js?v=my7o3gcl';
@@ -69,7 +70,7 @@ export function mount(el, ctx) {
       <section class="ed-pane"><h2 class="ed-label">${S.miners} · first to ${GOAL}</h2><div data-r="players"></div></section>
       <section class="ed-pane"><h2 class="ed-label">${S.log}</h2><ol class="ed-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, results = false, drawn = '', lore = null, story = false;
 
   const V = () => snap.view, R = () => snap.room;

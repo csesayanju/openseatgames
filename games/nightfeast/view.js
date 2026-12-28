@@ -1,5 +1,6 @@
 // Nightfeast board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=my7o3gcl';
 import { DISH_LORE, CRAVING_LORE } from './lore.js?v=my7o3gcl';
 import { BANGLA } from './bangla.js?v=my7o3gcl';
@@ -53,7 +54,7 @@ export function mount(el, ctx) {
       <section class="nf-pane"><h2 class="nf-label">Diners</h2><div data-r="players"></div></section>
       <section class="nf-pane"><h2 class="nf-label">Market log</h2><ol class="nf-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, sel = [], sheet = null, busy = false, focused = '';
 
   const V = () => snap.view, R = () => snap.room;

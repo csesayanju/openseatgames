@@ -1,6 +1,7 @@
 // Shoalhold board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The river is one SVG of 37 hexes; the forecast (what a current would do) is worked out here with the engine's
 // own drift(), so what a player sees is exactly what the rules will do.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { HEXES, NEAR, HEX_NAME, N, STEPS, CROWD, HUT_WORTH, STEADY, STRONG, SETTLERS, HUTS, RIVER_PUSH, DIR_NAME, STRENGTH_NAME, cardDir, cardStrength,
   combine, forecast, islandsOf, scoreNow, scoringRounds, whyNot, actors } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, STORIES } from './lore.js?v=my7o3gcl';
@@ -158,7 +159,7 @@ export function mount(el, ctx) {
       <section class="sh-pane"><h2 class="sh-label">${S.storiesH}</h2><div data-r="stories"></div></section>
       ${S.rules || rules(S)}
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, mode = 'land', from = -1, num = 1, info = -1, card = -1, fd = -1, fs = 2, lore = null, seen = -1;
 
   const V = () => snap.view, R = () => snap.room;

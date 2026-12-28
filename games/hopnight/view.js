@@ -1,5 +1,6 @@
 // Hopnight board for the Open Seat Games website. Draws the server's view and sends picks; the server decides
 // what is legal. Everyone picks at once (see engine.js), so the board shows only your own pick until the reveal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { STALLS, FIRST, LONE, WAIT, STALL_NAME, hourOf, hourNow, actors } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, STALL_LORE } from './lore.js?v=my7o3gcl';
 import { DESI } from './desi.js?v=my7o3gcl';
@@ -100,7 +101,7 @@ export function mount(el, ctx) {
       <section class="hn-pane"><h2 class="hn-label"><span>${S.stampsH}</span><span class="lore-tip"> ${S.loreTip}</span></h2><div data-r="stamps"></div></section>
       <section class="hn-pane"><h2 class="hn-label">${S.logH}</h2><ol class="hn-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let where = []; // the stall each visitor stands at on the map (-1: at the gate)
   const stroll = traveller({
     find: i => Object.keys(SHAPES).map(k => [el.querySelector(`.hn-ground.top.${k} [data-man="${i}"]`), k]),

@@ -1,5 +1,6 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=my7o3gcl';
 import { ROLE_LORE, ISLE_LORE } from './lore.js?v=my7o3gcl';
 import { BANGLA } from './bangla.js?v=my7o3gcl';
@@ -31,7 +32,7 @@ export function mount(el, ctx) {
       <section class="fb-pane"><h2 class="fb-label">The night<span class="lore-tip"> · tap any island for its story</span></h2><div data-r="night"></div></section>
       <section class="fb-pane"><h2 class="fb-label">Ship's log</h2><ol class="fb-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, sheet = null;
   let fast = false, dest = null, drop = true;          // smuggler's plan
   let plan = [], selBoat = 0;                          // patrol's plan (node per own boat)

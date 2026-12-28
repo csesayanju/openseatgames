@@ -1,5 +1,6 @@
 // Footlight board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import {
   TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
   kindOf, card, talents, meets, moveCost, stageFee, needText, cardText, cardsOwned, ringDist,
@@ -71,7 +72,7 @@ export function mount(el, ctx) {
       <section class="fl-pane"><h2 class="fl-label">Troupes</h2><div data-r="players"></div></section>
       <section class="fl-pane"><h2 class="fl-label">Playbill</h2><ol class="fl-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, sheet = null, busy = false, back = null;
 
 

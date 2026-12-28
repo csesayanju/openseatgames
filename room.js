@@ -1,12 +1,10 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { META } from './games/meta.js?v=my7o3gcl'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my7o3gcl';
-import { ART } from './art.js?v=my7o3gcl';
-import { trackVisit, deviceId , track } from './stats.js?v=my7o3gcl';
+import { play, isMuted } from './sfx.js?v=my7o3gcl';
+import { deviceId, track } from './stats.js?v=my7o3gcl';
 import { qrSVG } from './qr.js?v=my7o3gcl';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my7o3gcl';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my7o3gcl';
-import { GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton , levelChips , quickChip , lsGet , tableLink, gameLink , challengeFor, rememberCrew , API, busyHTML } from './core.js?v=my7o3gcl';
+import { siteLook, wordsFor, SWATCH } from './looks.js?v=my7o3gcl';
+import { startMusic, stopMusic, isMusicOn } from './music.js?v=my7o3gcl';
+import { warmGame, GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton, levelChips, quickChip, lsGet, tableLink, gameLink, challengeFor, rememberCrew, API, busyHTML } from './core.js?v=my7o3gcl';
 import { busyAt, busyRecheck } from './busy.js?v=my7o3gcl';
 
 /* ================= room ================= */
@@ -280,6 +278,14 @@ export function roomView(code, key = '') {
     if ((m.room.skin || '') !== pageLook) { showLook(m.room.skin || ''); redrawBar(); }
     $('pf-gname').innerHTML = langHTML(lookName(m.room.game, m.room.skin) && W !== wordsFor('') ? lookName(m.room.game, m.room.skin).replace(/ \(.*\)$/, '') : (g ? g.meta.name : m.room.game) + (lookName(m.room.game, m.room.skin) ? ` · ${lookName(m.room.game, m.room.skin)}` : ''));
     $('pf-reactwrap').hidden = m.room.you < 0; // reactions are for the people at the table
+    // Play vs bots: sit, add the bots and start in one go, not one server answer at a time
+    if (quick && autosit && m.room.status === 'lobby' && m.room.you < 0 && !m.room.seats.length && myName()) {
+      autosit = quick = false; send({ t: 'sit' });
+      for (let n = 1; n < Math.max(m.room.min, Math.min(1 + quickBots, m.room.max)); n++) send({ t: 'addBot' });
+      if (quickSide && SIDES[m.room.game]) send({ t: 'side', side: quickSide });
+      send({ t: 'start' });
+      setTimeout(() => { if (alive && snap && snap.room.status === 'lobby') { quick = true; onState(snap); } }, 4000); // something got lost: go on step by step
+    }
     if (autosit && m.room.status === 'lobby' && m.room.you < 0 && m.room.seats.length < m.room.max && myName()) { autosit = false; send({ t: 'sit' }); }
     if (m.room.you >= 0) rememberTable({ code, game: m.room.game, skin: m.room.skin || '', status: m.room.status });
     if (quick && m.room.status === 'lobby' && m.room.isHost) {
@@ -287,6 +293,7 @@ export function roomView(code, key = '') {
       if (n < target && quickSent !== n) { quickSent = n; send({ t: 'addBot' }); }
       else if (n >= target) { quick = false; if (quickSide && SIDES[m.room.game]) send({ t: 'side', side: quickSide }); send({ t: 'start' }); }
     }
+    if (m.room.status === 'lobby') warmGame(m.room.game);
     if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; lastStatus = m.room.status; renderLobby(); return; }
     if (mode !== 'game') {
       mode = 'game'; main.classList.add('pf-ingame'); revealed = null;
@@ -326,7 +333,7 @@ export function roomView(code, key = '') {
     renderUndo(m);
     $('pf-tablefoot').hidden = m.room.you < 0;
     markLast(m, prevTop);
-    tellHold(); checkReveal();
+    tellHold(); checkReveal(); keepAwake();
     renderTurn();
     renderResults(); // after the board has this state: it supplies the score details
     sounds(m);
@@ -341,6 +348,18 @@ export function roomView(code, key = '') {
     if (L && L.undo && undoneN !== null && L.n !== undoneN && m.room.seats[L.seat]) { const t = L.seat === m.room.you ? W.undone : W.undoneBy(m.room.seats[L.seat].name); toast(t); announce(t); }
     undoneN = L ? L.n : 0;
   }
+  /* Keep the phone's screen on while a game is being played (a phone lying on the table would go dark between turns). */
+  let awake = null, waking = false;
+  async function keepAwake() {
+    const want = alive && mode === 'game' && snap && snap.room.status === 'playing' && snap.room.you >= 0 && !document.hidden;
+    if (!want) { if (awake) { const a = awake; awake = null; a.release().catch(() => {}); } return; }
+    if (awake || waking || !navigator.wakeLock) return;
+    waking = true;
+    try { const a = await navigator.wakeLock.request('screen'); awake = a; a.addEventListener('release', () => { if (awake === a) awake = null; }); } catch { /* low battery, or not allowed */ }
+    waking = false;
+    if (awake && !(alive && mode === 'game')) keepAwake(); // left the table meanwhile
+  }
+  document.addEventListener('visibilitychange', keepAwake);
   /* "Report a problem": a short note, which the server sends on with a copy of the game (see the privacy page) */
   let reportFrom = null;
   function closeReport() {
@@ -509,7 +528,7 @@ export function roomView(code, key = '') {
       const me = m.ranking.find(r => r.seat === m.room.you);
       const won = me ? (me.won !== undefined ? me.won : me.points === m.ranking[0].points) : true;
       setTimeout(() => play(m.room.you < 0 ? 'bell' : won ? 'win' : 'lose'), at + 250);
-    } else if (myTurn && !wasMyTurn) { setTimeout(() => play('turn'), at + 120); turnAlert.start(W.yourTurn); }
+    } else if (myTurn && !wasMyTurn) { setTimeout(() => play('turn'), at + 120); turnAlert.start(W.yourTurn); if (!isMuted() && navigator.vibrate) try { navigator.vibrate(35); } catch { /* not allowed */ } }
     if (!myTurn) turnAlert.stop();
     // read out the others' moves (the board's own log lines, in the look's words; your own move is on your screen already),
     // the scores that changed, then the turn or the result. Scores are told once a round, not after every step (a game
@@ -541,8 +560,12 @@ export function roomView(code, key = '') {
   const say = t => (gameView && gameView.word ? gameView.word(t) : t);
   function renderHints() {
     const el = $('pf-hints'); if (!el) return;
-    const h = snap.hints || [];
-    if (!h.length) { el.hidden = true; el.innerHTML = ''; return; }
+    const h = snap.hints || [], r = snap.room;
+    // while the others play (or answer your offer), the box keeps its place with its buttons off: the board below must not jump twice a turn
+    if (!h.length && r.status === 'playing' && r.hints && el.innerHTML) { el.classList.add('wait'); el.querySelectorAll('button').forEach(b => { b.disabled = true; }); return; }
+    el.classList.remove('wait');
+    if (!h.length) { el.hidden = true; el.innerHTML = ''; el.style.minHeight = ''; return; }
+    if (!el.hidden) el.style.minHeight = `${Math.min(260, Math.max(parseFloat(el.style.minHeight) || 0, el.offsetHeight))}px`; // as tall as the tallest so far
     el.hidden = false;
     el.innerHTML = `<h2>${W.suggested}</h2><ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button></li>`).join('')}</ol>`;
   }
@@ -703,6 +726,7 @@ export function roomView(code, key = '') {
   /** The board's move log (every board has one, newest entry first). */
   const logEl = () => gameEl && gameEl.querySelector('[data-r="log"]');
   const logTop = () => { const ol = logEl(); return ol && ol.firstElementChild ? ol.firstElementChild.textContent : null; };
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Highlight what the others did since your own last move: the new log lines and the mover's row. */
   function markLast(m, prevTop) {
     const L = m.room.last, ol = logEl();
@@ -713,7 +737,9 @@ export function roomView(code, key = '') {
       else if (lastN && ol && prevTop !== null) {
         for (const li of ol.children) { if (li.textContent === prevTop) break; fresh.add(li.textContent); heard.push(li.cloneNode(true)); }
         const row = gameEl.querySelector(`[data-seat="${L.seat}"]`);
-        if (row) { row.classList.remove('pf-moved'); void row.offsetWidth; row.classList.add('pf-moved'); }
+        gameEl.querySelectorAll('.pf-moved').forEach(x => x.classList.remove('pf-moved'));
+        if (row && calm()) row.classList.add('pf-moved');
+        else if (row && row.animate) row.animate([{ boxShadow: '0 0 0 3px var(--pf-accent,#e8a33d)' }, { boxShadow: '0 0 0 3px var(--pf-accent,#e8a33d)', offset: 0.4 }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1600, easing: 'ease-out' }); // (restarting a CSS animation here would make the phone lay out the whole board twice)
       }
       lastN = L.n;
     }
@@ -759,9 +785,11 @@ export function roomView(code, key = '') {
     else if (r.status === 'playing' && L && (L.seat !== r.you || L.auto || r.together) && r.seats[L.seat] && ol && ol.firstElementChild) {
       parts.push(`<span class="pf-lastmove"><b>${W.lastMove}:</b> ${worded(ol.firstElementChild)}${L.auto ? ` ${esc(W.botFor(r.seats[L.seat].name))}` : ''}</span>`);
     }
+    if (!parts.length && r.status === 'playing' && onMove(r)) parts.push(`<b>${W.yourTurn}</b>`);
     const html = parts.join('');
     if (el.innerHTML !== html) el.innerHTML = html;
-    el.hidden = !parts.length;
+    // while a game is on, the line keeps its place even when it has nothing to say: the board below must not jump
+    el.classList.toggle('two', !!r.together); el.hidden = !parts.length && r.status !== 'playing';
   }
   function redrawBar() {
     const bar = main.querySelector('.pf-tablebar'); if (!bar) return;
@@ -792,7 +820,7 @@ export function roomView(code, key = '') {
       alive = false; clearTimeout(retryTimer); clearInterval(pingTimer); clearInterval(clockTimer);
       tourMod().then(t => t.closeTour()).catch(() => {});
       try { ws && ws.close(1000); } catch {}
-      teardownGame(); main.removeEventListener('click', onClick); turnAlert.stop(); document.removeEventListener('pointerdown', closeReacts); document.removeEventListener('keydown', trapTab); if (dialogMO) dialogMO.disconnect();
+      teardownGame(); mode = null; keepAwake(); document.removeEventListener('visibilitychange', keepAwake); main.removeEventListener('click', onClick); turnAlert.stop(); document.removeEventListener('pointerdown', closeReacts); document.removeEventListener('keydown', trapTab); if (dialogMO) dialogMO.disconnect();
       window.removeEventListener('online', wake); window.removeEventListener('pageshow', wake); document.removeEventListener('visibilitychange', wake);
       showLook(siteLook());
     },

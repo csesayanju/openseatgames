@@ -1,23 +1,29 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
 import { META } from './games/meta.js?v=my7o3gcl'; // names, players, time and blurbs only: each game's rules load when it is opened
 import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my7o3gcl';
-import { ART } from './art.js?v=my7o3gcl';
-import { trackVisit, deviceId } from './stats.js?v=my7o3gcl';
-import { qrSVG } from './qr.js?v=my7o3gcl';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my7o3gcl';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my7o3gcl';
+import { siteLook, applyLook, wordsFor } from './looks.js?v=my7o3gcl';
+import { isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my7o3gcl';
 import { busyTime } from './busy.js?v=my7o3gcl';
 
+const styled = {};
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
   const href = `games/${id}/${id}.css?v=my7o3gcl`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
+    styled[id] = new Promise(r => { l.onload = l.onerror = r; setTimeout(r, 4000); }); // the board waits for its styles, so it never shows undressed
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=my7o3gcl`), import(`./games/${id}/engine.js?v=my7o3gcl`)])
+  return Promise.all([import(`./games/${id}/view.js?v=my7o3gcl`), import(`./games/${id}/engine.js?v=my7o3gcl`), styled[id]])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
+}
+
+/** Start fetching a game (board, rules, guide) as soon as it is likely to be played, so the table opens at once. */
+export function warmGame(id) {
+  if (!GAMES[id]) return;
+  GAMES[id].load().catch(() => {});
+  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import(`./games/${id}/howto.js?v=my7o3gcl`).catch(() => {}); }
 }
 
 export const GAMES = {
