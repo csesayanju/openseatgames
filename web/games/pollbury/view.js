@@ -5,15 +5,15 @@ import {
   GOODS, STYLES, DISTRICTS, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, VOTES, DAYS, QUICK_DAYS,
   step1, step2, skill, free, open, price, covers, brings, favourPrice, majority, movePrice, spare, swapRate, answerGain, tally, sizeOf,
   cardPlays, voterMoves, winMoves, canBuy, growMoves, charmMoves, swapMoves,
-} from './engine.js?v=my7m715p';
-import { QUESTIONS } from './questions.js?v=my7m715p';
-import { mapSVG, seatMark, ico } from './map.js?v=my7m715p';
-import { SCENE_DEFS } from '../scenery.js?v=my7m715p';
-import { PROLOGUE, DISTRICT_LORE } from './lore.js?v=my7m715p';
-import { DESI } from './desi.js?v=my7m715p';
-import { BANGLA } from './bangla.js?v=my7m715p';
-import { swapper, wantsEnglish } from '../reword.js?v=my7m715p';
-import { keyboard } from '../keys.js?v=my7m715p';
+} from './engine.js?v=my7o3gcl';
+import { QUESTIONS } from './questions.js?v=my7o3gcl';
+import { mapSVG, seatMark, ico } from './map.js?v=my7o3gcl';
+import { SCENE_DEFS } from '../scenery.js?v=my7o3gcl';
+import { PROLOGUE, DISTRICT_LORE } from './lore.js?v=my7o3gcl';
+import { DESI } from './desi.js?v=my7o3gcl';
+import { BANGLA } from './bangla.js?v=my7o3gcl';
+import { swapper, wantsEnglish } from '../reword.js?v=my7o3gcl';
+import { keyboard } from '../keys.js?v=my7o3gcl';
 
 const s1 = n => (n === 1 ? '' : 's');
 const GOOD = { pie: 'Pie', poster: 'Poster', tea: 'Tea', tune: 'Tune' };

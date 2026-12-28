@@ -5,14 +5,14 @@ import {
   SHOPS, SHOP_NAME, HALLS, HALL_NAME, GOODS, TOP, SEATS, SQUEEZE, HIRE_COST, UNFINISHED, COINS_PER, ORDER_LIMIT, MAX_WORKERS, MIN_WORKERS, START_WORKERS, NO_SEAT,
   STORES_MORE, SCHOOL_START, PURSE_COINS, MAKERS_FREE, PATRON_POINTS, BONUS_MAX, STORES_PER, SCHOOL_PER, PURSE_PER, MAKERS_PER, PATRONS_PER,
   ORDERS, ORDER_NAME, kindOf, order, placesAt, seatsIn, idle, yieldOf, hireCost, entry, missing, blocked, hasHall, bonusEach, total,
-} from './engine.js?v=my7m715p';
-import { PROLOGUE, SHOP_LORE, HALL_LORE, ORDER_LORE, WORKERS } from './lore.js?v=my7m715p';
-import { DESI } from './desi.js?v=my7m715p';
-import { BANGLA } from './bangla.js?v=my7m715p';
-import { swapper, wantsEnglish } from '../reword.js?v=my7m715p';
-import { keyboard } from '../keys.js?v=my7m715p';
-import { sceneDefs, traveller } from '../scenery.js?v=my7m715p';
-import { SHAPES, CRAFT, landSVG, workersSVG, spot, walk } from './map.js?v=my7m715p';
+} from './engine.js?v=my7o3gcl';
+import { PROLOGUE, SHOP_LORE, HALL_LORE, ORDER_LORE, WORKERS } from './lore.js?v=my7o3gcl';
+import { DESI } from './desi.js?v=my7o3gcl';
+import { BANGLA } from './bangla.js?v=my7o3gcl';
+import { swapper, wantsEnglish } from '../reword.js?v=my7o3gcl';
+import { keyboard } from '../keys.js?v=my7o3gcl';
+import { sceneDefs, traveller } from '../scenery.js?v=my7o3gcl';
+import { SHAPES, CRAFT, landSVG, workersSVG, spot, walk } from './map.js?v=my7o3gcl';
 
 const s1 = n => (n === 1 ? '' : 's');
 const pc = n => `${n} piece${s1(n)}`, cn = n => `${n} coin${s1(n)}`;
