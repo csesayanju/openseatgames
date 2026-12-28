@@ -14,6 +14,7 @@ Read this first, then open only the file you need.
 | `platform.css` | Site styles (one file, sections by feature) | layout and look styles |
 | `tour.js`, `pagetour.js` | Site tour and how-to-play slides engine; game pages' slides | |
 | `sfx.js`, `music.js` | Sound effects and live music (Web Audio, no files) | |
+| `homeart.js` | Home page art: `dailyArt` (sunrise), `weeklyArt` (night arena), `heroArt` (table with an open seat), `GROUP_ART`; ornaments change with the look | |
 | `art.js`, `qr.js` | Card art, QR codes | |
 | `stats.js` | Anonymous visits (`trackVisit`, with the `?s=` link tag) and funnel steps (`track`: create, invite, resultshare) | |
 | `sw.js`, `offline.html`, `manifest.webmanifest`, `icon-*.png` | Installable app and offline page | |
