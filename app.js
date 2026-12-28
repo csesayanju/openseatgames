@@ -1,12 +1,12 @@
 // Open Seat Games website: start-up and routing (home page or a table room). The parts live in core.js, home.js and room.js.
-import { trackVisit } from './stats.js?v=my7o3gcl';
-import { setSiteLook, mountLookPicker } from './looks.js?v=my7o3gcl';
-import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker, current, setCurrent } from './core.js?v=my7o3gcl';
-import { homeView } from './home.js?v=my7o3gcl';
+import { trackVisit } from './stats.js?v=my7qcdlf';
+import { setSiteLook, mountLookPicker } from './looks.js?v=my7qcdlf';
+import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker, current, setCurrent } from './core.js?v=my7qcdlf';
+import { homeView } from './home.js?v=my7qcdlf';
 
 /* ================= routing ================= */
 // current (the page part on screen) lives in core.js, so the look switcher can see it
-const roomMod = () => import('./room.js?v=my7o3gcl');
+const roomMod = () => import('./room.js?v=my7qcdlf');
 const later = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 800));
 let asked = 0; // counts page changes, so a table page that arrives late doesn't replace a newer one
 function route() {
@@ -50,6 +50,6 @@ if (!API) {
 
 // Installable app and a friendly offline page (see sw.js). Register now if the page has already loaded.
 if ('serviceWorker' in navigator) {
-  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=my7o3gcl', import.meta.url)).catch(() => {});
+  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=my7qcdlf', import.meta.url)).catch(() => {});
   if (document.readyState === 'complete') sw(); else addEventListener('load', sw);
 }
