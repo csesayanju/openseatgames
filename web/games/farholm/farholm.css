@@ -207,3 +207,15 @@ button.fh-good.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--ac
   .fh-build{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:1180px){.fh-left{row-gap:0} .fh-left>.fh-pane{margin-bottom:14px}}
+/* your turn: the places and buttons that can be tapped glow (the class pf-mine comes from room.js) */
+.fh.pf-mine :is(.fh-btn.go,.fh-b):not(:disabled){box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
+@media (prefers-reduced-motion:no-preference){
+  .fh.pf-mine .fh-btn.go:not(:disabled){animation:fh-glow 1.6s ease-in-out infinite}
+  .fh.pf-mine :is(.fh-spot,.fh-edge):not(.sel) .s,.fh.pf-mine .fh-hex.can:not(.sel) .fh-ring{animation:fh-beat 1.4s ease-in-out infinite}
+  @keyframes fh-glow{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 45%,transparent)}}
+  @keyframes fh-beat{0%,100%{opacity:1}50%{opacity:.45}}
+  /* what was just built waits for the goods or the token that fly to it (happened() in view.js), then drops into place */
+  .fh-home.fresh>*{animation:fh-drop .45s .42s cubic-bezier(.3,1.5,.5,1) backwards}
+  .fh-road.fresh{animation:fh-in .35s .42s ease-out backwards}
+  @keyframes fh-drop{from{transform:translateY(-34px);opacity:0}}
+}

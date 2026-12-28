@@ -3,6 +3,7 @@
 // each one beside the rule on this page that it pictures. Opens by itself the first time a device
 // visits one of these pages; the header Tour button replays it.
 import { startTour, tourSeen } from './tour.js?v=my7roabh';
+import { DEMOS } from './games/demos.js?v=my7roabh';
 import { ART } from './art.js?v=my7roabh';
 import { trackVisit } from './stats.js?v=my7roabh';
 import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=my7roabh';
@@ -76,6 +77,18 @@ const banner = document.querySelector('.pf-banner');
 }
 if (banner && ART[id]) { banner.insertAdjacentHTML('afterbegin', ART[id]); banner.classList.add('has-art'); }
 
+// "Watch a round": the game plays itself on its real board (demo.js), here before anyone starts a table
+{
+  const row = document.querySelector('.pf-ctarow');
+  if (id && DEMOS[id] && row) {
+    const b = document.createElement('button'), label = () => { b.textContent = `▶ ${{ '': 'Watch a round', desi: 'Ek round dekho', bangla: 'এক রাউন্ড দেখো' }[lookNow()]}`; };
+    b.type = 'button'; b.className = 'pf-btn'; b.id = 'pf-watchdemo'; label();
+    new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-look'] });
+    b.addEventListener('click', () => import('./demo.js?v=my7roabh').then(d => d.playDemo({ id, skin: lookNow(), name: name.trim(), onRules: go,
+      onPlay: () => { const a = document.querySelector('.pf-cta-bots') || cta; if (a) location.href = a.href; } })).catch(go));
+    row.append(b);
+  }
+}
 document.getElementById('pf-tour').addEventListener('click', go);
 if (!tourSeen(KEY)) setTimeout(go, 400);
 

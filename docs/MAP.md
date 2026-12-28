@@ -13,6 +13,7 @@ Read this first, then open only the file you need.
 | `looks.js` | All site words in EN, DESI and BN; look picker; theme colours | any visible site text (add a word to all three) |
 | `platform.css` | Site styles (one file, sections by feature) | layout and look styles |
 | `tour.js`, `pagetour.js` | Site tour and how-to-play slides engine; game pages' slides | |
+| `demo.js` | "Watch a round": a game plays itself on its real board (finger, one line a step). Opens on the first game on a device, from How to play, and on the game page. Games that have one: `games/demos.js` | |
 | `sfx.js`, `music.js` | Sound effects and live music (Web Audio, no files) | |
 | `homeart.js` | Home page art: `dailyArt` (sunrise), `weeklyArt` (night arena), `heroArt` (table with an open seat), `GROUP_ART`; ornaments change with the look | |
 | `art.js`, `qr.js` | Card art, QR codes | |
@@ -29,6 +30,7 @@ Read this first, then open only the file you need.
 | `games/scenery.js` | Drawn landscape for boards that are maps: `put('house', x, y)` pieces (houses, temples, trees, boats, hills), `curve`, `road`, `river`, `bridges`, `field`, `scatter`. Colours are `--sc-…` variables set in each game's stylesheet, per look and for dark mode. A game's own `map.js` places them (footlight, floodward, hopnight, masterhall, pollbury): a wide and a tall shape of the same map, with HTML signs on top so the print never shrinks | |
 | `games/reword.js` | Swaps English board text for a look's words (`reword`, `swapper`) | |
 | `games/panes.js` | `const $ = panes(el)`: a board's `[data-r]` parts, redrawn only when their HTML changes. Every `view.js` uses it; set parts with `innerHTML`/`textContent` | |
+| `games/motion.js` | Movement: `fly`, `float`, `bump`, `tumble`. A board calls them in `happened(before, after)`; off with reduced motion | |
 | `games/keys.js` | Keyboard play: `keyboard(el, TAPS)` makes a board's tap targets reachable with Tab and played with Enter/Space, and keeps focus on the board across redraws (`data-nokey` leaves one out) | |
 
 ### A game: `web/games/<id>/`
@@ -36,7 +38,9 @@ Read this first, then open only the file you need.
 |---|---|
 | `engine.js` | Rules, pure code also run by the server: `meta` (incl. `times` per player count), `setup(seats, rnd, {quick})` (`meta.quick` times for the 4 long games), `actor`, `isOver`, `view`, `applyMove`, `botMove`, `rankMoves` (all 10; bot levels pick from it), `suggest`, `ranking` |
 | `view.js` | The board. `mount(el, ctx)` returns `{update, error, destroy, word, detail(rankRow), note()}`; player rows carry `data-seat` (reactions float there) |
+| `view.js` `turn()` | Optional: `{ id, text, el }` while it is your move. room.js then shows the banner, sets `.pf-mine` (what can be tapped glows) and scrolls to `el` |
 | `howto.js`, `lore.js` | Rule slides and story text |
+| `demo.js` | The script of the self-playing demo (`script(look)`: state and steps), checked by `tests/demo.test.mjs` |
 | `desi.js`, `bangla.js` | Look words for the board (exact texts, sentence patterns, single words) |
 | `<id>.css` | Board styles |
 

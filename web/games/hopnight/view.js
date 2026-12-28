@@ -8,6 +8,7 @@ import { BANGLA } from './bangla.js?v=my7roabh';
 import { swapper, wantsEnglish } from '../reword.js?v=my7roabh';
 import { keyboard } from '../keys.js?v=my7roabh';
 import { sceneDefs, traveller } from '../scenery.js?v=my7roabh';
+import { still, fly, float, bump } from '../motion.js?v=my7roabh';
 import { SHAPES, FAIR, landSVG, fairSVG, spot } from './map.js?v=my7roabh';
 
 const join = (xs, and = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
@@ -227,6 +228,28 @@ export function mount(el, ctx) {
     renderSheet();
   }
 
+  /* What just happened, shown on the map: a sign flies up from its owner; when the hour is settled the visitors walk to their
+     stalls (stroll) and then each one's points rise above them. */
+  const manAt = i => [...el.querySelectorAll(`.hn-ground.top [data-man="${i}"]`)].find(m => m.getClientRects().length);
+  let landTimer = 0;
+  function happened(a, b) {
+    if (still()) return;
+    b.signs.forEach((n, i) => { if (Number.isInteger(n) && a.signs[i] !== n) fly(el, i === you() ? $('act') : el.querySelector(`[data-seat="${i}"] .hn-av`), el.querySelector(`.hn-stall[data-n="${n}"]`), ico('sign')); });
+    if (!b.shown || (a.shown && a.shown.round === b.shown.round)) return;
+    clearTimeout(landTimer); landTimer = setTimeout(() => {
+      if (!el.isConnected || !snap.view.shown) return;
+      const sh = snap.view.shown, sets = new Map(); // one score for everyone who got the same at the same stall
+      sh.gain.forEach((g, i) => { const k = `${sh.picks[i]} ${g.pts}`; sets.set(k, [...(sets.get(k) || []), i]); });
+      const high = {};
+      for (const who of sets.values()) {
+        const n = sh.picks[who[0]], m = manAt(who[who.length >> 1]), r = m && m.getBoundingClientRect(); if (!r) continue;
+        const up = (high[n] = (high[n] ?? -1) + 1) * 30;
+        float(el, { left: r.left, width: r.width, right: r.right, height: r.height, top: r.top - up, bottom: r.bottom - up }, S.each(sh.gain[who[0]].pts, who.length), { delay: up * 4, cls: who.includes(you()) ? 'me' : '' });
+      }
+      bump(el.querySelector('.hn-purse b'));
+    }, 950);
+  }
+
   function renderSheet() {
     const root = $('overlay');
     if (lore !== null) {
@@ -268,13 +291,14 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
-    update(s) { snap = s; busy = false; if (!onMove()) signing = false; render(); },
+    update(s) { const was = snap && snap.view; snap = s; busy = false; if (!onMove()) signing = false; render(); if (was && s.view && s.view.round >= was.round) happened(was, s.view); },
     error() { busy = false; render(); },
     detail: r => S.detail(r.stamps), // one line under each name in the results panel
     note: () => S.note(V().rounds),
-    reveal: () => { const sh = snap && snap.view && V().shown; return sh ? { id: sh.round, pane: $('reveal'), gain: you() >= 0 ? sh.gain[you()].pts : undefined } : null; }, // the round just settled (see room.js)
+    turn: () => (snap && snap.view && onMove() ? { id: `${V().round}${V().second}`, text: V().second ? S.shortcutNow : S.pick, el: el.querySelector('.hn-mapbox') } : null), // the turn moment (see room.js)
+    reveal: () => { const sh = snap && snap.view && V().shown; return sh ? { wait: 2100, id: sh.round, pane: $('reveal'), gain: you() >= 0 ? sh.gain[you()].pts : undefined } : null; }, // the round just settled (see room.js)
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
-    destroy() { unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('hn'); },
+    destroy() { clearTimeout(landTimer); unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('hn'); },
   };
 }
 

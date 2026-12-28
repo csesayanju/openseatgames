@@ -4,6 +4,7 @@ import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my7roa
 import { siteLook, applyLook, wordsFor } from './looks.js?v=my7roabh';
 import { isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my7roabh';
 import { busyTime } from './busy.js?v=my7roabh';
+import { DEMOS } from './games/demos.js?v=my7roabh';
 
 const styled = {};
 /** Load a game's stylesheet once, then its board module. */
@@ -23,7 +24,7 @@ export function loadGame(id) {
 export function warmGame(id) {
   if (!GAMES[id]) return;
   GAMES[id].load().catch(() => {});
-  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import(`./games/${id}/howto.js?v=my7roabh`).catch(() => {}); }
+  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import(`./games/${id}/${DEMOS[id] ? 'demo' : 'howto'}.js?v=my7roabh`).catch(() => {}); if (DEMOS[id]) import('./demo.js?v=my7roabh').catch(() => {}); }
 }
 
 export const GAMES = {

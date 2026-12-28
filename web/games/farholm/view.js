@@ -11,6 +11,7 @@ import { covers, sizeOf } from '../trade.js?v=my7roabh';
 import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=my7roabh';
 import { swapper, wantsEnglish } from '../reword.js?v=my7roabh';
 import { keyboard } from '../keys.js?v=my7roabh';
+import { still, fly, bump, tumble } from '../motion.js?v=my7roabh';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -340,6 +341,36 @@ export function mount(el, ctx) {
     box.innerHTML = `<h2 class="fh-label">${S.cardsH}</h2>${kinds.length ? `<ul class="fh-cards">${kinds.map(row).join('')}</ul>${v.played && can('main') ? `<p class="fh-hint">${S.onePlayed}</p>` : ''}` : `<p class="fh-hint">${S.noCards}</p>`}${more}`;
   }
 
+  /* What just happened, shown on the board: the dice tumble, goods fly from the hexes that pay to whoever gets them, what you
+     build with leaves your hand, another player's token flies to what they built, and the gale crosses the island. */
+  const tile = g => $('hand').querySelectorAll('.fh-goods>*')[GOODS.indexOf(g)];
+  const seatOf = i => el.querySelector(`[data-seat="${i}"] .fh-tok`);
+  const hexAt = h => $('map').querySelectorAll('.fh-hex')[h];
+  function happened(a, b) {
+    const news = b.log.filter(e => e.seq > (a.log[0] ? a.log[0].seq : 0)).reverse(), i = you();
+    if (still() || !news.length || news.length > 6) return;
+    const give = (g, from, q, delay) => { const to = q === i ? tile(g) : seatOf(q); fly(el, from, to, ico(g), { delay, onLand: () => bump(q === i ? tile(g) : seatOf(q)) }); };
+    const hand = (goods, from, to, delay = 0) => GOODS.forEach(g => { for (let k = 0; k < (goods[g] || 0); k++) give(g, from === i ? tile(g) : seatOf(from), to, delay + k * 90); });
+    for (const e of news) {
+      if (e.k === 'roll') {
+        tumble([...$('status').querySelectorAll('.fh-die')], die);
+        let k = 0;
+        if (e.due) HEXES.forEach((h, x) => { if (b.num[x] !== e.n || b.gale === x) return;
+          h.v.forEach(c => { const o = b.corners[c]; if (o && e.due[o[0]][b.land[x]]) for (let z = 0; z < o[1]; z++) give(b.land[x], hexAt(x), o[0], 620 + 80 * k++); }); });
+      } else if (e.k === 'start' && e.get) VERTS[e.v].h.forEach((h, k) => { if (b.land[h] !== 'bare') give(b.land[h], hexAt(h), e.p, 400 + k * 90); });
+      else if (e.k === 'deal') { hand(e.give, e.p, e.q); hand(e.get, e.q, e.p, 200); }
+      else if (e.k === 'gale') {
+        const g = $('map').querySelector('.fh-gale');
+        if (g && a.gale !== b.gale) g.animate([{ transform: `translate(${X(HEXES[a.gale].x) - X(HEXES[b.gale].x)}px,${Y(HEXES[a.gale].y) - Y(HEXES[b.gale].y)}px)` }, { transform: 'none' }], { duration: 800, easing: 'ease-in-out' });
+        if (e.q !== null) { const to = e.p === i ? (e.g ? tile(e.g) : $('hand')) : seatOf(e.p); fly(el, e.q === i ? (e.g ? tile(e.g) : $('hand')) : seatOf(e.q), to, ico(e.g || 'card'), { delay: 750 }); }
+      } else if (e.k === 'road' || e.k === 'village' || e.k === 'town') {
+        const spot = $('map').querySelector(e.k === 'road' ? '.fh-road.fresh' : '.fh-home.fresh'); if (!spot) continue;
+        if (e.p !== i) fly(el, seatOf(e.p), spot, token(e.p));
+        else if (!(e.k === 'road' && a.free)) Object.keys(COST[e.k]).forEach((g, k) => fly(el, tile(g), spot, ico(g), { delay: k * 60, ms: 520 }));
+      }
+    }
+  }
+
   function renderSheet() {
     const root = $('overlay');
     if (lore === null) { root.innerHTML = ''; return; }
@@ -402,8 +433,18 @@ export function mount(el, ctx) {
       snap = s; busy = false; if (moved || !onMove()) reset();
       if (b && b.free === 0 && a && a.free) mode = null;
       render();
+      if (a && b && b.log[0] && a.log[0] && b.log[0].seq >= a.log[0].seq) happened(a, b);
     },
     error() { busy = false; render(); },
+    turn() { // the turn moment (see room.js)
+      if (!snap || !snap.view || !onMove()) return null;
+      const v = V(), i = you(), p = v.phase;
+      if (v.offer && v.turn !== i) return { id: `offer${v.turns}`, text: '', el: $('offer') };
+      if (p === 'start') return { id: `start${v.start.length}`, text: S.startYou, el: $('map') };
+      if (p === 'lose') return { id: `lose${v.turns}`, text: S.loseYou(v.lose[i]), el: $('hand') };
+      if (p === 'gale') return { id: `gale${v.turns}`, text: S.galeYou, el: $('map') };
+      return { id: `turn${v.turns}`, text: S.yourTurn, el: $('act') };
+    },
     detail: r => S.detail(r.villages, r.towns, r.marks, r.road, r.guard), // one line under each name in the results panel
     note: () => S.note(V().win),
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws

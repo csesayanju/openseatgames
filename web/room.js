@@ -4,8 +4,11 @@ import { deviceId, track } from './stats.js?v=my7roabh';
 import { qrSVG } from './qr.js?v=my7roabh';
 import { siteLook, wordsFor, SWATCH } from './looks.js?v=my7roabh';
 import { startMusic, stopMusic, isMusicOn } from './music.js?v=my7roabh';
-import { warmGame, GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton, levelChips, quickChip, lsGet, tableLink, gameLink, challengeFor, rememberCrew, API, busyHTML } from './core.js?v=my7roabh';
+import { warmGame, GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton, levelChips, quickChip, lsGet, tableLink, gameLink, challengeFor, rememberCrew, API, busyHTML, bare } from './core.js?v=my7roabh';
 import { busyAt, busyRecheck } from './busy.js?v=my7roabh';
+import { DEMOS } from './games/demos.js?v=my7roabh';
+import { still } from './games/motion.js?v=my7roabh';
+import { wantsEnglish } from './games/reword.js?v=my7roabh';
 
 /* ================= room ================= */
 const BAR_ICON = {
@@ -169,6 +172,7 @@ export function roomView(code, key = '') {
   function hold(why, on) {
     if (on) reading.add(why); else reading.delete(why);
     tellHold();
+    if (!on) setTimeout(showMoment, 200); // a turn that began under the guide or the last round's result
   }
   function tellHold() {
     const on = reading.size > 0;
@@ -197,11 +201,11 @@ export function roomView(code, key = '') {
     closeReveal();
     if (id < before) return; // a rematch, or a move taken back
     if (!snap.room.timer) hold('reveal', true);
-    clearTimeout(revealTimer); revealTimer = setTimeout(showReveal, 80); // once the board's words are in the look's language
+    clearTimeout(revealTimer); revealTimer = setTimeout(showReveal, still() ? 80 : r.wait || 80); // a board that plays the round out on its map first asks for the time; else once the board's words are in the look's language
   }
   function showReveal() {
     const r = alive && mode === 'game' && gameView && gameView.reveal ? gameView.reveal() : null;
-    if (!r || document.querySelector('.pf-tour')) { hold('reveal', false); return; }
+    if (!r || document.querySelector('.pf-tour,.pf-demo')) { hold('reveal', false); return; }
     const pane = r.pane.cloneNode(true); pane.hidden = false;
     pane.querySelectorAll('[tabindex],[id]').forEach(x => { x.removeAttribute('tabindex'); x.removeAttribute('id'); });
     pane.querySelectorAll('button').forEach(b => { const s = document.createElement('span'); s.className = b.className; s.innerHTML = b.innerHTML; b.replaceWith(s); }); // only a picture of the board: nothing to press
@@ -337,6 +341,28 @@ export function roomView(code, key = '') {
     renderTurn();
     renderResults(); // after the board has this state: it supplies the score details
     sounds(m);
+    turnMoment();
+  }
+  /* The turn moment: when your turn begins, a board that offers turn() -> { id, text, el } gets a short banner in its own
+     words, everything you can tap glows (the class pf-mine, see the game's css), and the place to act comes into view. */
+  let moment = null; const toldTurns = new Set(); // what this turn has announced already
+  function turnMoment() {
+    if (!gameEl || !gameView || !gameView.turn) return;
+    const t = snap.room.you >= 0 && snap.room.status === 'playing' && !snap.ranking ? gameView.turn() : null;
+    gameEl.classList.toggle('pf-mine', !!t);
+    if (!t) { toldTurns.clear(); moment = null; return; }
+    if (toldTurns.has(t.id)) return;
+    toldTurns.add(t.id); moment = t; showMoment();
+  }
+  function showMoment() {
+    if (!moment || !alive || !gameEl || reading.size || document.querySelector('.pf-ask,.pf-tour,.pf-demo')) return;
+    const { text, el } = moment, quiet = still(); moment = null;
+    const r = el && el.getBoundingClientRect();
+    if (r && r.height && (r.bottom < 70 || r.top > innerHeight - 40)) el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' });
+    gameEl.querySelectorAll('.pf-moment').forEach(x => x.remove());
+    if (!text) return; // the board says it itself (an offer to answer)
+    const n = document.createElement('div'); n.className = 'pf-moment'; n.setAttribute('aria-hidden', 'true'); n.textContent = text; // the turn is read out by sounds()
+    gameEl.appendChild(n); setTimeout(() => n.remove(), 1900);
   }
   /** The "take back" button (the server says when your last move can still be undone), and the news that someone did. */
   let undoneN = null; // the last move already told about
@@ -569,8 +595,19 @@ export function roomView(code, key = '') {
     el.hidden = false;
     el.innerHTML = `<h2>${W.suggested}</h2><ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button></li>`).join('')}</ol>`;
   }
-  /** In a game, the header button opens that game's illustrated How to play. */
+  /** In a game, the header button (and the first game on a device) shows one round playing itself, where the game has a
+   *  demo; its last card leads on to the illustrated How to play. */
   function gameTour() {
+    if (mode !== 'game' || !snap) return false;
+    const id = snap.room.game, skin = snap.room.skin || '';
+    if (!DEMOS[id]) return rulesTour();
+    closeReveal(); hold('tour', true);
+    import('./demo.js?v=my7roabh').then(d => d.playDemo({ id, skin, english: wantsEnglish(), name: bare(lookName(id, skin) || GAMES[id].meta.name),
+      onClose: () => { lsSet(`howto-${id}`, '1'); hold('tour', false); }, onRules: rulesTour })).catch(rulesTour);
+    return true;
+  }
+  /** The illustrated How to play. */
+  function rulesTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
     closeReveal(); hold('tour', true);
@@ -596,7 +633,7 @@ export function roomView(code, key = '') {
     clearTimeout(tasteTimer); startMusic(theme);
     tasteTimer = setTimeout(() => { if (mode === 'lobby') stopMusic(); }, 3000);
   }
-  function teardownGame() { closeReveal(); hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { closeReveal(); hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=my7roabh').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function skinPicker(r, g) {
     const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
