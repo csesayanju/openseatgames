@@ -1,11 +1,11 @@
 // Open Seat Games website: a table room: lobby, the game board, the shared results panel, reactions.
-import { play, isMuted } from './sfx.js?v=my7o3gcl';
-import { deviceId, track } from './stats.js?v=my7o3gcl';
-import { qrSVG } from './qr.js?v=my7o3gcl';
-import { siteLook, wordsFor, SWATCH } from './looks.js?v=my7o3gcl';
-import { startMusic, stopMusic, isMusicOn } from './music.js?v=my7o3gcl';
-import { warmGame, GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton, levelChips, quickChip, lsGet, tableLink, gameLink, challengeFor, rememberCrew, API, busyHTML } from './core.js?v=my7o3gcl';
-import { busyAt, busyRecheck } from './busy.js?v=my7o3gcl';
+import { play, isMuted } from './sfx.js?v=my7qcdlf';
+import { deviceId, track } from './stats.js?v=my7qcdlf';
+import { qrSVG } from './qr.js?v=my7qcdlf';
+import { siteLook, wordsFor, SWATCH } from './looks.js?v=my7qcdlf';
+import { startMusic, stopMusic, isMusicOn } from './music.js?v=my7qcdlf';
+import { warmGame, GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, showLook, picker, bnOn, lookName, WS_API, $, esc, langHTML, lsSet, PID, myName, canShare, toast, rememberTable, forgetTable, turnAlert, setConn, tourMod, soundCheck, setTourButton, levelChips, quickChip, lsGet, tableLink, gameLink, challengeFor, rememberCrew, API, busyHTML } from './core.js?v=my7qcdlf';
+import { busyAt, busyRecheck } from './busy.js?v=my7qcdlf';
 
 /* ================= room ================= */
 const BAR_ICON = {
@@ -422,7 +422,7 @@ export function roomView(code, key = '') {
    *  Nothing until that file has loaded, in games without points, or when the rows wouldn't add up. */
   let sheets = null;
   function scoreTable(r, rk, name) {
-    if (!sheets) { if (sheets === null) { sheets = false; import('./scores.js?v=my7o3gcl').then(m => { sheets = m; if (alive && mode === 'game') renderResults(); }).catch(() => { sheets = null; }); } return ''; }
+    if (!sheets) { if (sheets === null) { sheets = false; import('./scores.js?v=my7qcdlf').then(m => { sheets = m; if (alive && mode === 'game') renderResults(); }).catch(() => { sheets = null; }); } return ''; }
     const s = snap.view && sheets.scoreSheet(r.game, snap.view, GAMES[r.game].engine, rk); if (!s) return '';
     const team = isTeam(rk), cols = team ? [0] : rk.map(x => x.seat), num = x => (x < 0 ? '−' + -x : String(x));
     const row = (label, cells, best) => `<tr><th scope="row">${esc(label)}</th>${cols.map(i => `<td${best && cells[i] === best ? ' class="best"' : cells[i] ? '' : ' class="nil"'}>${num(cells[i])}</td>`).join('')}</tr>`;
@@ -574,7 +574,7 @@ export function roomView(code, key = '') {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
     closeReveal(); hold('tour', true);
-    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=my7o3gcl`)])
+    Promise.all([tourMod(), import(`./games/${id}/howto.js?v=my7qcdlf`)])
       .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`, onClose: () => hold('tour', false),
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn',
   shoalhold: 'sh',

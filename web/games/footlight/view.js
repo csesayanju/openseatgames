@@ -1,17 +1,17 @@
 // Footlight board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { panes } from '../panes.js?v=my7o3gcl';
+import { panes } from '../panes.js?v=my7qcdlf';
 import {
   TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
   kindOf, card, talents, meets, moveCost, stageFee, needText, cardText, cardsOwned, ringDist,
-} from './engine.js?v=my7o3gcl';
-import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=my7o3gcl';
-import { BANGLA } from './bangla.js?v=my7o3gcl';
-import { DESI } from './desi.js?v=my7o3gcl';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my7o3gcl';
-import { keyboard } from '../keys.js?v=my7o3gcl';
-import { SCENE_DEFS, traveller, markOf } from '../scenery.js?v=my7o3gcl';
-import { SHAPES, drive, landSVG, wagonSVG } from './map.js?v=my7o3gcl';
+} from './engine.js?v=my7qcdlf';
+import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=my7qcdlf';
+import { BANGLA } from './bangla.js?v=my7qcdlf';
+import { DESI } from './desi.js?v=my7qcdlf';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=my7qcdlf';
+import { keyboard } from '../keys.js?v=my7qcdlf';
+import { SCENE_DEFS, traveller, markOf } from '../scenery.js?v=my7qcdlf';
+import { SHAPES, drive, landSVG, wagonSVG } from './map.js?v=my7qcdlf';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
