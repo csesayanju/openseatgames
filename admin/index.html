@@ -169,6 +169,14 @@ function problems(rows) {
     ${rows.map(x => `<tr><td>${esc(x.src === 'browser' ? 'Browser' : 'Server')}</td><td>${esc(x.kind)}</td><td>${esc(x.game ? GAME(x.game) : '')}</td><td><code style="white-space:pre-wrap;word-break:break-word">${esc(x.msg)}</code></td><td class="num">${fmtN(x.n)}</td><td class="num">${ago(x.last)}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="muted" style="margin:0">No problems recorded. 🎉</p>'}</div>`;
 }
+/** What players sent with "Report a problem": their words, the table's settings, and the game itself to copy. */
+function reports(rows) {
+  const about = x => { let i = {}; try { i = JSON.parse(x.info); } catch {} return [i.look, i.quick ? 'quick' : '', i.weekly ? 'challenge ' + i.weekly : '', (i.seats || []).length + ' seats', 'seat ' + ((i.seat || 0) + 1), 'move ' + (i.moves || 0), i.status].filter(Boolean).join(' · '); };
+  return `<div class="card"><h2>Reports from tables · last 30 days</h2>${rows && rows.length ? `<div class="tw" style="max-height:340px"><table><thead><tr><th>What they wrote</th><th>Game</th><th>Table</th><th>When</th><th></th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td style="white-space:pre-wrap;overflow-wrap:anywhere;min-width:180px">${esc(x.text)}</td><td>${esc(GAME(x.game))}</td><td>${esc(about(x))}</td><td>${esc(new Date(x.ts).toLocaleString('en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>
+      <td><button class="pf-btn" type="button" data-problem="${x.id}">Copy game</button></td></tr>`).join('')}
+    </tbody></table></div><p class="muted" style="margin:8px 0 0">Copy game puts the report and the whole game on your clipboard, ready to paste to whoever fixes it.</p>` : '<p class="muted" style="margin:0">Nothing reported.</p>'}</div>`;
+}
 /** This week's challenge board and today's daily board under it: reported names first, with Hide / Show. */
 function weeklyBoard(b) {
   if (!b) return '';
@@ -183,6 +191,16 @@ function boardRows(b, title, when) {
 const tile = (k, v, s = '') => `<div class="card tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 
 document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-problem]');
+  if (c) {
+    c.disabled = true;
+    try {
+      const r = await fetch(`${API}/api/admin/problem?id=${c.dataset.problem}`, { headers: { Authorization: 'Bearer ' + KEY }, cache: 'no-store' });
+      if (!r.ok) throw new Error();
+      await navigator.clipboard.writeText(await r.text()); c.textContent = 'Copied';
+    } catch { c.textContent = 'Could not copy'; }
+    c.disabled = false; return;
+  }
   const b = e.target.closest('[data-hide]'); if (!b) return;
   b.disabled = true;
   try { await fetch(`${API}/api/admin/weekly/hide`, { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ week: b.dataset.week, id: b.dataset.hide, hide: b.dataset.on === '1' }) }); } catch { /* shown on refresh */ }
@@ -209,6 +227,7 @@ function render() {
   <div class="grid2">${hbars('Arrived by a shared link · 30 days (devices)', d.arrivals, srcName)}${hbars('Invites sent · 30 days', d.invitesSent, srcName)}${hbars('Tables made · 30 days', d.created, srcName)}
     <div class="card"><h2>By first link · 30 days</h2>${d.bySource.length ? `<div class="tw"><table><thead><tr><th>Came by</th><th class="num">Devices</th><th class="num">Took a seat</th><th class="num">Finished a game</th></tr></thead><tbody>
       ${d.bySource.map(x => `<tr><td>${esc(srcName(x.k))}</td><td class="num">${fmtN(x.visited)}</td><td class="num">${fmtN(x.seated)}</td><td class="num">${fmtN(x.finished)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div></div>` : ''}
+  ${reports(d.reports)}
   <div class="grid2">${problems(d.problems)}${weeklyBoard(d.weeklyBoard)}</div>
   <div class="grid2">${columns(d.daily, 'devices', 'Active devices per day', 'devices')}${columns(d.daily, 'playMin', 'Minutes played per day', 'minutes')}</div>
   <div class="card"><h2>Playing now</h2>${d.live.length ? `<div class="tw"><table><thead><tr><th>Device</th><th>Game</th><th>Table</th><th>Seat</th><th>Where</th><th>Device ID</th><th class="num">For</th></tr></thead><tbody>

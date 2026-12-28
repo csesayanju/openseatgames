@@ -72,6 +72,8 @@ export function setup(seats, rnd = Math.random) {
 }
 export const actor = s => (s.over ? null : s.turn);
 export const isOver = s => !!s.over;
+/** Taking back a move (server/src/undo.js). */
+export const undo = { never: ['peek'] }; // the lantern shows the next card
 
 /** What one seat may see: the deck's order stays hidden; the peeked card only for the peeker. */
 export function view(s, seat) {

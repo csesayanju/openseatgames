@@ -88,6 +88,8 @@ export function setup(seats, rnd = Math.random, opts = {}) {
   return s;
 }
 export const isOver = s => !!s.over;
+/** Taking back a move (server/src/undo.js). */
+export const undo = { ignore: ['tried', 'moved'] };
 /** Everyone who may move now: the player on turn, everyone still to bid, or everyone an offer waits for. */
 export function actors(s) {
   if (s.over) return [];
