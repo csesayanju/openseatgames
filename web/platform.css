@@ -628,3 +628,29 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
   .pf-ingame .pf-tablebar .pf-bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .pf-ingame .pf-turnline{gap:2px 12px;font-size:13px;margin-bottom:6px}
 }
+
+/* nothing jumps: the line above the board and the home page's challenge cards keep their place */
+.pf-turnline{min-height:21px}
+@media (max-width:560px){.pf-ingame .pf-turnline{min-height:20px}.pf-ingame .pf-turnline.two{min-height:41px}}
+.pf-soon{min-height:150px;box-sizing:border-box}
+.pf-weekly.pf-soon{min-height:230px}
+/* game cards below the fold are laid out and painted only when they come near */
+.pf-game{content-visibility:auto;contain-intrinsic-size:auto 340px}
+/* suggestions while the others play: still there, but quiet */
+.pf-hints{box-sizing:border-box}
+.pf-hints.wait{opacity:.5}
+/* phones: one line per suggestion with its button beside it, so the board starts higher */
+@media (max-width:560px){
+  .pf-hints{padding:8px 10px}
+  .pf-hints h2{margin:0 0 4px}
+  .pf-hints ol{padding-left:0;gap:4px}
+  .pf-hints li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0}
+  .pf-hints li>span{margin:0;font-size:14px;line-height:1.25}
+  .pf-hints .pf-btn{flex:none}
+}
+/* phones: "Take back" sits beside the last move, clear of the suggestions' buttons */
+@media (max-width:560px){
+  .pf-ingame .pf-undo{top:114px}
+  .pf-ingame .pf-undo .pf-btn{margin-top:-50px}
+  .pf-ingame:has(.pf-undo:not([hidden])) .pf-turnline{padding-right:128px}
+}

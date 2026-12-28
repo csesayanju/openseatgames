@@ -1,5 +1,6 @@
 // Marchmoor board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The moor is one SVG (draw.js): tap a region, set how many troops, and confirm with the button under the map or a second tap.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { REGIONS, PROVINCES, NEXT, ROUNDS, QUICK_ROUNDS, LAND, CROWN, CARDS, SAME, MIXED, HAND_MAX, PER_TROOP, MIN_TROOPS, BACK_TROOPS, FOLK, FOLK_TROOPS,
   actor, income, landOf, provincesOf, troopsOf, targets, joined, landings, setWorth, odds } from './engine.js?v=my7o3gcl';
 import { moorSVG, markOf, esc, DEFS } from './draw.js?v=my7o3gcl';
@@ -87,7 +88,7 @@ export function mount(el, ctx) {
       <section class="mm-pane"><h2 class="mm-label">${S.storiesH}</h2><div data-r="stories"></div></section>
       ${S.rules || rules(S)}
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   // sel, to: the regions picked; num: how many troops (null: as many as can go); march: choosing the last march; show: a province lit up
   let snap = null, busy = false, sel = -1, to = -1, num = null, march = false, show = -1, zoom = false, lore = null;
 

@@ -1,5 +1,6 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=my7o3gcl';
 import { DESI, DESI_RW } from './desi.js?v=my7o3gcl';
@@ -60,7 +61,7 @@ export function mount(el, ctx) {
       <section class="kf-pane"><h2 class="kf-label">Scores</h2><div data-r="scores"></div></section>
       <section class="kf-pane"><h2 class="kf-label">${S.log}</h2><ol class="kf-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, sel = null, bid = null, results = false, shown = new Set(), lore = null, story = false;
 
   const V = () => snap.view, R = () => snap.room;

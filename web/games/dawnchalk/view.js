@@ -1,6 +1,7 @@
 // Dawnchalk board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal. Everyone places the same stroke at once, so the board never waits on a turn:
 // you pick two cells, check where the mirror copy lands, and draw. Others' picks stay hidden until all are in.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { SIZE, CELLS, COLOURS, CN, MIRRORS, MN, SMUDGE, MIN_SHAPE, BIG_SHAPE, cellName, mirror, sideBySide, hasRoom, draw,
   shapesOf, shapePoints, scoreOf, strokeOf, aheadOf, totalSteps } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, COLOUR_LORE, MIRROR_LORE } from './lore.js?v=my7o3gcl';
@@ -50,7 +51,7 @@ export function mount(el, ctx) {
       <section class="dc-pane"><h2 class="dc-label">Chalk and mirrors, tap for a story</h2><div class="dc-legend" data-r="legend"></div></section>
       <section class="dc-pane"><h2 class="dc-label">Dawn log</h2><ol class="dc-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   // sel: the cells picked for this step's stroke (a, then b) and whether it is flipped
   let snap = null, sel = null, flip = false, sheet = null, busy = false;
 

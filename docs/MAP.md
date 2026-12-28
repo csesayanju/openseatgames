@@ -9,7 +9,7 @@ Read this first, then open only the file you need.
 | `app.js` (~50 lines) | Start-up and routing: home page or a table room (`#CODE`) | page switching, tour button, service-worker registration |
 | `core.js` (~240) | Shared data and helpers used by every part | `GAMES` list and `loadGame`, `FIND` filters, `LOOKS`, `BEST_BOTS`, `SIDES` (Fogbound sides), `timeFor` (minutes per player count), storage (`lsGet`/`lsSet`, keys start `osg-`), `toast`, challenges (`setChallenge`, `challengeFor`), crews (`crews`, `rememberCrew`), invite links (`tableLink`, `gameLink`: game page + `?s=` tag), recent tables, your-turn alert, the sound panel, the Install button, `W` (words of the look on screen) and `showLook` |
 | `home.js` (~220) | The home page: today's deal card (`#pf-daily`, under Quick start) and the weekly card (`#pf-weekly`), both from one `/api/weekly` call; | game cards and groups (Popular first: `popular: true` in `FIND`, then light and deep), filters (`applyFinder`), Play vs bots picker (`askBots`), name pop-up (`askName`), open tables list, join by code, Continue strip, Your crews (`crewsHTML`), arrivals from game pages (`?create=`, `?bots=`, `?beat=` challenge) |
-| `room.js` (~450) | A table room: one big `roomView(code)` | WebSocket `connect`/reconnect, `onState`, lobby (`renderLobby`, `skinPicker`, `inviteTools`), results panel (`renderResults`, `shareResult`; the weekly or daily line, a daily table's `room.weekly.week` starts with `d`), reactions (`showReaction`), move clock and last-move highlights (`renderTurn`, `markLast`), confirm-each-move bar (`sendMove`, `askConfirm`), sounds and screen-reader announcements (`sounds`, `announce`, `scoreNews`), suggested moves (`renderHints`), wrong-code screen (`showMissing`) |
+| `room.js` (~800, loaded when a table opens or the home page is idle) | A table room: one big `roomView(code)` | WebSocket `connect`/reconnect, `onState`, lobby (`renderLobby`, `skinPicker`, `inviteTools`), results panel (`renderResults`, `shareResult`; the weekly or daily line, a daily table's `room.weekly.week` starts with `d`), reactions (`showReaction`), move clock and last-move highlights (`renderTurn`, `markLast`), confirm-each-move bar (`sendMove`, `askConfirm`), sounds and screen-reader announcements (`sounds`, `announce`, `scoreNews`), suggested moves (`renderHints`), wrong-code screen (`showMissing`) |
 | `looks.js` | All site words in EN, DESI and BN; look picker; theme colours | any visible site text (add a word to all three) |
 | `platform.css` | Site styles (one file, sections by feature) | layout and look styles |
 | `tour.js`, `pagetour.js` | Site tour and how-to-play slides engine; game pages' slides | |
@@ -27,6 +27,7 @@ Read this first, then open only the file you need.
 | `games/levels.js` | Bot levels: `levelMove(game, state, seat, easy/medium/hard)`, used by the server and `tests/levels.test.mjs` |
 | `games/scenery.js` | Drawn landscape for boards that are maps: `put('house', x, y)` pieces (houses, temples, trees, boats, hills), `curve`, `road`, `river`, `bridges`, `field`, `scatter`. Colours are `--sc-…` variables set in each game's stylesheet, per look and for dark mode. A game's own `map.js` places them (footlight, floodward, hopnight, masterhall, pollbury): a wide and a tall shape of the same map, with HTML signs on top so the print never shrinks | |
 | `games/reword.js` | Swaps English board text for a look's words (`reword`, `swapper`) | |
+| `games/panes.js` | `const $ = panes(el)`: a board's `[data-r]` parts, redrawn only when their HTML changes. Every `view.js` uses it; set parts with `innerHTML`/`textContent` | |
 | `games/keys.js` | Keyboard play: `keyboard(el, TAPS)` makes a board's tap targets reachable with Tab and played with Enter/Space, and keeps focus on the board across redraws (`data-nokey` leaves one out) | |
 
 ### A game: `web/games/<id>/`
@@ -120,6 +121,7 @@ For games where the player on turn offers goods to the table and everyone answer
 | Path | Use |
 |---|---|
 | `tools/test.mjs` | All tests (starts a local server when needed) |
+| `tools/perf.mjs` | Loading and redraw speed on a slowed-down phone: `node tools/perf.mjs --game farholm,glasshouse`. `tools/browser.mjs` is the hidden browser it shares with `check.mjs` | |
 | `tools/check.mjs` | Every game played to the end in a hidden Edge/Chrome; results and leftover English. `--weekly [game\|all]` and `--daily [game\|all]` play the weekly challenge or today's deal from its home card on a server of its own |
 | `tools/release.mjs` | Test, stamp, commit, push, publish, wait until live (`--server` deploys the Worker too) |
 | `tools/langpages.mjs` | Writes the Bengali and Hindi game pages (`web/bn/`, `web/hi/`), hreflang links and sitemap entries; the words live in this file (stamp runs it) |

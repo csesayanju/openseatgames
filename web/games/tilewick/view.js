@@ -1,6 +1,7 @@
 // Tilewick board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. A turn: pick a place on the map, turn the tile until you like it, choose where a helper stands, then confirm.
 // The map pans and zooms: drag, pinch, the wheel, the arrow keys, or the buttons on its corner.
+import { panes } from '../panes.js?v=my7o3gcl';
 import {
   TILES, HELPERS, ROAD, TOWN, TOWN_OPEN, MARKET, MARKET_OPEN, SHRINE, FIELD,
   features, places, preview, standable, pointsOf, worthOf, holders, totals, drawsFor,
@@ -107,7 +108,7 @@ export function mount(el, ctx) {
       <section class="tw-pane"><h2 class="tw-label">${S.logH}</h2><ol class="tw-log" data-r="log"></ol></section>
       <section class="tw-pane"><h2 class="tw-label">${S.storiesH}</h2><div class="tw-stories">${S.stories.map((x, i) => `<button type="button" class="tw-btn" data-lore="${i}">${ico('rtsf'[i])}<span>${esc(x[0])}</span></button>`).join('')}</div></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`), box = $('map');
+  const $ = panes(el), box = $('map');
   let snap = null, busy = false, sel = null, spots = [], F = null, lore = null, shown = null, handR = 0;
   // the camera: the middle of the view and the zoom. mode: 'auto' follows the map at a readable size, 'fit' shows it all, 'free' stays put
   let cam = { x: 0, y: 0, k: 1 }, mode = 'auto', tween = 0;
