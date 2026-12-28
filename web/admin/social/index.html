@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social · Admin · Open Seat Games</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../platform.css?v=my7kj2cu">
+<script src="../../config.js?v=my7kj2cu"></script>
+<style>
+  :root { --surf:#ffffff; --ink:#191919; --mut:#666666; --line:#e4e4e7; --bg2:#f6f7f9; }
+  @media (prefers-color-scheme: dark) { :root { --surf:#191919; --ink:#efefef; --mut:#9c9c9c; --line:#333338; --bg2:#111113; } }
+  body { background:var(--bg2); color:var(--ink); }
+  .ad { max-width:920px; margin:0 auto; padding:20px 16px 60px; display:flex; flex-direction:column; gap:16px; }
+  .ad h1 { font-size:24px; margin:0; }
+  .ad h2 { font-size:17px; margin:0 0 10px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .card { background:var(--surf); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+  .card.due { border-color:#d98a00; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); }
+  .tile .k, .muted { color:var(--mut); font-size:13px; }
+  .tile .v { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; }
+  .err { color:#dc3c3d; font-weight:600; }
+  .fields { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); }
+  .fields label, .wide { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--mut); }
+  .wide { margin-top:10px; }
+  .ad select, .ad input:not([type=checkbox]), .ad textarea { box-sizing:border-box; width:100%; min-height:44px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg2); color:var(--ink); font:inherit; font-size:16px; }
+  .ad .pf-btn { min-height:44px; }
+  .ad a.pf-btn { text-decoration:none; color:inherit; display:inline-flex; align-items:center; box-sizing:border-box; }
+  .list { display:flex; flex-direction:column; gap:12px; }
+  .post h3 { font-size:16px; margin:0; overflow-wrap:anywhere; }
+  .post pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:14px; margin:8px 0; max-height:9.5em; overflow:auto; }
+  .post .nums { display:flex; gap:18px; flex-wrap:wrap; margin:8px 0; font-size:14px; }
+  .post .nums b { font-size:18px; font-variant-numeric:tabular-nums; }
+  .tag { border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:12.5px; color:var(--mut); }
+  .tag.warn { color:#b36b00; border-color:#d98a00; }
+  @media (prefers-color-scheme: dark) { .tag.warn { color:#ffc04d; } }
+</style>
+</head>
+<body>
+<header class="pf-top"><div class="pf-top-in"><a class="pf-brand" href="../../">Open Seat Games</a><a class="muted" href="../">Admin</a></div></header>
+<main class="ad">
+  <div class="row" style="justify-content:space-between"><h1>Social</h1><div class="row" id="bar"></div></div>
+  <section class="card" id="login">
+    <h2>Sign in</h2>
+    <form class="row" id="f">
+      <input class="key" id="key" type="password" autocomplete="current-password" placeholder="Admin key" aria-label="Admin key" style="max-width:300px">
+      <label class="muted"><input type="checkbox" id="remember"> Remember on this device</label>
+      <button class="pf-btn primary" type="submit">Open</button>
+    </form>
+    <p class="muted" id="msg" style="margin:10px 0 0">The same key as the admin page.</p>
+  </section>
+  <div id="out" hidden></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./social.js?v=my7kj2cu"></script>
+</body>
+</html>

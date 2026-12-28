@@ -105,6 +105,7 @@ For games where the player on turn offers goods to the table and everyone answer
 | `src/games.js` | Which engines the server runs (imports `web/games/<id>/engine.js`); `useTestGames` adds the test game `highpick` when `TEST_GAMES=1` |
 | `src/names.js` | Public names: `cleanName` / `badName` (abusive words in English, Hindi, Bengali; whole-word list for short ones) |
 | `src/turns.js` | Who is on move and when: `actorsOf` (one seat, or several in a game with `actors`), per-seat clocks (`nextClocks`) and deadlines (`seatDue`) |
+| `src/social.js` | The admin's social page (`web/admin/social/`): posts made by hand, each with its own link tag, and how many people it brought. Never posts anywhere |
 | `src/undo.js` | Taking back a move: `quiet` (the move showed its player nothing hidden), `watchChance`, `keep`. An engine can add `export const undo = { never: [move kinds], ignore: [hidden fields] }`: `never` for a move whose answer tells you something, `ignore` for hidden parts whose change tells nobody anything. Allowed until someone else moves; alone with bots also after their answer (not in the weekly or daily) |
 | `src/guard.js` | Game-loop guards: moves tried on a copy (`tryMove`), bot turn with fallbacks (`botTurn`), `safely`, stall detection |
 | `src/lockout.js` | Admin key lockout: 5 wrong keys per address in 15 min, or 100 in total in an hour, lock for an hour (state in the Lobby) |

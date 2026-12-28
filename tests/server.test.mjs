@@ -445,6 +445,16 @@ s1.send({ t: 'close' }); await sleep(200);
   check(pia.last.room.seats[1].away && pia.last.view.shown.picks[1] >= 1 && pia.last.ranking.length === 4, 'a stand-in picks for a dropped player, and the game ends');
   for (const c of [pia, sen, eye]) { try { c.ws.close(); } catch {} }
 }
+// The admin's social page: posts, only with the admin key (the local server's key is a throwaway value)
+{
+  check((await api('/api/admin/social')).status === 401, 'social: needs the admin key');
+  const adm = async body => { const r = await fetch(BASE + '/api/admin/social', { method: body ? 'POST' : 'GET', headers: { Origin: ORIGIN, Authorization: 'Bearer local-test-only', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, body: await r.json() }; };
+  const s = await adm({ op: 'save', place: 'webgames', game: 'dawnchalk', lang: 'bn', title: 'Try it', text: 'আলপনা {link}' }), p = s.body.posts.find(x => x.id === s.body.id);
+  check(s.status === 200 && p.text === 'আলপনা {link}' && /^x[a-z]{5}$/.test(p.tag), 'social: a post is saved with its own link tag');
+  const did = rid(); await fetch(BASE + '/api/hit', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 Safari/537.36' }, body: JSON.stringify({ did, page: '/', src: p.tag }) });
+  await sleep(200); check((await adm()).body.posts.find(x => x.id === p.id).people === 1, 'social: a visit by its link counts for the post');
+  check((await adm({ op: 'posted', id: p.id, url: 'http://x' })).status === 400 && (await adm({ op: 'delete', id: p.id })).body.posts.every(x => x.id !== p.id), 'social: bad addresses refused, posts can be deleted');
+}
 // Taking back a move, and reporting a problem from a table
 {
   const make = async game => (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game, listed: false }) })).body.code;

@@ -7,6 +7,7 @@
 // (created a table, sent an invite, made a first move, finished a game). IP addresses are never stored.
 // Raw events are deleted after RETAIN_DAYS.
 import { DurableObject } from 'cloudflare:workers';
+import { POSTS_TABLE, listPosts, changePost } from './social.js';
 
 const DAY = 86400e3;
 // How long things are kept (also on the privacy page, web/privacy/): visits, table sessions, games and funnel steps
@@ -58,6 +59,7 @@ export class Stats extends DurableObject {
       CREATE INDEX IF NOT EXISTS games_start ON games(start);
       CREATE TABLE IF NOT EXISTS errors(ts INTEGER, src TEXT, kind TEXT, game TEXT, msg TEXT);
       CREATE INDEX IF NOT EXISTS errors_ts ON errors(ts);
+      ${POSTS_TABLE}
       CREATE TABLE IF NOT EXISTS problems(id INTEGER PRIMARY KEY, ts INTEGER, game TEXT, text TEXT, info TEXT, state TEXT);
       CREATE TABLE IF NOT EXISTS events(ts INTEGER, did TEXT, ev TEXT, game TEXT, kind TEXT);
       CREATE INDEX IF NOT EXISTS events_ts ON events(ts);`);
@@ -154,6 +156,11 @@ export class Stats extends DurableObject {
         return new Response('ok');
       }
       case '/problem/get': { const x = this.one('SELECT * FROM problems WHERE id = ?', Number(url.searchParams.get('id')) || 0); return Response.json(x.id ? x : { error: 'No such report.' }, { status: x.id ? 200 : 404 }); }
+      case '/social': { // the admin's social page: posts and what each brought (social.js)
+        const q = (sql, ...a) => this.q(sql, ...a);
+        if (req.method === 'POST') { const r = changePost(q, body, now); if (r.error) return Response.json(r, { status: 400 }); return Response.json({ ...r, posts: listPosts(q) }); }
+        return Response.json({ now, posts: listPosts(q), saving: this.saving(now) > 0 });
+      }
       case '/ping': return new Response('ok');
       case '/forget': { // "Forget this device": everything kept under its id goes
         if (!DID_RE.test(body.did || '')) return new Response('bad', { status: 400 });

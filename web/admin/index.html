@@ -103,7 +103,7 @@ const GAME = g => (g ? g[0].toUpperCase() + g.slice(1) : '');
 function bar() {
   const off = (() => { try { return localStorage.getItem('osg-noanalytics') === '1'; } catch { return false; } })();
   $('bar').innerHTML = KEY ? `<label class="muted"><input type="checkbox" id="me" ${off ? 'checked' : ''}> Don't count this device</label>
-    <span class="muted" id="upd"></span><button class="pf-btn" id="refresh" type="button">Refresh</button><button class="pf-btn" id="out-btn" type="button">Sign out</button>` : '';
+    <span class="muted" id="upd"></span><a class="pf-btn" style="text-decoration:none;color:inherit" href="social/">Social</a><button class="pf-btn" id="refresh" type="button">Refresh</button><button class="pf-btn" id="out-btn" type="button">Sign out</button>` : '';
   if (!KEY) return;
   $('me').onchange = e => { try { e.target.checked ? localStorage.setItem('osg-noanalytics', '1') : localStorage.removeItem('osg-noanalytics'); } catch {} };
   $('refresh').onclick = load;

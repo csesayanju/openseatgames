@@ -200,6 +200,14 @@ async function route(req, env) {
       const r = await statsStub(env).fetch('https://stats/problem/get?id=' + (Number(url.searchParams.get('id')) || 0));
       return json(await r.json(), r.status, origin);
     }
+    // GET /api/admin/social, POST /api/admin/social {op, ...} — the admin's posts and what each brought (admin key; social.js)
+    if (url.pathname === '/api/admin/social' && (req.method === 'GET' || req.method === 'POST')) {
+      { const no = await adminCheck(req, env, origin); if (no) return no; }
+      const text = req.method === 'POST' ? await req.text() : undefined;
+      if (text && text.length > 40e3) return json({ error: 'That is too long.' }, 413, origin);
+      const r = await statsStub(env).fetch('https://stats/social', { method: req.method, body: text });
+      return json(await r.json(), r.status, origin);
+    }
     // GET /api/games — catalog
     if (url.pathname === '/api/games' && req.method === 'GET') {
       return json({ games: Object.values(GAMES).map(g => g.meta) }, 200, origin);
