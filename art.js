@@ -6,6 +6,13 @@ const glass = 'fill="rgb(255 255 255 / .13)" stroke="rgb(255 255 255 / .8)" stro
 const rib = 'stroke="rgb(255 255 255 / .55)" stroke-width="1.1" fill="none"';
 
 export const ART = {
+  // A night market: three lit stalls under a string of lanterns, and the moon.
+  hopnight: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
+    <circle cx="206" cy="20" r="9" fill="#FFF1C9"/><circle cx="202" cy="17" r="8" fill="#141228" opacity=".55"/>
+    <path d="M58 14Q100 34 142 16T226 40" fill="none" stroke="rgb(255 255 255 / .6)" stroke-width="1.1"/>
+    ${[[74, 21, '#FFB347'], [96, 25, '#FF7A6B'], [120, 23, '#FFD86B'], [146, 15, '#7FD8C4'], [172, 17, '#FF7A6B'], [198, 27, '#FFB347']].map(([x, y, c]) => `<circle cx="${x}" cy="${y + 7}" r="9" fill="${c}" opacity=".22"/><rect x="${x - 4}" y="${y + 2}" width="8" height="10" rx="3.5" fill="${c}"/>`).join('')}
+    ${[[70, '#FF7A6B'], [122, '#FFD86B'], [174, '#7FD8C4']].map(([x, c]) => `<rect x="${x + 3}" y="58" width="38" height="28" fill="#FFE3A6" opacity=".9"/><path d="M${x + 3} 58v30M${x + 41} 58v30" stroke="#3A2A4A" stroke-width="2"/><path d="M${x} 58l5-13h34l5 13z" fill="${c}"/><path d="M${x + 11} 58l3-13h7l-1 13zM${x + 27} 58l-1-13h7l3 13z" fill="#fff" opacity=".75"/><rect x="${x + 1}" y="74" width="42" height="14" rx="1.5" fill="#5A3A5E"/><circle cx="${x + 13}" cy="71" r="3.4" fill="#C9502E"/><circle cx="${x + 21}" cy="71" r="3.4" fill="#E39A2D"/><circle cx="${x + 29}" cy="71" r="3.4" fill="#6FA86A"/>`).join('')}
+    <path d="M56 88.5h170" stroke="rgb(255 255 255 / .35)" stroke-width="1.4"/></svg>`,
   // A Victorian glasshouse full of plants, the sun overhead.
   glasshouse: `<svg class="pf-art" width="230" height="100" viewBox="0 0 230 100" aria-hidden="true">
     <g transform="translate(36 22)"><circle r="10" fill="#FFD86B"/>${Array.from({ length: 8 }, (_, i) => `<path d="M0 -14v-5" stroke="#FFD86B" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i * 45})"/>`).join('')}</g>
