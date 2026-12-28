@@ -98,6 +98,7 @@
   .mh-ground.wide{display:none} .mh-ground.tall{display:block}
   .mh-shop{left:var(--tallx);top:var(--tally);width:45.5%}
   .mh-go{padding:5px 7px 6px} .mh-go>.mh-si{display:none} .mh-go>.mh-sn{grid-column:1/-1;padding-right:30px}
+  .mh-shop .mh-info{padding-bottom:12px} .mh-shop .mh-info::before{inset:4px 10px 16px} /* sits beside the name, clear of the line below */
 }
 .mh-si{font-size:19px;line-height:1;color:var(--g,var(--accent))}
 .mh .k-clay{--g:var(--clay)} .mh .k-wood{--g:var(--wood)} .mh .k-pig{--g:var(--pig)} .mh .k-craft{--g:var(--piece)} .mh .k-market{--g:var(--coin)}
