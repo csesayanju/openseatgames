@@ -54,8 +54,11 @@ export function setup(seats, rnd = Math.random, opts = {}) {
   const bag = shuffle(FULL.slice(), rnd);
   const trunks = Array.from({ length: T }, () => {
     const items = bag.splice(0, SLOTS);
-    // who glimpsed which slot: different slots for the first 4 seats, then round again (5 and 6 players overlap)
-    const order = shuffle([0, 1, 2, 3], rnd), seen = Array.from({ length: n }, (_, i) => order[i % SLOTS]);
+    // who glimpsed which slot: 4 different slots, then round again (5 and 6 players overlap). Who shares a glimpse is
+    // drawn anew for each trunk: a fixed pair would never know anything of its own, and win less often
+    const order = shuffle([0, 1, 2, 3], rnd), who = Array.from({ length: n }, (_, i) => i), seen = Array(n);
+    if (n > SLOTS) shuffle(who, rnd);
+    who.forEach((seat, i) => { seen[seat] = order[i % SLOTS]; });
     return { items, seen, open: false };
   });
   const gavel = Math.floor(rnd() * n);
