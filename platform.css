@@ -709,3 +709,39 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 .pf-chband.weekly .pf-chtext{max-width:54%}
 .pf-chtext b{white-space:nowrap}
 @media (max-width:820px){.pf-chtext b{font-size:24px}.pf-chband.weekly .pf-chtext b{font-size:21px}}
+/* movement on the boards (games/motion.js) and the turn moment (room.js) */
+.pf-fly{position:fixed;left:0;top:0;z-index:40;pointer-events:none;font-size:30px;line-height:1;display:inline-flex;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .45));will-change:transform}
+.pf-rise{font:800 26px var(--display,var(--pf-display));color:#fff;-webkit-text-stroke:5px #1A1430;paint-order:stroke fill;filter:none}
+.pf-rise.me{font-size:34px;color:#FFE27A}
+.pf-moment{position:fixed;left:50%;top:76px;z-index:45;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 22px;border-radius:999px;background:var(--accent,var(--pf-accent));color:var(--accent-ink,#fff);
+  font:800 20px/1.2 var(--display,var(--pf-display));text-align:center;box-shadow:0 10px 30px rgb(0 0 0 / .35);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .pf-moment{animation:pf-moment 1.9s ease-out both}
+  @keyframes pf-moment{0%{transform:translate(-50%,-26px) scale(.8);opacity:0}14%{transform:translate(-50%,0) scale(1.06);opacity:1}22%,78%{transform:translateX(-50%);opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}
+}
+/* "Watch a round" (demo.js): the real board on a stage, one line of text a step, a finger that taps */
+.pf-demo-on{overflow:hidden}
+.pf-demo{position:fixed;inset:0;z-index:100;background:rgb(8 11 18 / .72);display:grid;place-items:center}
+.pf-demo-in{width:min(1120px,100%);height:100%;height:100dvh;max-height:900px;display:flex;flex-direction:column;background:var(--pf-surface);color:var(--pf-ink);overflow:hidden}
+.pf-demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.pf-demo-top h2{font:700 17px/1.25 var(--pf-display);margin:0}
+.pf-demo-bar{height:4px;background:var(--pf-line);flex:none}.pf-demo-bar i{display:block;height:100%;width:0;background:var(--pf-accent);transition:width .3s}
+.pf-demo-stage{flex:1;min-height:0;overflow:hidden;padding:8px;clip-path:inset(0);background:var(--pf-bg);transition:opacity .3s}
+.pf-demo-stage.done{opacity:.45}
+.pf-demo-say{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--pf-line);display:flex;flex-direction:column;gap:10px}
+.pf-demo-say p{margin:0;font-size:18px;line-height:1.4;font-weight:600;min-height:4.2em;text-wrap:pretty}
+.pf-demo-ctl{display:flex;align-items:center;gap:8px}.pf-demo-n{margin-right:auto;color:var(--pf-muted);font-size:14px}
+.pf-demo-end{padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--pf-line);display:grid;gap:8px;justify-items:center;text-align:center}
+.pf-demo-end[hidden],.pf-demo-say[hidden],.pf-demo-hand[hidden]{display:none}
+.pf-demo-end h3{font:700 22px/1.2 var(--pf-display);margin:0}.pf-demo-end p{margin:0;color:var(--pf-muted)}
+.pf-demo-end>.pf-btn{min-width:min(320px,100%);justify-content:center;min-height:48px}
+.pf-demo-end .pf-row{justify-content:center;margin:0}
+.pf-demo-hand{position:fixed;left:0;top:0;z-index:2;pointer-events:none;transition:transform .55s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 4px 6px rgb(0 0 0 / .5))}
+.pf-demo-hand svg{display:block;transform-origin:20px 4px}
+.pf-demo-hand::before{content:"";position:absolute;left:-4px;top:-20px;width:48px;height:48px;border-radius:50%;border:4px solid #FFD43B;opacity:0}
+.pf-demo-hand.tap svg{animation:pf-tap .34s ease-out}.pf-demo-hand.tap::before{animation:pf-ripple .5s ease-out}
+@keyframes pf-tap{40%{transform:scale(.8)}}
+@keyframes pf-ripple{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@media (min-width:700px){.pf-demo-in{height:min(100dvh - 40px,860px);border-radius:16px}.pf-demo-say p{min-height:2.8em}}
+@media (max-height:480px){.pf-demo-say{padding-block:6px}.pf-demo-say p{font-size:15px;min-height:1.4em}}
+@media (prefers-reduced-motion:reduce){.pf-demo-hand,.pf-demo-bar i{transition:none}.pf-demo-hand.tap svg,.pf-demo-hand.tap::before{animation:none}}
