@@ -121,6 +121,7 @@ For games where the player on turn offers goods to the table and everyone answer
 | Path | Use |
 |---|---|
 | `tools/test.mjs` | All tests (starts a local server when needed) |
+| `tools/ogimages.mjs` | Share pictures for game pages (`og-<id>.png`); a new game needs a tagline there. `tests/seo.test.mjs` checks every public page: title and description length, links, pictures, structured data, sitemap | |
 | `tools/perf.mjs` | Loading and redraw speed on a slowed-down phone: `node tools/perf.mjs --game farholm,glasshouse`. `tools/browser.mjs` is the hidden browser it shares with `check.mjs` | |
 | `tools/check.mjs` | Every game played to the end in a hidden Edge/Chrome; results and leftover English. `--weekly [game\|all]` and `--daily [game\|all]` play the weekly challenge or today's deal from its home card on a server of its own |
 | `tools/release.mjs` | Test, stamp, commit, push, publish, wait until live (`--server` deploys the Worker too) |
