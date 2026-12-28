@@ -162,6 +162,7 @@ const BOARD = [ // whole text nodes
   ['Final round.', 'শেষ রাউন্ড।'], ['You are watching this game.', 'তুমি খেলাটা দেখছ।'],
   ['They seem to be offline. The game waits for them to come back.', 'মনে হচ্ছে ওর নেট গেছে। ও ফিরলে আবার খেলা চলবে।'],
   ['Their move appears as soon as they make it.', 'ও চাল দিলেই এখানে দেখতে পাবে।'],
+  ['No elements left to take, and no plant you can afford. All you can do is pass.', 'ভাঁড়ারে তোলার মতো রসদ নেই, কোনো গাছ লাগানোর মতো রসদও হাতে নেই। এবার দান ছাড়তেই হবে।'], ['Pass', 'দান ছাড়ো'],
   ['Collect', 'তোলো'], ['Clear', 'বাদ দাও'], ['See results', 'ফল দেখো'], ['Rematch', 'আরেকবার'],
   ['You', 'তুমি'], ['Bot', 'বট'], ['Offline', 'অফলাইন'], ['Plants', 'গাছ'], ['Elements', 'রসদ'],
   ['Grows wild:', 'কোথায় মেলে:'], ['You can cultivate this now.', 'এটা এখনই লাগাতে পারো।'], ['Cultivate', 'লাগাও'],
@@ -173,6 +174,7 @@ const BOARD = [ // whole text nodes
   ['The game is over.', 'খেলা শেষ।'], ["It isn't your turn.", 'এখন তোমার দান নয়।'], ['Unknown move.', 'এই চাল চলবে না।'],
   ['Return elements until you hold 10.', 'আগে বাড়তি রসদ ফেরত দাও, হাতে থাকুক 10।'], ["You don't have that element.", 'ওই রসদ তোমার কাছে নেই।'],
   ['Take 3 different elements, or 2 of one when the supply has at least 4.', 'তিনটে আলাদা রসদ নাও। নয়তো ভাঁড়ারে অন্তত 4টা থাকলে একই রসদ দুটো।'],
+  ['You can still make a move.', 'তোমার হাতে এখনও চাল আছে।'],
   ['That plant is not available.', 'ওই গাছ এখন পাওয়া যাবে না।'], ["You can't afford that plant yet.", 'ওই গাছ লাগানোর মতো রসদ এখনও নেই।'],
   ['You already hold 3 cuttings.', 'তোমার হাতে আগেই 3টা কলম।'], ['Unknown tray.', 'এমন ঝুড়ি নেই।'], ['That tray is empty.', 'ঝুড়িটা খালি।'],
 ];
@@ -186,6 +188,7 @@ export const BANGLA = {
   <li><b>গাছ লাগাও:</b> গাছের দাম রসদে মেটাও। তারপর থেকে সারা খেলা ধরে প্রতিটা গাছ নিজের রঙের 1টা রসদ বিনা পয়সায় দেয়।</li>
   <li><b>কলম নাও:</b> একটা গাছ পরে লাগাবে বলে রেখে দাও (বা ঝুড়ি থেকে না দেখে একটা), সঙ্গে পাও 1 মধু। মধু যে-কোনো রসদের কাজ চালায়। কলম রাখা যায় বড়জোর ${MAX_CUTTINGS}টা।</li>
   <li>অতিথিরা কয়েকটা রঙের গাছ দেখতে চান। তোমার বাগানে মিলে গেলে নিজে থেকেই চলে আসেন, সঙ্গে 3 পাপড়ি।</li>
+  <li>কিছুই করার নেই? তাহলে দান ছাড়ো। পরপর সবাই দান ছাড়লে মরসুম সেখানেই শেষ।</li>
   <li>হাতে বড়জোর ${HAND_LIMIT}টা রসদ, বেশি হলে দানের শেষে ফেরত দাও। শেষে পাপড়ি সমান হলে জেতে যে কম গাছ লাগিয়েছে।</li></ul></details>`,
   exact: [
     [PROLOGUE, 'প্রতি বসন্তে গঙ্গার ধারের পুরোনো বাগানবাড়ির লোহার ফটক খোলে। মালিরা পাল্লা দিয়ে লাগায় দেশের সবচেয়ে আশ্চর্য সব গাছ, আর খবর ছড়িয়ে পড়ে দুই বাংলার গাছপাগলদের কাছে: কবিরাজ, মৌলে, শিল্পী, কবি। মরসুম শেষে যার বাগান সেরা, জিত তার।'],
