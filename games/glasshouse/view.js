@@ -1,12 +1,12 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
-import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, takeValid } from './engine.js?v=my183q87';
-import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=my183q87';
-import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=my183q87';
-import { BANGLA } from './bangla.js?v=my183q87';
-import { DESI } from './desi.js?v=my183q87';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my183q87';
-import { keyboard } from '../keys.js?v=my183q87';
+import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, canMove, takeValid } from './engine.js?v=my17vzbl';
+import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=my17vzbl';
+import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=my17vzbl';
+import { BANGLA } from './bangla.js?v=my17vzbl';
+import { DESI } from './desi.js?v=my17vzbl';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=my17vzbl';
+import { keyboard } from '../keys.js?v=my17vzbl';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,6 +34,7 @@ const RULES = `<details class="rules"><summary>How to play Glasshouse</summary><
   <li><b>Cultivate:</b> pay a plant's cost. Every plant you own counts as one free element of its colour from then on.</li>
   <li><b>Take a cutting:</b> reserve a plant (or a blind one from a tray) and gain 1 honey, which pays for any element. You can hold 3 cuttings.</li>
   <li>You may hold at most 10 elements. Return extras at the end of your turn.</li>
+  <li>If there is nothing you can do, you pass. If every grower passes in a row, the season ends there.</li>
   <li>A naturalist visits automatically once your plants meet their interests: 3 bloom each.</li>
   <li>When someone reaches 15 bloom, the round plays out. Most bloom wins; ties go to whoever grew fewer plants.</li></ul></details>`;
 
@@ -98,7 +99,7 @@ export function mount(el, ctx) {
 
   function render() {
     if (!snap || !snap.view) return;
-    const v = V(), room = R(), you = room.you, p = v.players[v.turn], act = canAct();
+    const v = V(), room = R(), you = room.you, p = v.players[v.turn], act = canAct(), stuck = act && !canMove(v, you);
 
     $('nats').innerHTML = v.nats.length ? v.nats.map(id => { const n = NATS[id]; return `<button type="button" class="nat" data-nat="${id}" aria-label="${esc(n.name)}, ${esc(n.ep)}: read their story"><div class="nat-head">${natPortrait(+id.slice(1))}<div class="nat-who"><div class="nat-name">${esc(n.name)}</div><div class="nat-ep">${esc(n.ep)}</div></div></div>
       <div class="reqs">${EL.filter(e => n.req[e]).map(e => `<span class="req t-${e}" title="${n.req[e]} ${EN[e]} plants">${ico(e)}${n.req[e]}</span>`).join('')}<span class="nat-pts" title="3 bloom">3</span></div></button>`; }).join('')
@@ -118,6 +119,7 @@ export function mount(el, ctx) {
       hint = ''; // the shared results panel above the board has the scores and the rematch
     } else if (busy) { status = 'Sending your move…'; hint = 'One moment.'; }
     else if (mine() && v.phase === 'return') { const x = ntok(p) - 10; status = `Return ${x} element${x > 1 ? 's' : ''}`; hint = 'You can hold 10. Tap your elements in your grower panel to put them back.'; }
+    else if (stuck) { status = 'Your turn'; hint = 'No elements left to take, and no plant you can afford. All you can do is pass.'; }
     else if (mine()) { status = 'Your turn'; hint = sel.length ? selHint() : 'Tap elements to collect, or tap a plant to grow or reserve it. Outlined plants are affordable.'; }
     else if (room.seats[v.turn] && room.seats[v.turn].bot) { status = `${nameOf(v.turn)} is tending the beds…`; hint = v.finalRound ? 'Final round.' : `Round ${v.round}.`; }
     else { status = `${nameOf(v.turn)}'s turn`; hint = you < 0 ? 'You are watching this game.' : (room.seats[v.turn] && !room.seats[v.turn].connected ? 'They seem to be offline. The game waits for them to come back.' : 'Their move appears as soon as they make it.'); }
@@ -128,7 +130,7 @@ export function mount(el, ctx) {
         const n = sel.filter(x => x === k).length, can = act && k !== 'honey' && v.bank[k] > 0;
         return `<button type="button" class="tokbtn ${n ? 'sel' : ''}" data-tok="${k}" ${can ? '' : 'disabled'} aria-label="${EN[k]}, ${v.bank[k]} left${n ? `, ${n} selected` : ''}">
           <span class="tok t-${k}">${ico(k)}${n ? `<span class="badge">${n}</span>` : ''}</span><span class="tokn">${v.bank[k]}</span><span class="tokl">${k === 'moon' ? 'Moon' : EN[k]}</span></button>`; }).join('')}</div>
-      ${act ? `<div class="actrow"><button type="button" class="btn primary" data-a="collect" ${valid ? '' : 'disabled'}>Collect${sel.length ? ` ${sel.length}` : ''}</button><button type="button" class="btn" data-a="clear" ${sel.length ? '' : 'disabled'}>Clear</button></div>` : ''}
+      ${stuck ? '<div class="actrow"><button type="button" class="btn primary" data-a="pass">Pass</button></div>' : act ? `<div class="actrow"><button type="button" class="btn primary" data-a="collect" ${valid ? '' : 'disabled'}>Collect${sel.length ? ` ${sel.length}` : ''}</button><button type="button" class="btn" data-a="clear" ${sel.length ? '' : 'disabled'}>Clear</button></div>` : ''}
       `;
 
     $('players').innerHTML = v.players.map((q, qi) => {
@@ -216,6 +218,7 @@ export function mount(el, ctx) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
     const d = t.dataset;
     if (d.a === 'collect') { if (canAct() && takeValid(V().bank, sel)) send({ k: 'take', els: sel.slice() }); return; }
+    if (d.a === 'pass') { if (canAct() && !canMove(V(), V().turn)) send({ k: 'pass' }); return; }
     if (d.a === 'clear') { sel = []; render(); return; }
     if (d.tok && canAct()) { toggleTok(d.tok); render(); return; }
     if (d.nat) { sheet = { kind: 'nat', id: d.nat }; renderSheet(); return; }
