@@ -1,8 +1,8 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { ART } from './art.js?v=my7qcdlf';
-import { deviceId, track } from './stats.js?v=my7qcdlf';
-import { warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my7qcdlf';
-import { busyAt, busyRecheck } from './busy.js?v=my7qcdlf';
+import { ART } from './art.js?v=my7qzzf9';
+import { deviceId, track } from './stats.js?v=my7qzzf9';
+import { warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my7qzzf9';
+import { busyAt, busyRecheck } from './busy.js?v=my7qzzf9';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 
