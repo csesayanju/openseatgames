@@ -6,7 +6,7 @@ for (const n of [2,3,4,2,3,4,2,3,4,4]) {
   while (!G.isOver(s) && t < 2000) {
     const seat = G.actor(s); const m = G.botMove(s, seat);
     const err = G.applyMove(s, seat, m);
-    if (err) { if (m.k==='take' && !m.els.length) G.pass(s); else throw new Error(`illegal bot move ${JSON.stringify(m)}: ${err}`); }
+    if (err) throw new Error(`illegal bot move ${JSON.stringify(m)}: ${err}`);
     t++;
   }
   if (!G.isOver(s)) throw new Error('game did not finish');

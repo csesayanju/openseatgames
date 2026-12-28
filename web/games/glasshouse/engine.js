@@ -67,6 +67,14 @@ export function takeValid(bank, s) {
   if (s.length === 2 && s[0] === s[1]) return bank[s[0]] >= 4;
   return new Set(s).size === s.length && s.length <= 3 && s.every(e => bank[e] > 0);
 }
+/** Whether the seat has anything to do on its turn. If not (no elements left to take, no room for a cutting, no plant it
+ *  can afford) it may pass. A tray only has cards while its row in the nursery is full, so the nursery covers blind cuttings. */
+export function canMove(s, seat) {
+  if (s.phase === 'return' || EL.some(e => s.bank[e] > 0)) return true;
+  const p = s.players[seat], plants = s.market.flat().filter(Boolean);
+  if (plants.length && p.reserved.length < MAX_CUTTINGS) return true;
+  return [...plants, ...p.reserved.map(r => r.id)].some(id => canAfford(p, CAT[id]));
+}
 export function ranking(state) {
   return state.players.map((q, i) => ({ seat: i, points: points(q), cards: q.cards.length }))
     .sort((a, b) => b.points - a.points || a.cards - b.cards);
@@ -156,10 +164,16 @@ export function applyMove(s, seat, m) {
       glog(s, blind ? { k: 'resDeck', p: s.turn, t: f.tier, h } : { k: 'res', p: s.turn, c: id, h });
       return afterAction(s);
     }
+    case 'pass': {
+      if (canMove(s, s.turn)) return 'You can still make a move.';
+      pass(s);
+      return null;
+    }
     default: return 'Unknown move.';
   }
 }
 function afterAction(s) {
+  s.passes = 0;
   const p = s.players[s.turn];
   if (ntok(p) > HAND_LIMIT) {
     if (p.bot) { while (ntok(p) > HAND_LIMIT) { const k = [...EL].sort((a, b) => p.tokens[b] - p.tokens[a])[0]; p.tokens[k]--; s.bank[k]++; } glog(s, { k: 'ret', p: s.turn }); }
@@ -174,7 +188,9 @@ function finishTurn(s) {
   if (ok.length) { const n = ok[0]; s.nats = s.nats.filter(x => x !== n); p.nats.push(n); glog(s, { k: 'nat', p: s.turn, n }); }
   if (!s.finalRound && points(p) >= (s.win || WIN)) { s.finalRound = true; glog(s, { k: 'win', p: s.turn, w: s.win || WIN }); }
   s.turn = (s.turn + 1) % s.players.length;
-  if (s.turn === 0) { if (s.finalRound) { s.over = true; glog(s, { k: 'end', p: 0 }); } else s.round++; }
+  // everyone passed in a row: a pass changes nothing, so nobody could ever move again
+  if (s.passes >= s.players.length || (s.turn === 0 && s.finalRound)) { s.over = true; glog(s, { k: 'end', p: 0 }); }
+  else if (s.turn === 0) s.round++;
   s.phase = 'act';
 }
 
@@ -199,7 +215,7 @@ export function botMove(s, seat, rnd = Math.random) {
     if (av.length) return { k: 'take', els: av };
     if (p.reserved.length < MAX_CUTTINGS) for (let t = 0; t < 3; t++) for (let i = 0; i < 4; i++) if (s.market[t][i]) return { k: 'reserve', from: { type: 'market', tier: t, idx: i } };
     if (aff.length) return { k: 'buy', from: aff[0].from };
-    return { k: 'take', els: [] }; // no legal move exists; the server passes the turn
+    return { k: 'pass' }; // nothing else is legal (see canMove)
   };
   if (!target) return aff.length ? { k: 'buy', from: aff[0].from } : takeAny();
   const need = EL.map(e => [e, Math.max(0, (target.c.cost[e] || 0) - bonus(p, e) - p.tokens[e])]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
@@ -224,8 +240,11 @@ export function botMove(s, seat, rnd = Math.random) {
   return takeAny();
 }
 
-/** Skip a turn when the seat has no legal move (very rare). */
-export function pass(s) { glog(s, { k: 'pass', p: s.turn }); finishTurn(s); }
+/** Skip the turn of a seat with no legal move (very rare); the table's guards may also call this for a stuck bot. */
+export function pass(s) {
+  s.passes = canMove(s, s.turn) ? 0 : (s.passes || 0) + 1;
+  glog(s, { k: 'pass', p: s.turn }); finishTurn(s);
+}
 
 /* ---------- suggestions ---------- */
 /** Plain-English description of a move, from the mover's point of view. */
@@ -237,6 +256,7 @@ export function describe(s, seat, m) {
       return `Cultivate ${c.name}${m.from.type === 'reserve' ? ' from your cuttings' : ''} (${c.pts} bloom, gives ${EN[c.el]})`; }
     case 'reserve': return m.from.type === 'deck' ? `Take a blind ${TIER[m.from.tier].toLowerCase()} cutting` : `Take a cutting of ${CAT[s.market[m.from.tier][m.from.idx]].name}`;
     case 'return': return `Return 1 ${EN[m.el]}`;
+    case 'pass': return 'Pass';
   }
   return '';
 }
@@ -253,7 +273,7 @@ function legalMoves(s, seat) {
     if (p.reserved.length < MAX_CUTTINGS) out.push({ k: 'reserve', from: { type: 'market', tier: t, idx: i } });
   }));
   p.reserved.forEach((r, i) => { if (canAfford(p, CAT[r.id])) out.push({ k: 'buy', from: { type: 'reserve', idx: i } }); });
-  return out;
+  return out.length ? out : [{ k: 'pass' }];
 }
 /** How good a grower's position looks (rough, for ranking suggestions). */
 function evalGrower(s, p) {
