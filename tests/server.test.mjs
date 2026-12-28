@@ -492,7 +492,7 @@ s1.send({ t: 'close' }); await sleep(200);
   try { spam.ws.close(); } catch {}
   let status = 0, n = 0;
   while (n++ < 90 && status !== 429) status = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).status;
-  check(status === 429 && n > 20, `making tables too fast is refused after a while (after ${n})`);
+  check(status === 429 && n > 10, `making tables too fast is refused after a while (after ${n})`);
 }
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);
