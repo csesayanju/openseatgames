@@ -62,7 +62,7 @@ button,input{font:inherit;color:inherit}
 .pf-chip[aria-pressed="true"],.pf-chip[aria-checked="true"]{background:var(--pf-accent);border-color:var(--pf-accent);color:var(--pf-accent-ink)}
 .pf-meta{margin:0 0 -4px;word-spacing:1px;font-size:13px;color:var(--pf-muted);font-weight:600}
 .pf-lvl::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;background:currentColor}
-.pf-lvl.l0{color:#2F8A5B} .pf-lvl.l1{color:#C27A1E} .pf-lvl.l2{color:#C2414F}
+.pf-lvl.l0{color:color-mix(in srgb,#2F8A5B 62%,var(--pf-ink))} .pf-lvl.l1{color:color-mix(in srgb,#C27A1E 62%,var(--pf-ink))} .pf-lvl.l2{color:color-mix(in srgb,#C2414F 62%,var(--pf-ink))} /* mixed with the text colour: readable on light and dark */
 .pf-game[hidden]{display:none}
 .pf-cols.solo{grid-template-columns:minmax(0,1fr)}
 .pf-tables{order:2}
@@ -654,3 +654,6 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
   .pf-ingame .pf-undo .pf-btn{margin-top:-50px}
   .pf-ingame:has(.pf-undo:not([hidden])) .pf-turnline{padding-right:128px}
 }
+/* links drawn as buttons */
+a.pf-btn{text-decoration:none}
+a.pf-btn:not(.primary){color:var(--pf-ink)}
