@@ -10,11 +10,17 @@ import { GAMES, LOOKS, REACT, blurbFor, timeFor, SIDES, sideChips, pageLook, W, 
 import { busyAt, busyRecheck } from './busy.js?v=my7m715p';
 
 /* ================= room ================= */
+const BAR_ICON = {
+  invite: '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.3 1.3M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.3-1.3"/>',
+  home: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+};
+/** A button in the table's bar: words, or on a phone in a game just the picture (the words stay for screen readers). */
+const barLabel = k => `<svg class="pf-bi" viewBox="0 0 24 24" aria-hidden="true">${BAR_ICON[k]}</svg><span class="pf-bt">${k === 'home' ? W.allGames : canShare() ? W.share : W.copy}</span>`;
 export function roomView(code, key = '') {
   const main = $('main');
   main.innerHTML = `<div class="pf-tablebar"><span class="code">${esc(code)}</span><span class="game" id="pf-gname"></span><span class="sp"></span>
       <span class="pf-reactwrap" id="pf-reactwrap" hidden><button class="pf-btn pf-iconbtn" type="button" data-act="reactmenu" id="pf-reactbtn" aria-expanded="false" aria-controls="pf-reacts" aria-label="${W.react}">😊</button>
-        <span class="pf-reacts" id="pf-reacts" role="group" aria-label="${W.react}" hidden>${REACT.map((e, i) => `<button type="button" data-react="${i}" aria-label="${W.reactNames[i]}">${e}</button>`).join('')}</span></span><button class="pf-btn" type="button" data-act="invite">${canShare() ? W.share : W.copy}</button><button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div>
+        <span class="pf-reacts" id="pf-reacts" role="group" aria-label="${W.react}" hidden>${REACT.map((e, i) => `<button type="button" data-react="${i}" aria-label="${W.reactNames[i]}">${e}</button>`).join('')}</span></span><button class="pf-btn" type="button" data-act="invite">${barLabel('invite')}</button><button class="pf-btn" type="button" data-act="home">${barLabel('home')}</button></div>
     <div id="pf-room"><p class="pf-note">${W.joining(esc(code))}</p></div><p class="pf-sr" id="pf-reactlive" aria-live="polite"></p><p class="pf-sr" id="pf-announce" role="status" aria-live="polite"></p>`;
   const roomEl = $('pf-room');
   document.title = W.docTable(code);
@@ -41,7 +47,7 @@ export function roomView(code, key = '') {
     catch { scheduleRetry(); return; }
     let opened = false;
     ws.onopen = () => {
-      opened = true; retry = 0; busyUntil = 0; setConn('');
+      opened = true; retry = 0; busyUntil = 0; heldSent = false; setConn('');
       clearInterval(pingTimer); pingTimer = setInterval(() => { try { ws.send('ping'); } catch {} }, 30000);
     };
     ws.onmessage = ev => {
@@ -159,6 +165,62 @@ export function roomView(code, key = '') {
     setTimeout(() => el.remove(), 2600);
   }
   const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast(W.offline); };
+  /* The bots wait while you read: the guide, or what the round brought (the server does this only when the rest of the
+     table is bots). Told again after a dropped connection. */
+  const reading = new Set(); let heldSent = false;
+  function hold(why, on) {
+    if (on) reading.add(why); else reading.delete(why);
+    tellHold();
+  }
+  function tellHold() {
+    const on = reading.size > 0;
+    if (on === heldSent || !ws || ws.readyState !== 1) return;
+    heldSent = on; ws.send(JSON.stringify({ t: 'reading', on }));
+  }
+  /* The reveal: when a round in which everyone picked at once has been settled, show how it went before the next one.
+     A board offers it as reveal(): { id, pane, gain } - the round's number, its own "last round" panel (copied here, so
+     it is already in the look's words) and what you scored. */
+  let revealed = null, revealAt = 0, revealTimer = 0;
+  function closeReveal() {
+    const box = $('pf-reveal'); hold('reveal', false); clearTimeout(revealTimer);
+    if (!box) return;
+    const had = box.contains(document.activeElement);
+    box.remove(); document.removeEventListener('keydown', revealKey, true);
+    if (had && gameEl) { gameEl.tabIndex = -1; gameEl.focus({ preventScroll: true }); }
+  }
+  function revealKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeReveal(); } else if (e.key === 'Tab') { e.preventDefault(); $('pf-reveal').querySelector('button').focus(); }
+  }
+  function checkReveal() {
+    const r = gameView && gameView.reveal ? gameView.reveal() : null, id = r ? r.id : -1, before = revealed;
+    if (!r && snap.ranking) return; // a board that leaves its last round to the results
+    revealed = id;
+    if (before === null || id === before) return; // the first look at this table, or nothing new
+    closeReveal();
+    if (id < before) return; // a rematch, or a move taken back
+    if (!snap.room.timer) hold('reveal', true);
+    clearTimeout(revealTimer); revealTimer = setTimeout(showReveal, 80); // once the board's words are in the look's language
+  }
+  function showReveal() {
+    const r = alive && mode === 'game' && gameView && gameView.reveal ? gameView.reveal() : null;
+    if (!r || document.querySelector('.pf-tour')) { hold('reveal', false); return; }
+    const pane = r.pane.cloneNode(true); pane.hidden = false;
+    pane.querySelectorAll('[tabindex],[id]').forEach(x => { x.removeAttribute('tabindex'); x.removeAttribute('id'); });
+    pane.querySelectorAll('button').forEach(b => { const s = document.createElement('span'); s.className = b.className; s.innerHTML = b.innerHTML; b.replaceWith(s); }); // only a picture of the board: nothing to press
+    const h = pane.querySelector('h2'); if (h) h.id = 'pf-reveal-h';
+    const box = document.createElement('div');
+    box.id = 'pf-reveal'; box.className = 'pf-ask';
+    box.innerHTML = `<div class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-reveal-h">${Number.isFinite(r.gain) ? `<p class="pf-gain"><span>${W.you}</span> <b>${r.gain < 0 ? '−' + -r.gain : '+' + r.gain}</b></p>` : ''}
+      <div class="pf-reveal-in ${gameEl.className.replace('pf-gamewrap', '')}"></div><button class="pf-btn primary" type="button">${W.goOn}</button></div>`;
+    box.querySelector('.pf-reveal-in').appendChild(pane);
+    revealAt = Date.now();
+    // a second tap meant for the board must not close it unseen
+    box.addEventListener('click', e => { if ((e.target === box || e.target.closest('button')) && Date.now() - revealAt > 450) closeReveal(); });
+    document.body.appendChild(box);
+    document.addEventListener('keydown', revealKey, true);
+    box.querySelector('button').focus({ preventScroll: true });
+    if (snap.room.timer || snap.room.you < 0) revealTimer = setTimeout(closeReveal, 7000); // the clock is running, or you are only watching
+  }
   /* "Confirm each move" (per device): the server checks and describes the move, then you send it or change it */
   const confirmOn = () => lsGet('confirm') === '1';
   let hintBack = 0; // the timer that gives the suggestion buttons back if a tapped move gets no answer
@@ -227,7 +289,8 @@ export function roomView(code, key = '') {
     }
     if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; lastStatus = m.room.status; renderLobby(); return; }
     if (mode !== 'game') {
-      mode = 'game';
+      mode = 'game'; main.classList.add('pf-ingame'); revealed = null;
+      if (m.room.you >= 0 && lsGet(`howto-${m.room.game}`) !== '1') hold('tour', true); // the guide is about to open: no bot moves before it is read
       roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>${W.watching}</p><p class="pf-turnline" id="pf-turnline" hidden></p><div class="pf-undo" id="pf-undo" hidden><button class="pf-btn" type="button" data-act="undo"><span aria-hidden="true">↶</span> ${W.undo}</button></div><section class="pf-results" id="pf-results" hidden aria-live="polite"></section><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div><p class="pf-tablefoot" id="pf-tablefoot" hidden><button class="pf-linkbtn" type="button" data-act="report">${W.reportBtn}</button></p>`;
       $('pf-hints').addEventListener('click', e => {
         const b = e.target.closest('button[data-hint]'); if (!b || !snap || !snap.hints) return;
@@ -254,7 +317,7 @@ export function roomView(code, key = '') {
       gameView = mod.mount(gameEl, { send: sendMove, command: send, toast, skin: m.room.skin || '' });
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
-      tourMod().then(t => { if (!t.tourSeen(`osg-howto-${m.room.game}`)) setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600); }).catch(() => {});
+      tourMod().then(t => { if (!t.tourSeen(`osg-howto-${m.room.game}`)) setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600); else hold('tour', false); }).catch(() => hold('tour', false));
     }
     const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
     renderHints();
@@ -263,6 +326,7 @@ export function roomView(code, key = '') {
     renderUndo(m);
     $('pf-tablefoot').hidden = m.room.you < 0;
     markLast(m, prevTop);
+    tellHold(); checkReveal();
     renderTurn();
     renderResults(); // after the board has this state: it supplies the score details
     sounds(m);
@@ -486,8 +550,9 @@ export function roomView(code, key = '') {
   function gameTour() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '', name = lookName(id, skin) || (GAMES[id] && GAMES[id].meta.name) || id;
+    closeReveal(); hold('tour', true);
     Promise.all([tourMod(), import(`./games/${id}/howto.js?v=my7m715p`)])
-      .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`,
+      .then(([t, g]) => t.startTour({ steps: (skin && g.skinned ? g.skinned(skin) : g.slides).map(sl => ({ ...sl, html: true, pad: 6 })), key: `osg-howto-${id}`, onClose: () => hold('tour', false),
         artClass: { glasshouse: 'gh', tidemark: 'tm', fogbound: 'fb', emberdeep: 'ed', kitefall: 'kf', ironvale: 'iv', steamreach: 'sr', nightfeast: 'nf', loomhall: 'lh', footlight: 'fl', dawnchalk: 'dc', floodward: 'fw', glimpse: 'gl', hopnight: 'hn',
   shoalhold: 'sh',
   masterhall: 'mh',
@@ -498,7 +563,7 @@ export function roomView(code, key = '') {
   deedham: 'dd',
   pollbury: 'pb' }[id] + (skin ? ' ' + skin : '') || '', kicker: bnOn() ? `${name.replace(/ \(.*\)$/, '')} কীভাবে খেলবে` : pageLook === 'desi' ? `${name.replace(/ \(.*\)$/, '')} kaise khelte hain` : `How to play ${name}`,
         firstLabel: bnOn() ? 'এগোও' : pageLook === 'desi' ? 'Aage' : 'Next', lastLabel: bnOn() ? 'চলো খেলি' : pageLook === 'desi' ? 'Chalo, khelte hain!' : "Let's play" }))
-      .catch(() => toast(W.howtoFail));
+      .catch(() => { hold('tour', false); toast(W.howtoFail); });
     return true;
   }
   /** A few seconds of a look's music when the host picks it in the lobby (if music is on). */
@@ -508,7 +573,7 @@ export function roomView(code, key = '') {
     clearTimeout(tasteTimer); startMusic(theme);
     tasteTimer = setTimeout(() => { if (mode === 'lobby') stopMusic(); }, 3000);
   }
-  function teardownGame() { stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { closeReveal(); hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function skinPicker(r, g) {
     const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
@@ -700,8 +765,8 @@ export function roomView(code, key = '') {
   }
   function redrawBar() {
     const bar = main.querySelector('.pf-tablebar'); if (!bar) return;
-    bar.querySelector('[data-act="invite"]').textContent = canShare() ? W.share : W.copy;
-    bar.querySelector('[data-act="home"]').textContent = W.allGames;
+    bar.querySelector('[data-act="invite"]').innerHTML = barLabel('invite');
+    bar.querySelector('[data-act="home"]').innerHTML = barLabel('home');
     $('pf-reactbtn').setAttribute('aria-label', W.react); $('pf-reacts').setAttribute('aria-label', W.react);
     $('pf-reacts').querySelectorAll('[data-react]').forEach(b => b.setAttribute('aria-label', W.reactNames[+b.dataset.react]));
     const w = $('pf-watch'); if (w) w.textContent = W.watching;

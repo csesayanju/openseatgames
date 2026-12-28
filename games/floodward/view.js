@@ -266,6 +266,7 @@ export function mount(el, ctx) {
     error() { busy = false; render(); },
     detail: r => S.detail(r), // one line under the team in the results panel
     note: () => S.note(dryCount(V()), V().granary.length),
+    reveal: () => (snap && snap.view && V().shown ? { id: V().shown.tide, pane: $('lastpane') } : null), // the tide just settled (see room.js)
     word: LOOK && LOOK.exact ? swapper(LOOK) : null, // for error pop-ups and suggested picks, which the app draws
     destroy() { unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('fw'); },
   };

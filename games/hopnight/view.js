@@ -271,6 +271,7 @@ export function mount(el, ctx) {
     error() { busy = false; render(); },
     detail: r => S.detail(r.stamps), // one line under each name in the results panel
     note: () => S.note(V().rounds),
+    reveal: () => { const sh = snap && snap.view && V().shown; return sh ? { id: sh.round, pane: $('reveal'), gain: you() >= 0 ? sh.gain[you()].pts : undefined } : null; }, // the round just settled (see room.js)
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     destroy() { unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('hn'); },
   };
