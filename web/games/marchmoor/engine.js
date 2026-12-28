@@ -52,7 +52,7 @@ export function setup(seats, rnd = Math.random, opts = {}) {
     shuffle(REGIONS.map((_, i) => i), rnd).slice(0, n * DEAL[n]).forEach((r, k) => { own[r] = k % n; });
   } while (PROVINCES.some(p => own[p.land[0]] !== FOLK && p.land.every(r => own[r] === own[p.land[0]])));
   const s = {
-    own, n: own.map(o => (o === FOLK ? FOLK_TROOPS : START_TROOPS[n])), players: seats.map(x => ({ bot: !!x.bot, cards: [], points: 0 })),
+    own, n: own.map(o => (o === FOLK ? FOLK_TROOPS : START_TROOPS[n])), players: seats.map(x => ({ bot: !!x.bot, cards: [], points: 0, from: [0, 0] })),
     first, turn: first, round: 1, rounds: (quick ? QUICK_ROUNDS : ROUNDS)[n], quick, phase: 'place', left: 0, gain: null, took: false, follow: null, fight: null, turns: 1,
     deck: shuffle(Object.entries(CARDS).flatMap(([k, c]) => Array(c).fill(k)), rnd), used: [],
     over: false, winner: null, how: null, log: [], logSeq: 0, seed: Math.floor(rnd() * 4294967296) | 0,
@@ -205,12 +205,17 @@ function attack(s, seat, m) {
   if (s.n[m.from] > 1) { s.follow = { from: m.from, to: m.to }; s.phase = 'follow'; }
   return null;
 }
+/** Add a count to a player's points; `from` keeps what came from land and what from provinces, for the score sheet. */
+function score(s, i, g) {
+  const p = s.players[i]; p.points += g.points;
+  if (p.from) p.from = [p.from[0] + g.land, p.from[1] + g.extra];
+}
 /** Count the land of the player on turn, and hand out troops. */
 function startTurn(s) {
   const i = s.turn, g = income(s, i);
   s.took = false; s.follow = null;
   if (!g.land) { s.phase = 'back'; s.left = BACK_TROOPS; s.gain = null; glog(s, { k: 'landless', p: i }); return; }
-  if (s.round > 1) s.players[i].points += g.points; // everyone starts level: the first count is in round 2
+  if (s.round > 1) score(s, i, g); // everyone starts level: the first count is in round 2
   s.gain = g; s.left = g.troops; s.phase = 'place'; glog(s, { k: 'turn', p: i, n: g.troops, pts: s.round > 1 ? g.points : 0 });
   if (g.land >= CROWN) finish(s, i, 'crown');
 }
@@ -224,7 +229,7 @@ function endTurn(s) {
   if (s.turn === s.first) {
     s.round++;
     if (s.round > s.rounds) { // the last count: everyone at once
-      s.round = s.rounds; const pts = s.players.map((p, k) => { const x = income(s, k).points; p.points += x; return x; });
+      s.round = s.rounds; const pts = s.players.map((p, k) => { const x = income(s, k); score(s, k, x); return x.points; });
       glog(s, { k: 'count', pts }); return finish(s, null, 'points');
     }
   }

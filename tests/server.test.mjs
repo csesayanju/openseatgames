@@ -26,6 +26,7 @@ function client(code, name, pid = rid(), did = '') {
       if (m.t === 'state') { c.last = m; c.waiters.splice(0).forEach(f => f()); }
       if (m.t === 'error') c.errors.push(m.msg);
       if (m.t === 'react') c.reacts.push(m);
+      if (m.t === 'reported') c.reported = (c.reported || 0) + 1;
     };
   });
   c.send = o => c.ws.send(JSON.stringify(o));
@@ -443,6 +444,43 @@ s1.send({ t: 'close' }); await sleep(200);
   await pia.until(s => s.room.status === 'over', 8000);
   check(pia.last.room.seats[1].away && pia.last.view.shown.picks[1] >= 1 && pia.last.ranking.length === 4, 'a stand-in picks for a dropped player, and the game ends');
   for (const c of [pia, sen, eye]) { try { c.ws.close(); } catch {} }
+}
+// Taking back a move, and reporting a problem from a table
+{
+  const make = async game => (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game, listed: false }) })).body.code;
+  // two friends: the first may take a move back until the second has moved
+  const M = await import('../web/games/ironvale/engine.js'), code = await make('ironvale');
+  const a = await client(code, 'Undo A').open(); a.send({ t: 'sit' }); await a.until(s => s.room.isHost);
+  const b = await client(code, 'Undo B').open(); b.send({ t: 'sit' }); await b.until(s => s.room.seats.length === 2);
+  a.send({ t: 'start' }); await a.until(s => s.room.status === 'playing' && s.view); await b.until(s => s.room.status === 'playing' && s.view);
+  const on = a.last.room.actor === a.last.room.you ? a : b, off = on === a ? b : a, was = JSON.stringify(on.last.view), n0 = (on.last.room.last || { n: 0 }).n;
+  check(!on.last.room.undo && !off.last.room.undo, 'undo: nothing to take back before the first move');
+  on.send({ t: 'move', move: M.botMove(on.last.view, on.last.room.you) });
+  await on.until(s => s.room.last && s.room.last.n > n0); await off.until(s => s.room.last && s.room.last.n > n0);
+  check(on.last.room.undo === true && off.last.room.undo === false, 'undo: only the player who moved can take it back');
+  off.send({ t: 'undo' }); await sleep(200);
+  check(off.errors.some(e => /taken back/.test(e)) && on.last.room.last.n === n0 + 1, 'undo: nobody else can');
+  on.send({ t: 'undo' }); await on.until(s => s.room.last.n > n0 + 1); await off.until(s => s.room.last.n > n0 + 1);
+  check(JSON.stringify(on.last.view) === was && on.last.room.last.undo && off.last.room.last.undo && !on.last.room.undo, 'undo: the game is exactly as it was, and both are told');
+  check(!('state' in on.last.room) && !JSON.stringify(on.last.room).includes('moveAt'), 'undo: earlier positions stay on the server');
+  // a move that can be undone, then the other player's move settles it
+  let k = 0;
+  while (k++ < 12) { const p = a.last.room.actor === a.last.room.you ? a : b, n = p.last.room.last.n; p.send({ t: 'move', move: M.botMove(p.last.view, p.last.room.you) }); await a.until(s => s.room.last.n > n); await b.until(s => s.room.last.n > n); if (p === off) break; }
+  check(!on.last.room.undo, 'undo: too late once the other player has moved');
+  // report a problem
+  off.send({ t: 'report', text: '  ' }); off.send({ t: 'report', text: 'The <b>mine</b> gave no points' });
+  for (let i = 0; i < 40 && !off.reported; i++) await sleep(50);
+  check(off.reported === 1, 'report: an empty note is ignored, a real one is taken');
+  off.send({ t: 'report', text: 'two' }); off.send({ t: 'report', text: 'three' }); off.send({ t: 'report', text: 'four' }); await sleep(500);
+  check(off.reported === 3 && off.errors.some(e => /three reports/.test(e)), 'report: three from one player per game');
+  const no = await api('/api/admin/problem?id=1'); check(no.status === 401 || no.status === 403 || no.status === 503, `report: only the admin can read them (${no.status})`);
+  if (process.env.CT_ADMIN) { // the local test server's own made-up key
+    const adm = async p => { const r = await fetch(BASE + p, { headers: { Origin: ORIGIN, Authorization: 'Bearer ' + process.env.CT_ADMIN } }); return r.json(); };
+    const list = (await adm('/api/admin/stats')).reports, mine = list.find(x => /mine/.test(x.text)), full = await adm('/api/admin/problem?id=' + mine.id);
+    check(mine.game === 'ironvale' && !mine.state && JSON.parse(full.state).players.length === 2, 'report: the admin page lists it, with the game to copy');
+    check(!/Undo [AB]/.test(JSON.stringify(full)) && !JSON.stringify(full).includes(off.pid) && !JSON.stringify(full).includes(code), 'report: no names, player ids or table code in it');
+  }
+  for (const c of [a, b]) try { c.ws.close(); } catch {}
 }
 // Rate limits (last: this uses up this address's allowance for making tables)
 {

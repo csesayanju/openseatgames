@@ -9,6 +9,7 @@ import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
 import { weekOf, dayOf, PERIOD_RE, seeded, who, saveScore, topScores, weeklyScore, reportScore, boardFor, hideScore } from './weekly.js';
 import { cleanName, badName } from './names.js';
 import { tryMove, botTurn, safely, stalled, MOVE_LIMIT } from './guard.js';
+import { quiet, watchChance, keep } from './undo.js';
 import { together, actorsOf, nextClocks, seatDue } from './turns.js';
 import { lockout } from './lockout.js';
 import { Busy, viaDO, busyReply, nextReset } from './busy.js';
@@ -29,7 +30,9 @@ const BOT_NAMES = {
 };
 /** A free bot name for this table's look. */
 const botName = r => { const used = r.seats.map(s => s.name); return (BOT_NAMES[r.skin || ''] || BOT_NAMES['']).find(n => !used.includes(n)) || 'Bot'; };
+const REPORTS_MAX = 3, REPORT_CHARS = 500, REPORT_STATE = 150e3; // problem reports: per player and game, the note, the game's copy
 const BOT_DELAY_MS = 900;
+const UNDO_PAUSE = 3;                  // times BOT_DELAY_MS: time to take back a slip before a bot answers it
 const AWAY_MS = 45e3;                  // a player who drops out gets this long on their move before a bot stands in
 const TIMERS = [0, 30, 60, 120];       // per-move timer choices in seconds (0 = off)
 const ROOM_TTL_MS = 48 * 3600e3;      // idle tables are removed after two days
@@ -191,6 +194,12 @@ async function route(req, env) {
       const r = await statsStub(env).fetch('https://stats/report');
       return json(await r.json(), 200, origin);
     }
+    // GET /api/admin/problem?id=N — one reported problem with its copy of the game (admin key)
+    if (url.pathname === '/api/admin/problem' && req.method === 'GET') {
+      { const no = await adminCheck(req, env, origin); if (no) return no; }
+      const r = await statsStub(env).fetch('https://stats/problem/get?id=' + (Number(url.searchParams.get('id')) || 0));
+      return json(await r.json(), r.status, origin);
+    }
     // GET /api/games — catalog
     if (url.pathname === '/api/games' && req.method === 'GET') {
       return json({ games: Object.values(GAMES).map(g => g.meta) }, 200, origin);
@@ -278,12 +287,12 @@ export class Room extends DurableObject {
   }
   /** The game can't go on (the rules keep failing, or it stopped making progress): end it and say so. */
   async stopGame(why) {
-    const r = this.room; r.status = 'over'; r.stopped = why;
+    const r = this.room; r.status = 'over'; r.stopped = why; r.undo = [];
     await this.logError('stopped', { msg: why, moves: r.moves || 0 });
     await this.stat('game', { code: r.code, end: true, moves: r.moves || 0 });
   }
   async ended() {
-    const r = this.room; r.status = 'over';
+    const r = this.room; r.status = 'over'; r.undo = [];
     if (r.weekly) { // the player's score goes on this week's (or today's) board (worked out here, so it can't be faked)
       try {
         const i = r.seats.findIndex(x => !x.bot), score = i >= 0 ? safely(() => weeklyScore(this.game(), r.state, i), null) : null;
@@ -387,7 +396,7 @@ export class Room extends DurableObject {
       t: 'state',
       room: {
         code: r.code, game: r.game, status: r.status, listed: r.listed, hints: !!r.hints, skin: r.skin || '', level: r.level || 'hard', timer: r.timer || 0, private: !!r.private, key: r.private ? r.key || '' : '', quick: !!(r.quick && g.meta.quick), weekly: r.weekly ? { week: r.weekly, res: r.weeklyRes || null } : null,
-        due: this.humanDue(you), now: Date.now(), actor, actors, together: together(g), stopped: r.stopped || '', last: r.last || null,
+        due: this.humanDue(you), now: Date.now(), actor, actors, together: together(g), undo: r.status === 'playing' && this.canUndo(you), stopped: r.stopped || '', last: r.last || null,
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '', away: !!s.auto })),
         you, isHost: pid === host,
@@ -419,6 +428,9 @@ export class Room extends DurableObject {
       }
     } catch { /* the listing is best effort */ }
   }
+  /** Is a person at this table alone with bots? Then a move can be taken back even after the bots have answered it. */
+  solo() { return this.room.seats.filter(x => !x.bot).length === 1; }
+  canUndo(seat) { const u = this.room.undo; return seat >= 0 && !!(u && u.length) && u[u.length - 1].seat === seat; }
   /** The seats on move now (one, or several in a game whose seats pick at once): none when the game is not in play. */
   onMove() {
     const r = this.room, g = this.game();
@@ -430,7 +442,9 @@ export class Room extends DurableObject {
   dues() {
     const r = this.room, conn = this.connectedPids(), now = Date.now();
     const base = r.moveAt || r.updated || now, multi = together(this.game());
-    const opts = { pause: Number(this.env.BOT_DELAY_MS) || BOT_DELAY_MS, timerMs: r.timer ? r.timer * (Number(this.env.TIMER_UNIT_MS) || 1000) : 0, awayMs: Number(this.env.AWAY_MS) || AWAY_MS };
+    // with friends at the table, a bot waits a little longer after a move that can still be taken back
+    const pause = (Number(this.env.BOT_DELAY_MS) || BOT_DELAY_MS) * (r.undo && r.undo.length && !this.solo() ? UNDO_PAUSE : 1);
+    const opts = { pause, timerMs: r.timer ? r.timer * (Number(this.env.TIMER_UNIT_MS) || 1000) : 0, awayMs: Number(this.env.AWAY_MS) || AWAY_MS };
     return this.onMove().map(i => ({ i, due: seatDue(r.seats[i], { ...opts, at: multi && r.at && r.at[i] != null ? r.at[i] : base, connected: conn.has(r.seats[i].pid) }) }));
   }
   /** The earliest time a seat on move must have moved, or null. */
@@ -492,6 +506,7 @@ export class Room extends DurableObject {
       if (!next || r.moves > MOVE_LIMIT || stalled(this.history || (this.history = []), JSON.stringify(next))) await this.stopGame(!next ? 'rules' : r.moves > MOVE_LIMIT ? 'too-long' : 'stuck');
       else {
         r.state = next;
+        if (standIn || r.weekly || !this.solo()) r.undo = []; // somebody else has moved: what's done is done
         this.moved(a, standIn, before);
         if (safely(() => g.isOver(r.state), false)) { await this.ended(); }
       }
@@ -529,6 +544,8 @@ export class Room extends DurableObject {
     const isHost = pid === this.effectiveHost(conn);
     const seatIdx = r.seats.findIndex(s => s.pid === pid);
     const fail = text => { try { ws.send(JSON.stringify({ t: 'error', msg: text })); } catch {} };
+    /** A refusal the table page has its own words for, in every look (`code`). */
+    const failAs = (code, text) => { try { ws.send(JSON.stringify({ t: 'error', code, msg: text })); } catch {} };
     let changed = false, lobbyChanged = false;
 
     switch (msg.t) {
@@ -615,7 +632,7 @@ export class Room extends DurableObject {
         if (!ng) return fail('Unknown game.');
         if (r.seats.length > ng.meta.maxPlayers) return fail(`${ng.meta.name} takes at most ${ng.meta.maxPlayers} players.`);
         if (!ng.meta.bots && r.seats.some(x => x.bot)) return fail(`${ng.meta.name} doesn't have bots.`);
-        r.game = msg.game; r.skin = skinFor(msg.game, r.skin); r.state = null; r.status = 'lobby';
+        r.game = msg.game; r.skin = skinFor(msg.game, r.skin); r.state = null; r.undo = []; r.status = 'lobby';
         changed = lobbyChanged = true; break;
       }
       case 'start':
@@ -627,7 +644,7 @@ export class Room extends DurableObject {
         if (r.weekly && (r.seats.length !== 2 || r.seats.filter(x => x.bot).length !== 1)) return fail(`${r.weekly[0] === 'd' ? 'Today’s deal' : 'The weekly challenge'} is one player against one bot.`);
         // the weekly challenge deals the same cards to everyone this week (a rematch replays the same deal)
         try { r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })), r.weekly ? seeded(`${r.weekly}:${r.game}`) : undefined, { quick: !!(r.quick && g.meta.quick) }); } catch (e) { await this.logError('setup', { crash: String((e && e.stack) || e).slice(0, 400) }); return fail('This game could not start. Please try again.'); }
-        r.stopped = ''; r.moves = 0; this.history = [];
+        r.stopped = ''; r.moves = 0; r.undo = []; r.reports = {}; this.history = [];
         r.weeklyRes = null;
         r.status = 'playing'; r.moveAt = Date.now(); r.at = null; r.last = null;
         r.seats.forEach(x => { x.auto = false; });
@@ -638,14 +655,41 @@ export class Room extends DurableObject {
         if (seatIdx < 0) return fail("You're watching this game.");
         const before = this.onMove();
         if (together(g) && !before.includes(seatIdx)) { try { ws.send(JSON.stringify({ t: 'error', code: 'turn', msg: "It isn't your turn." })); } catch {} return; }
-        const res = tryMove(g, r.state, seatIdx, msg.move);
+        const { result: res, used: chance } = watchChance(() => tryMove(g, r.state, seatIdx, msg.move));
         if (res.crash) { await this.logError('move', { seat: seatIdx, crash: res.crash, msg: JSON.stringify(msg.move).slice(0, 200) }); return fail("Something went wrong with that move, so it wasn't played. Please try another move."); }
         if (res.err) return fail(res.err);
+        { // a move that showed nobody anything new can be taken back, until somebody else moves (see undo.js)
+          const mine = (r.undo || []).filter(x => x.seat === seatIdx);
+          r.undo = !chance && quiet(g, r.state, res.state, seatIdx, msg.move) ? keep(mine, { seat: seatIdx, state: r.state, moveAt: r.moveAt || 0 }) : [];
+        }
         r.state = res.state; r.moves = (r.moves || 0) + 1; this.history = [];
         r.seats[seatIdx].auto = false; this.moved(seatIdx, false, before);
         { const at = ws.deserializeAttachment() || {}; if (at.did && !at.moved) { at.moved = true; try { ws.serializeAttachment(at); } catch {} await this.stat('ev', { did: at.did, ev: 'move', game: r.game }); } } // funnel: first move this visit
         if (safely(() => g.isOver(r.state), false)) { await this.ended(); }
         changed = true; break;
+      }
+      case 'undo': { // take back your last move
+        if (r.status !== 'playing' || !r.state || !this.canUndo(seatIdx)) return failAs('undo', "That move can't be taken back any more.");
+        const back = r.undo.pop(), now = Date.now(), left = r.timer * (Number(this.env.TIMER_UNIT_MS) || 1000);
+        r.state = back.state; r.moves = (r.moves || 0) + 1; this.history = [];
+        r.at = null; r.moveAt = r.timer ? Math.max(back.moveAt, now - left * 2 / 3) : now; // the move clock isn't refilled, but leaves time to choose
+        r.last = { seat: seatIdx, n: ((r.last && r.last.n) || 0) + 1, auto: false, undo: true };
+        changed = true; break;
+      }
+      case 'report': { // "Report a problem": the player's note with a copy of the game, for the admin page (no names, no ids)
+        if (seatIdx < 0 || !r.state) return;
+        const text = String(msg.text || '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').trim().slice(0, REPORT_CHARS);
+        if (!text) return;
+        const sent = r.reports || (r.reports = {}); // per seat, so one player can't fill the list
+        if ((sent[seatIdx] || 0) >= REPORTS_MAX) return failAs('report', 'You have already sent three reports from this game.');
+        sent[seatIdx] = (sent[seatIdx] || 0) + 1; // counted before the wait below, so several at once can't slip past the limit
+        const info = { look: r.skin || 'classic', quick: !!r.quick, level: r.level || '', status: r.status, moves: r.moves || 0, weekly: r.weekly || '', seat: seatIdx, seats: r.seats.map(x => (x.bot ? 'bot' : 'player')), last: r.last || null };
+        let state = JSON.stringify(r.state); if (state.length > REPORT_STATE) state = '';
+        let ok = false; try { ok = (await statsStub(this.env).fetch('https://stats/problem', { method: 'POST', body: JSON.stringify({ game: r.game, text, info: JSON.stringify(info), state }) })).ok; } catch { /* said below */ }
+        if (!ok) { sent[seatIdx]--; return failAs('reportfail', "Your report couldn't be sent. Please try again."); }
+        await this.save();
+        try { ws.send(JSON.stringify({ t: 'reported' })); } catch {}
+        return;
       }
       case 'close':
         if (!isHost) return;

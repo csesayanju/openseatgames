@@ -104,6 +104,8 @@ export function setup(seats, rnd = Math.random, opts = {}) {
   return s;
 }
 export const isOver = s => !!s.over;
+/** Taking back a move (server/src/undo.js). */
+export const undo = { ignore: ['discard', 'back'] }; // cards and tickets you put there yourself
 /** Every seat that may move now: at the start everyone still choosing tickets, then the seat whose turn it is. */
 export const actors = s => (s.over ? [] : s.phase === 'start' ? s.players.flatMap((p, i) => (p.offer ? [i] : [])) : [s.turn]);
 export const actor = s => { const a = actors(s); return a.length ? a[0] : null; };

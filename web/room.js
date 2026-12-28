@@ -49,6 +49,8 @@ export function roomView(code, key = '') {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'state') onState(m);
       else if (m.t === 'error' && m.code === 'name') toast(W.nameHidden);
+      else if (m.t === 'error' && (m.code === 'undo' || m.code === 'report' || m.code === 'reportfail')) { play('error'); reportAnswer(m.code); toast(W[{ undo: 'undoNo', report: 'reportMax', reportfail: 'reportFail' }[m.code]]); }
+      else if (m.t === 'reported') { reportAnswer('ok'); toast(W.reportOk); }
       else if (m.t === 'error' && m.code === 'turn') { play('error'); toast(W.notYourTurn); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'react') showReaction(m);
@@ -226,7 +228,7 @@ export function roomView(code, key = '') {
     if (m.room.status === 'lobby' || !m.view) { if (mode !== 'lobby') teardownGame(); mode = 'lobby'; lastStatus = m.room.status; renderLobby(); return; }
     if (mode !== 'game') {
       mode = 'game';
-      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>${W.watching}</p><p class="pf-turnline" id="pf-turnline" hidden></p><section class="pf-results" id="pf-results" hidden aria-live="polite"></section><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div>`;
+      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>${W.watching}</p><p class="pf-turnline" id="pf-turnline" hidden></p><div class="pf-undo" id="pf-undo" hidden><button class="pf-btn" type="button" data-act="undo"><span aria-hidden="true">↶</span> ${W.undo}</button></div><section class="pf-results" id="pf-results" hidden aria-live="polite"></section><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div><p class="pf-tablefoot" id="pf-tablefoot" hidden><button class="pf-linkbtn" type="button" data-act="report">${W.reportBtn}</button></p>`;
       $('pf-hints').addEventListener('click', e => {
         const b = e.target.closest('button[data-hint]'); if (!b || !snap || !snap.hints) return;
         const h = snap.hints[+b.dataset.hint]; if (!h) return;
@@ -258,10 +260,61 @@ export function roomView(code, key = '') {
     renderHints();
     const prevTop = logTop();
     if (gameView) keepFocus(() => gameView.update(snap));
+    renderUndo(m);
+    $('pf-tablefoot').hidden = m.room.you < 0;
     markLast(m, prevTop);
     renderTurn();
     renderResults(); // after the board has this state: it supplies the score details
     sounds(m);
+  }
+  /** The "take back" button (the server says when your last move can still be undone), and the news that someone did. */
+  let undoneN = null; // the last move already told about
+  function renderUndo(m) {
+    const el = $('pf-undo'), L = m.room.last; if (!el) return;
+    const had = !el.hidden && el.contains(document.activeElement);
+    el.hidden = !m.room.undo; el.firstElementChild.disabled = false;
+    if (had && el.hidden) { gameEl.tabIndex = -1; gameEl.focus({ preventScroll: true }); }
+    if (L && L.undo && undoneN !== null && L.n !== undoneN && m.room.seats[L.seat]) { const t = L.seat === m.room.you ? W.undone : W.undoneBy(m.room.seats[L.seat].name); toast(t); announce(t); }
+    undoneN = L ? L.n : 0;
+  }
+  /* "Report a problem": a short note, which the server sends on with a copy of the game (see the privacy page) */
+  let reportFrom = null;
+  function closeReport() {
+    const box = $('pf-report'); if (!box) return;
+    box.remove(); document.removeEventListener('keydown', reportKey, true);
+    if (reportFrom && document.contains(reportFrom)) reportFrom.focus({ preventScroll: true });
+  }
+  function reportKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeReport(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...$('pf-report').querySelectorAll('textarea,button:not([disabled])')], i = f.indexOf(document.activeElement);
+    if (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+  }
+  /** The server's answer to a report: done (or all three used) closes the box; a failure leaves the note to send again. */
+  function reportAnswer(code) {
+    const box = $('pf-report'); if (!box || code === 'undo') return;
+    if (code === 'reportfail') box.querySelector('[type="submit"]').disabled = false; else closeReport();
+  }
+  function askReport(from) {
+    closeReport(); reportFrom = from;
+    const box = document.createElement('div');
+    box.id = 'pf-report'; box.className = 'pf-ask';
+    box.innerHTML = `<form class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-report-h" aria-describedby="pf-report-p">
+      <h2 id="pf-report-h">${W.reportH}</h2><p id="pf-report-p" class="pf-note">${W.reportP}</p>
+      <textarea class="pf-input" id="pf-report-t" rows="4" maxlength="500" required aria-label="${W.reportH}" placeholder="${W.reportPh}"></textarea>
+      <div class="pf-row"><button class="pf-btn primary" type="submit">${W.reportSend}</button><button class="pf-btn" type="button" data-rp="no">${W.cancel}</button></div></form>`;
+    box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-rp="no"]')) closeReport(); });
+    box.querySelector('form').addEventListener('submit', e => {
+      e.preventDefault();
+      const text = $('pf-report-t').value.trim(); if (!text) return;
+      if (!ws || ws.readyState !== 1) { toast(W.offline); return; }
+      const b = box.querySelector('[type="submit"]'); b.disabled = true;
+      setTimeout(() => { b.disabled = false; }, 6000); // no answer (a dropped connection): let them try again
+      send({ t: 'report', text });
+    });
+    document.body.appendChild(box);
+    document.addEventListener('keydown', reportKey, true);
+    $('pf-report-t').focus();
   }
   /** Run a board update without losing keyboard focus: find the same control again by its data-* attributes. */
   function keepFocus(update) {
@@ -282,6 +335,19 @@ export function roomView(code, key = '') {
   const isTeam = rk => !!(rk && rk.length && rk.every(x => x.team));
   const teamHead = rk => (rk[0].won ? W.teamWon : W.teamLost);
   const teamRow = (rk, name, you, det) => `<li class="${rk[0].won ? 'win' : ''}"><span class="pl">★</span><span class="nm">${rk.map(x => esc(name(x.seat)) + (x.seat === you ? ` <span class="pf-tag you">${W.you}</span>` : '')).join(', ')}${det ? `<span class="dt">${langHTML(det)}</span>` : ''}</span><b>${W.pts(rk[0].points)}</b></li>`;
+  /** Where the points came from: a row for each way to score, a column for each player in finishing order (scores.js).
+   *  Nothing until that file has loaded, in games without points, or when the rows wouldn't add up. */
+  let sheets = null;
+  function scoreTable(r, rk, name) {
+    if (!sheets) { if (sheets === null) { sheets = false; import('./scores.js?v=my7eicut').then(m => { sheets = m; if (alive && mode === 'game') renderResults(); }).catch(() => { sheets = null; }); } return ''; }
+    const s = snap.view && sheets.scoreSheet(r.game, snap.view, GAMES[r.game].engine, rk); if (!s) return '';
+    const team = isTeam(rk), cols = team ? [0] : rk.map(x => x.seat), num = x => (x < 0 ? '−' + -x : String(x));
+    const row = (label, cells, best) => `<tr><th scope="row">${esc(label)}</th>${cols.map(i => `<td${best && cells[i] === best ? ' class="best"' : cells[i] ? '' : ' class="nil"'}>${num(cells[i])}</td>`).join('')}</tr>`;
+    return `<div class="pf-sheet" tabindex="0" role="region" aria-label="${W.sheet}"><table><caption>${W.sheet}</caption>
+      <thead><tr><td></td>${cols.map(i => `<th scope="col"${i === r.you && !team ? ' class="you"' : ''}><span>${esc(team ? W.team : name(i))}</span></th>`).join('')}</tr></thead>
+      <tbody>${s.rows.map(x => row(sheets.rowName(r.game, x.key, x.n, pageLook === 'bangla' && !bnOn() ? '' : pageLook), x.cells, cols.length > 1 ? Math.max(1, ...x.cells) : 0)).join('')}</tbody>
+      <tfoot>${row(W.total, s.total)}</tfoot></table></div>`;
+  }
   /** The shared end-of-game panel: who won, a rematch anyone seated can call, another game with the same friends, and sharing. */
   function renderResults() {
     const el = $('pf-results'); if (!el) return;
@@ -311,14 +377,15 @@ export function roomView(code, key = '') {
     // your crew: the other people at this table, remembered on this device for "Your crews"
     const others = r.seats.filter((s, i) => !s.bot && i !== r.you).map(s => s.name);
     if (r.you >= 0 && others.length) rememberCrew(others, r.game, r.code);
-    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen, chLine, wkLine, r.stopped]);
+    const sheet = roles ? '' : scoreTable(r, rk, name);
+    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen, chLine, wkLine, r.stopped, sheet]);
     resultHead = head;
     if (key === shownResults) return; shownResults = key;
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
     el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">${daily ? '☀️' : '🗓'} ${esc(wkLine)}</p>${W.weeklyHow && W.weeklyHow[r.game] ? `<p class="pf-res-note">${esc(W.weeklyHow[r.game])}</p>` : ''}` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
-      <ol class="pf-podium">${isTeam(rk) ? teamRow(rk, name, r.you, dets[0]) : rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
+      <ol class="pf-podium">${isTeam(rk) ? teamRow(rk, name, r.you, dets[0]) : rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>${sheet}
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
         <button class="pf-btn" type="button" data-act="shareres">${canShare() ? W.shareResult : W.copyResult}</button>${waResult()}</div>
@@ -548,6 +615,8 @@ export function roomView(code, key = '') {
     if (a === 'addbot') { send({ t: 'addBot' }); return; }
     if (a === 'retryload') { if (snap) onState(snap); return; }
     if (a === 'busyretry') { clearTimeout(retryTimer); busyChecked = 0; retry = 0; setConn(W.reconnecting); connect(); return; }
+    if (a === 'undo') { t.disabled = true; closeConfirm(false); send({ t: 'undo' }); setTimeout(() => { t.disabled = false; }, 3000); return; }
+    if (a === 'report') { askReport(t); return; }
     if (a === 'rematch') { send({ t: 'rematch' }); return; }
     if (a === 'another') { pickOpen = !pickOpen; renderResults(); return; }
     if (a === 'shareres') { shareResult(); return; }
@@ -575,6 +644,7 @@ export function roomView(code, key = '') {
     heard = [];
     if (L && L.n !== lastN) {
       if (L.seat === m.room.you) fresh.clear();
+      else if (L.undo) fresh.clear(); // the log went back: nothing in it is new
       else if (lastN && ol && prevTop !== null) {
         for (const li of ol.children) { if (li.textContent === prevTop) break; fresh.add(li.textContent); heard.push(li.cloneNode(true)); }
         const row = gameEl.querySelector(`[data-seat="${L.seat}"]`);
@@ -620,7 +690,8 @@ export function roomView(code, key = '') {
     }
     r.seats.forEach((s, i) => { if (s.away && i !== r.you) parts.push(`<span>${esc(W.standIn(s.name))}</span>`); });
     const ol = logEl();
-    if (r.status === 'playing' && L && (L.seat !== r.you || L.auto || r.together) && r.seats[L.seat] && ol && ol.firstElementChild) {
+    if (r.status === 'playing' && L && L.undo && r.seats[L.seat]) { if (L.seat !== r.you) parts.push(`<span>${esc(W.undoneBy(r.seats[L.seat].name))}</span>`); }
+    else if (r.status === 'playing' && L && (L.seat !== r.you || L.auto || r.together) && r.seats[L.seat] && ol && ol.firstElementChild) {
       parts.push(`<span class="pf-lastmove"><b>${W.lastMove}:</b> ${worded(ol.firstElementChild)}${L.auto ? ` ${esc(W.botFor(r.seats[L.seat].name))}` : ''}</span>`);
     }
     const html = parts.join('');
@@ -652,7 +723,7 @@ export function roomView(code, key = '') {
     },
     onText: refreshText,
     destroy() {
-      closeConfirm(false);
+      closeConfirm(false); closeReport();
       alive = false; clearTimeout(retryTimer); clearInterval(pingTimer); clearInterval(clockTimer);
       tourMod().then(t => t.closeTour()).catch(() => {});
       try { ws && ws.close(1000); } catch {}

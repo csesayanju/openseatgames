@@ -116,6 +116,8 @@ export function setup(seats, rnd = Math.random) {
 }
 export const actor = s => (s.over ? null : s.turn);
 export const isOver = s => !!s.over;
+/** Taking back a move (server/src/undo.js). */
+export const undo = { never: ['patrol'] }; // a search tells the patrol where the smuggler isn't
 
 /** What one seat may see. Only the Smuggler (and everyone, once it's over) sees where they are. */
 export function view(s, seat) {
