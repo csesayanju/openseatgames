@@ -125,6 +125,7 @@ const DRIVER = (id, bots) => `(async () => {
       out.rows = [...rs.querySelectorAll('.pf-podium li')].map(li => ({ name: li.querySelector('.nm').firstChild.textContent.trim(), detail: (li.querySelector('.dt') || {}).textContent || '', score: li.querySelector('b').textContent }));
       out.moves = moves; out.secs = Math.round((Date.now() - t0) / 1000); out.code = location.hash; return out; }
     if (!started && document.querySelector('[data-r]')) { started = true; scan(); }
+    { const go = document.querySelector('#pf-reveal button'); if (go) { if (!out.reveals) scan(); out.reveals = (out.reveals || 0) + 1; go.click(); } } // how the round went: read it, go on
     // tap a suggestion once per board: the panel is redrawn when the server answers. Tapping the same button again every 250 ms
     // on a slow machine passes the server's 40-messages-per-10-s limit, and then real moves are dropped too (a CI flake).
     const b = document.querySelector('button[data-hint="0"]');
@@ -235,7 +236,7 @@ async function playWeekly(b, g, id, seeded, base, weeklyScore) {
     return fits;
   };
   while (Date.now() - t0 < 360000) {
-    for (const m of await b.evaluate('window.__osg ? window.__osg.q.splice(0) : []')) {
+    for (const m of await b.evaluate('(document.querySelector(\'#pf-reveal button\') || { click() {} }).click(), window.__osg ? window.__osg.q.splice(0) : []')) {
       if (m.t === 'error') return fail('the server refused: ' + m.msg);
       last = m;
       if (!m.view || !m.room || !['playing', 'over'].includes(m.room.status)) continue;
