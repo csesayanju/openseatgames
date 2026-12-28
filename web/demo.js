@@ -25,9 +25,9 @@ export async function playDemo({ id, skin = '', name = '', english = false, onCl
   const look = english && skin === 'bangla' ? '' : skin, W = WORDS[look] || WORDS[''];
   let D, V, E;
   try {
-    [D, V, E] = await Promise.all([import(`./games/${id}/demo.js?v=my7roabh`), import(`./games/${id}/view.js?v=my7roabh`), import(`./games/${id}/engine.js?v=my7roabh`)]);
+    [D, V, E] = await Promise.all([import(`./games/${id}/demo.js?v=my7sltfj`), import(`./games/${id}/view.js?v=my7sltfj`), import(`./games/${id}/engine.js?v=my7sltfj`)]);
     if (!document.querySelector(`link[data-game="${id}"]`)) await new Promise(done => {
-      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`./games/${id}/${id}.css?v=my7roabh`, import.meta.url).href;
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`./games/${id}/${id}.css?v=my7sltfj`, import.meta.url).href;
       l.dataset.game = id; l.onload = l.onerror = done; document.head.appendChild(l);
     });
   } catch (e) { open = null; throw e; }

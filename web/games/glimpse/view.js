@@ -1,13 +1,13 @@
 // Glimpse board for the Open Seat Games website. Draws the server's view (your own glimpses only) and sends bids;
 // the server decides what is legal. Every visible word comes from a look's word table: EN here, DESI in desi.js,
 // BANGLA in bangla.js (same keys). The server's error messages and suggested bids are English and go through `word`.
-import { panes } from '../panes.js?v=my7roabh';
-import { SLOTS, COINS, FEE, COLLECTIONS, SET, setBonus, FULL, kindOf, valueOf, scoreOf } from './engine.js?v=my7roabh';
-import { EN } from './words.js?v=my7roabh';
-import { DESI } from './desi.js?v=my7roabh';
-import { BANGLA } from './bangla.js?v=my7roabh';
-import { swapper, wantsEnglish } from '../reword.js?v=my7roabh';
-import { keyboard } from '../keys.js?v=my7roabh';
+import { panes } from '../panes.js?v=my7sltfj';
+import { SLOTS, COINS, FEE, COLLECTIONS, SET, setBonus, FULL, kindOf, valueOf, scoreOf } from './engine.js?v=my7sltfj';
+import { EN } from './words.js?v=my7sltfj';
+import { DESI } from './desi.js?v=my7sltfj';
+import { BANGLA } from './bangla.js?v=my7sltfj';
+import { swapper, wantsEnglish } from '../reword.js?v=my7sltfj';
+import { keyboard } from '../keys.js?v=my7sltfj';
 
 /** The word table for a table's look ('' classic, 'desi', 'bangla'); Bangla players may ask for English words. */
 export const wordsOf = skin => (skin === 'desi' ? DESI : skin === 'bangla' && !wantsEnglish() ? BANGLA : EN);

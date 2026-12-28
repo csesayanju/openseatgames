@@ -1,22 +1,22 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=my7roabh'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my7roabh';
-import { siteLook, applyLook, wordsFor } from './looks.js?v=my7roabh';
-import { isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my7roabh';
-import { busyTime } from './busy.js?v=my7roabh';
-import { DEMOS } from './games/demos.js?v=my7roabh';
+import { META } from './games/meta.js?v=my7sltfj'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my7sltfj';
+import { siteLook, applyLook, wordsFor } from './looks.js?v=my7sltfj';
+import { isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my7sltfj';
+import { busyTime } from './busy.js?v=my7sltfj';
+import { DEMOS } from './games/demos.js?v=my7sltfj';
 
 const styled = {};
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=my7roabh`;
+  const href = `games/${id}/${id}.css?v=my7sltfj`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     styled[id] = new Promise(r => { l.onload = l.onerror = r; setTimeout(r, 4000); }); // the board waits for its styles, so it never shows undressed
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=my7roabh`), import(`./games/${id}/engine.js?v=my7roabh`), styled[id]])
+  return Promise.all([import(`./games/${id}/view.js?v=my7sltfj`), import(`./games/${id}/engine.js?v=my7sltfj`), styled[id]])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -24,7 +24,7 @@ export function loadGame(id) {
 export function warmGame(id) {
   if (!GAMES[id]) return;
   GAMES[id].load().catch(() => {});
-  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import(`./games/${id}/${DEMOS[id] ? 'demo' : 'howto'}.js?v=my7roabh`).catch(() => {}); if (DEMOS[id]) import('./demo.js?v=my7roabh').catch(() => {}); }
+  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import(`./games/${id}/${DEMOS[id] ? 'demo' : 'howto'}.js?v=my7roabh`).catch(() => {}); if (DEMOS[id]) import('./demo.js?v=my7sltfj').catch(() => {}); }
 }
 
 export const GAMES = {
@@ -298,7 +298,7 @@ export const busyHTML = (retryAt, more = '') => `<div class="pf-card pf-busy" ro
 export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=my7roabh');
+export const tourMod = () => import('./tour.js?v=my7sltfj');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on

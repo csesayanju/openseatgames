@@ -11,12 +11,12 @@ const CACHE = 'osg-2';
 const MAX = 100; // entries; the oldest go first, the shell and offline page are never evicted
 const KEEP = ['offline.html', 'icon-192.png', 'favicon.svg'];
 const SHELL = ['./', 'manifest.webmanifest',
-  'platform.css?v=my7roabh', 'config.js?v=my7roabh', 'app.js?v=my7roabh', 'core.js?v=my7roabh',
-  'home.js?v=my7roabh', 'room.js?v=my7roabh', 'looks.js?v=my7roabh', 'stats.js?v=my7roabh',
-  'sfx.js?v=my7roabh', 'art.js?v=my7roabh', 'homeart.js?v=my7roabh', 'qr.js?v=my7roabh', 'music.js?v=my7roabh',
-  'tour.js?v=my7roabh', 'games/meta.js?v=my7roabh',
-  'busy.js?v=my7roabh', 'games/panes.js?v=my7roabh', 'games/keys.js?v=my7roabh', 'games/reword.js?v=my7roabh',
-  'games/motion.js?v=my7roabh', 'games/demos.js?v=my7roabh'];
+  'platform.css?v=my7sltfj', 'config.js?v=my7sltfj', 'app.js?v=my7sltfj', 'core.js?v=my7sltfj',
+  'home.js?v=my7sltfj', 'room.js?v=my7sltfj', 'looks.js?v=my7sltfj', 'stats.js?v=my7sltfj',
+  'sfx.js?v=my7sltfj', 'art.js?v=my7sltfj', 'homeart.js?v=my7sltfj', 'qr.js?v=my7sltfj', 'music.js?v=my7sltfj',
+  'tour.js?v=my7sltfj', 'games/meta.js?v=my7sltfj',
+  'busy.js?v=my7sltfj', 'games/panes.js?v=my7sltfj', 'games/keys.js?v=my7sltfj', 'games/reword.js?v=my7sltfj',
+  'games/motion.js?v=my7sltfj', 'games/demos.js?v=my7sltfj'];
 const abs = u => new URL(u, self.location.href).href;
 const pinned = () => new Set([...KEEP, ...SHELL].map(abs));
 
