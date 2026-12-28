@@ -5,15 +5,15 @@ import {
   GOODS, STYLES, DISTRICTS, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, VOTES, DAYS, QUICK_DAYS,
   step1, step2, skill, free, open, price, covers, brings, favourPrice, majority, movePrice, spare, swapRate, answerGain, tally, sizeOf,
   cardPlays, voterMoves, winMoves, canBuy, growMoves, charmMoves, swapMoves,
-} from './engine.js?v=my7e9m6h';
-import { QUESTIONS } from './questions.js?v=my7e9m6h';
-import { mapSVG, seatMark, ico } from './map.js?v=my7e9m6h';
-import { SCENE_DEFS } from '../scenery.js?v=my7e9m6h';
-import { PROLOGUE, DISTRICT_LORE } from './lore.js?v=my7e9m6h';
-import { DESI } from './desi.js?v=my7e9m6h';
-import { BANGLA } from './bangla.js?v=my7e9m6h';
-import { swapper, wantsEnglish } from '../reword.js?v=my7e9m6h';
-import { keyboard } from '../keys.js?v=my7e9m6h';
+} from './engine.js?v=my7eicut';
+import { QUESTIONS } from './questions.js?v=my7eicut';
+import { mapSVG, seatMark, ico } from './map.js?v=my7eicut';
+import { SCENE_DEFS } from '../scenery.js?v=my7eicut';
+import { PROLOGUE, DISTRICT_LORE } from './lore.js?v=my7eicut';
+import { DESI } from './desi.js?v=my7eicut';
+import { BANGLA } from './bangla.js?v=my7eicut';
+import { swapper, wantsEnglish } from '../reword.js?v=my7eicut';
+import { keyboard } from '../keys.js?v=my7eicut';
 
 const s1 = n => (n === 1 ? '' : 's');
 const GOOD = { pie: 'Pie', poster: 'Poster', tea: 'Tea', tune: 'Tune' };
