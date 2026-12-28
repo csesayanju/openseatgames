@@ -1,11 +1,11 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=my7kj2cu';
-import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=my7kj2cu';
-import { DESI, DESI_RW } from './desi.js?v=my7kj2cu';
-import { BANGLA, BANGLA_RW } from './bangla.js?v=my7kj2cu';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my7kj2cu';
-import { keyboard } from '../keys.js?v=my7kj2cu';
+import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=my7m715p';
+import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=my7m715p';
+import { DESI, DESI_RW } from './desi.js?v=my7m715p';
+import { BANGLA, BANGLA_RW } from './bangla.js?v=my7m715p';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=my7m715p';
+import { keyboard } from '../keys.js?v=my7m715p';
 
 /** Every player-facing word that a skin can change. Desi Tadka lives in desi.js, Bangla in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Kitefall', cn: CN, kite: 'kite', kites: 'kites', gust: 'the gust', gustTitle: 'The gust', ride: 'ride the gust', riding: 'riding the gust',
