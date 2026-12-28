@@ -1,5 +1,6 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
 import { ART } from './art.js?v=my7qzzf9';
+import { dailyArt, weeklyArt, heroArt, GROUP_ART } from './homeart.js?v=my7qzzf9';
 import { deviceId, track } from './stats.js?v=my7qzzf9';
 import { warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my7qzzf9';
 import { busyAt, busyRecheck } from './busy.js?v=my7qzzf9';
@@ -151,6 +152,14 @@ function crewsHTML() {
         <button class="pf-linkbtn" type="button" data-forget="${esc(c.key)}" aria-label="${esc(W.crewForget(c.names.join(', ')))}" title="${esc(W.crewForget(c.names.join(', ')))}">✕</button></span></div>`;
     }).join('')}</section>`;
 }
+/** The picture at the top of a challenge card: its own scene (sunrise for today's deal, a night arena for the weekly
+ *  challenge) with the game of the day dealt onto it as a small card. Without a game yet, it keeps the same height. */
+function challengeBand(kind, head, id = '') {
+  const day = kind === 'daily', name = id ? (lookName(id, pageLook) || GAMES[id].meta.name).replace(/ \(.*\)$/, '') : '';
+  return `<div class="pf-chband ${kind}">${day ? dailyArt(pageLook) : weeklyArt(pageLook)}
+    <div class="pf-chtext"><h2 id="pf-${kind}-h">${head}</h2><b>${name ? langHTML(name) : '&nbsp;'}</b></div>
+    ${id ? `<span class="pf-chcard" style="background:${GAMES[id].art}">${ART[id] || ''}</span>` : ''}</div>`;
+}
 export function homeView() {
   const main = $('main');
   const bn = bnOn();
@@ -167,7 +176,7 @@ export function homeView() {
     </article>`; };
   // Popular games (FIND: popular) come first and show only there; the rest are split into light and deep
   const sort = id => (FIND[id].popular ? 'p' : isLight(id) ? 'l' : 'd');
-  const group = (k, h) => `<section class="pf-group" aria-labelledby="pf-g-${k}"><h3 class="pf-grouph" id="pf-g-${k}">${h}</h3>
+  const group = (k, h) => `<section class="pf-group" aria-labelledby="pf-g-${k}"><h3 class="pf-grouph" id="pf-g-${k}">${GROUP_ART[k]}${h}</h3>
     <div class="pf-games">${Object.entries(GAMES).filter(([id]) => sort(id) === k).map(card).join('')}</div></section>`;
   const gameCards = group('p', W.groupPopular) + group('l', W.groupLight) + group('d', W.groupDeep);
   main.innerHTML = `
@@ -176,12 +185,13 @@ export function homeView() {
         <p>${W.hero}</p>
         ${quickStartHTML()}
         <section class="pf-daily" id="pf-daily" aria-labelledby="pf-daily-h" hidden></section></div>
+      <div class="pf-heroside">${heroArt(pageLook)}
       <div class="pf-card pf-joinbar">
         <div class="pf-field"><label for="pf-code">${W.codeLabel}</label>
           <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="${W.codePh}" aria-label="${W.codeAria}"><button class="pf-btn" type="button" data-act="join">${W.join}</button></div></div>
         <p class="pf-me" id="pf-me">${meHTML()}</p>
         ${installHTML()}
-      </div>
+      </div></div>
     </section>
     <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
     <div id="pf-busy" hidden></div>
@@ -272,20 +282,20 @@ export function homeView() {
     const d = wk.daily, dbox = $('pf-daily');
     if (d && dbox && GAMES[d.game]) {
       const dname = (lookName(d.game, pageLook) || GAMES[d.game].meta.name).replace(/ \(.*\)$/, ''), [day, dbest] = lsGet('daily-best').split(':');
-      dbox.innerHTML = `<h2 class="pf-daily-h" id="pf-daily-h">☀️ ${W.dailyH}</h2>
+      dbox.innerHTML = `${challengeBand('daily', W.dailyH, d.game)}<div class="pf-chbody">
         <p class="pf-note">${langHTML(W.dailyWhat(dname))}</p>
         <div class="pf-row"><button class="pf-btn" type="button" data-daily="${d.game}">${W.dailyPlay}</button>${day === d.day && dbest ? `<span class="pf-note">${W.weeklyYours(esc(dbest))}</span>` : ''}</div>
-        ${d.top && d.top.length ? `<details class="pf-daily-board"><summary>${W.dailyTop(esc(d.total))}</summary><ol class="pf-wk-top">${d.top.slice(0, 10).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(d.day)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol></details>` : ''}`;
+        ${d.top && d.top.length ? `<details class="pf-daily-board"><summary>${W.dailyTop(esc(d.total))}</summary><ol class="pf-wk-top">${d.top.slice(0, 10).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(d.day)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol></details>` : ''}</div>`;
       dbox.hidden = false;
     }
     const box = $('pf-weekly'); if (!box || !GAMES[wk.game]) return;
     const g = GAMES[wk.game], name = (lookName(wk.game, pageLook) || g.meta.name).replace(/ \(.*\)$/, '');
     const left = Math.floor((wk.ends - Date.now()) / 86400e3), mine = lsGet('weekly-' + wk.week);
-    box.innerHTML = `<h2 class="pf-h2" id="pf-weekly-h">🗓 ${W.weeklyH}</h2>
+    box.innerHTML = `${challengeBand('weekly', W.weeklyH, wk.game)}<div class="pf-chbody">
       <p style="margin:0">${langHTML(W.weeklyWhat(name, W.weeklyLeft(left)))}</p>${W.weeklyHow && W.weeklyHow[wk.game] ? `<p class="pf-note" style="margin:0">${W.weeklyHow[wk.game]}</p>` : ''}
       <div class="pf-row"><button class="pf-btn primary" type="button" data-weekly="${wk.game}">${W.weeklyPlay}</button>${mine ? `<span class="pf-note">${W.weeklyYours(esc(mine))}</span>` : ''}</div>
       <h3 class="pf-wk-h">${W.weeklyTop}</h3>${wk.top && wk.top.length ? `<ol class="pf-wk-top">${wk.top.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(wk.week)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol>` : `<p class="pf-note" style="margin:0">${W.weeklyNone}</p>`}
-      <p class="pf-note" style="margin:0">${W.weeklyOnline}</p>`;
+      <p class="pf-note" style="margin:0">${W.weeklyOnline}</p></div>`;
     box.hidden = false;
   }
   // Last time's answer is shown at once while it still holds; otherwise the cards keep their place, so nothing jumps.
@@ -293,7 +303,7 @@ export function homeView() {
     let had = null; try { had = JSON.parse(lsGet('deals') || 'null'); } catch { /* old copy */ }
     const holds = had && had.ends > Date.now() && had.daily && had.daily.ends > Date.now(), same = wk => JSON.stringify({ ...wk, now: 0 });
     if (holds) drawDeals(had);
-    else for (const [id, icon, head] of [['pf-daily', '☀️', W.dailyH], ['pf-weekly', '🗓', W.weeklyH]]) { const b = $(id); b.innerHTML = `<h2 class="${id === 'pf-daily' ? 'pf-daily-h' : 'pf-h2'}" id="${id}-h">${icon} ${head}</h2>`; b.classList.add('pf-soon'); b.hidden = false; }
+    else for (const [kind, head] of [['daily', W.dailyH], ['weekly', W.weeklyH]]) { const b = $('pf-' + kind); b.innerHTML = challengeBand(kind, head); b.classList.add('pf-soon'); b.hidden = false; }
     const settle = () => document.querySelectorAll('.pf-soon').forEach(b => { b.classList.remove('pf-soon'); if (!b.querySelector('button')) b.hidden = true; });
     fetch(`${API}/api/weekly`).then(r => r.json()).then(wk => { if (!holds || same(wk) !== same(had)) drawDeals(wk); settle(); lsSet('deals', JSON.stringify(wk)); }).catch(settle);
   }
