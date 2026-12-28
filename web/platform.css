@@ -590,3 +590,41 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 #pf-report{z-index:59}
 #pf-report textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit}
 @media (max-width:480px){.pf-sheet table{font-size:13px}.pf-sheet th,.pf-sheet td{padding:6px 6px}.pf-sheet thead th span{max-width:52px}.pf-sheet th[scope="row"]{min-width:92px;padding-left:10px}}
+
+/* the reveal: how the round went, before the next one starts (room.js) */
+#pf-reveal{z-index:58}
+#pf-reveal .pf-ask-card{width:min(520px,100%);max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);gap:10px;padding:16px;box-sizing:border-box}
+#pf-reveal .pf-reveal-in{overflow-y:auto;min-height:0;padding:0;background:none}
+#pf-reveal .pf-reveal-in h2{font-family:inherit;font-size:13px;font-weight:700}
+#pf-reveal .pf-reveal-in :is(.gl-res,.sh-ran){color:inherit;margin:8px 0}
+#pf-reveal .pf-ask-card>.pf-btn{min-height:48px;justify-content:center;flex:none}
+#pf-reveal .pf-gain{display:flex;align-items:baseline;justify-content:center;gap:8px;font-weight:600;flex:none}
+#pf-reveal .pf-gain b{font-family:var(--pf-display);font-size:40px;line-height:1;color:var(--pf-accent)}
+#pf-reveal .dc-plf .dc-tag{display:none}
+@media (max-width:640px){#pf-reveal .pf-ask-card{max-height:calc(100vh - 60px);max-height:calc(100svh - 60px);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:no-preference){
+  #pf-reveal .pf-ask-card{animation:pf-rise-in .22s ease-out}
+  #pf-reveal .pf-gain b{animation:pf-count .5s .25s cubic-bezier(.2,1.6,.4,1) backwards}
+  #pf-reveal :is(li,tr,.gl-slot,.dc-pl){animation:pf-rise-in .35s ease-out backwards}
+  #pf-reveal :is(li,tr,.gl-slot,.dc-pl):nth-child(2){animation-delay:.12s}
+  #pf-reveal :is(li,tr,.gl-slot,.dc-pl):nth-child(3){animation-delay:.24s}
+  #pf-reveal :is(li,tr,.gl-slot,.dc-pl):nth-child(4){animation-delay:.36s}
+  #pf-reveal :is(li,tr,.gl-slot,.dc-pl):nth-child(n+5){animation-delay:.48s}
+}
+@keyframes pf-rise-in{from{transform:translateY(14px);opacity:0}}
+@keyframes pf-count{from{transform:scale(.4);opacity:0}}
+/* one thing at a time: the "new looks" note waits while a guide, a question or a game is on screen */
+:root:has(.pf-tour,.pf-ask,.pf-ingame) .pf-lookhint{display:none}
+/* the table's bar in a game on a phone: one row of small buttons, so the board starts higher */
+.pf-tablebar .pf-bi{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:560px){
+  .pf-ingame.pf-main{padding-block:8px 32px;gap:8px}
+  .pf-ingame .pf-tablebar{flex-wrap:nowrap;gap:6px}
+  .pf-ingame .pf-tablebar .code{font-size:18px;letter-spacing:.1em}
+  .pf-ingame .pf-tablebar .game{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pf-ingame .pf-tablebar .sp{flex:1 0 0}
+  .pf-ingame .pf-tablebar .pf-btn{width:44px;height:44px;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;background:none;border-color:transparent}
+  .pf-ingame .pf-tablebar .pf-bi{display:block}
+  .pf-ingame .pf-tablebar .pf-bt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .pf-ingame .pf-turnline{gap:2px 12px;font-size:13px;margin-bottom:6px}
+}

@@ -66,6 +66,8 @@ export function applyMove(s, seat, m) {
 }
 export const view = (s, you) => ({ ...s, picks: hidePicks(s.picks, you) });
 ```
+The reveal: a view may return `reveal(): { id, pane, gain }` (round number, its own last-round panel, your points). `room.js` shows a copy of the panel after each round until Continue. While it, or the guide, is open the page sends `{ t: "reading", on }` and the server holds the bots (only when one person sits with bots; at most 3 minutes).
+
 What the platform does for such a game (`server/src/turns.js`, the Room, `web/room.js`): takes a move from any seat in
 `actors()` (others get an error with `code: 'turn'`); runs one clock per seat (`r.at`: a seat still picking keeps its
 clock when others pick; a new round starts every clock); bots, stand-ins for dropped players and the move timer act per

@@ -202,6 +202,7 @@ export function mount(el, ctx) {
   return {
     detail: r => `${r.exact} exact bid${r.exact === 1 ? '' : 's'}`, // one line under each name in the results panel
     note: () => `Points after ${HANDS.length} rounds.`,
+    reveal: () => { const v = snap && snap.view, n = v && !v.over ? v.players[0].history.length : 0, me = n ? v.players[snap.room.you] : null; return n ? { id: n - 1, pane: $('scores').closest('.kf-pane'), gain: me ? me.history[n - 1].pts : undefined } : null; }, // the round just scored (see room.js)
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.round]) : '');

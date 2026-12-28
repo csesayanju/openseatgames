@@ -222,6 +222,7 @@ export function mount(el, ctx) {
     error() { busy = false; render(); },
     detail: r => T.detail(r.coins, r.items, r.sets), // one line under each name in the results panel
     note: () => T.note,
+    reveal: () => { const n = snap && snap.view ? V().trunks.filter(tr => tr.open).length : 0; return n ? { id: n - 1, pane: $('last').closest('.gl-pane') } : null; }, // the trunk just opened (see room.js)
     word: T === EN ? null : swapper(T), // for error pop-ups and suggested bids, which the app draws
     destroy() { unkeys(); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('gl', 'desi', 'bangla'); },
   };

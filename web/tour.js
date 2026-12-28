@@ -44,9 +44,9 @@ let active = null;
 /**
  * Start a tour. Steps are { title, text, sel?, up?, pad?, optional?, art? }. `art` is an HTML picture
  * shown in the card (drawn inside `artClass`, e.g. a game's root class so its colours apply), and
- * `html: true` lets `text` carry simple markup. `kicker` labels the card ("How to play Tidemark").
+ * `html: true` lets `text` carry simple markup. `kicker` labels the card ("How to play Tidemark"). `onClose` runs when it is finished or skipped.
  */
-export function startTour({ steps, key = DONE_KEY, artClass = '', kicker = '', firstLabel, lastLabel } = {}) {
+export function startTour({ steps, key = DONE_KEY, artClass = '', kicker = '', firstLabel, lastLabel, onClose } = {}) {
   if (active) return;
   const B = bn(), D = !B && desi(); // the বাংলা and Desi Tadka looks: the tour's own words in Bengali or Hinglish
   steps = steps || (B ? STEPS_BN : D ? STEPS_DESI : STEPS);
@@ -154,6 +154,7 @@ export function startTour({ steps, key = DONE_KEY, artClass = '', kicker = '', f
     document.removeEventListener('keydown', onKey, true);
     cancelAnimationFrame(raf); clearInterval(tick); clearTimeout(settle);
     root.remove(); active = null;
+    if (onClose) onClose();
     if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
   }
   function onKey(e) {

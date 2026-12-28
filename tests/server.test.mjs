@@ -455,6 +455,39 @@ s1.send({ t: 'close' }); await sleep(200);
   await sleep(200); check((await adm()).body.posts.find(x => x.id === p.id).people === 1, 'social: a visit by its link counts for the post');
   check((await adm({ op: 'posted', id: p.id, url: 'http://x' })).status === 400 && (await adm({ op: 'delete', id: p.id })).body.posts.every(x => x.id !== p.id), 'social: bad addresses refused, posts can be deleted');
 }
+// Bots wait while the one person at their table reads the guide, and only then; friends are never held up
+{
+  const { code } = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'hopnight', listed: false }) })).body;
+  const a = await client(code, 'Reader').open(); a.send({ t: 'sit' }); await a.until(s => s.room.isHost);
+  a.send({ t: 'addBot' }); a.send({ t: 'addBot' }); await a.until(s => s.room.seats.length === 3);
+  a.send({ t: 'start' }); a.send({ t: 'reading', on: true }); await a.until(s => s.room.status === 'playing');
+  await sleep(1800); check(a.last.room.actors.length === 3, 'reading: the bots wait');
+  a.send({ t: 'reading', on: false }); await a.until(s => s.room.actors.length === 1, 5000);
+  check(a.last.room.actors[0] === a.last.room.you, 'reading: they play on once it is done');
+  // the reader leaves without a word: the bots go on by themselves
+  a.send({ t: 'move', move: { k: 'pick', n: a.last.view.night[a.last.view.round].open[0] } }); a.send({ t: 'reading', on: true }); await sleep(150);
+  const b = await client(code, 'Watcher').open(); await b.until(s => s.view); a.ws.close();
+  await b.until(s => s.room.actors.length === 1, 6000); check(true, 'reading: a closed page frees the bots');
+  try { b.ws.close(); } catch {}
+}
+{
+  const { code } = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'hopnight', listed: false }) })).body;
+  const a = await client(code, 'Friend A').open(); a.send({ t: 'sit' }); await a.until(s => s.room.isHost);
+  const b = await client(code, 'Friend B').open(); b.send({ t: 'sit' }); await b.until(s => s.room.seats.length === 2);
+  a.send({ t: 'addBot' }); await a.until(s => s.room.seats.length === 3); a.send({ t: 'start' }); await a.until(s => s.room.status === 'playing');
+  a.send({ t: 'reading', on: true }); await a.until(s => s.room.actors.length === 2, 6000);
+  check(!a.last.room.actors.includes(2), 'reading: with friends at the table nobody is held up');
+  for (const c of [a, b]) { try { c.ws.close(); } catch {} }
+}
+{ // very quick tapping: other messages may be dropped, but never the end of the reading
+  const { code } = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'hopnight', listed: false }) })).body;
+  const a = await client(code, 'Tapper').open(); a.send({ t: 'sit' }); await a.until(s => s.room.isHost);
+  a.send({ t: 'addBot' }); a.send({ t: 'addBot' }); await a.until(s => s.room.seats.length === 3);
+  a.send({ t: 'start' }); a.send({ t: 'reading', on: true }); await a.until(s => s.room.status === 'playing');
+  for (let i = 0; i < 50; i++) a.send({ t: 'nothing' });
+  a.send({ t: 'reading', on: false }); await a.until(s => s.room.actors.length === 1, 4000);
+  check(true, 'reading: its end is never dropped'); try { a.ws.close(); } catch {}
+}
 // Taking back a move, and reporting a problem from a table
 {
   const make = async game => (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game, listed: false }) })).body.code;

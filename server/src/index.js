@@ -32,6 +32,7 @@ const BOT_NAMES = {
 const botName = r => { const used = r.seats.map(s => s.name); return (BOT_NAMES[r.skin || ''] || BOT_NAMES['']).find(n => !used.includes(n)) || 'Bot'; };
 const REPORTS_MAX = 3, REPORT_CHARS = 500, REPORT_STATE = 150e3; // problem reports: per player and game, the note, the game's copy
 const BOT_DELAY_MS = 900;
+const READ_MS = 180e3;                 // the longest the bots wait while the one person at the table reads the guide or a round's result
 const UNDO_PAUSE = 3;                  // times BOT_DELAY_MS: time to take back a slip before a bot answers it
 const AWAY_MS = 45e3;                  // a player who drops out gets this long on their move before a bot stands in
 const TIMERS = [0, 30, 60, 120];       // per-move timer choices in seconds (0 = off)
@@ -453,7 +454,11 @@ export class Room extends DurableObject {
     // with friends at the table, a bot waits a little longer after a move that can still be taken back
     const pause = (Number(this.env.BOT_DELAY_MS) || BOT_DELAY_MS) * (r.undo && r.undo.length && !this.solo() ? UNDO_PAUSE : 1);
     const opts = { pause, timerMs: r.timer ? r.timer * (Number(this.env.TIMER_UNIT_MS) || 1000) : 0, awayMs: Number(this.env.AWAY_MS) || AWAY_MS };
-    return this.onMove().map(i => ({ i, due: seatDue(r.seats[i], { ...opts, at: multi && r.at && r.at[i] != null ? r.at[i] : base, connected: conn.has(r.seats[i].pid) }) }));
+    const held = this.reading && this.solo() && conn.has(this.reading.pid) ? this.reading.until : 0; // (kept in memory: if the table is put to sleep, its alarm is already set)
+    return this.onMove().map(i => {
+      const due = seatDue(r.seats[i], { ...opts, at: multi && r.at && r.at[i] != null ? r.at[i] : base, connected: conn.has(r.seats[i].pid) });
+      return { i, due: due !== null && due < held ? held : due };
+    });
   }
   /** The earliest time a seat on move must have moved, or null. */
   dueAt() {
@@ -539,7 +544,8 @@ export class Room extends DurableObject {
     // at most 40 messages per 10 seconds from one connection (a real player sends a few); a flood is closed
     { const now = Date.now(), m = this.msgRate || (this.msgRate = new WeakMap()); let w = m.get(ws);
       if (!w || now - w.t > 10e3) { w = { t: now, n: 0 }; m.set(ws, w); }
-      if (++w.n > 40) { if (w.n > 400) { try { ws.close(4429, 'Too many messages'); } catch {} } return; } }
+      const done = this.reading && raw === '{"t":"reading","on":false}'; // never lost, or the bots would go on waiting
+      if (++w.n > 40 && !done) { if (w.n > 400) { try { ws.close(4429, 'Too many messages'); } catch {} } return; } }
     await this.load();
     const r = this.room;
     if (!r) { try { ws.send(JSON.stringify({ t: 'missing' })); } catch {} return; }
@@ -676,6 +682,13 @@ export class Room extends DurableObject {
         if (safely(() => g.isOver(r.state), false)) { await this.ended(); }
         changed = true; break;
       }
+      case 'reading': { // the one person at a table of bots is reading: nobody else moves meanwhile
+        if (r.status !== 'playing' || seatIdx < 0 || !this.solo()) return;
+        this.reading = msg.on ? { pid, until: Date.now() + READ_MS } : null;
+        if (!msg.on && r.timer) { r.moveAt = Date.now(); r.at = {}; await this.save(); this.broadcast(); } // their move clock starts after the reading
+        await this.scheduleBots();
+        return;
+      }
       case 'undo': { // take back your last move
         if (r.status !== 'playing' || !r.state || !this.canUndo(seatIdx)) return failAs('undo', "That move can't be taken back any more.");
         const back = r.undo.pop(), now = Date.now(), left = r.timer * (Number(this.env.TIMER_UNIT_MS) || 1000);
@@ -721,6 +734,7 @@ export class Room extends DurableObject {
     await this.load();
     await this.endSession(ws);
     await this.noteGone();
+    if (this.reading) { this.reading = null; if (this.room) await this.scheduleBots(); }
     this.broadcast();
   }
   async webSocketError(ws) {

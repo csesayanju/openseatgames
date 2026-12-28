@@ -262,6 +262,7 @@ export function mount(el, ctx) {
   return {
     detail: r => (r.smudges === 1 ? '1 smudge' : `${r.smudges} smudges`), // one line under each name in the results panel
     note: () => `The doorsteps after ${totalSteps(V())} strokes.`,
+    reveal: () => { const sh = snap && snap.view && !V().over && V().shown; return sh ? { id: sh.step, pane: $('players').closest('.dc-pane'), gain: you() >= 0 ? sh.picks[you()].gain : undefined } : null; }, // the stroke everyone has just drawn (see room.js)
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.step, x.view.over]) : '');
