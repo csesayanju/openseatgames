@@ -2,6 +2,7 @@
 // language, and link them to the English pages (hreflang) and the sitemap. Bengali rules come from each game's
 // Bangla look (bangla.js); the rest of the text is below. Run: node tools/langpages.mjs (stamp.mjs runs it too).
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -112,7 +113,9 @@ const native = (s, look) => (look === 'desi' ? inner(s) || outer(s) : outer(s)),
 const alt = (id = '') => ['en', 'bn', 'hi'].map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}${l === 'en' ? '' : l + '/'}${id ? id + '/' : ''}">`).join('\n')
   + `\n<link rel="alternate" hreflang="x-default" href="${SITE}${id ? id + '/' : ''}">`;
 const FONTS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=Hind+Siliguri:wght@500;600;700&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap';
-function page({ u, path: p, title, desc, h1, image, imageAlt, body, depth }) {
+const crumbs = (...l) => ({ '@type': 'BreadcrumbList', itemListElement: [['Open Seat Games', ''], ...l].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) });
+const imageOf = id => (fs.existsSync(path.join(WEB, id, `og-${id}.png`)) ? `${SITE}${id}/og-${id}.png` : `${SITE}og-image.png`);
+function page({ u, path: p, title, desc, h1, image, imageAlt, body, depth, ld }) {
   const up = '../'.repeat(depth);
   return `<!doctype html>
 <html lang="${u.lang}" data-look="${u.look}">
@@ -135,6 +138,7 @@ ${alt(p.split('/')[1] || '')}
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#3B47B8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F131B" media="(prefers-color-scheme: dark)">
@@ -142,7 +146,8 @@ ${alt(p.split('/')[1] || '')}
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${FONTS}">
+<link rel="preload" as="style" href="${FONTS}" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="${FONTS}"></noscript>
 <link rel="stylesheet" href="${up}platform.css?v=0">
 </head>
 <body>
@@ -197,14 +202,19 @@ export async function writeLangPages() {
     <p><a href="../../${id}/">${esc(u.english)}: ${esc(en)}</a></p>`;
       const p = `${L}/${id}/`;
       fs.mkdirSync(path.join(WEB, L, id), { recursive: true });
-      fs.writeFileSync(path.join(WEB, L, id, 'index.html'), page({ u, path: p, title: `${name} (${roman(names[id], u.look)}): ${u.titleTail} | Open Seat Games`,
+      fs.writeFileSync(path.join(WEB, L, id, 'index.html'), page({ u, path: p, title: `${name} (${roman(names[id], u.look)}): ${u.titleTail}`, ld: [
+        { '@type': 'Game', '@id': `${SITE}${p}#game`, name, alternateName: [roman(names[id], u.look), en], url: `${SITE}${p}`, description: words.desc, inLanguage: L, image: imageOf(id), isAccessibleForFree: true,
+          numberOfPlayers: { '@type': 'QuantitativeValue', minValue: m.minPlayers, maxValue: m.maxPlayers }, sameAs: `${SITE}${id}/` },
+        crumbs([u.home, `${L}/`], [name, p])],
         desc: words.desc, h1: `${name} · Open Seat Games`, ...(fs.existsSync(path.join(WEB, id, `og-${id}.png`)) ? { image: `${SITE}${id}/og-${id}.png`, imageAlt: `${name} (${en})` } : { image: `${SITE}og-image.png`, imageAlt: 'Open Seat Games' }), body, depth: 2 }));
       urls.push(p);
     }
     // the list page for the language
     const list = IDS.map(id => { const m = META[id], w = (L === 'bn' ? BN : HI)[id];
       return `      <li><a href="${id}/"><b>${esc(native(names[id], u.look))}</b></a> · ${esc(u.players(m.minPlayers, m.maxPlayers))} · ${esc(u.time(m.time))}<br>${esc(w.desc.split(':').slice(1).join(':').trim())}</li>`; }).join('\n');
-    fs.writeFileSync(path.join(WEB, L, 'index.html'), page({ u, path: `${L}/`, title: `${u.home} | Open Seat Games`, desc: u.homeDesc, h1: u.home,
+    fs.writeFileSync(path.join(WEB, L, 'index.html'), page({ u, path: `${L}/`, title: `${u.home} | Open Seat Games`, desc: u.homeDesc, h1: u.home, ld: [
+      { '@type': 'ItemList', name: u.home, inLanguage: L, numberOfItems: IDS.length, itemListElement: IDS.map((id, i) => ({ '@type': 'ListItem', position: i + 1, name: native(names[id], u.look), url: `${SITE}${L}/${id}/` })) },
+      crumbs([u.home, `${L}/`])],
       image: `${SITE}og-image.png`, imageAlt: 'Open Seat Games', depth: 1, body: `    <h1>${esc(u.home)}</h1>
     <p>${esc(u.homeIntro)}</p>
     <ul class="pf-langlist">
@@ -221,10 +231,25 @@ ${list}
     s = s.replace(/(<link rel="canonical"[^>]*>)/, `$1${nl}${alt(id).replace(/\n/g, nl)}`);
     fs.writeFileSync(fp, s);
   }
-  // sitemap
-  const sm = path.join(WEB, 'sitemap.xml'); let x = fs.readFileSync(sm, 'utf8');
-  const add = urls.filter(p => !x.includes(`${SITE}${p}<`)).map(p => `  <url><loc>${SITE}${p}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`).join('\n');
-  if (add) { x = x.replace('</urlset>', add + '\n</urlset>'); fs.writeFileSync(sm, x); }
+  // every English game page links to all the others, in the words of the home page's list
+  const links = [...fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').match(/<nav[^>]*data-foot-nav[\s\S]*?<\/nav>/)[0].matchAll(/<a href="(\w+)\/">([^<]+)<\/a>/g)];
+  for (const id of IDS) {
+    const fp = path.join(WEB, id, 'index.html'), s = fs.readFileSync(fp, 'utf8');
+    const out = s.replace(/(<nav aria-label="More games"><b>[^<]*<\/b> )[\s\S]*?(<\/nav>)/, (m, a, b) => a + links.filter(l => l[1] !== id).map(l => `<a href="../${l[1]}/">${l[2]}</a>`).join(' · ') + b);
+    if (out !== s) fs.writeFileSync(fp, out);
+  }
+  // sitemap: every public page, its picture, and the day its content last changed (compared with the published copy,
+  // leaving out the ?v= stamps, which change every release)
+  const sm = path.join(WEB, 'sitemap.xml'), old = new Map([...fs.readFileSync(sm, 'utf8').matchAll(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+))?/g)].map(m => [m[1], m[2]]));
+  const bare = s => s.replace(/\?v=\w+/g, '').replace(/\r/g, ''), today = new Date().toISOString().slice(0, 10);
+  const published = f => { try { return execFileSync('git', ['show', `origin/gh-pages:${f}`], { cwd: WEB, encoding: 'utf8', maxBuffer: 1e7, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } };
+  const git = published('index.html') !== null; // no published copy at hand (a fresh checkout): keep the dates as they are
+  const rows = ['', ...IDS.map(id => id + '/'), 'bn/', ...IDS.map(id => `bn/${id}/`), 'hi/', ...IDS.map(id => `hi/${id}/`), 'privacy/'].map(p => {
+    const f = `${p}index.html`, was = git ? published(f) : null, same = !git || (was !== null && bare(was) === bare(fs.readFileSync(path.join(WEB, f), 'utf8')));
+    const id = p.split('/').at(-2), img = IDS.includes(id) ? imageOf(id) : p === 'privacy/' ? '' : `${SITE}og-image.png`;
+    return `  <url><loc>${SITE}${p}</loc><lastmod>${(same && old.get(SITE + p)) || today}</lastmod>${img ? `<image:image><image:loc>${img}</image:loc></image:image>` : ''}</url>`;
+  });
+  fs.writeFileSync(sm, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${rows.join('\n')}\n</urlset>\n`);
   return urls.length;
 }
 
