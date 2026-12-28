@@ -1,12 +1,7 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { META } from './games/meta.js?v=my7o3gcl'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my7o3gcl';
 import { ART } from './art.js?v=my7o3gcl';
-import { trackVisit, deviceId , track } from './stats.js?v=my7o3gcl';
-import { qrSVG } from './qr.js?v=my7o3gcl';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my7o3gcl';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my7o3gcl';
-import { GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour , botLevel, levelChips , quickChip , setChallenge, crews, forgetCrew , newPid , maxMinutes , busyHTML } from './core.js?v=my7o3gcl';
+import { deviceId, track } from './stats.js?v=my7o3gcl';
+import { warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my7o3gcl';
 import { busyAt, busyRecheck } from './busy.js?v=my7o3gcl';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
@@ -44,6 +39,7 @@ function wireFinder() {
 /** Play vs bots: pick how many bots (one already chosen), then Play. Calls done(bots). */
 function askBots(id, done) {
   if ($('pf-ask')) return;
+  warmGame(id);
   const g = GAMES[id], m = g.meta, best = bestBots(id), lo = Math.max(1, m.minPlayers - 1), hi = m.maxPlayers - 1;
   // start from the players filter if it fits this game, else the last pick for this game, else the best number
   const fromFilter = wantPlayers && +wantPlayers - 1 >= lo && +wantPlayers - 1 <= hi ? +wantPlayers - 1 : 0;
@@ -211,6 +207,7 @@ export function homeView() {
   async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false) {
     if (quick && !weekly) { ensureName(); $('pf-me').innerHTML = meHTML(); lsSet('lastbots', game); } // vs bots: no pop-up
     else if (needName(() => create(game, quick, side, level, short, weekly))) return;
+    warmGame(game);
     try {
       const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly: weekly === true, daily: weekly === 'daily', hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
@@ -271,7 +268,7 @@ export function homeView() {
 
   // This week's challenge: the game, time left, the best scores, and your own best (kept on this device). The same
   // answer carries today's deal (daily), shown at the top under Quick start, its board folded away.
-  fetch(`${API}/api/weekly`).then(r => r.json()).then(wk => {
+  function drawDeals(wk) {
     const d = wk.daily, dbox = $('pf-daily');
     if (d && dbox && GAMES[d.game]) {
       const dname = (lookName(d.game, pageLook) || GAMES[d.game].meta.name).replace(/ \(.*\)$/, ''), [day, dbest] = lsGet('daily-best').split(':');
@@ -283,14 +280,23 @@ export function homeView() {
     }
     const box = $('pf-weekly'); if (!box || !GAMES[wk.game]) return;
     const g = GAMES[wk.game], name = (lookName(wk.game, pageLook) || g.meta.name).replace(/ \(.*\)$/, '');
-    const left = Math.floor((wk.ends - wk.now) / 86400e3), mine = lsGet('weekly-' + wk.week);
+    const left = Math.floor((wk.ends - Date.now()) / 86400e3), mine = lsGet('weekly-' + wk.week);
     box.innerHTML = `<h2 class="pf-h2" id="pf-weekly-h">🗓 ${W.weeklyH}</h2>
       <p style="margin:0">${langHTML(W.weeklyWhat(name, W.weeklyLeft(left)))}</p>${W.weeklyHow && W.weeklyHow[wk.game] ? `<p class="pf-note" style="margin:0">${W.weeklyHow[wk.game]}</p>` : ''}
       <div class="pf-row"><button class="pf-btn primary" type="button" data-weekly="${wk.game}">${W.weeklyPlay}</button>${mine ? `<span class="pf-note">${W.weeklyYours(esc(mine))}</span>` : ''}</div>
       <h3 class="pf-wk-h">${W.weeklyTop}</h3>${wk.top && wk.top.length ? `<ol class="pf-wk-top">${wk.top.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(wk.week)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol>` : `<p class="pf-note" style="margin:0">${W.weeklyNone}</p>`}
       <p class="pf-note" style="margin:0">${W.weeklyOnline}</p>`;
     box.hidden = false;
-  }).catch(() => {});
+  }
+  // Last time's answer is shown at once while it still holds; otherwise the cards keep their place, so nothing jumps.
+  {
+    let had = null; try { had = JSON.parse(lsGet('deals') || 'null'); } catch { /* old copy */ }
+    const holds = had && had.ends > Date.now() && had.daily && had.daily.ends > Date.now(), same = wk => JSON.stringify({ ...wk, now: 0 });
+    if (holds) drawDeals(had);
+    else for (const [id, icon, head] of [['pf-daily', '☀️', W.dailyH], ['pf-weekly', '🗓', W.weeklyH]]) { const b = $(id); b.innerHTML = `<h2 class="${id === 'pf-daily' ? 'pf-daily-h' : 'pf-h2'}" id="${id}-h">${icon} ${head}</h2>`; b.classList.add('pf-soon'); b.hidden = false; }
+    const settle = () => document.querySelectorAll('.pf-soon').forEach(b => { b.classList.remove('pf-soon'); if (!b.querySelector('button')) b.hidden = true; });
+    fetch(`${API}/api/weekly`).then(r => r.json()).then(wk => { if (!holds || same(wk) !== same(had)) drawDeals(wk); settle(); lsSet('deals', JSON.stringify(wk)); }).catch(settle);
+  }
 
   // The open-tables list refreshes every 15 s while you're looking, once a minute after 3 idle minutes, and stops
   // after 15 (any tap, key or return to the tab wakes it): each refresh costs the free game server a request.

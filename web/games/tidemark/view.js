@@ -1,5 +1,6 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=my7o3gcl';
 import { GOOD_LORE, ORDER_LORE } from './lore.js?v=my7o3gcl';
 import { BANGLA } from './bangla.js?v=my7o3gcl';
@@ -48,7 +49,7 @@ export function mount(el, ctx) {
       <section class="tm-pane"><h2 class="tm-label">Traders</h2><div data-r="players"></div></section>
       <section class="tm-pane"><h2 class="tm-label">Market log</h2><ol class="tm-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, sel = [], sheet = null, busy = false;
 
   const V = () => snap.view, R = () => snap.room;

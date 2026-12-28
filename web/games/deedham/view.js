@@ -1,6 +1,7 @@
 // Deedham board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The lane is a ring of buttons, 7 across and 9 down, with the dice and the turn's choices in the middle, so a
 // phone needs no scrolling to take a turn. Tap any space to read its deed. Trading is the shared panel in ../tradeview.js.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { SPACES, DEEDS, GROUPS, BRIDGES, POST, KEPT, START, FIRST, WAGE, LOAN, OFFERS, TOP, TOLL, FAVOUR, STROLL, ROUNDS, QUICK_ROUNDS,
   actors, deedsOf, holder, rentOf, worth, whyNot, sellPrice, stockOf } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, STORIES } from './lore.js?v=my7o3gcl';
@@ -139,7 +140,7 @@ export function mount(el, ctx) {
       <section class="dd-pane"><h2 class="dd-label">${S.storiesH}</h2><div data-r="stories"></div></section>
       ${S.rules || rules(S)}
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   // sheet: a space whose deed is open, or a story ({ lore }); bid: the sum being chosen; stroll: choosing a Short Cut
   let snap = null, busy = false, sheet = null, bid = null, bidFor = '', stroll = false, seen = null, seenBox = '';
   const kinds = [{ id: 'cash', name: S.money, icon: ico('coin'), money: true }, ...DEEDS.map(x => ({ id: `d${x.d}`, name: S.deed[x.d], icon: `<span class="dd-gi g${x.g}">${ico(`g${x.g}`)}</span>`, one: true }))];

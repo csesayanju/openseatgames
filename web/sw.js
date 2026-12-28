@@ -14,7 +14,8 @@ const SHELL = ['./', 'manifest.webmanifest',
   'platform.css?v=my7o3gcl', 'config.js?v=my7o3gcl', 'app.js?v=my7o3gcl', 'core.js?v=my7o3gcl',
   'home.js?v=my7o3gcl', 'room.js?v=my7o3gcl', 'looks.js?v=my7o3gcl', 'stats.js?v=my7o3gcl',
   'sfx.js?v=my7o3gcl', 'art.js?v=my7o3gcl', 'qr.js?v=my7o3gcl', 'music.js?v=my7o3gcl',
-  'tour.js?v=my7o3gcl', 'games/meta.js?v=my7o3gcl'];
+  'tour.js?v=my7o3gcl', 'games/meta.js?v=my7o3gcl',
+  'busy.js?v=my7o3gcl', 'games/panes.js?v=my7o3gcl', 'games/keys.js?v=my7o3gcl', 'games/reword.js?v=my7o3gcl'];
 const abs = u => new URL(u, self.location.href).href;
 const pinned = () => new Set([...KEEP, ...SHELL].map(abs));
 

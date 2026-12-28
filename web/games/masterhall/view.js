@@ -1,6 +1,7 @@
 // Masterhall board for the Open Seat Games website. Draws the server's view and sends moves; the server decides
 // what is legal. A turn: pick one of your workers, then a workshop (and a commission, to take or deliver one).
 // After a job at the top skill, pick the hall your new master joins.
+import { panes } from '../panes.js?v=my7o3gcl';
 import {
   SHOPS, SHOP_NAME, HALLS, HALL_NAME, GOODS, TOP, SEATS, SQUEEZE, HIRE_COST, UNFINISHED, COINS_PER, ORDER_LIMIT, MAX_WORKERS, MIN_WORKERS, START_WORKERS, NO_SEAT,
   STORES_MORE, SCHOOL_START, PURSE_COINS, MAKERS_FREE, PATRON_POINTS, BONUS_MAX, STORES_PER, SCHOOL_PER, PURSE_PER, MAKERS_PER, PATRONS_PER,
@@ -135,7 +136,7 @@ export function mount(el, ctx) {
       <section class="mh-pane"><h2 class="mh-label">${S.playersH}</h2><div data-r="players"></div></section>
       <section class="mh-pane"><h2 class="mh-label">${S.logH}</h2><ol class="mh-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   const sites = SHOPS.map((_, i) => Object.entries(SHAPES).map(([k, m]) => `--${k}x:${(m.at[i][0] / m.W * 100).toFixed(2)}%;--${k}y:${((m.at[i][1] + 10) / m.H * 100).toFixed(2)}%`).join(';'));
   let out = {}; // the workers at each workshop, as they stand on the map
   const errand = traveller({ // a worker walks from the square to the workshop

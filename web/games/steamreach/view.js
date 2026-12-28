@@ -1,5 +1,6 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
   START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=my7o3gcl';
@@ -68,7 +69,7 @@ export function mount(el, ctx) {
       <details class="sr-pane sr-fold" ${fold}><summary><h2 class="sr-label">${S.goods}<span class="lore-tip"> · tap a cube for its story</span></h2></summary><div data-r="goods"></div></details>
       <details class="sr-pane sr-fold" ${fold}><summary><h2 class="sr-label">${S.log}</h2></summary><ol class="sr-log" data-r="log"></ol></details>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, sheet = null, pick = null; // pick: {node, color} cube chosen for hauling
 
   const V = () => snap.view, R = () => snap.room;

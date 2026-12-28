@@ -1,5 +1,6 @@
 // Railspan board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. Claiming a route is always two taps: a track on the map (or a city, or a line in the list), then how to pay.
+import { panes } from '../panes.js?v=my7o3gcl';
 import {
   COLORS, OPEN, SWEEP, TRAINS, QUICK_TRAINS, LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM,
   CITY, ROUTES, ADJ, TICKETS, routePoints, closed, payments, ticketDone,
@@ -100,7 +101,7 @@ export function mount(el, ctx) {
       <section class="rs-pane p-can" data-r="can"></section>
       ${S.rules || RULES}
     </div></div><p class="rs-live" aria-live="polite" data-r="live"></p><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, sheet = null, back = null, keep = new Set(), offerKey = '', look = null, zoom = false;
 
   const V = () => snap.view, R = () => snap.room;

@@ -1,6 +1,7 @@
 // Farholm board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The island is one SVG; places are picked by tap and confirmed with a second tap or the button under the map.
 // Trading is the shared panel in ../tradeview.js.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { HEXES, VERTS, EDGES, GOODS, COST, CARDS, PIECES, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, WIN, QUICK_WIN, BANK_SHOWN,
   actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, STORIES } from './lore.js?v=my7o3gcl';
@@ -163,7 +164,7 @@ export function mount(el, ctx) {
       <section class="fh-pane"><h2 class="fh-label">${S.storiesH}</h2><div data-r="stories"></div></section>
       ${S.rules || rules(S)}
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   // mode: what a tap on the island picks ('road', 'village', 'town', 'watch' for the Storm Watch card, or null); sel: the place picked
   let snap = null, busy = false, mode = null, sel = {}, q = null, picks = {}, ask = null, lore = null, seen = null, seenOffer = '', desk = tradeDesk({ kinds: GOODS.map(g => ({ id: g, name: S.good[g], icon: ico(g) })), words: S.trades });
 

@@ -1,6 +1,7 @@
 // Floodward board for the Open Seat Games website. Draws the server's view and sends picks;
 // the server decides what is legal. Everyone picks at once (see engine.js), so the board only
 // shows your own pick and who else has picked, never what.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { KINDS, HIGH, cardOf, helpOf, threatAt, dryCount, lampFits } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, LORE } from './lore.js?v=my7o3gcl';
 import { DESI } from './desi.js?v=my7o3gcl';
@@ -110,7 +111,7 @@ export function mount(el, ctx) {
       <section class="fw-pane"><h2 class="fw-label">${esc(S.log)}</h2><ol class="fw-log" data-r="log"></ol></section>
       <div data-r="rules"></div>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, selCard = null, selTo = null, lore = null, story = false, seen = '', rulesFor = 0;
 
   const V = () => snap.view, R = () => snap.room;

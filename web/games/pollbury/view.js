@@ -1,6 +1,7 @@
 // Pollbury board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. Winning voters is two taps: a district on the map, then how many. Moves and favour cards that need a place or
 // a rival ask one question at a time, answered on the map or with the buttons.
+import { panes } from '../panes.js?v=my7o3gcl';
 import {
   GOODS, STYLES, DISTRICTS, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, VOTES, DAYS, QUICK_DAYS,
   step1, step2, skill, free, open, price, covers, brings, favourPrice, majority, movePrice, spare, swapRate, answerGain, tally, sizeOf,
@@ -106,7 +107,7 @@ export function mount(el, ctx) {
       <section class="pb-pane p-map"><div class="pb-label"><h2>${S.mapH}</h2><span class="lore-tip"> ${S.mapTip}</span></div>${SCENE_DEFS}<div class="pb-mapbox" data-r="map"></div></section>
       ${S.rules || RULES}
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, sheet = null, back = null, pick = null, turnKey = '';
 
   const V = () => snap.view, R = () => snap.room;

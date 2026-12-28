@@ -1,5 +1,6 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, canMove, takeValid } from './engine.js?v=my7o3gcl';
 import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=my7o3gcl';
 import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=my7o3gcl';
@@ -54,7 +55,7 @@ export function mount(el, ctx) {
       <section class="pane p-players"><h2 class="label">Growers</h2><div data-r="players"></div></section>
       <section class="pane p-log"><h2 class="label">Garden journal</h2><ol class="log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, sel = [], sheet = null, busy = false;
 
   const V = () => snap.view;

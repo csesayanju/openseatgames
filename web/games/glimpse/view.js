@@ -1,6 +1,7 @@
 // Glimpse board for the Open Seat Games website. Draws the server's view (your own glimpses only) and sends bids;
 // the server decides what is legal. Every visible word comes from a look's word table: EN here, DESI in desi.js,
 // BANGLA in bangla.js (same keys). The server's error messages and suggested bids are English and go through `word`.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { SLOTS, COINS, FEE, COLLECTIONS, SET, setBonus, FULL, kindOf, valueOf, scoreOf } from './engine.js?v=my7o3gcl';
 import { EN } from './words.js?v=my7o3gcl';
 import { DESI } from './desi.js?v=my7o3gcl';
@@ -52,7 +53,7 @@ export function mount(el, ctx) {
       <section class="gl-pane gl-bag"><h2 class="gl-label">${esc(T.leftH)}</h2><div data-r="left"></div></section>
       <section class="gl-pane gl-logp"><h2 class="gl-label">${esc(T.logH)}</h2><ol class="gl-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, lore = null, story = false, want = null, wantKey = '';
 
   const V = () => snap.view, R = () => snap.room;

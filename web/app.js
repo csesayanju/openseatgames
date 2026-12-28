@@ -1,24 +1,27 @@
 // Open Seat Games website: start-up and routing (home page or a table room). The parts live in core.js, home.js and room.js.
-import { META } from './games/meta.js?v=my7o3gcl'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=my7o3gcl';
-import { ART } from './art.js?v=my7o3gcl';
-import { trackVisit, deviceId } from './stats.js?v=my7o3gcl';
-import { qrSVG } from './qr.js?v=my7o3gcl';
-import { siteLook, setSiteLook, applyLook, wordsFor, mountLookPicker, SWATCH } from './looks.js?v=my7o3gcl';
-import { startMusic, stopMusic, isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my7o3gcl';
-import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker , current, setCurrent } from './core.js?v=my7o3gcl';
+import { trackVisit } from './stats.js?v=my7o3gcl';
+import { setSiteLook, mountLookPicker } from './looks.js?v=my7o3gcl';
+import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker, current, setCurrent } from './core.js?v=my7o3gcl';
 import { homeView } from './home.js?v=my7o3gcl';
-import { roomView } from './room.js?v=my7o3gcl';
 
 /* ================= routing ================= */
 // current (the page part on screen) lives in core.js, so the look switcher can see it
+const roomMod = () => import('./room.js?v=my7o3gcl');
+const later = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 800));
+let asked = 0; // counts page changes, so a table page that arrives late doesn't replace a newer one
 function route() {
+  const mine = ++asked;
   // #ABCD is a table; #ABCD-K3X9Q2 is a private table's invite (the code, then its key)
   const m = (location.hash || '').replace('#', '').toUpperCase().match(/^([A-Z]{4})(?:-([A-Z0-9]{6}))?$/);
   if (current) { current.destroy(); setCurrent(null); }
   setConn('');
-  trackVisit(m ? '/table' : '/');
-  setCurrent(m ? roomView(m[1], m[2] || '') : homeView());
+  later(() => trackVisit(m ? '/table' : '/'));
+  if (!m) { setCurrent(homeView()); later(() => roomMod().catch(() => {})); return; } // the table page comes next: have it ready
+  roomMod().then(r => { if (mine === asked) setCurrent(r.roomView(m[1], m[2] || '')); }).catch(() => {
+    if (mine !== asked) return;
+    $('main').innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.loadFail}</p><div class="pf-row"><button class="pf-btn primary" type="button">${W.retry}</button></div></div>`;
+    $('main').querySelector('button').addEventListener('click', () => location.reload());
+  });
 }
 window.addEventListener('hashchange', route);
 

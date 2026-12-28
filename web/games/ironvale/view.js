@@ -1,5 +1,6 @@
 // Ironvale board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
   checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=my7o3gcl';
@@ -76,7 +77,7 @@ export function mount(el, ctx) {
       <section class="iv-pane"><h2 class="iv-label">Industrialists</h2><div data-r="players"></div></section>
       <details class="iv-pane iv-fold" ${fold}><summary><h2 class="iv-label">The Vale gazette</h2></summary><ol class="iv-log" data-r="log"></ol></details>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   let snap = null, busy = false, sheet = null, mode = null, btype = null;
 
   const V = () => snap.view, R = () => snap.room;

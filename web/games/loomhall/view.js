@@ -1,5 +1,6 @@
 // Loomhall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { panes } from '../panes.js?v=my7o3gcl';
 import { COLOURS, MOTIFS, CN, MN, SIZE, CELLS, SPACES, ROWS, COLS, LINES, PATTERNS, FREE_STEPS, START_SILK, COLOUR_LINE, MOTIF_LINE, PAIR, FIRST, LATER, DISCARD, REFILL_AT,
   colourOf, motifOf, tileName, cellName, stepsTo, silkCost, reachable, emptyCells, clothScore, scoreOf, patternDone, patternCells } from './engine.js?v=my7o3gcl';
 import { PROLOGUE, COLOUR_LORE, MOTIF_LORE, PATTERN_LORE } from './lore.js?v=my7o3gcl';
@@ -54,7 +55,7 @@ export function mount(el, ctx) {
       <section class="lh-pane"><h2 class="lh-label">Weavers</h2><div data-r="players"></div></section>
       <section class="lh-pane"><h2 class="lh-label">Hall log</h2><ol class="lh-log" data-r="log"></ol></section>
     </div></div><div data-r="overlay"></div>`;
-  const $ = k => el.querySelector(`[data-r="${k}"]`);
+  const $ = panes(el);
   // pick: the space chosen this turn, the order tiles were placed in ([tile index, cell]), and which tile goes next
   let snap = null, pick = null, sheet = null, busy = false;
 
