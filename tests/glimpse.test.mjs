@@ -21,6 +21,13 @@ const call = (s, bids) => { let err = null; bids.forEach((b, i) => { if (s.picks
   check(q.trunks.length === G.QUICK_TRUNKS && q.quick, 'a quick game has 5 trunks');
   const six = G.setup(seats(6));
   check(six.trunks.every(t => t.seen.length === 6 && new Set(t.seen).size === 4), 'with 6 players every item is glimpsed and two overlap');
+  // with 5 or 6, who shares a glimpse changes from trunk to trunk: a fixed pair would have nothing of its own and win less
+  for (const n of [5, 6]) {
+    const pairs = {}, T = 600; let trunks = 0;
+    for (let k = 0; k < T; k++) for (const t of G.setup(seats(n)).trunks) { trunks++; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) if (t.seen[a] === t.seen[b]) pairs[a + '-' + b] = (pairs[a + '-' + b] || 0) + 1; }
+    const all = n * (n - 1) / 2, each = trunks * (n - 4) / all;
+    check(Object.keys(pairs).length === all && Object.values(pairs).every(x => Math.abs(x - each) < each * 0.3), `with ${n} players every pair of seats shares a glimpse equally often`);
+  }
   check(G.actors(s).length === 4 && G.actor(s) === 0, 'everyone picks at once; actor() is the first of them');
 }
 
