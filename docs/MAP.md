@@ -121,7 +121,7 @@ For games where the player on turn offers goods to the table and everyone answer
 | `tools/stamp.mjs`, `tools/meta.mjs` | Cache-busting `?v=` stamps; regenerate `games/meta.js` |
 | `tools/uptime.mjs` | Live check (site, game page, deep health, a real table); run by `.github/workflows/uptime.yml` every 30 min, which opens/closes an `uptime` issue |
 | `tools/devserver.mjs` | Start/stop the local game server for scripts |
-| `tests/<id>.test.mjs` | Bot-vs-bot rule tests per game (`engine.test.mjs` is Glasshouse) |
+| `tests/<id>.test.mjs` | Bot-vs-bot rule tests per game (Glasshouse has two: `engine.test.mjs`, and `glasshouse.test.mjs` for a seat with no move) |
 | `tests/fairness.test.mjs` | Every seat wins its fair share (Medium bots), bots never make illegal moves, games never stall (full and quick) |
 | `tests/imports.test.mjs` | home/room/app import every core.js name they use |
 | `tests/syntax.test.mjs` | Every script parses (pipes each to Node as a module; plain `node --check` misses errors here) |

@@ -162,6 +162,7 @@ const BOARD = [ // whole text nodes
   ['Final round.', 'Last round!'], ['You are watching this game.', 'Tum yeh game dekh rahe ho.'],
   ['They seem to be offline. The game waits for them to come back.', 'Lagta hai unka net chala gaya. Wapas aane tak game ruka hai.'],
   ['Their move appears as soon as they make it.', 'Unki chaal aate hi yahan dikhegi.'],
+  ['No elements left to take, and no plant you can afford. All you can do is pass.', 'Bhandaar khaali hai, aur koi paudha abhi lag nahi sakta. Is baar bas baari chhodo.'], ['Pass', 'Baari chhodo'],
   ['Collect', 'Uthao'], ['Clear', 'Hatao'], ['See results', 'Result dekho'], ['Rematch', 'Ek aur baazi'],
   ['You', 'Tum'], ['Bot', 'Bot'], ['Offline', 'Offline'], ['Plants', 'Paudhe'], ['Elements', 'Saamaan'],
   ['Grows wild:', 'Kahaan milta hai:'], ['You can cultivate this now.', 'Yeh abhi lag sakta hai.'], ['Cultivate', 'Lagao'],
@@ -173,6 +174,7 @@ const BOARD = [ // whole text nodes
   ['The game is over.', 'Game khatam ho chuka hai.'], ["It isn't your turn.", 'Abhi tumhari baari nahi hai.'], ['Unknown move.', 'Yeh chaal nahi chalegi.'],
   ['Return elements until you hold 10.', 'Pehle extra saamaan lautao, haath mein 10 rehne do.'], ["You don't have that element.", 'Yeh saamaan tumhare paas nahi hai.'],
   ['Take 3 different elements, or 2 of one when the supply has at least 4.', '3 alag cheezein lo, ya ek hi cheez 2, agar bhandaar mein kam se kam 4 hon.'],
+  ['You can still make a move.', 'Abhi tumhare paas chaal baaki hai.'],
   ['That plant is not available.', 'Yeh paudha abhi nahi mil sakta.'], ["You can't afford that plant yet.", 'Is paudhe ke liye saamaan abhi kam hai.'],
   ['You already hold 3 cuttings.', 'Tumhare paas pehle se 3 cuttings hain.'], ['Unknown tray.', 'Aisi koi tokri nahi.'], ['That tray is empty.', 'Tokri khaali hai.'],
 ];
@@ -187,6 +189,7 @@ export const DESI = {
   <li><b>Paudha lagao:</b> paudhe ka daam saamaan se chukao. Uske baad har paudha poore game apne rang ka 1 saamaan free deta hai.</li>
   <li><b>Cutting rakho:</b> koi paudha baad ke liye rakh lo (ya tokri se surprise wala), aur pao 1 Shahad. Shahad kisi bhi saamaan ki jagah chalta hai. Max ${MAX_CUTTINGS} cuttings.</li>
   <li>Har mehmaan kuch rangon ke paudhe dekhna chahta hai. Tumhare paudhe match hue toh woh khud aa jaata hai, saath mein 3 pankhudi.</li>
+  <li>Karne ko kuch bhi nahi bacha? Baari chhodo. Sabne ek ke baad ek baari chhodi toh flower show wahin khatam.</li>
   <li>Haath mein max ${HAND_LIMIT} saamaan; zyada ho toh baari ke end mein lautao. Aakhir mein pankhudi barabar? Jisne kam paudhe lagaaye, jeet uski.</li></ul></details>`,
   exact: [
     [PROLOGUE, 'Hyder Ali ne 1760 mein Bengaluru mein Lalbagh banwaya, aur Tipu Sultan ne ise duniya bhar ke paudhon se bhar diya. 1889 mein beech mein London ke Crystal Palace jaisa ek Glass House khada hua. Ab har Republic Day aur Independence Day pe yahan India ka sabse bada flower show lagta hai. Har state ke maali jagah ke liye bhidte hain, aur Ladakh se Kanyakumari tak ke plant lovers dekhne aate hain ki sabse badhiya kisne ugaaya.'],
