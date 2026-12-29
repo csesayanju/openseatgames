@@ -1,10 +1,10 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { wordsIn } from './coach.js?v=my8gvhfn';
-import { ART } from './art.js?v=my8gvhfn';
-import { dailyArt, weeklyArt, heroArt, GROUP_ART } from './homeart.js?v=my8gvhfn';
-import { deviceId, track } from './stats.js?v=my8gvhfn';
-import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my8gvhfn';
-import { busyAt, busyRecheck } from './busy.js?v=my8gvhfn';
+import { wordsIn } from './coach.js?v=my8of0dn';
+import { ART } from './art.js?v=my8of0dn';
+import { dailyArt, weeklyArt, heroArt, GROUP_ART } from './homeart.js?v=my8of0dn';
+import { deviceId, track } from './stats.js?v=my8of0dn';
+import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my8of0dn';
+import { busyAt, busyRecheck } from './busy.js?v=my8of0dn';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
 

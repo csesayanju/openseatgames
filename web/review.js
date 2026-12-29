@@ -1,8 +1,8 @@
 // The game review: win chance through the game, every choice rated, what was better, and the real board at that moment.
 // The table's server sends the finished game's record (server/src/record.js); all the thinking happens in this browser
 // (analyse.js, in workers). Opened from the results panel in room.js.
-import { analyse, story, replay, grade, accuracy, actorsOf, wins, GRADES } from './analyse.js?v=my8gvhfn';
-import { reviewWords } from './reviewwords.js?v=my8gvhfn';
+import { analyse, story, replay, grade, accuracy, actorsOf, wins, GRADES } from './analyse.js?v=my8of0dn';
+import { reviewWords } from './reviewwords.js?v=my8of0dn';
 
 const MARK = { great: '!!', best: '★', good: '✓', slip: '?!', mistake: '?', blunder: '??' }, KEY = ['great', 'slip', 'mistake', 'blunder'];
 const BUDGET = 25000, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -19,7 +19,7 @@ function think({ g, id, rec, seat, on, fail }) {
   const alone = () => { crew.forEach(w => w.terminate()); crew.length = 0; if (!dead) here(BUDGET).catch(fail); };
   try {
     for (let part = 0; part < parts; part++) {
-      const w = new Worker(new URL('./reviewworker.js?v=my8gvhfn', import.meta.url), { type: 'module' }); crew.push(w);
+      const w = new Worker(new URL('./reviewworker.js?v=my8of0dn', import.meta.url), { type: 'module' }); crew.push(w);
       w.onmessage = ({ data }) => { if (data.err) { if (!lost++) alone(); return; } got[data.part] = data; tell(); };
       w.onerror = () => { if (!lost++) alone(); };
       w.postMessage({ id, rec, seat, part, parts, budget: BUDGET });
@@ -53,7 +53,7 @@ export async function openReview({ id, skin = '', english = false, name, seats, 
   const look = english && skin === 'bangla' ? '' : skin, W = reviewWords(look), opener = document.activeElement;
   let shut = false; open = () => { shut = true; open = null; if (onClose) onClose(); };
   let g, V;
-  try { [g, V] = await Promise.all([import(`./games/${id}/engine.js?v=my8gvhfn`), import(`./games/${id}/view.js?v=my8gvhfn`)]); } catch (e) { if (!shut) open(); throw e; }
+  try { [g, V] = await Promise.all([import(`./games/${id}/engine.js?v=my8of0dn`), import(`./games/${id}/view.js?v=my8of0dn`)]); } catch (e) { if (!shut) open(); throw e; }
   if (shut) return;
   let states, tale;
   try { states = replay(g, rec); tale = story(g, rec); } catch (e) { open(); toast(W.fail); return; }
