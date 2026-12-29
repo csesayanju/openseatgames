@@ -24,6 +24,7 @@ function client(code, name, pid = rid(), did = '') {
     ws.onmessage = ev => {
       const m = JSON.parse(ev.data);
       if (m.t === 'state') { c.last = m; c.waiters.splice(0).forEach(f => f()); }
+      if (m.t === 'review') c.record = m;
       if (m.t === 'error') c.errors.push(m.msg);
       if (m.t === 'react') c.reacts.push(m);
       if (m.t === 'reported') c.reported = (c.reported || 0) + 1;
@@ -109,9 +110,18 @@ check(Array.isArray(alice.last.ranking) && alice.last.ranking.length === 3, 'fin
 await bob2.until(s => s.room.status === 'over');
 check(true, 'every player sees the game end');
 
+// the game review: the record is kept back until the game is over, and replays to the very same result
+{
+  const { replay } = await import('../web/analyse.js'); check(alice.last.room.review === 'yes' && !('rec' in alice.last.room), 'a finished game can be reviewed');
+  alice.send({ t: 'review' }); for (let i = 0; i < 50 && !alice.record; i++) await sleep(100);
+  const m = alice.record, st = replay(G, { first: m.first, moves: m.moves }), end = st[st.length - 1];
+  check(m.game === 'glasshouse' && G.isOver(end) && JSON.stringify(G.ranking(end)) === JSON.stringify(alice.last.ranking), `its record (${m.moves.length} moves) replays to the same result`);
+}
+
 bob2.send({ t: 'rematch' });
 await alice.until(s => s.room.status === 'playing' && s.view.round === 1);
 check(true, 'any seated player can call a rematch for everyone');
+{ const k = bob2.errors.length; bob2.send({ t: 'review' }); await sleep(300); check(bob2.errors.length === k + 1 && !bob2.last.room.review, 'nobody can ask for the record while the game is on'); }
 
 alice.send({ t: 'close' });
 await sleep(400);
@@ -296,6 +306,7 @@ s1.send({ t: 'close' }); await sleep(200);
     }
     const res = wp.last.room.weekly && wp.last.room.weekly.res;
     check(res && res.rank >= 1 && res.total >= 1 && res.best >= res.score, `a finished weekly game goes on the board (scored ${res && res.score}, #${res && res.rank} of ${res && res.total})`);
+    check(wp.last.room.review === 'shared', 'a weekly game keeps its deal to itself: no review');
     const board = (await api('/api/weekly')).body;
     check(board.top.some(x => x.name === 'Winnie' && x.score === res.best), 'the board lists the player and their best');
     try { wp.send({ t: 'close' }); wp.ws.close(); } catch {}

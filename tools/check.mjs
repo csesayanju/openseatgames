@@ -57,7 +57,18 @@ const DRIVER = (id, bots) => `(async () => {
       out.head = rs.querySelector('h2') && rs.querySelector('h2').textContent;
       out.note = (rs.querySelector('.pf-res-note') || {}).textContent || '';
       out.rows = [...rs.querySelectorAll('.pf-podium li')].map(li => ({ name: li.querySelector('.nm').firstChild.textContent.trim(), detail: (li.querySelector('.dt') || {}).textContent || '', score: li.querySelector('b').textContent }));
-      out.moves = moves; out.secs = Math.round((Date.now() - t0) / 1000); out.code = location.hash; return out; }
+      out.moves = moves; out.secs = Math.round((Date.now() - t0) / 1000); out.code = location.hash;
+      { const rv = () => document.querySelector('.pf-review'), n = s => rv() && rv().querySelector(s), b = () => rs.querySelector('[data-act="review"]'); // the game review
+        for (let i = 0; i < 40 && !(b() && !b().disabled); i++) await sleep(250);
+        if (!b() || b().disabled) { out.error = 'no review button'; return out; }
+        out.quick = rs.querySelectorAll('.pf-quickstats div').length; b().click();
+        for (let i = 0; i < 80 && !(n('.pf-rv-moment') && n('.pf-rv-moment').textContent && n('.pf-rv-plot svg')); i++) await sleep(250);
+        if (!n('.pf-rv-moment') || !n('.pf-rv-moment').textContent) { out.error = 'the review shows nothing'; return out; }
+        await sleep(1500); scan(); for (let i = 0; i < 3; i++) { const x = n('[data-r="next"]:not([disabled])'); if (x) { x.click(); await sleep(150); } }
+        out.board = !n('.pf-rv-board').hidden && !!n('.pf-rv-board .pf-gamewrap').children.length; if (n('[data-tab="points"]')) { n('[data-tab="points"]').click(); await sleep(100); }
+        out.wide = n('.pf-rv-body').scrollWidth > n('.pf-rv-body').clientWidth + 1; scan(); out.review = n('.pf-rv-sum').innerText.replace(/\\s+/g, ' ').slice(0, 90); n('[data-seat="1"]').click(); await sleep(1200); n('[data-r="close"]').click(); await sleep(200);
+        if (rv()) out.error = 'the review did not close'; else if (!out.board) out.error = 'the review has no board'; else if (out.wide) out.error = 'the review is wider than the page'; }
+      return out; }
     if (!started && document.querySelector('[data-r]')) { started = true; scan(); }
     { const go = document.querySelector('#pf-reveal button'); if (go) { if (!out.reveals) scan(); out.reveals = (out.reveals || 0) + 1; go.click(); } } // how the round went: read it, go on
     // tap a suggestion once per board: the panel is redrawn when the server answers. Tapping the same button again every 250 ms
@@ -247,6 +258,7 @@ try {
     if (eng.length) bad.push(`English at a Bangla table: ${eng.slice(0, 6).join(' / ')}`);
     problems += bad.length;
     console.log(`${bad.length ? 'FAIL' : 'ok  '}  ${id.padEnd(11)} ${r.secs ?? '-'}s, ${r.moves ?? 0} moves ${r.head ? '· ' + r.head : ''}`);
+    if (r.review) console.log(`        review: ${r.review} · ${r.quick} quick stats`);
     if (r.rows) console.log(`        ${r.rows.map(x => `${x.name}: ${x.score}${x.detail ? ' (' + x.detail + ')' : ''}`).join(' · ')}`);
     bad.forEach(x => console.log('        - ' + x));
   }
