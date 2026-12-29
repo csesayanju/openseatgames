@@ -8,6 +8,7 @@ import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { DESI } from './desi.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#gh-i-${k}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -214,6 +215,19 @@ export function mount(el, ctx) {
     if (sel.length < 3) sel.push(k);
   }
 
+  // what just happened: elements go to whoever took them, a grown plant to its grower, and a naturalist moves in
+  const moves = mover(el, { you: () => R().you, keep: ['[data-mk]', '.nat'], show(e, k, a) {
+    const home = k.seat(e.p), me = e.p === R().you ? 'me' : '', grid = [2, 1, 0].flatMap(t => a.market[t]).filter(Boolean);
+    const plant = c => `<span class="mini el-${c.el}">${plantSVG(c.name, 'plant mini-pic')}</span>`;
+    if (e.k === 'take') e.els.forEach((x, n) => k.fly(k.one(`[data-tok="${x}"]`), home, `<span class="cost t-${x}">${ico(x)}</span>`, { delay: n * 110, onLand: () => n || k.bump(home) }));
+    else if (e.k === 'buy' || e.k === 'res') {
+      const c = CAT[e.c], n = grid.indexOf(e.c); if (n >= 0) k.fly(k.was('[data-mk]', n), home, plant(c), { onLand: () => k.bump(home) });
+      if (e.k === 'buy' && c.pts) k.float(home, `+${c.pts}`, { delay: 550, cls: me });
+      if (e.h) k.fly(k.one('[data-tok="honey"]'), home, `<span class="cost t-honey">${ico('honey')}</span>`, { delay: 200 });
+    } else if (e.k === 'resDeck') k.fly(k.one(`[data-deck="${e.t}"]`), home, k.bit('?'));
+    else if (e.k === 'nat') { k.fly(k.was('.nat', a.nats.indexOf(e.n)), home, k.bit(natPortrait(+e.n.slice(1))), { delay: 500, ms: 900 }); k.float(home, '+3', { delay: 1300, cls: me }); }
+  } });
+
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -250,12 +264,14 @@ export function mount(el, ctx) {
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
     update(s) {
       const prevKey = snap && snap.view ? JSON.stringify([snap.view.turn, snap.view.phase, snap.view.log.length, snap.view.log[0]]) : '';
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
       const key = s.view ? JSON.stringify([s.view.turn, s.view.phase, s.view.log.length, s.view.log[0]]) : '';
       if (key !== prevKey && sheet && (sheet.kind === 'card' || sheet.kind === 'deck')) sheet = null;
       if (!mine()) sel = [];
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && mine(), V().round, 'Your turn', $('supply'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('gh'); },
   };

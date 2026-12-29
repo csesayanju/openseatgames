@@ -146,3 +146,5 @@
 @media (prefers-reduced-motion:reduce){
   .fb *,.fb *::before,.fb *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.fb.pf-mine [data-a="sail"]:not(:disabled),.fb.pf-mine [data-a="patrol"]{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

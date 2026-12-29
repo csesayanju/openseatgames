@@ -225,3 +225,5 @@
   .mh details.rules>summary{padding-block:12px;margin-block:-12px}
 }
 @media (prefers-reduced-motion:reduce){.mh *,.mh *::before,.mh *::after{animation:none!important;transition:none!important}}
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.mh.pf-mine .mh-worker:not(:disabled,.on),.mh.pf-mine .mh-shop.can .mh-go{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

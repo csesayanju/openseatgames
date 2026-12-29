@@ -8,6 +8,7 @@ import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { DESI } from './desi.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -264,6 +265,15 @@ export function mount(el, ctx) {
     const b = root.querySelector('[data-s="close"]'); if (b) b.focus();
   }
 
+  // what just happened: the tiles go from the wheel into the cloth, and the points they made rise
+  const moves = mover(el, { you: () => R().you, keep: ['.lh-space'], show(e, k, a, b) {
+    if (e.k !== 'take') return;
+    const own = e.p === R().you, from = k.was('.lh-space', e.sp);
+    e.t.forEach((t, n) => { const to = own ? k.one(`[data-r="cloth"] [data-cell="${e.cells[n]}"]`) : k.one(`[data-seat="${e.p}"] .lh-mini .lh-cell`, e.cells[n]) || k.seat(e.p); k.fly(from, to, tileHTML(t), { delay: n * 140, onLand: () => own && k.bump(to) }); });
+    const up = scoreOf(b, e.p).total - scoreOf(a, e.p).total;
+    if (up) k.float(k.seat(e.p, '.lh-pts'), `${up > 0 ? '+' : '−'}${Math.abs(up)}`, { delay: 700, cls: own ? 'me' : '' });
+  } });
+
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -314,10 +324,12 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
       if (changed) { pick = null; }
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && mine(), V().round, 'Your turn', $('wheel'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('lh'); },
   };

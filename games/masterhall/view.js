@@ -14,6 +14,7 @@ import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
 import { sceneDefs, traveller } from '../scenery.js?v=my8ayq0v';
 import { SHAPES, CRAFT, landSVG, workersSVG, spot, walk } from './map.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const s1 = n => (n === 1 ? '' : 's');
 const pc = n => `${n} piece${s1(n)}`, cn = n => `${n} coin${s1(n)}`;
@@ -353,6 +354,18 @@ export function mount(el, ctx) {
     send({ k: 'work', w: w.id, s: shop });
   }
 
+  // what just happened (the workers walk by themselves, see errand): what the work gave, once they get there
+  const moves = mover(el, { you, keep: ['[data-order]', '.mh-worker'], show(e, k, a) {
+    const home = k.seat(e.p, '.mh-stock'), me = e.p === you() ? 'me' : '', late = 550;
+    if (e.k === 'work') {
+      const shop = k.one(`.mh-go[data-shop="${e.s}"]`), n = e.s === 'take' ? a.display.indexOf(e.c) : -1;
+      if (e.s === 'deliver') { k.fly(home, shop, k.bit(ico('deliver')), { delay: 200 }); k.float(k.seat(e.p, '.mh-mypts'), `+${e.n}`, { delay: 900, cls: me }); }
+      else if (e.s === 'take') { const i = [...el.querySelectorAll('[data-r="house"] [data-order]')].length ? n + a.players[Math.max(0, you())].orders.length : n; k.fly(k.was('[data-order]', i) || shop, home, k.bit(ico('take')), { delay: late }); }
+      else if (e.s !== 'hire') k.fly(shop, home, k.bit(ico(e.s === 'market' ? 'coin' : e.s), e.n), { delay: late, onLand: () => k.bump(home) });
+      if (e.fee && e.to !== e.p) k.fly(home, k.seat(e.to, '.mh-stock'), k.bit(ico('coin'), e.fee), { delay: late });
+    } else if (e.k === 'retire' && e.h) { const to = k.one(`[data-hall="${e.h}"]`); k.fly(k.seat(e.p, '.mh-workers'), to, `<span class="mh-tok c${e.p}">${TOP}</span>`, { ms: 850, onLand: () => k.bump(to) }); k.float(k.seat(e.p, '.mh-mypts'), `+${e.n}`, { delay: 800, cls: me }); }
+  } });
+
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap || !snap.view) return;
@@ -379,7 +392,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
-    update(s) { snap = s; busy = false; render(); },
+    update(s) { const was = snap && snap.view; moves.before(); snap = s; busy = false; render(); moves.after(was, s.view); },
+    turn: () => turnOf(snap && snap.view && mine(), V().logSeq - (V().retiring ? 1 : 0), S.yourTurn, $('house')), // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => S.detail(r.orders, r.masters), // one line under each name in the results panel
     note: () => S.note,

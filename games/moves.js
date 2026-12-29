@@ -5,7 +5,8 @@ import { still, fly, float, bump } from './motion.js?v=my8ayq0v';
 
 /** mover(el, { you: () => seat, keep: [selectors to remember], show(entry, kit, before, after) }) → { before, after }
  *  kit: one(sel, n) an element now · was(sel, n) where one stood before the redraw · seat(i, sel) a player's line, or for
- *  you the part of the board `sel` · fly / float / bump on this board. */
+ *  you the part of the board `sel` · fly / float / bump on this board · bit(html) something
+ *  small to fly. */
 export function mover(el, { you, keep = [], show, most = 8 }) {
   let boxes = {};
   const one = (sel, n = 0) => { const all = el.querySelectorAll(sel); return all[n < 0 ? all.length + n : n] || null; };
@@ -14,6 +15,7 @@ export function mover(el, { you, keep = [], show, most = 8 }) {
     seat: (i, mine) => (i === you() && mine && one(mine)) || one(`[data-seat="${i}"] :is([class$="-pln"],[class*="-tok"])`) || one(`[data-seat="${i}"]`),
     fly: (from, to, html, o) => fly(el, from, to, html, o),
     float: (from, text, o) => float(el, from, text, o),
+    bit: (html, n = '') => `<span class="pf-bit">${html}${n}</span>`, // an icon on a small chip, so it shows on any board
     bump, you,
   };
   return {

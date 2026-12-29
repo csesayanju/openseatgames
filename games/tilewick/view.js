@@ -12,6 +12,7 @@ import { DESI } from './desi.js?v=my8ayq0v';
 import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const s1 = n => (n === 1 ? '' : 's');
 const pt = n => `${n} point${s1(n)}`;
@@ -141,7 +142,7 @@ export function mount(el, ctx) {
     cancelAnimationFrame(tween);
     if (now || still() || typeof performance === 'undefined') { cam = to; aim(); return; }
     const from = { ...cam }, t0 = performance.now(), go = t => {
-      const u = Math.min(1, (t - t0) / 260), e = 1 - (1 - u) ** 3;
+      const u = Math.max(0, Math.min(1, (t - t0) / 260)), e = 1 - (1 - u) ** 3;
       cam = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, k: from.k + (to.k - from.k) * e }; aim();
       if (u < 1) tween = requestAnimationFrame(go);
     };
@@ -295,6 +296,14 @@ export function mount(el, ctx) {
     if (best) pick(best.c.x, best.c.y, true); else if (!sel) pick(from.x, from.y, true);
   }
 
+  // what just happened: the tile drops onto the map with its helper; helpers of a finished place come home with the points
+  const moves = mover(el, { you, show(e, k, a, b) {
+    if (e.k === 'put' && e.p !== you()) {
+      const drop = x => x && [[{ opacity: 0 }, { opacity: 1 }], [{ transform: 'translateY(-70px)' }, { transform: 'translateY(0)' }]].forEach((f, n) => x.animate(f, { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)', composite: n ? 'add' : 'replace' }));
+      drop(k.one('.tw-svg .tw-tile', -1)); if (e.on && b.men.some(m => m.i === b.last.i)) drop([...el.querySelectorAll('.tw-svg .tw-big')][b.men.length - 1]);
+    } else if (e.k === 'done') e.who.forEach(p => { const home = k.seat(p, '.tw-mine'), from = k.one('.tw-pop') || k.one('[data-r="map"]'); k.fly(from, home, token(p), { delay: 700, ms: 900, onLand: () => k.bump(home) }); k.float(home, `+${e.n}`, { delay: 1500, cls: p === you() ? 'me' : '' }); });
+  } });
+
   const TAPS = 'button,[data-s],[data-spot],[data-part]'; // what a tap (or Enter/Space, see keys.js) acts on
   let dragged = false;
   function onClick(e) {
@@ -362,11 +371,14 @@ export function mount(el, ctx) {
   return {
     update(s) {
       const first = !snap || !snap.view, moved = first || !s.view || snap.view.n !== s.view.n || snap.view.over !== s.view.over;
+      const was = snap && snap.view;
       snap = s; busy = false;
       if (moved) { sel = null; shown = null; handR = 0; }
       render();
       if (moved && s.view) follow(first);
+      moves.after(was, s.view);
     },
+    turn: () => turnOf(canAct(), V().n, S.yourTurn, $('map')), // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => S.detail(r.roads, r.towns, r.shrines, r.quick ? null : r.fields), // one line under each name in the results panel
     note: () => S.note,

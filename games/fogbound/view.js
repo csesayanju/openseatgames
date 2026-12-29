@@ -7,6 +7,7 @@ import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { DESI } from './desi.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -211,6 +212,19 @@ export function mount(el, ctx) {
     render();
   }
 
+  // what just happened: boats glide to where they went, and landed cargo shows where. The smuggler's own sail moves only on
+  // the smuggler's map.
+  const glide = (x, from) => {
+    const m = x && from && x.animate && x.getScreenCTM(); if (!m) return;
+    const r = x.getBoundingClientRect(), dx = (from.left + from.width / 2 - r.left - r.width / 2) / m.a, dy = (from.bottom - r.bottom) / m.d;
+    if (Math.abs(dx) + Math.abs(dy) > 1) x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'translate(0px,0px)' }], { duration: 900, easing: 'ease-in-out', composite: 'add' });
+  };
+  const moves = mover(el, { you, keep: ['.fb-boat', '.fb-smug'], show(e, k, a, b) {
+    if (e.k === 'patrol') e.moved.forEach(i => { if (a.boats[i].at !== b.boats[i].at) glide(k.one('.fb-boat', i), k.was('.fb-boat', i)); });
+    else if (e.k === 'sail' || e.k === 'drop') glide(k.one('.fb-smug'), k.was('.fb-smug'));
+    if (e.k === 'drop') k.float(k.one(`[data-isle="${e.at}"]`), `${b.drops}/${DROPS_TO_WIN}`, { delay: 800, cls: e.p === you() ? 'me' : '' });
+  } });
+
   const TAPS = 'button,[data-node],[data-boat],[data-isle],[data-s],input[data-a]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -245,10 +259,12 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
       if (changed) resetPlan();
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && mine(), `${V().phase}${V().night}`, V().phase === 'smuggler' ? 'Your move, smuggler' : 'Your patrol', $('map'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('fb'); },
   };
