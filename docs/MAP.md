@@ -155,6 +155,6 @@ For games where the player on turn offers goods to the table and everyone answer
 | `tests/server.test.mjs` | End-to-end multiplayer test against the local server (including picks at the same time with `highpick`) |
 | `tests/undo.test.mjs`, `tests/scores.test.mjs` | Every game: only quiet moves can be taken back; score sheets add up and have names in all looks |
 | `tests/together.test.mjs`, `tests/engines/highpick.js` | Picks at the same time: who is on move, per-seat clocks, hidden picks; the test-only game |
-| `.claude/agents/` | The team: builder, reviewer (read-only), qa (runs the checks) |
+| `.claude/agents/` | The team: builder, reviewer (read-only), qa (runs the checks), ux-designer (how it feels), game-artist (art inside the games), writer, bangla-writer |
 
 See also `docs/SCALING.md` (free-plan limits and what uses them).
