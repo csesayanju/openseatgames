@@ -10,6 +10,7 @@ import { BANGLA } from './bangla.js?v=my93iful';
 import { tradeDesk, TRADE_CSS, TRADE_WORDS, ONE_WORDS } from '../tradeview.js?v=my93iful';
 import { swapper, wantsEnglish } from '../reword.js?v=my93iful';
 import { keyboard } from '../keys.js?v=my93iful';
+import { SCENE_DEFS, puts, sheet, blob, keep } from '../scenery.js?v=my93iful';
 import { mover, turnOf } from '../moves.js?v=my93iful';
 
 const s1 = n => (n === 1 ? '' : 's');
@@ -95,6 +96,13 @@ export const die = n => `<svg class="dd-die" viewBox="-12 -12 24 24" aria-hidden
 const spot = i => (i <= 6 ? [i + 1, 1] : i <= 14 ? [7, i - 5] : i <= 20 ? [21 - i, 9] : [1, 29 - i]);
 const pips = n => `<span class="fl" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`;
 
+/** The middle of the town: a paper street round a pond, behind the dice and the choices. */
+const SQUARE = look => `<svg class="dd-square" viewBox="0 0 500 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle class="s0" cx="250" cy="560" r="330"/><circle class="s1" cx="250" cy="560" r="250"/>${sheet('M-20 520Q70 440 160 486T330 470 520 500V660H-20Z', 's2')}
+  ${puts((look === 'desi' ? [['flat', 60], ['hall', 128], ['dome', 206], ['gate', 292], ['flat', 372], ['temple', 446]] : look === 'bangla' ? [['chala', 56], ['hut', 128], ['palm', 176], ['flat', 236], ['chala', 324], ['hut', 392], ['palm', 436], ['flat', 470]] : [['house', 40], ['tall', 92], ['church', 160], ['house', 226], ['tall', 280], ['flat', 338], ['mill', 410], ['house', 470]]).map(([k, x], n) => [k, x, 530 + (n % 2) * 8, 1.7]))}
+  ${sheet('M-20 540Q120 516 250 536T520 530V660H-20Z', 's3')}${sheet(blob(250, 596, 128, 24, 5, 0.1, 12), 's4', 1.5, 2)}<path class="s5" d="${blob(252, 599, 112, 17, 5, 0.1, 12)}"/><path class="sc-wave" d="M190 596q8-5 16 0t16 0M270 602q8-5 16 0t16 0"/>
+  ${puts([['tree', 60, 606, 1.8], ['bush', 104, 616, 1.4], ['tree', 440, 604, 1.7], ['bush', 396, 618, 1.4], ['bush', 18, 622, 1.6], ['bush', 480, 624, 1.6]])}</svg>`;
+
 /** One space of the lane as it is drawn. `o`: S, names, tag ('button' or 'span' for pictures), extra (attributes and classes). */
 export function spaceHTML(v, i, o = {}) {
   const S = o.S || CLASSIC, names = o.names || v.players.map((_, k) => `${k + 1}`), x = SPACES[i], [c, r] = spot(i), here = v.players.flatMap((p, k) => (p.at === i ? [k] : []));
@@ -122,11 +130,11 @@ const rules = S => `<details class="rules"><summary>How to play ${S.title}</summ
   <li><b>Letters you keep:</b> ${KEPT.map(c => `<i>${S.card[c]}</i>: ${S.cardText[c]}`).join(' ')}</li></ul></details>`;
 
 export function mount(el, ctx) {
-  el.classList.add('dd'); if (ctx.skin) el.classList.add(ctx.skin);
+  el.classList.add('dd'); if (ctx.skin) el.classList.add(ctx.skin); const skin = ctx.skin || '';
   // Bangla: the Bengali board, unless this player chose English (then the classic board in the Bangla colours)
   const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null;
   const S = LOOK || CLASSIC, say = LOOK ? swapper(LOOK) : t => t;
-  el.innerHTML = `<style>${TRADE_CSS}</style>${ICONS}<div class="dd-board">
+  el.innerHTML = `<style>${TRADE_CSS}</style>${ICONS}${SCENE_DEFS}<div class="dd-board">
     <div class="dd-left">
       <section class="dd-pane" data-r="status"></section>
       <section class="dd-pane dd-offer" data-r="offer" hidden></section>
@@ -226,7 +234,7 @@ export function mount(el, ctx) {
 
     // the lane
     const now = v.owner.map((o, d) => `${o}|${v.floors[d]}`), at = v.players.map(x => x.at), walked = seen ? at.findIndex((x, k) => x !== seen.at[k]) : -1, ride = can('ride');
-    $('town').innerHTML = `<div class="dd-ring ${ride ? 'ride' : ''}">${SPACES.map((x, k) => spaceHTML(v, k, { S, names: names(), you: i, moved: walked, fresh: seen && x.t === 'deed' && now[x.d] !== seen.now[x.d], cls: `${v.sale && x.d === D ? 'sel' : ''} ${ride && x.t === 'deed' ? 'can' : ''}` })).join('')}<div class="dd-mid" data-r="mid">${middle()}</div></div>`;
+    $('town').innerHTML = `<div class="dd-ring ${ride ? 'ride' : ''}">${SPACES.map((x, k) => spaceHTML(v, k, { S, names: names(), you: i, moved: walked, fresh: seen && x.t === 'deed' && now[x.d] !== seen.now[x.d], cls: `${v.sale && x.d === D ? 'sel' : ''} ${ride && x.t === 'deed' ? 'can' : ''}` })).join('')}${keep(`dd-${skin}`, () => SQUARE(skin))}<div class="dd-mid" data-r="mid">${middle()}</div></div>`;
     seen = { now, at };
 
     renderMine();
