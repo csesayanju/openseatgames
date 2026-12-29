@@ -40,6 +40,8 @@ const HOME = {
   desi: ['<path class="tw-hw" d="M-7 7V-5H7V7Z"/><path class="tw-hr" d="M-8-5v-3h2.6v1.4h2.2V-8h2.6v1.4H1.6V-8h2.6v1.4h1.6V-8H8v3Z"/><path class="tw-hd" d="M-2 7V2.6a2 2 0 0 1 4 0V7Z"/>',
     '<path class="tw-hw" d="M-5 7V-6H5V7Z"/><path class="tw-hr" d="M-5.6-6Q-5-12 0-13.5 5-12 5.6-6Z"/><path class="tw-hd" d="M-1.7 1.4a1.7 1.7 0 0 1 3.4 0V4h-3.4z"/>'],
 };
+/** Each house casts a small shadow, like a piece of card standing on the tile. */
+const HOUSE = Object.fromEntries(Object.entries(HOME).map(([k, v]) => [k, v.map(h => `<g transform="scale(1.18)"><path class="tw-sd" d="M-5 7 9 9.500 13 2 6-1Z"/>${h}</g>`)]));
 const SHRINE = {
   // a stone lantern under a small roof
   '': '<path class="tw-sb" d="M-15 15h30l-3-5h-24Z"/><path class="tw-sw" d="M-9 10V-4H9V10Z"/><path class="tw-sr" d="M-16-3Q-8-6 0-19 8-6 16-3Z"/><circle class="tw-sl" cy="3" r="4.6"/><path class="tw-sr" d="M-1-19h2v-5h-2Z"/>',
@@ -56,9 +58,9 @@ const LANE_END = {
 const STALL = '<path class="tw-mp" d="M-9 9V-2M9 9V-2"/><path class="tw-mt" d="M-9 9V4H9v5Z"/><path class="tw-ma" d="M-11-1l3-8H8l3 8q-2 3-4.4 0-2.2 3-4.4 0Q0 2-2.2-1q-2.2 3-4.4 0Q-9 2-11-1Z"/><path class="tw-ms2" d="M-6.6-1l1.6-8h2.6L-2.2-1zM2.2-1l.2-8H5l1.6 8z"/>';
 /** Marks on the open land, behind everything else. */
 const LAND = {
-  '': '<path class="tw-c" d="M-50-18Q-20-34 6-20T50-24M-50-6Q-22-22 4-8T50-11M-50 30Q-24 14 2 26T50 22M-50 42Q-22 27 4 39T50 35"/>', // the lines of a hill
-  bangla: '<path class="tw-c" d="M-50-25H50M-50 25H50M-25-50V50M25-50V50"/><path class="tw-tuft" d="M-40-36l-2-6M-39-36v-7M-38-36l2-6M36-8l-2-6M37-8v-7M38-8l2-6M-11 8l-2-6M-10 8V1M-9 8l2-6M8 41l-2-6M9 41v-7M10 41l2-6M-38 14l-2-6M-37 14V7M-36 14l2-6M12-34l-2-6M13-34v-7M14-34l2-6M38 40l-2-6M39 40v-7M40 40l2-6"/>', // paddy in its plots
-  desi: '<path class="tw-c" d="M-50-34Q-30-41-12-33T26-35 50-32M-50-2Q-34-9-14-1T24-4 50-1M-50 32Q-32 25-12 33T26 30 50 33"/><path class="tw-tuft" d="M-38-24h.1M-30-17h.1M-18-23h.1M30-20h.1M40-14h.1M34 12h.1M42 20h.1M-40 12h.1M-31 20h.1M-22 12h.1M14 42h.1M24 44h.1M-12 44h.1M12-22h.1"/>', // furrows with mustard in flower
+  '': '<path class="tw-h1" d="M-50-20Q-26-34 0-22T50-20V50H-50Z"/><path class="tw-h2" d="M-50 16Q-24 2 2 14T50 16V50H-50Z"/><path class="tw-tuft" d="M-40-33l-2-6M-39-33v-7M-38-33l2-6M36-6l-2-6M37-6v-7M38-6l2-6M-38 32l-2-6M-37 32v-7M-36 32l2-6M38 42l-2-6M39 42v-7M40 42l2-6"/>', // hills in cut layers, meeting at the edges
+  bangla: '<path class="tw-h1" d="M-50-50H-25V-25H-50ZM0-50H25V-25H0ZM-25-25H0V0H-25ZM25-25H50V0H25ZM-50 0H-25V25H-50ZM0 0H25V25H0ZM-25 25H0V50H-25ZM25 25H50V50H25Z"/><path class="tw-c" d="M-50-25H50M-50 25H50M-25-50V50M25-50V50"/><path class="tw-tuft" d="M-40-36l-2-6M-39-36v-7M-38-36l2-6M36-8l-2-6M37-8v-7M38-8l2-6M-11 8l-2-6M-10 8V1M-9 8l2-6M8 41l-2-6M9 41v-7M10 41l2-6M-38 14l-2-6M-37 14V7M-36 14l2-6M12-34l-2-6M13-34v-7M14-34l2-6M38 40l-2-6M39 40v-7M40 40l2-6"/>', // paddy in its plots
+  desi: '<path class="tw-h1" d="M-50-33Q-30-41-12-33T26-35 50-33V-1Q24-4-14-1T-50-1Z"/><path class="tw-h2" d="M-50 32Q-32 25-12 33T26 30 50 32V50H-50Z"/><path class="tw-c" d="M-50-34Q-30-41-12-33T26-35 50-32M-50-2Q-34-9-14-1T24-4 50-1M-50 32Q-32 25-12 33T26 30 50 33"/><path class="tw-tuft" d="M-38-24h.1M-30-17h.1M-18-23h.1M30-20h.1M40-14h.1M34 12h.1M42 20h.1M-40 12h.1M-31 20h.1M-22 12h.1M14 42h.1M24 44h.1M-12 44h.1M12-22h.1"/>', // furrows with mustard in flower
 };
 const LOOK = look => (look === 'bangla' || look === 'desi' ? look : '');
 
@@ -69,17 +71,17 @@ export function tileArt(t, r, look = '') {
   const towns = K.segs.filter(g => g.kind === 't');
   for (const g of towns) {
     const W = TOWN[shapeOf(g.sides)], q = firstOf(g.sides), rot = q ? ` transform="rotate(${q * 90})"` : '';
-    land += `<g${rot}><path class="tw-in" d="${W.in}"/>${W.wall ? `<path class="tw-wall" d="${W.wall}"/>` : ''}${W.post.map(([x, y]) => `<circle class="tw-post" cx="${x}" cy="${y}" r="4"/>`).join('')}</g>`;
+    land += `<g${rot}><path class="tw-in" d="${W.in}"/>${W.wall ? `<path class="tw-cast" d="${W.wall}"/><path class="tw-wall" d="${W.wall}"/>` : ''}${W.post.map(([x, y]) => `<circle class="tw-post" cx="${x}" cy="${y}" r="4"/>`).join('')}</g>`;
     const homes = K.market ? W.homes.filter(([x, y]) => { const m = MARKET_AT[K.id]; return Math.hypot(x - m[0], y - m[1]) > 16; }) : W.homes;
-    homes.forEach((p, i) => { stand += up(turned(p, q), HOME[L][(i + g.sides.length + q) % 2]); });
+    homes.forEach((p, i) => { stand += up(turned(p, q), HOUSE[L][(i + g.sides.length + q) % 2]); });
   }
   const lanes = LANE[K.id] || [], lane = d => `<path class="tw-rb" d="${d}"/><path class="tw-r" d="${d}"/><path class="tw-rd" d="${d}"/>`;
   land += K.id === 'bridge' ? `${lane(lanes[0])}<path class="tw-under" d="M-9.5-13V13M9.5-13V13"/>${lane(lanes[1])}<path class="tw-rail" d="M-13-18Q-7-14-7 0T-13 18M13-18Q7-14 7 0T13 18"/>`
-    : `${lanes.map(d => `<path class="tw-rb" d="${d}"/>`).join('')}${lanes.map(d => `<path class="tw-r" d="${d}"/><path class="tw-rd" d="${d}"/>`).join('')}`;
+    : `${lanes.map(d => `<path class="tw-cast ln" d="${d}"/>`).join('')}${lanes.map(d => `<path class="tw-rb" d="${d}"/>`).join('')}${lanes.map(d => `<path class="tw-r" d="${d}"/><path class="tw-rd" d="${d}"/>`).join('')}`;
   if (MEET[K.id]) { const [x, y] = MEET[K.id]; land += `<circle class="tw-meet" cx="${x}" cy="${y}" r="9"/><circle class="tw-meet2" cx="${x}" cy="${y}" r="3.6"/>`; }
   for (const [x, y, side] of GATE[K.id] || []) land += `<rect class="tw-gate" x="${x - (side ? 4 : 8)}" y="${y - (side ? 8 : 4)}" width="${side ? 8 : 16}" height="${side ? 16 : 8}" rx="2"/>`;
   if (K.market) stand += up(MARKET_AT[K.id], STALL, 1.15);
-  if (K.segs.some(g => g.kind === 's')) stand += up([0, 0], SHRINE[L], 1.2);
+  if (K.segs.some(g => g.kind === 's')) stand += up([0, 0], `<path class="tw-sd" d="M-15 15 22 20 30 8 14 2Z"/>${SHRINE[L]}`, 1.2);
   if (K.id === 'mill') stand += up([0, -3], LANE_END[L], 1.2);
   return `<rect class="tw-land" x="-50" y="-50" width="100" height="100"/>${LAND[L]}${r ? `<g transform="rotate(${r * 90})">${land}</g>` : land}${stand}<rect class="tw-edge" x="-50" y="-50" width="100" height="100"/>`;
 }
