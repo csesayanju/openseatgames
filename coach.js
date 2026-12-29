@@ -1,7 +1,7 @@
 // Learning a game: the short guide (one card: the goal, your turn, how it ends) and the coach, who sits above the board
 // in a real game against an easy bot and explains one thing at a time, just when it comes up. The words are the game's
 // own How to play slides (games/<id>/howto.js), so all three looks have them and nothing is written twice.
-import { CARD, LESSON, kindOf } from './games/learn.js?v=my8gvhfn';
+import { CARD, LESSON, kindOf } from './games/learn.js?v=my8of0dn';
 
 export const WORDS = {
   '': { h: n => `${n} in 30 seconds`, goal: 'Goal', turn: 'Your turn', end: 'The end', teach: 'Teach me as I play', play: "Let's play", watch: '▶ Watch a round', pics: 'In pictures', book: 'Full rulebook',

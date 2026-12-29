@@ -1,13 +1,13 @@
 // Nightfeast board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { panes } from '../panes.js?v=my8gvhfn';
-import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=my8gvhfn';
-import { DISH_LORE, CRAVING_LORE } from './lore.js?v=my8gvhfn';
-import { BANGLA } from './bangla.js?v=my8gvhfn';
-import { DESI } from './desi.js?v=my8gvhfn';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my8gvhfn';
-import { keyboard } from '../keys.js?v=my8gvhfn';
-import { mover, turnOf } from '../moves.js?v=my8gvhfn';
+import { panes } from '../panes.js?v=my8of0dn';
+import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=my8of0dn';
+import { DISH_LORE, CRAVING_LORE } from './lore.js?v=my8of0dn';
+import { BANGLA } from './bangla.js?v=my8of0dn';
+import { DESI } from './desi.js?v=my8of0dn';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=my8of0dn';
+import { keyboard } from '../keys.js?v=my8of0dn';
+import { mover, turnOf } from '../moves.js?v=my8of0dn';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
