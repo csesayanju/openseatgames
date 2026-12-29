@@ -12,8 +12,8 @@ export function setSiteLook(look) { try { localStorage.setItem(KEY, look); } cat
 /** Bangla text shown in English for this player. */
 export const englishText = () => get('osg.lookText') === 'en';
 
-const THEME = { '': '#3B47B8', desi: '#B0124F', bangla: '#B3261E' };
-const THEME_DARK = { '': '#0F131B', desi: '#1B0F09', bangla: '#1A0E0B' };
+const THEME = { '': '#0E4A38', desi: '#8E0F45', bangla: '#97201A' };
+const THEME_DARK = { '': '#0C3226', desi: '#5E0A2E', bangla: '#631511' };
 /** Colour and word the page in a look, right now (also used by the game landing pages). */
 const INDIC_FONTS = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap';
 /** The Bengali and Hindi fonts, fetched only once a page needs them (a Desi or বাংলা look, or the look menu). */
@@ -301,7 +301,7 @@ const WORDS = { '': EN, desi: DESI, bangla: BN };
 export const wordsFor = look => (look === 'bangla' && englishText() ? EN : WORDS[look] || EN);
 
 /* ---------- the header picker ---------- */
-export const SWATCH = { '': ['#3B47B8', '#EDEFF4'], desi: ['#B0124F', '#F59F00'], bangla: ['#B3261E', '#FBF6EE'] };
+export const SWATCH = { '': ['#0E4A38', '#FFC93C'], desi: ['#B0124F', '#F59F00'], bangla: ['#B3261E', '#FBF6EE'] };
 /**
  * Put the look picker in the header (before the Tour button). onPick(look) runs when the player picks one;
  * current() says which look is on screen; onText() runs when the Bangla-in-English box changes.

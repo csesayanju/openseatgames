@@ -1,7 +1,7 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
 import { wordsIn } from './coach.js?v=my93iful';
 import { ART } from './art.js?v=my93iful';
-import { dailyArt, weeklyArt, heroArt, GROUP_ART } from './homeart.js?v=my93iful';
+import { dailyArt, weeklyArt, nightArt, heroArt, GROUP_ART } from './homeart.js?v=my93iful';
 import { deviceId, track } from './stats.js?v=my93iful';
 import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my93iful';
 import { nightWords, askNight, askTV } from './night.js?v=my93iful';
@@ -166,22 +166,45 @@ function challengeBand(kind, head, id = '') {
     ${id ? `<span class="pf-chcard" style="background:${GAMES[id].art}">${ART[id] || ''}</span>` : ''}</div>`;
 }
 /** An evening with friends: a game night (one table, several games), and the big screen for the room. */
-const nightHTML = () => { const L = nightWords(); return `<section class="pf-card pf-nightcard" aria-labelledby="pf-night-h"><div><h2 id="pf-night-h">${L.h}</h2><p>${L.sub}</p><button class="pf-btn primary" type="button" data-act="night">${L.plan}</button></div>
-  <div><h2>${L.tv}</h2><p>${L.tvSub}</p><button class="pf-btn" type="button" data-act="bigscreen">${L.tv}</button></div></section>`; };
+const nightHTML = () => { const L = nightWords(); return `<section class="pf-tile pf-nighttile" aria-labelledby="pf-night-h"><div class="pf-chband night">${nightArt(pageLook)}<div class="pf-chtext"><h2 id="pf-night-h">${L.h}</h2></div></div>
+  <div class="pf-chbody"><p>${L.sub}</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="night">${L.plan}</button><button class="pf-btn" type="button" data-act="bigscreen" title="${esc(L.tvSub)}">${L.tv}</button></div></div></section>`; };
+const PAWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 1 3 9l3 8h1v3H5v-3h1l3-8a5 5 0 0 1 3-9z"/></svg>';
+/** A game's name in the page's look (own: the look has its own name for it). */
+const titleOf = id => { const own = lookName(id, pageLook); return { own, title: own ? own.replace(/ \(.*\)$/, '') : GAMES[id].meta.name }; };
+/** A box taken off the shelf: what the game is, and the three things to do with it. act(event) handles its buttons. */
+function gameSheet(id, act) {
+  if ($('pf-sheetbox')) return;
+  const g = GAMES[id], m = g.meta, { own, title } = titleOf(id), li = LEVELS.indexOf(FIND[id].level), back = document.activeElement;
+  warmGame(id);
+  const box = document.createElement('div'); box.id = 'pf-sheetbox'; box.className = 'pf-ask pf-sheetbox';
+  box.innerHTML = `<div class="pf-ask-card pf-gamesheet" role="dialog" aria-modal="true" aria-labelledby="pf-sheet-h">
+    <div class="pf-sheet-art" style="background:${g.art}">${ART[id] || ''}<h2 id="pf-sheet-h">${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</h2><button class="pf-sheet-x" type="button" data-close aria-label="${esc(W.cancel)}">✕</button></div>
+    <div class="pf-sheet-in"><p class="pf-facts"><span>${W.players(m.minPlayers, m.maxPlayers)}</span><span>${esc(timeFor(id, wantPlayers && !document.querySelector(`[data-game="${id}"]`).hidden ? +wantPlayers : 0))}</span><span class="pf-lvl l${li}" title="${esc(W.levelTips[li])}">${W.levels[li]}</span></p>
+      <p class="pf-sheet-p">${esc(blurbFor(id))}</p>
+      <div class="pf-sheet-go"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button></div>
+      <a class="pf-link" href="${pageOf(id)}/">${W.howto}</a></div></div>`;
+  document.body.appendChild(box);
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus({ preventScroll: true }); };
+  const onKey = e => {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...box.querySelectorAll('button,a[href]')], n = f.indexOf(document.activeElement); // keep focus inside the sheet
+    if (e.shiftKey && n <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && n === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  };
+  document.addEventListener('keydown', onKey); addEventListener('hashchange', close, { once: true });
+  box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-close]')) close(); else if (e.target.closest('[data-create],[data-quick]')) { close(); act(e); } });
+  box.querySelector('[data-create]').focus({ preventScroll: true });
+}
 export function homeView() {
   const main = $('main');
   const bn = bnOn();
+  // a game box on the shelf: its cover opens the sheet with the rest (gameSheet)
   const card = ([id, g]) => {
-    const own = lookName(id, pageLook), title = own ? own.replace(/ \(.*\)$/, '') : g.meta.name, li = LEVELS.indexOf(FIND[id].level);
+    const { own, title } = titleOf(id), li = LEVELS.indexOf(FIND[id].level), m = g.meta;
     return `
-    <article class="pf-game" data-game="${id}">
-      <div class="pf-game-art" style="background:${g.art}">${ART[id] || ''}<b>${langHTML(title)}${own ? `<small>${esc(g.meta.name)}</small>` : ''}</b></div>
-      <div class="pf-game-body">
-        <p class="pf-meta">${W.players(g.meta.minPlayers, g.meta.maxPlayers)} · <span data-time="${id}">${esc(bn ? TIME_BN(g.meta.time) : g.meta.time)}</span> · <span class="pf-lvl l${li}" title="${esc(W.levelTips[li])}">${W.levels[li]}</span></p>
-        <p>${esc(blurbFor(id))}</p>
-        <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button><a class="pf-link" href="${pageOf(id)}/" aria-label="${esc(`${W.howto}: ${title}`)}">${W.howto}</a></div>
-      </div>
-    </article>`; };
+    <article class="pf-game" data-game="${id}"><button class="pf-cover" type="button" data-open="${id}" aria-haspopup="dialog" style="background:${g.art}">
+      <b class="pf-cover-t">${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</b>${ART[id] || ''}
+      <span class="pf-cover-f"><span aria-label="${esc(W.players(m.minPlayers, m.maxPlayers))}">${PAWN}${m.minPlayers}–${m.maxPlayers}</span><span data-time="${id}">${esc(bn ? TIME_BN(m.time) : m.time)}</span><span class="pf-cover-l l${li}">${W.levels[li]}</span></span></button></article>`; };
   // Popular games (FIND: popular) come first and show only there; the rest are split into light and deep
   const sort = id => (FIND[id].popular ? 'p' : isLight(id) ? 'l' : 'd');
   const group = (k, h) => `<section class="pf-group" aria-labelledby="pf-g-${k}"><h3 class="pf-grouph" id="pf-g-${k}">${GROUP_ART[k]}${h}</h3>
@@ -191,22 +214,21 @@ export function homeView() {
     <section class="pf-hero">
       <div><h1>${W.h1}</h1>
         <p>${W.hero}</p>
-        ${quickStartHTML()}
-        <section class="pf-daily" id="pf-daily" aria-labelledby="pf-daily-h" hidden></section></div>
-      <div class="pf-heroside">${heroArt(pageLook)}
-      <div class="pf-card pf-joinbar">
+        <div class="pf-joinbar">
         <div class="pf-field"><label for="pf-code">${W.codeLabel}</label>
           <div class="pf-row"><input class="pf-input code" id="pf-code" maxlength="4" autocomplete="off" placeholder="${W.codePh}" aria-label="${W.codeAria}"><button class="pf-btn" type="button" data-act="join">${W.join}</button></div></div>
-        <p class="pf-me" id="pf-me">${meHTML()}</p>
-        ${installHTML()}
+        ${quickStartHTML()}
+        <div class="pf-herofoot"><p class="pf-me" id="pf-me">${meHTML()}</p>${installHTML()}</div>
       </div></div>
+      <div class="pf-heroside">${heroArt(pageLook)}</div>
     </section>
     <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
     <div id="pf-busy" hidden></div>
     ${continueHTML()}
     <div id="pf-crewbox">${crewsHTML()}</div>
-    ${nightHTML()}
-    <section class="pf-weekly" id="pf-weekly" aria-labelledby="pf-weekly-h" hidden></section>
+    <div class="pf-tiles"><section class="pf-tile pf-daily" id="pf-daily" aria-labelledby="pf-daily-h" hidden></section>
+      <section class="pf-tile pf-weekly" id="pf-weekly" aria-labelledby="pf-weekly-h" hidden></section>
+      ${nightHTML()}</div>
     <div class="pf-cols solo" id="pf-cols">
       <section class="pf-card pf-tables" id="pf-tables" hidden><h2 class="pf-h2">${W.waiting}</h2><div class="pf-list" id="pf-open"></div></section>
       <section class="pf-card" style="background:transparent;border:none;padding:0"><h2 class="pf-h2" id="pf-games-h">${W.games}</h2>
@@ -257,7 +279,8 @@ export function homeView() {
   }
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.create) create(t.dataset.create);
+    if (t.dataset.open) gameSheet(t.dataset.open, onClick);
+    else if (t.dataset.create) create(t.dataset.create);
     else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level, short) => create(t.dataset.quick, n, side, level, short), () => learn(t.dataset.quick));
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'night') askNight(plan => create(plan[0], false, '', undefined, false, false, false, plan.slice(1)));
@@ -307,10 +330,10 @@ export function homeView() {
     const g = GAMES[wk.game], name = (lookName(wk.game, pageLook) || g.meta.name).replace(/ \(.*\)$/, '');
     const left = Math.floor((wk.ends - Date.now()) / 86400e3), mine = lsGet('weekly-' + wk.week);
     box.innerHTML = `${challengeBand('weekly', W.weeklyH, wk.game)}<div class="pf-chbody">
-      <p style="margin:0">${langHTML(W.weeklyWhat(name, W.weeklyLeft(left)))}</p>${W.weeklyHow && W.weeklyHow[wk.game] ? `<p class="pf-note" style="margin:0">${W.weeklyHow[wk.game]}</p>` : ''}
+      <p style="margin:0">${langHTML(W.weeklyWhat(name, W.weeklyLeft(left)))}</p>
       <div class="pf-row"><button class="pf-btn primary" type="button" data-weekly="${wk.game}">${W.weeklyPlay}</button>${mine ? `<span class="pf-note">${W.weeklyYours(esc(mine))}</span>` : ''}</div>
-      <h3 class="pf-wk-h">${W.weeklyTop}</h3>${wk.top && wk.top.length ? `<ol class="pf-wk-top">${wk.top.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(wk.week)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol>` : `<p class="pf-note" style="margin:0">${W.weeklyNone}</p>`}
-      <p class="pf-note" style="margin:0">${W.weeklyOnline}</p></div>`;
+      <details class="pf-daily-board"><summary>${W.weeklyTop}</summary>${W.weeklyHow && W.weeklyHow[wk.game] ? `<p class="pf-note">${W.weeklyHow[wk.game]}</p>` : ''}${wk.top && wk.top.length ? `<ol class="pf-wk-top">${wk.top.slice(0, 5).map(x => `<li><span>${esc(x.name)}</span><b>${esc(x.score)}</b>${x.id && x.name !== 'Player' ? `<button type="button" class="pf-linkbtn pf-report" data-report="${esc(x.id)}" data-week="${esc(wk.week)}" aria-label="${esc(W.reportName(x.name))}" title="${esc(W.reportName(x.name))}">⚑</button>` : ''}</li>`).join('')}</ol>` : `<p class="pf-note" style="margin:0">${W.weeklyNone}</p>`}
+      <p class="pf-note" style="margin:0">${W.weeklyOnline}</p></details></div>`;
     box.hidden = false;
   }
   // Last time's answer is shown at once while it still holds; otherwise the cards keep their place, so nothing jumps.

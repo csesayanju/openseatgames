@@ -565,12 +565,12 @@ export function roomView(code, key = '', big = false) {
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
-    el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}${night ? ` · ${NL.h}: ${gameNo(night, true)}` : ''}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">${daily ? '☀️' : '🗓'} ${esc(wkLine)}</p>${W.weeklyHow && W.weeklyHow[r.game] ? `<p class="pf-res-note">${esc(W.weeklyHow[r.game])}</p>` : ''}` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
-      <ol class="pf-podium">${isTeam(rk) ? teamRow(rk, name, r.you, dets[0]) : rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>${night ? nightPart(r) : ''}${sheet}${reviewPart(r)}
-      <div class="pf-row">${seated ? `<button class="pf-btn${night ? '' : ' primary'}" type="button" data-act="rematch">${night ? NL.again : W.rematch}</button>` : ''}
+    el.innerHTML = `<div class="pf-res-head${iWon ? ' won' : ''}"><span class="pf-res-k">${W.gameOver}${night ? ` · ${NL.h}: ${gameNo(night, true)}` : ''}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">${daily ? '☀️' : '🗓'} ${esc(wkLine)}</p>${W.weeklyHow && W.weeklyHow[r.game] ? `<p class="pf-res-note">${esc(W.weeklyHow[r.game])}</p>` : ''}` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
+      <ol class="pf-podium">${isTeam(rk) ? teamRow(rk, name, r.you, dets[0]) : rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>
+      <div class="pf-row pf-res-go">${seated ? `<button class="pf-btn${night ? '' : ' primary'}" type="button" data-act="rematch">${night ? NL.again : W.rematch}</button>` : ''}
         ${r.isHost && !night ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
         <button class="pf-btn" type="button" data-act="shareres">${canShare() ? W.shareResult : W.copyResult}</button>${waResult()}</div>
-      ${r.isHost && pickOpen ? `<div class="pf-pickgame" role="group" aria-label="${W.pick}">${fits.map(([id, g]) => `<button type="button" class="pf-chip" data-switch="${id}" ${id === r.game ? 'aria-pressed="true"' : ''}>${langHTML((lookName(id, r.skin) || g.meta.name).replace(/ \(.*\)$/, ''))}</button>`).join('')}</div>` : ''}`;
+      ${r.isHost && pickOpen ? `<div class="pf-pickgame" role="group" aria-label="${W.pick}">${fits.map(([id, g]) => `<button type="button" class="pf-chip" data-switch="${id}" ${id === r.game ? 'aria-pressed="true"' : ''}>${langHTML((lookName(id, r.skin) || g.meta.name).replace(/ \(.*\)$/, ''))}</button>`).join('')}</div>` : ''}${night ? nightPart(r) : ''}${sheet}${reviewPart(r)}`;
   }
   /** Tonight, in the results: what comes next (the host opens it), the running score, and the winner after the last game. */
   function nightPart(r) {
@@ -800,17 +800,17 @@ export function roomView(code, key = '', big = false) {
     const act = document.activeElement, keep = act && roomEl.contains(act) && act.id ? { id: act.id, sel: act.selectionStart, end: act.selectionEnd } : null;
     const typed = $('pf-name2') ? $('pf-name2').value : null;
     const r = snap.room, g = GAMES[r.game], n = r.seats.length, seated = r.you >= 0;
-    const seats = r.seats.map((s, i) => `<div class="pf-seat"><span class="pf-dot ${s.bot ? 'bot' : s.connected ? '' : 'off'}" title="${s.bot ? W.bot : s.connected ? W.online : W.offlineT}" aria-hidden="true"></span>${s.bot ? '' : `<span class="pf-sr">${s.connected ? W.online : W.offlineT}: </span>`}
+    const seats = r.seats.map((s, i) => `<div class="pf-seat s${i % 6}"><span class="pf-ava" aria-hidden="true">${s.bot ? '🤖' : esc([...s.name.trim()][0] || '?').toUpperCase()}</span><span class="pf-dot ${s.bot ? 'bot' : s.connected ? '' : 'off'}" title="${s.bot ? W.bot : s.connected ? W.online : W.offlineT}" aria-hidden="true"></span>${s.bot ? '' : `<span class="pf-sr">${s.connected ? W.online : W.offlineT}: </span>`}
         <span class="n">${esc(s.name)}</span>${i === r.you ? `<span class="pf-tag you">${W.you}</span>` : ''}${s.host ? `<span class="pf-tag">${W.host}</span>` : ''}${s.bot ? `<span class="pf-tag">${W.bot}</span>` : ''}${s.side && SIDES[r.game] ? `<span class="pf-tag">${esc(W.wants(W.sides[s.side]))}</span>` : ''}
         ${r.isHost && i !== r.you ? `<button class="pf-btn" type="button" data-kick="${i}" aria-label="${W.remove} ${esc(s.name)}">${W.remove}</button>` : ''}</div>`).join('')
-      + Array.from({ length: Math.max(0, r.max - n) }, () => `<div class="pf-seat open"><span class="n">${W.openSeat}</span></div>`).join('');
-    let actions;
+      + Array.from({ length: Math.max(0, r.max - n) }, () => `<div class="pf-seat open"><span class="pf-ava" aria-hidden="true">+</span><span class="n">${W.openSeat}</span></div>`).join('');
+    let actions, go = ''; // go: the host's Start and bots, right under the seats
     if (r.isHost) {
-      actions = `<div class="pf-row"><button class="pf-btn primary pf-startbig" type="button" data-act="start" ${n >= r.min ? '' : 'disabled'}>${W.startGame}</button>
+      go = `<div class="pf-row pf-go"><button class="pf-btn primary pf-startbig" type="button" data-act="start" ${n >= r.min ? '' : 'disabled'}>${W.startGame}</button>
           ${g && g.meta.bots ? `<button class="pf-btn" type="button" data-act="addbot" ${n < r.max ? '' : 'disabled'}>${W.addBot}</button>
           ${r.max - n > 1 ? `<button class="pf-btn" type="button" data-act="fillbots">${W.fillBots}</button>` : ''}` : ''}</div>
-        <p class="pf-note">${n < r.min ? W.needMore(r.min, g && g.meta.bots) : W.nSeated(n)}</p>
-        ${g && g.meta.bots && r.seats.some(x => x.bot) ? `<div class="pf-botchips pf-levels" role="group" aria-label="${W.levelQ}">${levelChips(r.level || 'medium', 'data-blvl')}</div>` : ''}
+        <p class="pf-note">${n < r.min ? W.needMore(r.min, g && g.meta.bots) : W.nSeated(n)}</p>`;
+      actions = `${g && g.meta.bots && r.seats.some(x => x.bot) ? `<div class="pf-botchips pf-levels" role="group" aria-label="${W.levelQ}">${levelChips(r.level || 'medium', 'data-blvl')}</div>` : ''}
         ${quickChip(r.game, r.quick, 'data-shortgame')}
         <div class="pf-botchips pf-timers" role="group" aria-label="${W.timerQ}"><span class="pf-note" style="width:100%;max-width:none">${W.timerQ}</span>${[0, 30, 60, 120].map(t => `<button type="button" class="pf-chip" data-tmr="${t}" aria-pressed="${t === (r.timer || 0)}">${t ? W.tSec(t) : W.tOff}</button>`).join('')}</div>
         <details class="pf-settings" id="pf-settings" ${settingsOpen ? 'open' : ''}><summary>${W.settings}</summary>
@@ -833,12 +833,12 @@ export function roomView(code, key = '', big = false) {
     // a friend who has just opened the link: the game, their name, the seat; everything else after that
     const guest = !seated && !r.isHost;
     roomEl.innerHTML = `<div class="pf-cols">
-      ${guest ? `<section class="pf-card pf-guest"><h2 class="pf-h2">${W.tableCode} <b>${esc(r.code)}</b></h2>${actions}<p class="pf-note">${about}</p>${inviteTools(r)}<button class="pf-linkbtn pf-tvlink" type="button" data-act="bigscreen">📺 ${nightWords().tv}</button></section>` : `<section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>${r.private ? `<p class="pf-note">🔒 ${W.privateNote}</p>` : ""}${inviteTools(r)}<button class="pf-linkbtn pf-tvlink" type="button" data-act="bigscreen">📺 ${nightWords().tv}</button>
-        <p class="pf-note">${W.friends} ${about}</p>${actions}</section>`}
-      <section class="pf-card"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>
+      ${guest ? `<section class="pf-card pf-ticket pf-guest"><h2 class="pf-h2">${W.tableCode} <b>${esc(r.code)}</b></h2>${actions}<p class="pf-note">${about}</p>${inviteTools(r)}<button class="pf-linkbtn pf-tvlink" type="button" data-act="bigscreen">📺 ${nightWords().tv}</button></section>` : `<section class="pf-card pf-ticket"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode" role="img" aria-label="${esc(r.code)}">${[...r.code].map(c => `<i>${esc(c)}</i>`).join('')}</div>${r.private ? `<p class="pf-note">🔒 ${W.privateNote}</p>` : ""}${inviteTools(r)}<button class="pf-linkbtn pf-tvlink" type="button" data-act="bigscreen">📺 ${nightWords().tv}</button>
+        <p class="pf-note">${W.friends}</p></section>`}
+      <section class="pf-card pf-tablecard"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>${go}
         ${seated && SIDES[r.game] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(r.game, r.seats[r.you].side || '', 'data-myside')}</div>` : ''}
         <p class="pf-note">${esc(W.timeWith(timeFor(r.game, Math.max(n, r.min), r.quick), Math.max(n, r.min)))}</p>
-        ${r.spectators ? `<p class="pf-note">${W.nWatching(r.spectators)}</p>` : ''}${soundCheck()}</section>${nightCard(r)}</div>`;
+        ${r.spectators ? `<p class="pf-note">${W.nWatching(r.spectators)}</p>` : ''}${guest ? soundCheck() : ''}</section>${guest ? '' : `<section class="pf-card pf-tableopts"><p class="pf-note">${about}</p>${actions}${soundCheck()}</section>`}${nightCard(r)}</div>`;
     if (typed !== null && $('pf-name2')) $('pf-name2').value = typed;
     if (keep && $(keep.id)) { const e = $(keep.id); e.focus({ preventScroll: true }); try { if (keep.sel !== null && keep.sel !== undefined) e.setSelectionRange(keep.sel, keep.end); } catch { /* not a text box */ } }
     const prv = $('pf-private'); if (prv) prv.addEventListener('change', () => send({ t: 'private', on: prv.checked }));

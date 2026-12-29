@@ -45,6 +45,7 @@ const DRIVER = (id, bots) => `(async () => {
     keep.forEach(x => { if (!out.english.includes(x)) out.english.push(x); });
   };
   location.hash = ''; await sleep(800);
+  const cover = document.querySelector('[data-open="${id}"]'); if (cover) cover.click(); // the game's sheet holds its buttons
   const q = document.querySelector('[data-quick="${id}"]'); if (!q) return { error: 'no Play vs bots button' };
   q.click(); await sleep(400);
   const ask = document.getElementById('pf-ask'); if (!ask) return { error: 'bot picker did not open' };
