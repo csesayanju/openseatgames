@@ -1,6 +1,7 @@
 // Sootwater board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
 import { panes } from '../panes.js?v=my93iful';
+import { sceneDefs, tiers, stage, grain, put, puts, scatter, beside, blob, keep, noise } from '../scenery.js?v=my93iful';
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
   checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=my93iful';
 import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=my93iful';
@@ -63,13 +64,25 @@ const RULES = `<details class="rules"><summary>How to play Sootwater</summary><u
   <li><b>Loan</b>: £${LOAN} now, income −${LOAN_INCOME}. Income is paid at the end of every round.</li>
   <li>Scored industries raise your income. At the end of each age, they score their points, and each link scores the link values of scored industries at both ends (ports add ${PORT_LINK}). After the canal age, canals and level I industries are removed.</li></ul></details>`;
 
+/** The Vale at dusk: ridge behind ridge, an ember sun, works smoking behind the towns. X, Y, W, H: this shape of map; P: where the towns are. */
+const vale = (look, tall, X, Y, W, H, P) => keep(`iv${look}${tall}`, () => {
+  const at = NODES.map((_, i) => P(i)), free = (x, y) => at.every(([a, b]) => Math.abs(a - x) > 72 || Math.abs(b - y) > 62) && EDGES.every(([a, b]) => beside(at[a], at[b], x, y - 8) > 20) && y > 40;
+  const works = NODES.flatMap((N, i) => (N.port ? [] : [['works', at[i][0] + (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 0.9 + noise(i) * 0.3], [i % 2 ? 'house' : 'tall', at[i][0] - (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 0.9]]));
+  const sun = tall ? [470, 74, 60] : [690, 62, 58];
+  return `<svg x="${X}" y="${Y}" width="${W}" height="${H}"><rect class="iv-sky" width="${W}" height="${H}"/><circle class="iv-sun s2" cx="${sun[0]}" cy="${sun[1]}" r="${sun[2] * 1.5}"/><circle class="iv-sun" cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}"/>
+    ${tiers(W, H, tall ? 8 : 6, { amp: tall ? 15 : 20, len: tall ? 110 : 150, k: 23, from: tall ? 74 : 62, dy: -4 })}${stage(W, H, tall ? 11 : 15, 13)}</svg>${NODES.map((N, i) => (N.port ? `<path class="sc-under" d="${blob(at[i][0], at[i][1] + 5, 50, 40, i, 0.2, 9)}"/><path class="sc-beach" d="${blob(at[i][0], at[i][1], 50, 40, i, 0.2, 9)}"/><path class="sc-deep" d="${blob(at[i][0], at[i][1], 43, 33, i, 0.2, 9)}"/><path class="sc-water" d="${blob(at[i][0] + 1, at[i][1] + 3, 41, 31, i, 0.2, 9)}"/>` : '')).join('')}
+    <g transform="translate(${X} ${Y})">${puts(scatter(W, H, 52, ['tree', 'bush', 'pine', 'hay'], (x, y) => x > 24 && x < W - 24 && y < H - 14 && free(x + X, y + Y), 8))}</g>${puts(works)}`;
+});
+/** A works with its two chimneys: this game's own piece. */
+const WORKS = { works: '<path class="s" d="M-10-24h6V-52h-6zM2-20h5v-24H2z"/><path class="r" d="M-11-52h8v-4h-8zM1-44h7v-3H1z"/><path class="n a" d="M-7-58q-7-5 1-10t2-10 11-4q6 4 0 8t0 10-14 6z"/><path class="w" d="M-18 0v-24l12 7v-7l12 7v-7l12 7V0z"/><path class="g" d="M-13-11h5v5h-5zM-3-11h5v5h-5zM7-11h5v5H7z"/>' };
+
 export function mount(el, ctx) {
   el.classList.add('iv');
   // the Bangla and Desi looks: same board in their own colours and words (Bangla can be switched back to English text)
   if (ctx.skin) el.classList.add(ctx.skin);
   const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null;
   const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
-  el.innerHTML = `${ICONS}<div class="iv-board">
+  el.innerHTML = `${ICONS}${sceneDefs(WORKS)}<div class="iv-board">
     <div class="iv-left"><section class="iv-pane iv-mapwrap"><div data-r="map"></div></section>${(LOOK && LOOK.rules) || RULES}</div>
     <div class="iv-right">
       <section class="iv-pane" data-r="status"></section>
@@ -122,10 +135,12 @@ export function mount(el, ctx) {
     // built tiles are laid out to fit them: small icon top left, level bottom right, cube count on the top right corner
     const sm = portrait;
     let s = `<svg viewBox="${portrait ? '-6 12 640 1036' : '-10 -15 1030 630'}" class="iv-map${sm ? ' sm' : ''}" role="group" aria-label="Map of the Vale">`;
+    const [X, Y, W, H] = portrait ? [-6, 12, 640, 1036] : [-10, -15, 1030, 630];
+    s += `<g pointer-events="none" aria-hidden="true">${vale(ctx.skin || '', portrait, X, Y, W, H, P)}</g>`;
     EDGES.forEach(([a, b], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e);
       if (l) s += `<line class="iv-link ${v.era === 2 ? 'rail' : 'canal'}" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/>${v.era === 2 ? `<line class="iv-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : ''}`;
-      else s += `<line class="iv-route ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      else s += `<line class="iv-bed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="iv-route ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (t) s += `<line class="iv-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Link ${esc(NODES[a].name)} and ${esc(NODES[b].name)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (l) { const lv = linkValue(v, e); if (lv) s += `<g class="iv-lv" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})"><circle r="${sm ? 15 : 11}" style="stroke:${pc(l.owner)}"/><text y="${sm ? 8 : 4.5}">${lv}</text></g>`; }
     });
@@ -144,7 +159,7 @@ export function mount(el, ctx) {
         return;
       }
       const k = N.slots.length, W = 34, G = 4, w0 = k * W + (k - 1) * G, x0 = x - w0 / 2;
-      s += `<g class="iv-town ${net.has(n) ? 'net' : ''}"><rect class="iv-tbg" x="${x0 - 7}" y="${y - 30}" width="${w0 + 14}" height="${W + 38}" rx="10"/>
+      s += `<g class="iv-town ${net.has(n) ? 'net' : ''}"><rect class="iv-cast" x="${x0 - 7}" y="${y - 26}" width="${w0 + 14}" height="${W + 38}" rx="6"/><rect class="iv-tbg" x="${x0 - 7}" y="${y - 30}" width="${w0 + 14}" height="${W + 38}" rx="6"/>
         <text class="iv-name" data-town="${n}" x="${x}" y="${y - 12}">${esc(N.name)}</text>`;
       N.slots.forEach((types, i) => {
         const sx = x0 + i * (W + G), sy = y - 4, t = tileAt(v, n, i), key = `${n}:${i}`, tgt = spots.has(key);
@@ -164,7 +179,7 @@ export function mount(el, ctx) {
       });
       s += '</g>';
     });
-    return s + '</svg>';
+    return s + `<g transform="translate(${X} ${Y})">${grain(W, H)}</g></svg>`;
   }
 
   /* ---------- panels ---------- */
