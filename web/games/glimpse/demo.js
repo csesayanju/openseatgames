@@ -1,6 +1,6 @@
 // Glimpse's "Watch a round" (played by web/demo.js on the real board, through the real engine): one trunk, two calls.
-import { setup, COINS, FEE, valueOf } from './engine.js?v=my8gij7c';
-import { seeded, others, NAMES } from '../demokit.js?v=my8gij7c';
+import { setup, COINS, FEE, valueOf } from './engine.js?v=my8gvhfn';
+import { seeded, others, NAMES } from '../demokit.js?v=my8gvhfn';
 
 const SAY = {
   '': {
