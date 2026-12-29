@@ -1,7 +1,7 @@
 // Farholm's "Watch a round" (played by web/demo.js on the real board, through the real engine). The island is dealt by
 // the engine and settled by its bots; the script only looks for a deal that shows the rules well.
-import { setup, applyMove, botMove, spots, victims, GOODS, COST, HEXES, VERTS, WIN } from './engine.js?v=my7sltfj';
-import { skinOf } from './view.js?v=my7sltfj';
+import { setup, applyMove, botMove, spots, victims, GOODS, COST, HEXES, VERTS, WIN } from './engine.js?v=my8ayq0v';
+import { skinOf } from './view.js?v=my8ayq0v';
 
 const SAY = {
   '': {

@@ -1,20 +1,20 @@
 // Pollbury board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. Winning voters is two taps: a district on the map, then how many. Moves and favour cards that need a place or
 // a rival ask one question at a time, answered on the map or with the buttons.
-import { panes } from '../panes.js?v=my7sltfj';
+import { panes } from '../panes.js?v=my8ayq0v';
 import {
   GOODS, STYLES, DISTRICTS, HOLD, HAND, FAVOUR, MOVE_OWN, MOVE_OTHER, CHARM, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, VOTES, DAYS, QUICK_DAYS,
   step1, step2, skill, free, open, price, covers, brings, favourPrice, majority, movePrice, spare, swapRate, answerGain, tally, sizeOf,
   cardPlays, voterMoves, winMoves, canBuy, growMoves, charmMoves, swapMoves,
-} from './engine.js?v=my7sltfj';
-import { QUESTIONS } from './questions.js?v=my7sltfj';
-import { mapSVG, seatMark, ico } from './map.js?v=my7sltfj';
-import { SCENE_DEFS } from '../scenery.js?v=my7sltfj';
-import { PROLOGUE, DISTRICT_LORE } from './lore.js?v=my7sltfj';
-import { DESI } from './desi.js?v=my7sltfj';
-import { BANGLA } from './bangla.js?v=my7sltfj';
-import { swapper, wantsEnglish } from '../reword.js?v=my7sltfj';
-import { keyboard } from '../keys.js?v=my7sltfj';
+} from './engine.js?v=my8ayq0v';
+import { QUESTIONS } from './questions.js?v=my8ayq0v';
+import { mapSVG, seatMark, ico } from './map.js?v=my8ayq0v';
+import { SCENE_DEFS } from '../scenery.js?v=my8ayq0v';
+import { PROLOGUE, DISTRICT_LORE } from './lore.js?v=my8ayq0v';
+import { DESI } from './desi.js?v=my8ayq0v';
+import { BANGLA } from './bangla.js?v=my8ayq0v';
+import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
+import { keyboard } from '../keys.js?v=my8ayq0v';
 
 const s1 = n => (n === 1 ? '' : 's');
 const GOOD = { pie: 'Pie', poster: 'Poster', tea: 'Tea', tune: 'Tune' };
