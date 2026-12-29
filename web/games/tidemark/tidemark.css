@@ -211,3 +211,22 @@
   .tm[data-ptab] [data-r="riveract"] .tm-actrow{margin-top:0}
   .tm[data-ptab] .tm-hgood{min-height:40px}
 }
+
+/* == paper theatre: boats with full sails on a paper river == */
+.tm{--stream:#3E88A8; --bank:#E2C894; --hull:#8A4B2C; --hull2:#6A3620}
+.tm-river{background:var(--pp-waves),var(--stream);border-top:7px solid var(--bank);border-bottom:7px solid var(--bank);border-radius:6px;box-shadow:inset 0 5px 8px rgb(8 30 46 / .4);padding:22px 12px 26px;gap:12px}
+.tm-boat{border-radius:26px 8px 3px 3px;border-width:2px;border-color:color-mix(in srgb,var(--g) 60%,var(--panel));background:linear-gradient(180deg,color-mix(in srgb,var(--g) 20%,var(--panel)) 0 52%,var(--panel) 52%);box-shadow:0 3px 6px rgb(8 30 46 / .4)}
+.tm-boat::after{content:"";position:absolute;left:-7px;right:-7px;top:100%;height:14px;background:linear-gradient(var(--hull) 0 45%,var(--hull2) 45%);clip-path:polygon(0 0,100% 0,88% 100%,10% 100%)}
+.tm-boat.sel{box-shadow:0 0 0 3px #FFE3A0,0 6px 10px rgb(8 30 46 / .4)}
+.tm-track i{height:15px;border-radius:2px} .tm-track i.on{box-shadow:inset 0 0 0 2px rgb(255 255 255 / .28),0 2px 2px rgb(60 30 10 / .3)}
+.tm-order{box-shadow:0 3px 6px rgb(60 30 10 / .16);border-top:4px solid var(--hull)}
+@media (min-width:561px){.tm-river{padding:28px 20px 34px;gap:20px} .tm-boat{padding:16px 6px 12px} .tm-boat-ico{font-size:40px}}
+.tm.desi{--stream:#2E8C93; --bank:#EFC67C; --hull:#A8443A; --hull2:#7C2F34} .tm.bangla{--stream:#4B8F8C; --bank:#CDB67E; --hull:#5B4632; --hull2:#3F3024}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tm{--stream:#173E52; --bank:#5A4A34; --hull:#6E3D26; --hull2:#4E2A1A}
+:root:not([data-theme="light"]) .tm.desi{--stream:#14444A; --bank:#6B5130; --hull:#7C3530; --hull2:#582428}
+:root:not([data-theme="light"]) .tm.bangla{--stream:#1D4745; --bank:#544A30; --hull:#5A4632; --hull2:#3C2E22}
+}
+:root[data-theme="dark"] .tm{--stream:#173E52; --bank:#5A4A34; --hull:#6E3D26; --hull2:#4E2A1A}
+:root[data-theme="dark"] .tm.desi{--stream:#14444A; --bank:#6B5130; --hull:#7C3530; --hull2:#582428}
+:root[data-theme="dark"] .tm.bangla{--stream:#1D4745; --bank:#544A30; --hull:#5A4632; --hull2:#3C2E22}
