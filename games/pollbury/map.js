@@ -2,7 +2,7 @@
 // The town is a small English one, a mohalla or a para by the river, depending on the look.
 // Voters have a shape as well as a colour for each seat, so nobody has to tell colours apart.
 import { DISTRICTS, VOTES, free } from './engine.js?v=my93iful';
-import { put, waves } from '../scenery.js?v=my93iful';
+import { put, waves, sheet } from '../scenery.js?v=my93iful';
 
 /** A seat's voter, drawn around 0,0: circle, square, triangle, diamond, star. */
 export const SHAPE = [
@@ -50,7 +50,7 @@ const fruit = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><
 const duck = (x, y, k) => `<g class="sc" transform="translate(${x} ${y}) scale(${k} ${Math.abs(k)})"><path class="s" d="M-11-5q-3 0-4-4 6 1 10 0 1-7 6-7t6 6q-1 10-10 10-7 0-8-5z"/><path class="g" d="M6-12l6 2-6 1.500z"/></g>`;
 const lamps = (x, y, w) => `<path class="wire" d="M${x} ${y}q${w / 4} 16 ${w / 2} 4t${w / 2} 0"/>${[0.08, 0.24, 0.4, 0.56, 0.72, 0.88].map((t, i) => `<circle class="lamp l${i % 3}" cx="${x + w * t}" cy="${y + (i % 5 === 0 ? 7 : i < 3 ? 11 : 6)}" r="5"/>`).join('')}`;
 const sea = (y, H, x0, x1) => `<path class="sc-land shore" d="M0 ${y - 9}Q70 ${y - 22} 130 ${y - 6}T250 ${y - 10}V${H}H0z"/><path class="sc-water" d="M0 ${y}Q70 ${y - 13} 130 ${y + 3}T250 ${y - 2}V${H}H0z"/>${waves([[x0, y + 22], [x1, y + 14], [x0 + 90, y + 34]])}`;
-const pond = '<ellipse class="sc-water" cx="350" cy="638" rx="78" ry="17"/>', hill = '<path class="hill2" d="M480 330V262q50-46 110-30t140 4v94z"/><path class="hill1" d="M480 330v-30q60-50 130-28t120-4v62z"/>';
+const pond = '<ellipse class="shore" cx="350" cy="638" rx="86" ry="21"/><ellipse class="sc-deep" cx="350" cy="637" rx="78" ry="17"/><ellipse class="sc-water" cx="351" cy="640" rx="76" ry="14"/>', hill = sheet('M480 330V246q56-48 118-26t132 0v110z', 'hill0', 0, -2) + sheet('M480 330V270q50-46 110-30t140 4v94z', 'hill2', 0, -2) + sheet('M480 330v-30q60-50 130-28t120-4v62z', 'hill1', 0, -2);
 const rails = '<path class="tie" d="M0 306h240" stroke-dasharray="4 9"/><path class="rail" d="M0 302h240M0 309h240"/>';
 const row = list => list.map(a => put(...a)).join('');
 
@@ -99,9 +99,9 @@ export function mapSVG(v, look) {
       : shut !== null ? `<g class="cone"><svg x="${x + 84}" y="${y + 36}" width="28" height="28" viewBox="0 0 24 24">${ICON.cone}</svg></g>`
         : icon(D.a, x + 84) + icon(D.a, x + 109) + icon(D.b, x + 145);
     return `<g class="ds ${D.id}${own !== null ? ` held c${own}` : ''}${shut !== null ? ' shut' : ''}${look.can && look.can.has(d) ? ' can' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${look.label(d)}">
-      <clipPath id="pb-${D.id}"><path d="${path}"/></clipPath><path class="gr" d="${path}"/><g class="pic" clip-path="url(#pb-${D.id})">${land[D.id]}</g><path class="ed" d="${path}"/>
+      <clipPath id="pb-${D.id}"><path d="${path}"/></clipPath><path class="cast" d="${path}" transform="translate(2.500 5)"/><path class="gr" d="${path}"/><g class="pic" clip-path="url(#pb-${D.id})">${land[D.id]}</g><path class="ed" d="${path}"/>
       <text class="nm" x="${x}" y="${y + 26}">${look.names[d]}</text>
-      <svg class="vo" x="${x - 2}" y="${y + 37}" width="29" height="29" viewBox="0 0 24 24">${ICON.vote}</svg><text class="vn" x="${x + 31}" y="${y + 61}">${VOTES[v.doors[d]]}</text>${line}${doors}${shut !== null ? `<g class="board" transform="translate(${BOARD[D.id].join(' ')})"><path d="M-70 16v16M70 16v16"/><rect x="-88" y="-18" width="176" height="36" rx="5"/><text y="9">${look.shutTag}</text></g>` : ''}</g>`;
+      <svg class="vo" x="${x - 2}" y="${y + 37}" width="29" height="29" viewBox="0 0 24 24">${ICON.vote}</svg><text class="vn" x="${x + 31}" y="${y + 61}">${VOTES[v.doors[d]]}</text>${line}${doors}<path class="gn" d="${path}"/>${shut !== null ? `<g class="board" transform="translate(${BOARD[D.id].join(' ')})"><path d="M-70 16v16M70 16v16"/><rect x="-88" y="-18" width="176" height="36" rx="5"/><text y="9">${look.shutTag}</text></g>` : ''}</g>`;
   };
   return `<svg class="pb-map" viewBox="0 0 720 668" role="group" aria-label="${look.title}"><path class="street" d="${STREETS}"/>${DISTRICTS.map(one).join('')}</svg>`;
 }
