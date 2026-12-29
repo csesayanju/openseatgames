@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Railspan (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each look has its own titles and texts; the pictures
 // use the board's own cards and marks.
-import { LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM, TICKETS, routePoints } from './engine.js?v=my8zxf3m';
-import { skinOf, markSVG, ico } from './view.js?v=my8zxf3m';
-import { wantsEnglish } from '../reword.js?v=my8zxf3m';
+import { LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM, TICKETS, routePoints } from './engine.js?v=my93iful';
+import { skinOf, markSVG, ico } from './view.js?v=my93iful';
+import { wantsEnglish } from '../reword.js?v=my93iful';
 
 const row = (inner, gap = 8) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;

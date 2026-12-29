@@ -1,10 +1,10 @@
 // The big screen: a table on a TV or a laptop for the whole room (#CODE~TV). It joins as a watcher the server never sends
 // a hidden card, and it can't move. The board is made as big as the screen allows; beside it whose turn it is, the news,
 // the evening's score and the code to join. room.js runs the table as usual and hands every state to this panel.
-import { GAMES, W, $, esc, langHTML, lookName, bare, siteBase } from './core.js?v=my8zxf3m';
-import { qrSVG } from './qr.js?v=my8zxf3m';
-import { mapOf } from './phone.js?v=my8zxf3m';
-import { nightWords, scoreHTML, listHTML, gameNo, champLine, nextName } from './night.js?v=my8zxf3m';
+import { GAMES, W, $, esc, langHTML, lookName, bare, siteBase } from './core.js?v=my93iful';
+import { qrSVG } from './qr.js?v=my93iful';
+import { mapOf } from './phone.js?v=my93iful';
+import { nightWords, scoreHTML, listHTML, gameNo, champLine, nextName } from './night.js?v=my93iful';
 
 // parts that are for a player's own hands, or that the panel says itself
 const OFF = ['log', 'act', 'riveract', 'hand', 'handlabel', 'bid', 'desk', 'fc', 'stories', 'rules', 'zoom', 'bank', 'live', 'markethint', 'provs', 'overlay', 'legend', 'stacks', 'glimpses', 'holds', 'stamps', 'lore'];
