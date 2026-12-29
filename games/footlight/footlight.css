@@ -263,3 +263,21 @@
   .fl[data-ptab] .fl-market .fl-cname{flex:1 0 100%;font-size:12px;line-height:1.1;max-height:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .fl[data-ptab] .fl-market .fl-cab{font-size:11px}
 }
+
+/* == paper theatre: the circuit is played in a toy theatre, with red cloth above and lit footlights below == */
+.fl{--sc-grass:#E6D3A0; --sc-field:#DDB565; --sc-field2:#C9BE7E; --sc-water:#7FB6C2; --sc-shore:#F6E8C2; --sc-road:#FBF0D6; --sc-kerb:#A97C45; --sc-leaf:#99A855; --sc-leaf2:#687E45; --sc-hill:#D2B474; --sc-hill2:#B99A5E; --sc-frame:#8E2233; --cloth:#A62A3C; --map-edge:#6E1726}
+.fl.desi{--sc-grass:#F1D79E; --sc-field:#E9B955; --sc-field2:#D8C37A; --sc-frame:#7A1F4E; --cloth:#94285F; --map-edge:#5C1539}
+.fl.bangla{--sc-grass:#D9DFA0; --sc-field:#DDD07A; --sc-field2:#B3CB80; --sc-hill:#C3CE82; --sc-hill2:#A3B566; --sc-frame:#9A2C1E; --cloth:#B23824; --map-edge:#6E2015}
+.fl-map{box-shadow:var(--pp-sh)}
+.fl-swag{fill:var(--cloth);stroke:#F3C95B;stroke-width:2} .fl-fold{fill:none;stroke:#2B0710;stroke-width:2;stroke-linecap:round;opacity:.22}
+.fl-shell{fill:#C9952F;stroke:#FFE9B0;stroke-width:1} .fl-lamp{fill:#FFF3C4} .fl-glow{fill:#FFD66E;opacity:.28}
+.fl-town{box-shadow:0 1px 0 rgb(255 255 255 / .4) inset,0 2px 2px rgb(40 16 8 / .3),0 7px 12px -3px rgb(40 16 8 / .5)}
+.fl-cart .c,.fl-cart .b,.fl-cart .h{stroke:#FFF8E6}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .fl{--sc-grass:#3A2F22; --sc-field:#54431F; --sc-field2:#42411F; --sc-water:#1F4354; --sc-shore:#5A4A30; --sc-hill:#4A3B28; --sc-hill2:#5A472E; --sc-leaf:#5A6B38; --sc-leaf2:#465631; --sc-frame:#4E1420; --cloth:#6E1C2B; --map-edge:#3A0F18}
+:root:not([data-theme="light"]) .fl.desi{--sc-grass:#40301F; --sc-frame:#451330; --cloth:#5F1A3E}
+:root:not([data-theme="light"]) .fl.bangla{--sc-grass:#2C3322; --sc-hill:#37402A; --sc-hill2:#455034; --sc-frame:#5A1A12; --cloth:#742519}
+}
+:root[data-theme="dark"] .fl{--sc-grass:#3A2F22; --sc-field:#54431F; --sc-field2:#42411F; --sc-water:#1F4354; --sc-shore:#5A4A30; --sc-hill:#4A3B28; --sc-hill2:#5A472E; --sc-leaf:#5A6B38; --sc-leaf2:#465631; --sc-frame:#4E1420; --cloth:#6E1C2B; --map-edge:#3A0F18}
+:root[data-theme="dark"] .fl.desi{--sc-grass:#40301F; --sc-frame:#451330; --cloth:#5F1A3E}
+:root[data-theme="dark"] .fl.bangla{--sc-grass:#2C3322; --sc-hill:#37402A; --sc-hill2:#455034; --sc-frame:#5A1A12; --cloth:#742519}

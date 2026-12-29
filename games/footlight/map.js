@@ -2,7 +2,7 @@
 // for each of two shapes of board (wide, and tall for phones) and for each look: a Victorian vale, the Parsi theatre's cities
 // and rural Bengal. The signs with the plays are HTML on top (view.js), so their print stays readable at any size.
 import { NTOWNS } from './engine.js?v=my93iful';
-import { put, puts, curve, road, river, bridges, waves, field, scatter, near } from '../scenery.js?v=my93iful';
+import { put, puts, curve, road, river, bridges, waves, field, scatter, near, sea, contours, stage, grain } from '../scenery.js?v=my93iful';
 
 /** Two shapes of the same ring. town: where each town meets the road; sign: the top middle of its sign; art: where its houses stand. */
 export const SHAPES = {
@@ -62,6 +62,13 @@ const LAND = {
   bangla: { sea: [[-0.04, 0.84, 0.24, 0.17], [0.44, 0.44, 0.05, 0.03], [0.62, 0.6, 0.045, 0.025]], river: [[0.7, -0.02], [0.68, 0.16], [0.6, 0.34], [0.5, 0.52], [0.42, 0.62], [0.3, 0.7], [0.1, 0.84]], grow: ['palm', 'tree', 'palm', 'banana', 'hay', 'bush', 'cow'], hills: null },
 };
 
+/* The theatre the vale is played in: a swagged pelmet along the top, a row of lit footlights along the bottom. */
+function house(W, H, k) {
+  const n = Math.round(W / (58 * k)), w = W / n, swag = (d, o) => `M-2-2H${W + 2}V${f(d * 0.45)}${Array.from({ length: n }, (_, i) => `Q${f(W - (i + 0.5) * w)} ${f(d + o)} ${f(W - (i + 1) * w)} ${f(d * 0.45)}`).join('')}z`, f = v => v.toFixed(1);
+  const folds = Array.from({ length: n * 4 + 1 }, (_, i) => `M${f(i * w / 4)} 0v${f((i % 4 ? 17 : 9) * k)}`).join('');
+  const lamps = Array.from({ length: n }, (_, i) => `<g transform="translate(${f((i + 0.5) * w)} ${f(H - 3 * k)}) scale(${k})"><ellipse class="fl-glow" rx="25" ry="19"/><path class="fl-shell" d="M-10 4a10 10 0 0 1 20 0z"/><circle class="fl-lamp" cy="-6" r="2.600"/></g>`).join('');
+  return `<path class="sc-under" d="${swag(30 * k, 12 * k)}" transform="translate(0 4)"/><path class="fl-swag" d="${swag(30 * k, 12 * k)}"/><path class="fl-fold" d="${folds}"/>${lamps}`;
+}
 /** The land of one shape in one look, as an SVG picture. */
 export function landSVG(name, look) {
   const s = SHAPES[name], { W, H, k, w, way } = s, L = LAND[look], seas = L.sea.map(([x, y, a, b]) => [x * W, y * H, a * W, b * H]);
@@ -74,13 +81,12 @@ export function landSVG(name, look) {
   const hills = L.hills ? [[0.34, 0.45, 0.9], [0.42, 0.4, 1.15], [0.68, 0.64, 0.7]].map(([x, y, z]) => put(L.hills, x * W, y * H, z * (name === 'wide' ? 1 : 0.55))).join('') : '';
   const fields = [[0.36, 0.68, 0.13, 0.1, 1], [0.6, 0.5, 0.12, 0.1, 0], [0.27, 0.32, 0.11, 0.08, 0], [0.55, 0.72, 0.1, 0.07, 1], [0.86, 0.46, 0.12, 0.09, 1], [0.14, 0.46, 0.12, 0.09, 1], [0.32, 0.86, 0.1, 0.1, 0], [0.76, 0.9, 0.1, 0.1, 1], [0.3, 0.08, 0.1, 0.1, 1]]
     .map(([x, y, a, b, c], i) => field(x * W, y * H, a * W, b * H, i + 2, c ? 'sc-field2' : 'sc-field')).join('');
-  const water = seas.map(([x, y, a, b]) => `<ellipse class="sc-water" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`).join('');
-  const shore = seas.map(([x, y, a, b]) => `<ellipse class="sc-shore" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`).join('');
+  const water = seas.map((s, i) => sea(...s, i + 4)).join(''), heaps = contours([[0.14, 0.12, 0.13], [0.86, 0.72, 0.15], [0.3, 0.6, 0.11], [0.62, 0.12, 0.1], [0.5, 0.9, 0.13]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W * 1.2, H)]), 5);
   const ripples = []; for (let y = 12; y < H; y += 17) for (let x = 14; x < W; x += 34) if (inSea(x + (y % 2) * 14, y, -14)) ripples.push([x + (y % 2) * 14, y]);
   const list = [...scatter(W, H, name === 'wide' ? 44 : 27, L.grow, free, 3).map(p => [p[0], p[1], p[2], p[3] * (name === 'wide' ? 1 : 0.7)]),
     ...TOWNS[look].flatMap((t, i) => t.map(([p, dx, dy, z, st]) => [p, s.art[i][0] + dx * k, s.art[i][1] + dy * k, z * k, st]))];
-  return `<svg class="fl-land ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="sc-land" width="${W}" height="${H}"/>${fields}${hills}${shore}${river(flow, rw)}${water}${ripples.length ? waves(ripples) : ''}
-    ${road(way, w, true)}${bridges(way, flow, w, rw, true)}${s.town.map(([x, y]) => `<circle class="fl-node" cx="${x}" cy="${y}" r="${w * 0.75}"/>`).join('')}${puts(list)}</svg>`;
+  return `<svg class="fl-land ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="sc-land" width="${W}" height="${H}"/>${heaps}${fields}${hills}${river(flow, rw)}${water}${ripples.length ? waves(ripples) : ''}
+    ${road(way, w, true)}${bridges(way, flow, w, rw, true)}${s.town.map(([x, y]) => `<circle class="fl-node" cx="${x}" cy="${y}" r="${w * 0.75}"/>`).join('')}${stage(W, H, name === 'wide' ? 17 : 9, 3)}${house(W, H, name === 'wide' ? 1 : 0.62)}${puts(list)}${grain(W, H)}</svg>`;
 }
 
 /** A company's wagon, its colour and first letter on the cover. */
