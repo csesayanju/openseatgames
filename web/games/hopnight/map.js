@@ -1,7 +1,7 @@
 // The fairground of Hopnight as a drawn map at night: six stalls along a lit promenade, for each look (an English fair, a Dussehra
 // mela, and Kolkata's pandals during Durga Puja). Two shapes of the same map: wide, and tall for phones. The signs with the points
 // are HTML on top (view.js); the visitors walk about on the map.
-import { put, puts, road, curve, field, scatter, near, person, markOf } from '../scenery.js?v=my93iful';
+import { put, puts, road, curve, field, scatter, near, person, markOf, contours, stage, grain } from '../scenery.js?v=my93iful';
 
 /** at: the foot of each stall; its sign hangs just below. gate: where everyone comes in. */
 export const SHAPES = {
@@ -43,8 +43,8 @@ export function landSVG(name, look) {
     && !at.some(([a, b]) => Math.abs(x - a) < sw / 2 && y > b - 84 * k && y < b + sh + 16);
   const lamps = (wide ? [60, 200, 340, 460, 600, 740].map(x => [x, 224]) : [24, 114, 204, 294, 384, 474].map((y, i) => [i % 2 ? 188 : 148, y])).map(([x, y]) => `<g class="sc" transform="translate(${x} ${y})"><path class="k n" d="M0 0v-20" stroke-width="2"/><circle class="hn-glow" cy="-22" r="14"/><circle class="g" cy="-22" r="4"/></g>`).join('');
   const line = (a, b, c) => `<path class="hn-wire" d="M${a} ${c}Q${(a + b) / 2} ${c + 26} ${b} ${c}"/>${bulbs(9, t => [a + (b - a) * t, c + 52 * t * (1 - t)])}`;
-  return `<svg class="hn-ground ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="sc-land" width="${W}" height="${H}"/>${lawns}${steps.map(p => road(p, 8)).join('')}${road(walk, wide ? 22 : 18)}
-    ${puts(scatter(W, H, wide ? 40 : 26, GROW[look], free, 9).map(p => [p[0], p[1], p[2], p[3] * (wide ? 1 : 0.75)]))}${lamps}${wide ? line(60, 340, 202) + line(340, 460, 202) + line(460, 740, 202) : line(148, 188, 90) + line(148, 188, 270) + line(148, 188, 450)}</svg>`;
+  return `<svg class="hn-ground ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="sc-land" width="${W}" height="${H}"/>${contours([[0.5, 0.1, 0.16], [0.12, 0.72, 0.16], [0.88, 0.3, 0.14], [0.6, 0.86, 0.16]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W, H)]), 4)}${stage(W, H, wide ? 17 : 9, 5)}${lawns}${steps.map(p => road(p, 8)).join('')}${road(walk, wide ? 22 : 18)}
+    ${puts(scatter(W, H, wide ? 40 : 26, GROW[look], free, 9).map(p => [p[0], p[1], p[2], p[3] * (wide ? 1 : 0.75)]))}${lamps}${wide ? line(60, 340, 202) + line(340, 460, 202) + line(460, 740, 202) : line(148, 188, 90) + line(148, 188, 270) + line(148, 188, 450)}${grain(W, H)}</svg>`;
 }
 /** Where a visitor stands: by a stall (n), or at the gate (-1). `here`: everyone in the same place. */
 export function spot(name, n, i, here) {

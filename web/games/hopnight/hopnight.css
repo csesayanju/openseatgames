@@ -188,3 +188,8 @@
   .hn[data-ptab] [data-r="closed"]{font-size:12px;margin:4px 0 0}
   .hn[data-ptab] [data-r="act"]{margin:0}
 }
+
+/* == paper theatre: the fair is cut out of night-coloured card == */
+.hn{--sc-frame:#1B1338; --sc-hill:#356062; --sc-hill2:#44736F; --sc-edge:rgb(255 236 200 / .22); --sc-dim:.55; --map-edge:#120C28}
+.hn.desi{--sc-frame:#3A1330; --sc-hill:#6E4B38; --sc-hill2:#835C42; --map-edge:#280B20} .hn.bangla{--sc-frame:#33140F; --sc-hill:#3B5F59; --sc-hill2:#4B726A; --map-edge:#230C08}
+.hn-map{box-shadow:0 10px 24px -6px rgb(0 0 0 / .7)} .hn-glow{opacity:.34}
