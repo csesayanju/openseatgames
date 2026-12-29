@@ -63,11 +63,14 @@ const SAIL = FERRIES.map(([a, b], k) => { // a dotted way over the water, with a
 const spot = (row, col, dx = 0, dy = 0) => [50 + col * 92 + (row & 1 ? 46 : 0) + dx, 50 + row * 92 + dy];
 const SIGN = [spot(1, 2, -6, 8), spot(2, 5, -14, -8), spot(2, 0, 2, 0), spot(4, 2, 0, 0), spot(3, 5, -3, 16), spot(5, 0, 5, 4)];
 /** A mark of its own for each seat's land, besides the colour. */
+/* What stands on the moor, a small thing above each banner: standing stones, gorse, heather, a cairn. */
+const THINGS = ['<path class="mm-st" d="M-9 0-8-13l4-2 2 15zM1 0l1-9 5 1v8z"/>', '<path class="mm-go" d="M-10 0q-3-7 4-8 2-6 7-2 7-2 7 4 4 4 0 6z"/><path class="mm-gb" d="M-4-6h.1M2-8h.1M5-4h.1M-6-2h.1M0-3h.1"/>', '<path class="mm-he" d="M-9 0q0-7-3-10M-5 0q0-9-1-12M0 0q0-8 1-12M5 0q0-7 4-10"/>', '<path class="mm-st" d="M-9 0h18l-2-5H-7zM-6-5H6l-2-5H-4zM-3-10h6l-1-5h-4z"/>'];
+const MOOR = MID.map(([x, y], r) => `<g transform="translate(${(x + (r % 2 ? 19 : -17)).toFixed(1)} ${(y - 28).toFixed(1)})"><ellipse class="mm-sh" cx="1" cy="1" rx="13" ry="3"/>${THINGS[r * 7 % 4]}</g>`).join('');
 const PATTERNS = ['<path d="M-4 4 4-4M0 16 16 0M12 20 20 12"/>', '<circle cx="4" cy="4" r="2.1"/><circle cx="12" cy="12" r="2.1"/>', '<path d="M0 8h16M8 0v16"/>', '<path d="M0 5q4-5 8 0t8 0M0 13q4-5 8 0t8 0"/>', '<path d="M4 1v6M1 4h6M12 9v6M9 12h6"/>'];
 export const DEFS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${PATTERNS.map((p, i) => `<pattern id="mm-p${i}" width="16" height="16" patternUnits="userSpaceOnUse"><g class="mm-pt">${p}</g></pattern>`).join('')}</defs></svg>`;
 
 /** A banner with a player's mark and a number of troops. */
-export const banner = (names, o, n, still = '') => `<g class="mm-flag ${o === FOLK ? 'folk' : `c${o}`}" ${still}><path class="b" d="M-34-19h68l-8 19 8 19h-68z"/>${o === FOLK ? `<text x="-3" y="9.5">${n}</text>` : `<path class="m" d="M-34-19h25v38h-25z"/><text class="k" x="-21.5" y="7.5">${esc(markOf(names, o))}</text><text x="8" y="9.5">${n}</text>`}</g>`;
+export const banner = (names, o, n, still = '') => `<g class="mm-flag ${o === FOLK ? 'folk' : `c${o}`}" ${still}><path class="cast" d="M-32-15h68l-8 19 8 19h-68z"/><path class="b" d="M-34-19h68l-8 19 8 19h-68z"/>${o === FOLK ? `<text x="-3" y="9.5">${n}</text>` : `<path class="m" d="M-34-19h25v38h-25z"/><text class="k" x="-21.5" y="7.5">${esc(markOf(names, o))}</text><text x="8" y="9.5">${n}</text>`}</g>`;
 
 /**
  * The moor as an SVG. v: { own, n }. o: names (players), S (the look's words: region, prov, label), can (regions a tap can pick),
@@ -86,8 +89,8 @@ export function moorSVG(v, o = {}) {
   const way = o.sel >= 0 && o.to >= 0 ? (() => { const [p, q] = [MID[o.sel], MID[o.to]], dx = q[0] - p[0], dy = q[1] - p[1], a = Math.atan2(dy, dx) * 180 / Math.PI, x = p[0] + dx / 2, y = p[1] + dy / 2; return `<path class="mm-way" d="M-22-8H4v-10l22 18L4 18V8h-26z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"/>`; })() : '';
   const whole = !o.only;
   return `<svg class="mm-svg" viewBox="${o.box || `-9 -9 ${W + 18} ${H + 18}`}" ${o.still ? 'aria-hidden="true"' : `role="group" aria-label="${esc(S.mapH)}"`}>
-    ${whole ? `<path class="mm-surf" d="${COAST}"/>${SAIL.map(f => `<path class="mm-sail" d="${f.d}"/>`).join('')}` : ''}${land}
-    ${whole ? `<g class="mm-lines"><path class="in" d="${INNER}"/><path class="coast" d="${COAST}"/><path class="prov" d="${PROV}"/><path class="crag" d="${CRAG}"/><g class="rock">${ROCKS}</g></g>${SAIL.map(f => `<path class="mm-boat" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})" d="M-13 3h26l-5 8H-8zM-1-14v15H10zM-3-9v10h-7z"/>`).join('')}
+    ${whole ? `<path class="mm-cast" d="${COAST}" transform="translate(1 9)"/><path class="mm-surf" d="${COAST}"/><path class="mm-cast t" d="${COAST}" transform="translate(1 5)"/><path class="mm-sand" d="${COAST}"/>${SAIL.map(f => `<path class="mm-sail" d="${f.d}"/>`).join('')}` : ''}${land}
+    ${whole ? `<g class="mm-lines"><path class="lift" d="${COAST}${PROV}" transform="translate(1.500 3)"/><path class="in" d="${INNER}" transform="translate(1 1.500)"/><path class="in lit" d="${INNER}"/><path class="coast" d="${COAST}"/><path class="prov" d="${PROV}"/><path class="crag" d="${CRAG}"/><g class="rock">${ROCKS}</g></g><g class="mm-moorland">${MOOR}</g>${SAIL.map(f => `<path class="mm-boat" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})" d="M-13 3h26l-5 8H-8zM-1-14v15H10zM-3-9v10h-7z"/>`).join('')}
     ${PROVINCES.map((p, k) => `<g class="mm-sign" transform="translate(${SIGN[k][0]} ${SIGN[k][1]})"><text class="n" y="-9">${esc(S.prov[k])}</text><text class="x" y="15">+${p.bonus}</text></g>`).join('')}` : ''}
     ${ring(only.filter(r => can.has(r) && o.sel !== r && o.to !== r))}${whole ? `<g class="mm-lines"><path class="prov" d="${PROV}"/></g>` : ''}${ring(only.filter(r => o.sel === r || o.to === r))}${men}${way}</svg>`;
 }
