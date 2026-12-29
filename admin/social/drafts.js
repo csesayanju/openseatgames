@@ -2,7 +2,7 @@
 // Every draft says who is writing (the maker of the site): a post that hides that is not one we help with.
 // In the texts: {link} becomes the post's own link when it is copied, ___ is for the writer to fill in.
 
-import { pageOf } from '../../games/pages.js?v=my8of0dn';
+import { pageOf } from '../../games/pages.js?v=my8tntzh';
 
 /** Where a post can go. `rules`: the place's own rules page, always the last word. `tip`: what usually works there. */
 export const PLACES = {
