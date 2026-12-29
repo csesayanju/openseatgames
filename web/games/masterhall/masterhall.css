@@ -247,3 +247,17 @@
   .mh[data-ptab] .mh-workers+.mh-stock{margin-top:4px}
   .mh[data-ptab] .mh-worker{min-height:42px;padding-block:2px}
 }
+
+/* == paper theatre: a town of clay and brick == */
+.mh{--sc-grass:#EDD3A6; --sc-field:#DDB07A; --sc-field2:#E4C08E; --sc-water:#74B2BF; --sc-shore:#F8EBCB; --sc-road:#FCF2DC; --sc-kerb:#B0743F; --sc-hill:#DDB27C; --sc-hill2:#C99A66; --sc-leaf:#9DAA58; --sc-leaf2:#69803F; --sc-frame:#8A3F24; --map-edge:#642B17}
+.mh.desi{--sc-grass:#F2D597; --sc-field:#E8B75E; --sc-field2:#EDC67A; --sc-hill:#E4BB6C; --sc-hill2:#CFA154; --sc-frame:#27457F; --sc-frame2:#5C79AE; --map-edge:#1A2F59}
+.mh.bangla{--sc-grass:#D9D3A2; --sc-field:#C9B380; --sc-field2:#BBC588; --sc-hill:#C4BD86; --sc-hill2:#A9A46C; --sc-frame:#27594B; --map-edge:#1A3F35}
+.mh-map{box-shadow:var(--pp-sh)} .mh-go{box-shadow:0 1px 0 rgb(255 255 255 / .4) inset,0 2px 2px rgb(40 16 8 / .3),0 7px 12px -3px rgb(40 16 8 / .5)} .mh-clay{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .mh{--sc-grass:#443425; --sc-field:#5C442B; --sc-field2:#523D29; --sc-hill:#563F2B; --sc-hill2:#664C34; --sc-shore:#5E4C36; --sc-frame:#4A2012; --map-edge:#30140B}
+:root:not([data-theme="light"]) .mh.desi{--sc-hill:#5E4B2C; --sc-hill2:#6F5934; --sc-frame:#172A50}
+:root:not([data-theme="light"]) .mh.bangla{--sc-grass:#363B2A; --sc-hill:#444A33; --sc-hill2:#535A3E; --sc-frame:#15382F}
+}
+:root[data-theme="dark"] .mh{--sc-grass:#443425; --sc-field:#5C442B; --sc-field2:#523D29; --sc-hill:#563F2B; --sc-hill2:#664C34; --sc-shore:#5E4C36; --sc-frame:#4A2012; --map-edge:#30140B}
+:root[data-theme="dark"] .mh.desi{--sc-hill:#5E4B2C; --sc-hill2:#6F5934; --sc-frame:#172A50}
+:root[data-theme="dark"] .mh.bangla{--sc-grass:#363B2A; --sc-hill:#444A33; --sc-hill2:#535A3E; --sc-frame:#15382F}

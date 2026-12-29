@@ -2,7 +2,7 @@
 // One town for each look (an old guild town, a craft bazaar, and Kumartuli by the Ganga), in two shapes: wide, and tall for phones.
 // The signs with what a job gives are HTML on top (view.js); the workers stand in front of the workshop they were sent to.
 import { SHOPS } from './engine.js?v=my93iful';
-import { put, puts, curve, road, river, bridges, field, scatter, near, person, markOf } from '../scenery.js?v=my93iful';
+import { put, puts, curve, road, river, bridges, field, scatter, near, person, markOf, contours, stage, grain } from '../scenery.js?v=my93iful';
 
 /** at: the foot of each workshop, in the order of SHOPS; its sign hangs just below. home: the square the workers come from. */
 export const SHAPES = {
@@ -40,9 +40,9 @@ export function landSVG(name, look) {
   const free = (x, y) => y > 34 && y < H - 4 && x > 34 && x < W - 16 && near(main, x, y - 5) > (wide ? 18 : 26) && near(flow, x, y) > 20 && lanes.every(l => near(l, x, y - 4) > 13) && Math.hypot(x - home[0], y - home[1]) > 46 * k
     && !at.some(([a, b]) => Math.abs(x - a) < sw / 2 + 14 && y > b - 60 * k && y < b + sh + (wide ? 26 : 44));
   const yards = at.map(([x, y], i) => field(x, y - 6 * k, 170 * k, 44 * k, i + 11, i % 2 ? 'sc-field' : 'sc-field2')).join('');
-  return `<svg class="mh-ground ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="sc-land" width="${W}" height="${H}"/>${yards}${river(flow, wide ? 30 : 20)}${lanes.map(l => road(l, 7)).join('')}${road(main, wide ? 18 : 15)}
+  return `<svg class="mh-ground ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="sc-land" width="${W}" height="${H}"/>${contours([[0.18, 0.5, 0.1], [0.62, 0.5, 0.12], [0.86, 0.93, 0.13], [0.4, 0.06, 0.12]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W * 1.4, H)]), 6)}${yards}${river(flow, wide ? 30 : 20)}${stage(W, H, wide ? 15 : 8, 9)}${lanes.map(l => road(l, 7)).join('')}${road(main, wide ? 18 : 15)}
     ${wide ? bridges(main, flow, 18, 30) : ''}<ellipse class="mh-square" cx="${home[0]}" cy="${home[1]}" rx="${44 * k}" ry="${19 * k}"/>
-    ${puts([...scatter(W, H, wide ? 32 : 22, TOWN[look], free, 4).map(p => [p[0], p[1], p[2], p[3] * (wide ? 1 : 0.72)]), ['well', home[0], home[1] + 4, k], ...at.map(([x, y], i) => [ART[look][i], x, y, k])])}</svg>`;
+    ${puts([...scatter(W, H, wide ? 32 : 22, TOWN[look], free, 4).map(p => [p[0], p[1], p[2], p[3] * (wide ? 1 : 0.72)]), ['well', home[0], home[1] + 4, k], ...at.map(([x, y], i) => [ART[look][i], x, y, k])])}${grain(W, H)}</svg>`;
 }
 /** Where the j-th of n workers stands at a workshop (or -1: at the square, on the way from home). */
 export function spot(name, shop, j = 0, n = 1) {
