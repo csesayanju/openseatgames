@@ -7,7 +7,7 @@ const EN = {
   chart: 'Win chance', points: 'Points', chartHint: 'Tap the graph to go to that moment', move: (a, b) => `Move ${a} of ${b}`, start: 'Start', end: 'End',
   played: n => `${n} played`, youPlayed: 'You played', better: 'Better was', alsoGood: 'The other idea was', chance: a => `It gave away about ${a} of win chance`, now: a => `Win chance about ${a} here`,
   why: { great: 'Better than anything the bots thought of.', best: 'As good as it gets here.', good: 'Nearly as good as the best.', slip: 'A little was lost.', mistake: 'This cost a good part of your chances.', blunder: 'This cost a lot.' },
-  unchecked: 'Not checked yet. “Look deeper” gives it more time.', more: n => `It is worth about ${n} more points by the end.`,
+  unchecked: 'Not checked yet. “Look deeper” gives it more time.', more: n => `The better move brings about ${n} more points by the end.`,
   prev: 'Back', next: 'Next', key: 'Next key moment', noKey: 'No slips found. Well played!', boardAt: 'The table just before this move',
   stats: 'The story of the game', st: {
     turn: 'Turning point', turnV: (n, a, b) => `${n}: ${a} to ${b}`, lead: 'Lead changes', held: 'Time in the lead', haul: 'Biggest single gain', haulV: (n, p) => `${n}, +${p}`, think: 'Usual thinking time', long: 'Longest think', sec: s => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`),

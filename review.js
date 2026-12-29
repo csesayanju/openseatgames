@@ -177,7 +177,7 @@ export async function openReview({ id, skin = '', english = false, name, seats, 
       full.slice(1, -1).forEach((c, j) => { const d = c.p[seat] - full[j].p[seat]; if (!turn || Math.abs(d) > Math.abs(turn.d)) turn = { d, a: full[j], b: c }; });
       if (turn && Math.abs(turn.d) > 0.08) out.unshift([S.turn, S.turnV(W.move(turn.b.k + 1, N), pc(turn.a.p[seat]), pc(turn.b.p[seat]))]);
       out.push([S.low, pc(low)], [S.high, pc(high)]);
-      if (res.picks.every(x => G(x))) { const lost = res.picks.reduce((a, x) => a + (['slip', 'mistake', 'blunder'].includes(G(x)) ? x.lost : 0), 0), luck = end[seat] - p[0] + lost; out.push([S.luck, Math.abs(luck) < 0.07 ? S.luckEven : luck > 0 ? S.luckUp(`+${Math.round(luck * 100)}%`) : S.luckDown(`${Math.round(-luck * 100)}%`)]); }
+      if (res.picks.every(x => G(x))) { const lost = res.picks.reduce((a, x) => a + (['slip', 'mistake', 'blunder'].includes(G(x)) ? x.lost : 0), 0), luck = Math.max(-1, Math.min(1, end[seat] - p[0] + lost)); out.push([S.luck, Math.abs(luck) < 0.07 ? S.luckEven : luck > 0 ? S.luckUp(`+${Math.round(luck * 100)}%`) : S.luckDown(`${Math.round(-luck * 100)}%`)]); }
       if (end[seat] && low < 0.6 / n) badges.push(W.awards.comeback(pc(low))); if (!end[seat] && high > 0.7) badges.push(W.awards.heart(pc(high)));
       if (accuracy(res.picks) >= 95 && res.picks.length > 4 && !res.picks.some(z => ['mistake', 'blunder'].includes(G(z)))) badges.push(W.awards.sharp);
     }
