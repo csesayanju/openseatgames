@@ -98,7 +98,7 @@
 .sr-hauls{display:flex;flex-direction:column;gap:6px}
 .sr-check{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer}
 .sr-check input{width:17px;height:17px;accent-color:var(--accent);flex:none}
-.sr-check span{display:flex;flex-direction:column;flex:1;min-width:0}
+.sr-check>span:not(.sr-cube){display:flex;flex-direction:column;flex:1;min-width:0}
 .sr-check small{color:var(--muted)}
 .sr-own{font-family:var(--display);font-size:18px;color:var(--accent)}
 .sr-results{display:flex;flex-direction:column;gap:6px}
@@ -190,3 +190,7 @@
 @media (prefers-reduced-motion:reduce){
   .sr *,.sr *::before,.sr *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+
+.sr.pf-mine .sr-btn.primary{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+

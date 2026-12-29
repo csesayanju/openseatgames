@@ -79,7 +79,7 @@ export function moorSVG(v, o = {}) {
   const land = only.map(r => {
     const w = v.own[r], pick = can.has(r), cls = `mm-reg ${w === FOLK ? 'folk' : `c${w}`} ${pick ? 'can' : ''} ${o.sel === r ? 'sel' : ''} ${o.to === r ? 'to' : ''} ${light && !light.has(r) ? 'dim' : ''} ${o.hot === r ? 'hot' : ''}`;
     const label = o.still ? '' : `${pick && o.verb ? `${o.verb(r)}. ` : ''}${S.label(S.region[r], S.prov[REGIONS[r].p], w === FOLK ? S.folk : names[w], v.n[r])}`;
-    return `<g class="${cls}" ${o.still ? '' : `${pick ? `data-g="${r}"` : 'role="img"'} aria-label="${esc(label)}"`}><path class="g" d="${SHAPE[r]}"/>${w === FOLK ? '' : `<path class="t" d="${SHAPE[r]}" fill="url(#mm-p${w})"/>`}</g>`;
+    return `<g class="${cls}" ${o.still ? '' : `data-at="${r}" ${pick ? `data-g="${r}"` : 'role="img"'} aria-label="${esc(label)}"`}><path class="g" d="${SHAPE[r]}"/>${w === FOLK ? '' : `<path class="t" d="${SHAPE[r]}" fill="url(#mm-p${w})"/>`}</g>`;
   }).join('');
   const ring = rs => rs.map(r => `<path class="mm-ring ${o.sel === r ? 'sel' : ''} ${o.to === r ? 'to' : ''}" d="${SHAPE[r]}"/>`).join('');
   const men = only.map(r => `<g transform="translate(${MID[r][0].toFixed(1)} ${(MID[r][1] - (o.plain ? 0 : 7)).toFixed(1)})" class="${light && !light.has(r) ? 'dim' : ''}">${banner(names, v.own[r], v.n[r])}${o.plain ? '' : `<text class="mm-name" y="36">${esc(S.region[r])}</text>`}</g>`).join('');

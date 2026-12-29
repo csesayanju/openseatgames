@@ -196,3 +196,7 @@
 @media (prefers-reduced-motion:reduce){
   .sh *,.sh *::before,.sh *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+
+.sh.pf-mine .sh-card:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+

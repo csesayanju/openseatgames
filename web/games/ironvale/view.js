@@ -8,6 +8,7 @@ import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { DESI } from './desi.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#D9480F', '#1C7ED6', '#2F9E44', '#AE3EC9'];
@@ -123,7 +124,7 @@ export function mount(el, ctx) {
     let s = `<svg viewBox="${portrait ? '-6 12 640 1036' : '-10 -15 1030 630'}" class="iv-map${sm ? ' sm' : ''}" role="group" aria-label="Map of the Vale">`;
     EDGES.forEach(([a, b], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e);
-      if (l) s += `<line class="iv-link ${v.era === 2 ? 'rail' : 'canal'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/>${v.era === 2 ? `<line class="iv-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : ''}`;
+      if (l) s += `<line class="iv-link ${v.era === 2 ? 'rail' : 'canal'}" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/>${v.era === 2 ? `<line class="iv-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : ''}`;
       else s += `<line class="iv-route ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (t) s += `<line class="iv-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Link ${esc(NODES[a].name)} and ${esc(NODES[b].name)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (l) { const lv = linkValue(v, e); if (lv) s += `<g class="iv-lv" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})"><circle r="${sm ? 15 : 11}" style="stroke:${pc(l.owner)}"/><text y="${sm ? 8 : 4.5}">${lv}</text></g>`; }
@@ -148,7 +149,7 @@ export function mount(el, ctx) {
       N.slots.forEach((types, i) => {
         const sx = x0 + i * (W + G), sy = y - 4, t = tileAt(v, n, i), key = `${n}:${i}`, tgt = spots.has(key);
         if (t) {
-          s += `<g class="iv-slot built ${t.flipped ? 'flip' : ''}" data-town="${n}" style="--pc:${pc(t.owner)}" aria-label="${esc(nameOf(t.owner))}'s ${TN[t.type]} ${ROMAN[t.lvl]}${t.flipped ? ', scored' : ''}">
+          s += `<g class="iv-slot built ${t.flipped ? 'flip' : ''}" data-at="${key}" data-town="${n}" style="--pc:${pc(t.owner)}" aria-label="${esc(nameOf(t.owner))}'s ${TN[t.type]} ${ROMAN[t.lvl]}${t.flipped ? ', scored' : ''}">
             <rect x="${sx}" y="${sy}" width="${W}" height="${W}" rx="6"/>${sm ? `<use href="#iv-i-${t.type}" x="${sx + 2}" y="${sy + 2}" width="15" height="15"/>
             <text class="iv-lvl" x="${sx + W - 3}" y="${sy + W - 3}">${ROMAN[t.lvl]}</text>
             ${t.cubes ? `<g class="iv-cubes"><circle cx="${sx + W - 2}" cy="${sy + 3}" r="11.5"/><text x="${sx + W - 2}" y="${sy + 11}">${t.cubes}</text></g>` : ''}`
@@ -302,6 +303,16 @@ export function mount(el, ctx) {
     root.innerHTML = `<div class="iv-overlay" data-s="backdrop"><div class="iv-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
 
+  // what just happened: a new industry or link lands on the map, goods sail to their port, and money goes where it is earned
+  const moves = mover(el, { you, keep: [], show(e, k, a, b) {
+    const own = e.p === you(), me = own ? 'me' : '', home = e.p === undefined ? null : k.seat(e.p, '.iv-purse'), at = (v, n, ty) => { const t = v.tiles.find(x => x.node === n && x.type === ty); return t && k.one(`[data-at="${t.node}:${t.slot}"]`); };
+    if (e.k === 'build') { const to = at(b, e.node, e.type); k.fly(own ? k.one(`[data-tl="${e.type}"]`) : home, to, tileHTML(e.type, e.lvl, { owner: e.p })); if (e.earned) k.fly(to, home, k.bit(ico('coin'), `+${e.earned}`), { delay: 700 }); }
+    else if (e.k === 'link') k.fly(home, k.one(`[data-l="${e.e}"]`), k.bit(ico('port')));
+    else if (e.k === 'sell') e.sales.forEach((x, i) => { const from = at(b, x.node, x.type), port = k.one(`.iv-port[data-town="${x.port}"]`); k.fly(from, port, k.bit(ico(x.type)), { delay: i * 200 }); if (x.bonus) k.fly(port, home, k.bit(ico('coin'), `+${x.bonus}`), { delay: 700 + i * 200 }); });
+    else if (e.k === 'flip') k.float(at(b, e.node, e.type), '✓', { delay: 600, cls: me });
+    else if (e.k === 'loan') k.float(home, `+${LOAN}`, { cls: me });
+    else if (e.k === 'score') e.pts.forEach((p, i) => { const n = Array.isArray(p) ? p.reduce((x, y) => x + y, 0) : p; if (Number.isFinite(n)) k.float(k.seat(i), `+${n}`, { cls: i === you() ? 'me' : '' }); });
+  } });
   const TAPS = 'button,[data-s],[data-spot],[data-edge],[data-town],input[data-sel]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     let t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -349,11 +360,13 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.oi, x.view.round, x.view.era, x.view.actions, x.view.log.length, x.view.log[0] && x.view.log[0].seq]) : '');
       const changed = k(s) !== k(snap);
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
       if (changed && sheet && ['build', 'link', 'sell', 'loan'].includes(sheet.kind)) sheet = null;
       if (changed) { mode = null; btype = null; }
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && mine(), `${V().era}:${V().round}`, 'Your turn', $('status'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); el.innerHTML = ''; el.classList.remove('iv'); },
   };
