@@ -184,7 +184,7 @@ export function mount(el, ctx) {
     const home = k.seat(e.p, '.ed-purse b');
     if (e.k === 'dig') { const s = k.one('.ed-slot:not(.next)', -1); k.fly(k.one('[data-r="cave"]'), s, card(e.id, { size: 'sm' }), { onLand: () => k.bump(s) }); }
     else if (e.k === 'haul') { a.cart.forEach((id, n) => { if (cardOf(id).kind === 'gem') k.fly(k.was('.ed-slot:not(.next)', n), home, card(id, { size: 'sm' }), { delay: n * 70 }); }); k.float(home, `+${e.v}`, { delay: 600, cls: e.p === R().you ? 'me' : '' }); }
-    else if (e.k === 'cavein') { const t = k.one('[data-r="tunnel"]'); t.animate([{ transform: 'none' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(7px,-3px)' }, { transform: 'translate(-5px,2px)' }, { transform: 'none' }], { duration: 480 }); if (e.lost) k.float(t, `−${e.lost}`, { delay: 200 }); }
+    else if (e.k === 'cavein') { const t = k.one('[data-r="tunnel"]'); if (t && t.animate) t.animate([{ transform: 'none' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(7px,-3px)' }, { transform: 'translate(-5px,2px)' }, { transform: 'none' }], { duration: 480 }); if (e.lost) k.float(t, `−${e.lost}`, { delay: 200 }); }
   } });
 
   const TAPS = 'button,[data-s],[data-card]'; // what a tap (or Enter/Space, see keys.js) acts on
