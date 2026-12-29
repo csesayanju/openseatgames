@@ -42,7 +42,7 @@ export const weeklyArt = look => svg(480, 200, `
 /** The site's own picture: a table from above, a game in the middle, and one seat left open for you. */
 export const heroArt = look => {
   const seat = (x, y, c) => `<ellipse cx="${x}" cy="${y + 5}" rx="35" ry="27" fill="#000" opacity=".12"/><ellipse cx="${x}" cy="${y}" rx="35" ry="27" fill="${c}"/><ellipse cx="${x}" cy="${y - 4}" rx="25" ry="18" fill="#fff" opacity=".18"/>`;
-  const meeple = (x, y, c, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-22a7 7 0 0 1 5.5 11.300c7 1.2 13 5 13 8.2 0 2.7-5 3-9 2.5 1.5 5 5 9 6 13h-11.500l-4-7-4 7h-11.500c1-4 4.5-8 6-13-4 .5-9 .2-9-2.5 0-3.2 6-7 13-8.200a7 7 0 0 1 5.5-11.300z" fill="${c}" stroke="#fff" stroke-width="1.8"/>`;
+  const pawn = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M-4-10h8l5 18h3v7h-24v-7h3z"/><circle cy="-15" r="8"/></g>`;
   const hex = (x, y, c) => `<path d="M${x} ${y - 21}l19 10.500v21l-19 10.5-19-10.500v-21z" fill="${c}" stroke="#FFF6DF" stroke-width="2.5"/>`;
   return `<svg class="pf-hero-art" viewBox="0 0 520 300" aria-hidden="true">
     ${seat(150, 44, '#E4572E')}${seat(370, 44, '#22897F')}${seat(40, 160, '#C2418F')}
@@ -50,7 +50,7 @@ export const heroArt = look => {
     <ellipse cx="260" cy="172" rx="196" ry="112" fill="#000" opacity=".14"/><ellipse cx="260" cy="160" rx="196" ry="112" fill="#8A5A34"/><ellipse cx="260" cy="154" rx="188" ry="104" fill="#A8703F"/>
     ${look === 'bangla' || look === 'desi' ? `<g fill="none" stroke="${look === 'desi' ? '#FFD25E' : '#fff'}" stroke-width="2.2" opacity=".85" transform="translate(260 154) scale(1 .56)">${ring(24, a => `<path d="M0-176c8-6 8-16 0-22c-8 6-8 16 0 22z" transform="rotate(${a}) translate(0 22)"/>`)}<circle r="148"/></g>` : '<ellipse cx="260" cy="154" rx="172" ry="90" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>'}
     ${hex(241, 126, '#8CC7E8')}${hex(279, 126, '#F2C04A')}${hex(222, 158, '#6DAE7A')}${hex(260, 158, '#D9805A')}${hex(298, 158, '#B7A6E0')}${hex(241, 190, '#F2C04A')}${hex(279, 190, '#6DAE7A')}
-    ${meeple(222, 162, '#3B47B8', .8)}${meeple(279, 130, '#C2272D', .8)}${meeple(279, 194, '#22897F', .8)}
+    ${pawn(222, 162, '#3B47B8', .8)}${pawn(279, 130, '#C2272D', .8)}${pawn(279, 194, '#22897F', .8)}
     <g transform="translate(128 156)">${[[-16, '#fff'], [0, '#fff'], [16, '#fff']].map(([a, c], i) => `<g transform="rotate(${a} 0 40)"><rect x="-15" y="-22" width="30" height="42" rx="4" fill="${c}" stroke="#3B2A22" stroke-opacity=".35"/><circle cy="-1" r="7" fill="${['#E4572E', '#F2B233', '#22897F'][i]}"/></g>`).join('')}</g>
     <g transform="translate(372 128) rotate(12)"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#fff"/>${[[-7, -7], [7, 7], [0, 0], [7, -7], [-7, 7]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="#C2272D"/>`).join('')}</g><g transform="translate(398 162) rotate(-14)"><rect x="-13" y="-13" width="26" height="26" rx="5" fill="#FFE9A8"/>${[[-5, -5], [5, 5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#3B2A22"/>`).join('')}</g>
     <g>${[0, 5, 10].map(d => `<ellipse cx="352" cy="${206 - d}" rx="13" ry="6.5" fill="#E0A21F" stroke="#FFE9A8" stroke-width="1.5"/>`).join('')}${[0, 5].map(d => `<ellipse cx="176" cy="${220 - d}" rx="13" ry="6.5" fill="#C9CED8" stroke="#fff" stroke-width="1.5"/>`).join('')}</g></svg>`;
