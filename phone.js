@@ -46,6 +46,8 @@ const ICON = {
 };
 export const PHONE = '(max-width:560px)';
 export const phoneGames = Object.keys(TABS);
+/** The map of a game that has one (a selector), for the big screen. */
+export const mapOf = id => { const f = TABS[id] && TABS[id].fit; return !f ? '' : /^[.#]/.test(f[1]) ? f[1] : `[data-r="${f[1]}"]`; };
 const EXTRA = ['fit', 'move', 'jump'];
 /** What a game's line names: its parts, or its tabs (for tests/phone.test.mjs). */
 export const phoneParts = (id, tabs = false) => { const c = TABS[id], t = Object.keys(c).filter(k => !EXTRA.includes(k)); return tabs ? t : [...t.flatMap(k => c[k]), ...(c.fit ? [c.fit[1]] : []), ...Object.entries(c.move || {}).flat()]; };

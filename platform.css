@@ -880,3 +880,83 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
   .pf-main[data-tabs] .pf-undo{top:56px}
   .pf-main[data-tabs] .pf-undo .pf-btn{height:36px;min-height:0;margin-top:-42px;padding-block:0}
 }
+/* ---------- game night (night.js) ---------- */
+.pf-nightcard{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;border-top:4px solid var(--pf-accent)}
+.pf-nightcard h2{margin:0;font-family:var(--pf-display);font-size:22px;line-height:1.2}
+.pf-nightcard p{margin:6px 0 12px;color:var(--pf-muted);max-width:52ch}
+.pf-nightcard>div+div{border-left:1px solid var(--pf-line);padding-left:20px}
+.pf-nightask{width:min(620px,100%)}
+.pf-nightin{display:flex;flex-direction:column;gap:12px;min-height:0}
+.pf-planchips{display:flex;flex-wrap:wrap;gap:8px;max-height:min(46vh,340px);overflow:auto;padding:2px}
+.pf-planchips .pf-chip{display:inline-flex;align-items:center;gap:6px;border-radius:10px;min-height:40px}
+.pf-planchips .pf-chip:disabled{opacity:.42;cursor:default}
+.pf-planchips .pf-chip small{font-weight:500;opacity:.75;font-size:12px}
+.pf-planchips .n{width:20px;height:20px;border-radius:50%;background:var(--pf-accent-ink);color:var(--pf-accent);display:grid;place-items:center;font-size:12px}
+.pf-nighttime{margin:0;font-weight:700;min-height:1.4em}
+.pf-planedit{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pf-planedit .pf-note{margin:0}
+.pf-nightlobby{grid-column:1/-1}
+.pf-nightres{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:var(--pf-bg);border:1px solid var(--pf-line)}
+.pf-nightres .pf-note,.pf-nightlobby .pf-note{margin:0}
+.pf-champ{margin:0;font-family:var(--pf-display);font-weight:800;font-size:24px;line-height:1.2}
+.pf-nightscore{margin:0;width:100%}
+.pf-nightscore th i{display:inline-block;min-width:1.4em;font-style:normal;color:var(--pf-muted);font-weight:600}
+.pf-nightscore td.sum{font-weight:800;color:var(--pf-ink)}
+.pf-nightscore tr.top th[scope="row"]{font-weight:800}
+.pf-tonight{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.pf-tonight li{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border:1px solid var(--pf-line);border-radius:999px;font-weight:600}
+.pf-tonight li i{font-style:normal;font-size:12px;width:20px;text-align:center;color:var(--pf-muted)}
+.pf-tonight li b{font-size:12px;color:var(--pf-accent)}
+.pf-tonight .now{border-color:var(--pf-accent);box-shadow:inset 0 0 0 1px var(--pf-accent)}
+.pf-tonight .done{color:var(--pf-muted)}
+.pf-tvlink{align-self:flex-start}
+@media (max-width:640px){.pf-nightcard{grid-template-columns:1fr}.pf-nightcard>div+div{border-left:0;padding-left:0;border-top:1px solid var(--pf-line);padding-top:14px}.pf-planchips{max-height:42vh}}
+
+/* ---------- the big screen (tv.js): sizes follow the screen (1vmin on a TV is about 11px) ---------- */
+.pf-tv{overflow:hidden;font-size:clamp(14px,1.9vmin,34px)}
+.pf-tv body{overflow:hidden}
+.pf-tv :is(.pf-top,.pf-foot,.pf-tablebar,.pf-turnrow,.pf-undo,.pf-hints,.pf-tablefoot,#pf-watch,.pf-tour,.pf-lookhint,.lore-tip,[data-tvoff],.pf-rvbtn,.pf-results>.pf-row,.pf-nightres,.pf-moment){display:none!important}
+.pf-tv #main.pf-main{max-width:none;width:100vw;height:100vh;min-height:0;padding:1.6vmin;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,23vw,560px);gap:1.6vmin;margin:0}
+.pf-tv #main>.pf-sr{position:absolute}
+.pf-tv #pf-room{min-width:0;min-height:0;overflow:hidden;position:relative}
+.pf-tv .pf-gamewrap{pointer-events:none;max-width:none}
+.pf-tv .pf-gamewrap [class$="-board"]{max-width:none}
+.pf-tv .tv-over #pf-game{display:none}
+.pf-tv .pf-results{margin:0;max-width:none;box-sizing:border-box}
+.pf-tv .pf-podium{max-width:none}
+.tv-side{display:flex;flex-direction:column;gap:1.5vmin;min-height:0;min-width:0;overflow:hidden;font-size:2vmin;line-height:1.35}
+.tv-side p{margin:0}
+.tv-game{font-family:var(--pf-display);font-weight:800;font-size:3.2vmin;line-height:1.15}
+.tv-game small{display:block;font-family:var(--pf-body,inherit);font-size:1.9vmin;font-weight:600;color:var(--pf-muted)}
+.tv-turn{padding:1.3vmin 1.6vmin;border-radius:1.4vmin;background:var(--pf-accent);color:var(--pf-accent-ink);font-weight:800;font-size:3vmin;line-height:1.2;overflow-wrap:anywhere}
+.tv-clock{font-size:3vmin;font-weight:800;font-variant-numeric:tabular-nums}.tv-clock:empty{display:none}
+.tv-champ{font-family:var(--pf-display);font-weight:800;font-size:3.6vmin;line-height:1.15}
+.tv-news{flex:0 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.8vmin}
+.tv-news h2,.tv-who h2{margin:0;font-size:1.7vmin;color:var(--pf-muted);font-weight:700}
+.tv-news p{font-size:2.1vmin}.tv-news p:first-of-type{font-weight:600}.tv-news p:nth-of-type(n+2){color:var(--pf-muted)}
+.tv-side .pf-note,.tv-lobby .pf-note{display:none}
+.tv-side .pf-nightscore,.tv-lobby .pf-nightscore{max-width:none;flex:none}
+.pf-tv .pf-nightscore table{font-size:2.4vmin}.pf-tv .pf-nightscore :is(th,td){padding:.6vmin 1vmin}.pf-tv .pf-nightscore thead th{font-size:1.6vmin}.pf-tv .pf-nightscore th[scope="row"]{min-width:0}
+.tv-side .pf-nightscore :is(td:not(.sum):not(:first-child),thead th:not(:last-child)){display:none}
+.tv-join{margin-top:auto;display:flex;align-items:center;gap:1.4vmin;flex:none}
+.tv-join svg{width:12vmin;height:12vmin;flex:none;background:#fff;border-radius:.8vmin}
+.tv-join b{display:block;font-family:var(--pf-display);font-size:3.4vmin;letter-spacing:.1em;line-height:1.1;overflow-wrap:anywhere}
+.tv-join span{color:var(--pf-muted)}
+.tv-ctl{position:fixed;left:1.6vmin;bottom:1.6vmin;display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.pf-tvmove .tv-ctl,.tv-ctl:focus-within{opacity:1;pointer-events:auto}
+.pf-tv:not(.pf-tvmove){cursor:none}
+.tv-lobby{height:100%;display:grid;grid-template-columns:1fr 1fr;gap:5vmin;align-items:center;padding:3vmin 5vmin;box-sizing:border-box}
+.pf-tv #main:has(.tv-lobby){grid-template-columns:1fr}.pf-tv #main:has(.tv-lobby) .tv-side{display:none}
+.tv-how{text-align:center}.tv-how h1{margin:0;font-family:var(--pf-display);font-size:6vmin;line-height:1.1}
+.tv-no{margin:.8vmin 0 0;font-size:2.4vmin;color:var(--pf-muted);font-weight:600}
+.tv-qr svg{width:34vmin;height:34vmin;background:#fff;border-radius:1.4vmin;margin:2.4vmin auto 0;display:block}
+.tv-code{margin:1vmin 0 0;font-family:var(--pf-display);font-weight:800;font-size:13vmin;letter-spacing:.14em;line-height:1.1;color:var(--pf-accent)}.tv-code.long{font-size:7vmin;letter-spacing:.06em}
+.tv-say{font-size:2.5vmin;color:var(--pf-muted);margin:1vmin 0 0;line-height:1.35}
+.tv-who{display:flex;flex-direction:column;gap:2vmin;min-width:0}
+.tv-seats{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1.4vmin}
+.tv-seats li{padding:1.6vmin 2vmin;border-radius:1.4vmin;background:var(--pf-surface);border:2px solid var(--pf-accent);font-weight:700;font-size:3vmin;overflow-wrap:anywhere}
+.tv-seats .open{border:2px dashed var(--pf-line);background:none;color:var(--pf-muted);font-weight:500}
+.pf-tv .tv-lobby .pf-tonight{gap:1.2vmin}.pf-tv .tv-lobby .pf-tonight li{font-size:2.3vmin;padding:.9vmin 2vmin .9vmin 1.2vmin}.pf-tv .tv-lobby .pf-tonight li :is(i,b){font-size:1.8vmin;width:auto}
+.pf-tv #pf-reveal .pf-ask-card{zoom:1.5;max-height:62vh}.pf-tv #pf-reveal .pf-btn{display:none}
+@media (max-aspect-ratio:1/1){.pf-tv #main.pf-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.tv-lobby{grid-template-columns:1fr;padding:3vmin}.tv-side{max-height:32vh}}
+.pf-tv .pf-gamewrap :is([class$="-zooms"],[class$="-zoom"],[data-a="fit"],[data-z]){display:none!important}
