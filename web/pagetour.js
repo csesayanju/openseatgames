@@ -5,7 +5,7 @@
 import { startTour, tourSeen } from './tour.js?v=my93iful';
 import { wordsIn } from './coach.js?v=my93iful';
 import { DEMOS } from './games/demos.js?v=my93iful';
-import { ART } from './art.js?v=my93iful';
+import { cover } from './covers.js?v=my93iful';
 import { trackVisit } from './stats.js?v=my93iful';
 import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=my93iful';
 trackVisit('/' + (location.pathname.split('/').filter(p => p && p !== 'index.html').pop() || '') + '/');
@@ -76,7 +76,7 @@ const banner = document.querySelector('.pf-banner');
     row.before(p);
   }
 }
-if (banner && ART[id]) { banner.insertAdjacentHTML('afterbegin', ART[id]); banner.classList.add('has-art'); }
+if (banner && cover(id)) { banner.insertAdjacentHTML('afterbegin', `<span class="pf-stand">${cover(id, document.documentElement.dataset.look || '', 'play')}</span>`); banner.classList.add('has-art'); }
 
 // "Watch a round": the game plays itself on its real board (demo.js), here before anyone starts a table
 {

@@ -1,7 +1,7 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
 import { wordsIn } from './coach.js?v=my93iful';
-import { ART } from './art.js?v=my93iful';
-import { dailyArt, weeklyArt, nightArt, heroArt, GROUP_ART } from './homeart.js?v=my93iful';
+import { cover, COVER_INK } from './covers.js?v=my93iful';
+import { dailyArt, weeklyArt, nightArt, GROUP_ART } from './homeart.js?v=my93iful';
 import { deviceId, track } from './stats.js?v=my93iful';
 import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my93iful';
 import { nightWords, askNight, askTV } from './night.js?v=my93iful';
@@ -163,11 +163,22 @@ function challengeBand(kind, head, id = '') {
   const day = kind === 'daily', name = id ? (lookName(id, pageLook) || GAMES[id].meta.name).replace(/ \(.*\)$/, '') : '';
   return `<div class="pf-chband ${kind}">${day ? dailyArt(pageLook) : weeklyArt(pageLook)}
     <div class="pf-chtext"><h2 id="pf-${kind}-h">${head}</h2><b>${name ? langHTML(name) : '&nbsp;'}</b></div>
-    ${id ? `<span class="pf-chcard" style="background:${GAMES[id].art}">${ART[id] || ''}</span>` : ''}</div>`;
+    ${id ? `<span class="pf-chcard">${cover(id, pageLook)}</span>` : ''}</div>`;
 }
 /** An evening with friends: a game night (one table, several games), and the big screen for the room. */
 const nightHTML = () => { const L = nightWords(); return `<section class="pf-tile pf-nighttile" aria-labelledby="pf-night-h"><div class="pf-chband night">${nightArt(pageLook)}<div class="pf-chtext"><h2 id="pf-night-h">${L.h}</h2></div></div>
   <div class="pf-chbody"><p>${L.sub}</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="night">${L.plan}</button><button class="pf-btn" type="button" data-act="bigscreen" title="${esc(L.tvSub)}">${L.tv}</button></div></div></section>`; };
+/** Five boxes fanned out beside the title, a different five each day; a click opens the game. */
+function heroFan() {
+  const ids = Object.keys(GAMES), day = Math.floor(Date.now() / 86400e3), five = [0, 1, 2, 3, 4].map(k => ids[(day * 5 + k * 7) % ids.length]);
+  return `<div class="pf-fan">${five.map((id, k) => `<button class="pf-cover" type="button" data-open="${id}" aria-haspopup="dialog" style="--k:${k - 2}">${cover(id, pageLook)}<b class="pf-cover-t${COVER_INK[id] ? ' ink' : ''}"${COVER_INK[id] ? ` style="color:${COVER_INK[id]}"` : ''}>${langHTML(titleOf(id).title)}</b></button>`).join('')}</div>`;
+}
+/** The box under the pointer turns a little towards it, and its layers slide apart (platform.css, --mx and --my from -1 to 1). */
+function tilt(e) {
+  const c = e.pointerType === 'mouse' && e.target.closest('.pf-cover'); if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(2)); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(2));
+}
 const PAWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 1 3 9l3 8h1v3H5v-3h1l3-8a5 5 0 0 1 3-9z"/></svg>';
 /** A game's name in the page's look (own: the look has its own name for it). */
 const titleOf = id => { const own = lookName(id, pageLook); return { own, title: own ? own.replace(/ \(.*\)$/, '') : GAMES[id].meta.name }; };
@@ -178,7 +189,7 @@ function gameSheet(id, act) {
   warmGame(id);
   const box = document.createElement('div'); box.id = 'pf-sheetbox'; box.className = 'pf-ask pf-sheetbox';
   box.innerHTML = `<div class="pf-ask-card pf-gamesheet" role="dialog" aria-modal="true" aria-labelledby="pf-sheet-h">
-    <div class="pf-sheet-art" style="background:${g.art}">${ART[id] || ''}<h2 id="pf-sheet-h">${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</h2><button class="pf-sheet-x" type="button" data-close aria-label="${esc(W.cancel)}">✕</button></div>
+    <div class="pf-sheet-art" style="background:${g.art}"><span class="pf-stand">${cover(id, pageLook, 'play')}</span><h2 id="pf-sheet-h">${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</h2><button class="pf-sheet-x" type="button" data-close aria-label="${esc(W.cancel)}">✕</button></div>
     <div class="pf-sheet-in"><p class="pf-facts"><span>${W.players(m.minPlayers, m.maxPlayers)}</span><span>${esc(timeFor(id, wantPlayers && !document.querySelector(`[data-game="${id}"]`).hidden ? +wantPlayers : 0))}</span><span class="pf-lvl l${li}" title="${esc(W.levelTips[li])}">${W.levels[li]}</span></p>
       <p class="pf-sheet-p">${esc(blurbFor(id))}</p>
       <div class="pf-sheet-go"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button></div>
@@ -202,8 +213,8 @@ export function homeView() {
   const card = ([id, g]) => {
     const { own, title } = titleOf(id), li = LEVELS.indexOf(FIND[id].level), m = g.meta;
     return `
-    <article class="pf-game" data-game="${id}"><button class="pf-cover" type="button" data-open="${id}" aria-haspopup="dialog" style="background:${g.art}">
-      <b class="pf-cover-t">${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</b>${ART[id] || ''}
+    <article class="pf-game" data-game="${id}"><button class="pf-cover" type="button" data-open="${id}" aria-haspopup="dialog" style="background:${g.art}">${cover(id, pageLook)}
+      <b class="pf-cover-t${COVER_INK[id] ? ' ink' : ''}"${COVER_INK[id] ? ` style="color:${COVER_INK[id]}"` : ''}>${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</b>
       <span class="pf-cover-f"><span aria-label="${esc(W.players(m.minPlayers, m.maxPlayers))}">${PAWN}${m.minPlayers}–${m.maxPlayers}</span><span data-time="${id}">${esc(bn ? TIME_BN(m.time) : m.time)}</span><span class="pf-cover-l l${li}">${W.levels[li]}</span></span></button></article>`; };
   // Popular games (FIND: popular) come first and show only there; the rest are split into light and deep
   const sort = id => (FIND[id].popular ? 'p' : isLight(id) ? 'l' : 'd');
@@ -220,7 +231,7 @@ export function homeView() {
         ${quickStartHTML()}
         <div class="pf-herofoot"><p class="pf-me" id="pf-me">${meHTML()}</p>${installHTML()}</div>
       </div></div>
-      <div class="pf-heroside">${heroArt(pageLook)}</div>
+      <div class="pf-heroside">${heroFan()}</div>
     </section>
     <p class="pf-down" id="pf-down" role="status" hidden>${W.serverDown}</p>
     <div id="pf-busy" hidden></div>
@@ -297,7 +308,7 @@ export function homeView() {
     else if (t.dataset.daily) create(t.dataset.daily, 1, '', 'hard', false, 'daily');
     else if (t.dataset.forget) { forgetCrew(t.dataset.forget); $('pf-crewbox').innerHTML = crewsHTML(); const h = $('pf-crews-h') || $('pf-games-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } } // keep keyboard focus on the page
   }
-  main.addEventListener('click', onClick);
+  main.addEventListener('click', onClick); main.addEventListener('pointermove', tilt, { passive: true });
   document.title = W.docHome;
 
   // Arriving from a game page's "Start a table" link (?create=<game>)
@@ -378,5 +389,5 @@ export function homeView() {
   poll();
   // The tour no longer opens by itself; it runs when asked for (the header Tour button).
   if (takePendingTour()) { setTimeout(() => { if (alive) tourMod().then(t => t.startTour()).catch(() => {}); }, 300); }
-  return { kind: 'home', destroy() { alive = false; clearTimeout(timer); ['pointerdown', 'keydown', 'scroll'].forEach(ev => removeEventListener(ev, wake)); document.removeEventListener('visibilitychange', onVis); main.removeEventListener('click', onClick); tourMod().then(t => t.closeTour()).catch(() => {}); } };
+  return { kind: 'home', destroy() { alive = false; clearTimeout(timer); ['pointerdown', 'keydown', 'scroll'].forEach(ev => removeEventListener(ev, wake)); document.removeEventListener('visibilitychange', onVis); main.removeEventListener('click', onClick); main.removeEventListener('pointermove', tilt); tourMod().then(t => t.closeTour()).catch(() => {}); } };
 }
