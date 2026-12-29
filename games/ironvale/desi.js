@@ -1,4 +1,4 @@
-// Desi Tadka look for Ironvale: "Karkhana", India's age of mills, mines and steel. Same map, rules and numbers;
+// Desi Tadka look for Sootwater: "Karkhana", India's age of mills, mines and steel. Same map, rules and numbers;
 // ../reword.js rewords the English board into Hinglish (Roman script, Hindi sentence flow; see docs/WORDS.md). The
 // towns are real industrial towns from across India (the map is a game map, not a geographic one); the three ports
 // are Bombay, Calcutta and Madras. Money is shown in rupees. Labour history is told plainly: the mills and mines were
@@ -69,7 +69,7 @@ const ERRORS = [ // the server's messages (engine.js), shown in pop-ups
 
 const BOARD = [ // whole text nodes
   ['Map of the Vale', 'Mill towns ka naksha'], ['Your industries', 'Tumhare karkhane'], ['· tap one for its story', '· dabao, kahaani padho'],
-  ['Markets and ports', 'Mandi aur ports'], ['Industrialists', 'Karkhanedaar'], ['The Vale gazette', 'Karkhana Samachar'],
+  ['Markets and ports', 'Mandi aur ports'], ['Industrialists', 'Karkhanedaar'], ['The Sootwater gazette', 'Karkhana Samachar'],
   ['The canal age begins.', 'Nahar ka daur shuru.'], ['goes first.', 'se shuru.'], ['passed.', 'ne pass kiya.'],
   ['The canals are drained and the rail age begins.', 'Naharein sookh gayin, ab rail ka daur.'], ['The age of industry is over.', 'Karkhanon ka daur khatam.'],
   ['You built the greatest empire', 'Sabse bada business house tumhara!'],
@@ -201,7 +201,7 @@ export const DESI = {
     ['£(\\d+)', '₹$1'], ['£', '₹'],
   ],
   words: [
-    ['Ironvale', 'Karkhana'],
+    ['Sootwater', 'Karkhana'],
     ...Object.entries(TOWN_DESI),
     ...Object.entries(TN_DESI).flatMap(([en, d]) => [[en, d], [en.toLowerCase(), d.toLowerCase()]]),
     ['coal', 'koyla'], ['Coal', 'Koyla'], ['iron', 'loha'], ['Iron', 'Loha'], ['cloth', 'kapda'], ['china', 'crockery'],

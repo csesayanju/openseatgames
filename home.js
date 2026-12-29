@@ -2,7 +2,7 @@
 import { ART } from './art.js?v=my8gij7c';
 import { dailyArt, weeklyArt, heroArt, GROUP_ART } from './homeart.js?v=my8gij7c';
 import { deviceId, track } from './stats.js?v=my8gij7c';
-import { warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my8gij7c';
+import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my8gij7c';
 import { busyAt, busyRecheck } from './busy.js?v=my8gij7c';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
@@ -171,7 +171,7 @@ export function homeView() {
       <div class="pf-game-body">
         <p class="pf-meta">${W.players(g.meta.minPlayers, g.meta.maxPlayers)} · <span data-time="${id}">${esc(bn ? TIME_BN(g.meta.time) : g.meta.time)}</span> · <span class="pf-lvl l${li}" title="${esc(W.levelTips[li])}">${W.levels[li]}</span></p>
         <p>${esc(blurbFor(id))}</p>
-        <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button><a class="pf-link" href="${id}/" aria-label="${esc(`${W.howto}: ${title}`)}">${W.howto}</a></div>
+        <div class="pf-row"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button><a class="pf-link" href="${pageOf(id)}/" aria-label="${esc(`${W.howto}: ${title}`)}">${W.howto}</a></div>
       </div>
     </article>`; };
   // Popular games (FIND: popular) come first and show only there; the rest are split into light and deep

@@ -2,6 +2,8 @@
 // Every draft says who is writing (the maker of the site): a post that hides that is not one we help with.
 // In the texts: {link} becomes the post's own link when it is copied, ___ is for the writer to fill in.
 
+import { pageOf } from '../../games/pages.js?v=my8gij7c';
+
 /** Where a post can go. `rules`: the place's own rules page, always the last word. `tip`: what usually works there. */
 export const PLACES = {
   rbangalore: { name: 'r/bangalore', reddit: 'bangalore', kind: 'gamenight', tip: 'Invite people to a real game night or a playtest. A bare link looks like an advert.' },
@@ -62,7 +64,7 @@ export const timeIn = (t, lang) => (lang === 'bn' ? t.replace('–', ' থেক
 /** The page a post's link opens: the game's own page in that language (Hinglish: the site in the Desi look, ready to play). */
 export function postLink(base, game, lang, tag) {
   if (!game) return `${base}${lang === 'bn' ? 'bn/' : ''}?${lang === 'desi' ? 'look=desi&' : ''}s=${tag}`;
-  return lang === 'bn' ? `${base}bn/${game}/?s=${tag}` : lang === 'desi' ? `${base}?look=desi&bots=${game}&s=${tag}` : `${base}${game}/?s=${tag}`;
+  return lang === 'bn' ? `${base}bn/${pageOf(game)}/?s=${tag}` : lang === 'desi' ? `${base}?look=desi&bots=${game}&s=${tag}` : `${base}${pageOf(game)}/?s=${tag}`;
 }
 /** When a live post's comments should next be read: often on the first day, then daily for a week, then once more. */
 export function nextCheck(p, now) {

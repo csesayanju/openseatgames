@@ -1,4 +1,4 @@
-// Illustrated How to play slides for Ironvale (shown by tour.js beside the part of the board each one is about, `sel`,
+// Illustrated How to play slides for Sootwater (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are small made-up stretches of the Vale.
 import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=my8gij7c';
 import { ICONS, PCOL } from './view.js?v=my8gij7c';
@@ -38,7 +38,7 @@ export const slides = [
     page: '#how + p',
     sel: '#pf-game [data-r="status"]', up: '.iv-pane',
     title: 'Two ages of industry',
-    text: 'Ironvale is played over the <b>canal age</b> and then the <b>rail age</b>. Each round, everyone takes <b>2 actions</b> (just 1 in the first round). Whoever spent least goes first next round. Most points after both ages wins.',
+    text: 'Sootwater is played over the <b>canal age</b> and then the <b>rail age</b>. Each round, everyone takes <b>2 actions</b> (just 1 in the first round). Whoever spent least goes first next round. Most points after both ages wins.',
     art: `<div class="ht-row">${badge('Canal age', 'var(--accent)', 'big')}<span class="ht-op">→</span>${badge('Rail age', 'var(--accent)', 'big')}<span class="ht-op">→</span>${badge('Most points wins', 'var(--gold,#B8860B)')}</div>`,
   },
   {

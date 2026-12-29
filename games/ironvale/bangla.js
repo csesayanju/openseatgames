@@ -1,4 +1,4 @@
-// Bangla look for Ironvale: "চিমনির দেশ", industrial Bengal along the Hooghly and the Damodar: Raniganj coal,
+// Bangla look for Sootwater: "চিমনির দেশ", industrial Bengal along the Hooghly and the Damodar: Raniganj coal,
 // Kulti and Burnpur iron, the jute mills from Rishra to Budge Budge, Bankura's potters, canals and then the East
 // Indian Railway, and the ports of Kidderpore, Diamond Harbour and Narayanganj. Same map, rules and numbers; the
 // board is reworded into Bengali by ../reword.js (whole texts, then sentence patterns, then words). The map is a
@@ -68,7 +68,7 @@ const ERRORS = [ // the server's messages (engine.js), shown in pop-ups
 
 const BOARD = [ // whole text nodes
   ['Map of the Vale', 'শিল্পাঞ্চলের মানচিত্র'], ['Your industries', 'তোমার কারখানা'], ['· tap one for its story', '· ছুঁলেই তার গল্প'],
-  ['Markets and ports', 'বাজার আর বন্দর'], ['Industrialists', 'শিল্পপতিরা'], ['The Vale gazette', 'চিমনির সমাচার'],
+  ['Markets and ports', 'বাজার আর বন্দর'], ['Industrialists', 'শিল্পপতিরা'], ['The Sootwater gazette', 'চিমনির সমাচার'],
   ['The canal age begins.', 'খালের যুগ শুরু হল।'], ['goes first.', 'শুরু করবে।'], ['passed.', 'দান ছেড়ে দিল।'],
   ['The canals are drained and the rail age begins.', 'খালের দিন ফুরোল, শুরু হল রেলের যুগ।'], ['The age of industry is over.', 'ছুটির ভোঁ বাজল, কলকারখানার যুগ শেষ।'],
   ['You built the greatest empire', 'বাজিমাত! তোমার কারবারই সবচেয়ে বড়'],
@@ -199,7 +199,7 @@ export const BANGLA = {
     ['£(\\d+)', '₹$1'], ['£', '₹'],
   ],
   words: [
-    ['Ironvale', 'চিমনির দেশ'],
+    ['Sootwater', 'চিমনির দেশ'],
     ...Object.entries(TOWN_BN),
     ...Object.entries({ Colliery: 'coal', Ironworks: 'iron', 'Cotton mill': 'mill', Pottery: 'pottery' })
       .flatMap(([en, t]) => [[en, TYPES_BN[t][0]], [en.toLowerCase(), TYPES_BN[t][0]]]),

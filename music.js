@@ -166,7 +166,7 @@ const THEMES = {
       if (s % 2 === 0 && chance(0.55)) voice(walk(this.scale), t, { dur: beat * 1.6, type: 'sine', vol: 0.035, attack: 0.05 });
     },
   },
-  // Ironvale: a steady works rhythm in D minor, with a far-off anvil on the off-beats.
+  // Sootwater: a steady works rhythm in D minor, with a far-off anvil on the off-beats.
   ironvale: {
     bpm: 88, bar: 8,
     chords: [[38, 50, 53, 57, 62], [34, 50, 53, 58, 62], [36, 48, 52, 55, 60], [33, 49, 52, 57, 61]], // Dm Bb C A

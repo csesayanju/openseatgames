@@ -1,4 +1,4 @@
-// Ironvale rules engine. Pure ES module shared by the game server (authoritative)
+// Sootwater rules engine. Pure ES module shared by the game server (authoritative)
 // and the browser (for drawing). No DOM, no network.
 //
 // An industrial network-building game in two ages. Players build collieries, ironworks, cotton mills
@@ -12,7 +12,7 @@
 
 export const meta = {
   id: 'ironvale',
-  name: 'Ironvale',
+  name: 'Sootwater',
   minPlayers: 2,
   maxPlayers: 4,
   bots: true,

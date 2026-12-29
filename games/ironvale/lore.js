@@ -1,6 +1,6 @@
-// Ironvale stories: shown when a player taps a town, a port or an industry. Flavour only; no rules here.
+// Sootwater stories: shown when a player taps a town, a port or an industry. Flavour only; no rules here.
 
-export const PROLOGUE = 'For a thousand years the Vale was sheep, mills on the stream and a market every Thursday. Then someone found coal under Lowmoor and iron in the hills above Brindle, and everything changed in a single lifetime. Canals came first, then the railways. The families who built the Vale\'s industries are still argued about in its pubs.';
+export const PROLOGUE = 'For a thousand years this vale was sheep, mills on a clear stream and a market every Thursday. Then someone found coal under Lowmoor and iron in the hills above Brindle, and everything changed in a single lifetime. Canals came first, then the railways. The stream ran black, people began to call the place Sootwater, and the families who built its industries are still argued about in its pubs.';
 
 /** Industry → [story, a true fact from the age of industry]. */
 export const TYPE_LORE = {

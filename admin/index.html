@@ -75,6 +75,7 @@
 </main>
 <div class="tip" id="tip" hidden></div>
 <script type="module">
+import { pageOf } from '../games/pages.js?v=my8gij7c';
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : ((window.OSG_CONFIG && window.OSG_CONFIG.api) || '').replace(/\/$/, '');
 const $ = id => document.getElementById(id);
@@ -98,7 +99,7 @@ const when = t => (t ? new Date(t).toLocaleString('en', { day: 'numeric', month:
 const place = d => [d.city, regionName(d.country)].filter(x => x && x !== 'Unknown').join(', ') || 'Unknown';
 const devLine = d => [d.kind, d.os, d.browser].filter(Boolean).join(' · ') || 'Unknown';
 const short = id => (id ? id.slice(0, 6) : '');
-const GAME = g => (g ? g[0].toUpperCase() + g.slice(1) : '');
+const GAME = g => { g = g && pageOf(g); return g ? g[0].toUpperCase() + g.slice(1) : ''; };
 
 function bar() {
   const off = (() => { try { return localStorage.getItem('osg-noanalytics') === '1'; } catch { return false; } })();
