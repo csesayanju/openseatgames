@@ -1,4 +1,5 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
+import { wordsIn } from './coach.js?v=my8gvhfn';
 import { ART } from './art.js?v=my8gvhfn';
 import { dailyArt, weeklyArt, heroArt, GROUP_ART } from './homeart.js?v=my8gvhfn';
 import { deviceId, track } from './stats.js?v=my8gvhfn';
@@ -38,8 +39,9 @@ function wireFinder() {
 }
 
 /** Play vs bots: pick how many bots (one already chosen), then Play. Calls done(bots). */
-function askBots(id, done) {
+function askBots(id, done, learn) {
   if ($('pf-ask')) return;
+  const L = wordsIn(pageLook === 'bangla' && !bnOn() ? '' : pageLook);
   warmGame(id);
   const g = GAMES[id], m = g.meta, best = bestBots(id), lo = Math.max(1, m.minPlayers - 1), hi = m.maxPlayers - 1;
   // start from the players filter if it fits this game, else the last pick for this game, else the best number
@@ -60,6 +62,7 @@ function askBots(id, done) {
     <div class="pf-botchips pf-levels" role="group" aria-label="${W.levelQ}">${levelChips(level, 'data-lvl')}</div>
     ${quickChip(id, short, 'data-short')}
     <p class="pf-note" style="margin:0" id="pf-asktime">${esc(W.timeWith(timeFor(id, pick + 1, short), pick + 1))}</p>
+    ${lsGet('howto-' + id) === '1' ? '' : `<button class="pf-learnbtn" type="button" data-ask="learn"><b>🎓 ${L.learn}</b><small>${L.learnSub}</small></button>`}
     <div class="pf-row"><button class="pf-btn primary" type="submit">${W.play}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div></form>`;
   document.body.appendChild(box);
   const back = document.activeElement, group = box.querySelector('.pf-botchips');
@@ -76,6 +79,7 @@ function askBots(id, done) {
   document.addEventListener('keydown', onKey);
   box.addEventListener('click', e => {
     if (e.target === box || e.target.closest('[data-ask="cancel"]')) { close(); return; }
+    if (e.target.closest('[data-ask="learn"]')) { close(); learn(); return; }
     const c = e.target.closest('[data-bots]'); if (c) { pick = +c.dataset.bots; redraw(true); }
     const sh = e.target.closest('[data-short]'); if (sh) { short = !short; sh.setAttribute('aria-pressed', String(short)); redraw(false); }
     const lv = e.target.closest('[data-lvl]'); if (lv) { level = lv.dataset.lvl; box.querySelectorAll('[data-lvl]').forEach(b => b.setAttribute('aria-pressed', String(b === lv))); }
@@ -214,22 +218,25 @@ export function homeView() {
     return true;
   }
   /** weekly: true for the weekly challenge, 'daily' for today's deal (the server picks the game and its rules). */
-  async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false) {
+  async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false, teach = false) {
     if (quick && !weekly) { ensureName(); $('pf-me').innerHTML = meHTML(); lsSet('lastbots', game); } // vs bots: no pop-up
-    else if (needName(() => create(game, quick, side, level, short, weekly))) return;
+    else if (needName(() => create(game, quick, side, level, short, weekly, teach))) return;
     warmGame(game);
     try {
-      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly: weekly === true, daily: weekly === 'daily', hints: lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly: weekly === true, daily: weekly === 'daily', hints: teach || lsGet('hints') === '1', level, quick: short, skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
       if (r.status === 429) { toast(W.tooMany); return; }
       { const at = await busyAt(r, b); if (at) { showBusy(at, true); return; } }
       if (!r.ok) throw new Error(b.error || 'failed');
       track('create', game, weekly === 'daily' ? 'daily' : weekly ? 'weekly' : quick ? 'bots' : 'friends');
       sessionStorage.setItem('osg-autosit', b.code);
+      if (teach) sessionStorage.setItem('osg-learn', b.code);
       if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); sessionStorage.setItem('osg-quickside', side || ''); }
       location.hash = b.code;
     } catch { toast(W.createFail); }
   }
+  /** A guided first game: as few easy bots as the game allows, its shorter version, and the coach (coach.js). */
+  const learn = id => create(id, Math.max(1, GAMES[id].meta.minPlayers - 1), '', 'easy', !!GAMES[id].meta.quick, false, true);
   /** The free game server is full for today: say when it opens again (and, after a tap, move there). */
   function showBusy(at, focus = false) {
     const box = $('pf-busy'); if (!box) return;
@@ -246,7 +253,7 @@ export function homeView() {
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.create) create(t.dataset.create);
-    else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level, short) => create(t.dataset.quick, n, side, level, short));
+    else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level, short) => create(t.dataset.quick, n, side, level, short), () => learn(t.dataset.quick));
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'quickstart') { const id = quickGame(), p = quickPlan(id); create(id, p.bots, p.side, p.level, p.short); }
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
@@ -266,14 +273,15 @@ export function homeView() {
   // Arriving from a game page's "Start a table" link (?create=<game>)
   const params = new URLSearchParams(location.search);
   // ...or its "Play vs bots" link (?bots=<game>); a friend's challenge (?beat=<score>) is kept for the results
-  const wanted = params.get('create'), botsFor = params.get('bots'), beat = params.get('beat');
-  const forGame = GAMES[wanted] ? wanted : GAMES[botsFor] ? botsFor : '';
+  const wanted = params.get('create'), botsFor = params.get('bots'), teachFor = params.get('learn'), beat = params.get('beat');
+  const forGame = GAMES[wanted] ? wanted : GAMES[botsFor] ? botsFor : GAMES[teachFor] ? teachFor : '';
   if (forGame && /^\d{1,4}$/.test(beat || '')) setChallenge(forGame, +beat);
   if (forGame) {
-    ['create', 'bots', 'beat'].forEach(k => params.delete(k));
+    ['create', 'bots', 'learn', 'beat'].forEach(k => params.delete(k));
     try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { /* ignore */ }
     if (wanted === forGame) create(wanted); // asks for a name first if there isn't one
-    else askBots(forGame, (n, side, level, short) => create(forGame, n, side, level, short));
+    else if (teachFor === forGame) learn(forGame);
+    else askBots(forGame, (n, side, level, short) => create(forGame, n, side, level, short), () => learn(forGame));
   }
 
   // This week's challenge: the game, time left, the best scores, and your own best (kept on this device). The same

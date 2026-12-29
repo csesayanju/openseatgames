@@ -780,3 +780,34 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 .pf-review summary{cursor:pointer;font-weight:600;min-height:32px}
 @media (max-width:899px){.pf-rv-cols{display:flex;flex-direction:column}.pf-rv-left,.pf-rv-right{display:contents}.pf-rv-stats{order:1}}
 @media (min-width:900px){.pf-review .pf-demo-in{width:min(1240px,100%);max-height:none;height:min(100dvh - 32px,980px)}.pf-rv-cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+
+/* learning a game: the short guide, the coach above the board, the rulebook (coach.js, rules/) */
+.pf-guide{margin:0;display:flex;flex-direction:column;gap:12px}
+.pf-guide dt{font-size:12px;font-weight:700;color:var(--pf-muted)}
+.pf-guide dd{margin:2px 0 0;font-size:16px;line-height:1.4;color:var(--pf-ink)}
+.pf-guide div:first-child dd{font-weight:700}
+.pf-ask .pf-guide-card{width:min(440px,100%);max-height:100%;overflow:auto;gap:16px}
+.pf-guide-go,.pf-guide-more{display:flex;flex-wrap:wrap;gap:8px}
+.pf-guide-go .pf-btn{flex:1 1 150px;justify-content:center;text-align:center}
+.pf-guide-more .pf-btn{font-size:14px}
+.pf-learnbtn{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 14px;border:1px solid var(--pf-accent);border-radius:12px;background:none;color:var(--pf-ink);font:inherit;cursor:pointer}
+.pf-learnbtn small{color:var(--pf-muted)}
+.pf-hints.pf-coach{padding:12px 14px}
+.pf-hints.pf-coach.wait{opacity:1}.pf-coach.wait h3,.pf-coach.wait ol{opacity:.5}
+.pf-hints h3{font-size:13px;margin:10px 0 6px;font-weight:700;color:var(--pf-muted)}
+.pf-coach-t{display:block;font-size:17px;line-height:1.3}
+.pf-coach-text{margin:3px 0 0;max-width:72ch;font-size:15px;line-height:1.4}
+.pf-coach-row{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}
+.pf-lit{animation:pf-lit 1.1s ease 3}
+@keyframes pf-lit{50%{box-shadow:0 0 0 4px var(--pf-accent),0 0 22px var(--pf-accent)}}
+@media (prefers-reduced-motion: reduce){.pf-lit{animation:none;box-shadow:0 0 0 4px var(--pf-accent)}}
+.pf-book-step{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:8px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--pf-line);break-inside:avoid}
+.pf-book-step h3{margin:0 0 4px;font-family:var(--pf-display);font-size:19px}
+.pf-book-step .ht-art{min-height:0;overflow:hidden}
+.pf-hints.pf-coach{scroll-margin-top:70px}
+.pf-printonly{display:none}
+.pf-booklist{columns:2 260px;column-gap:28px;list-style:none;padding:0!important;display:block!important}
+.pf-booklist li{padding:6px 0;break-inside:avoid}
+.pf-book-board{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+@media (max-width:640px){.pf-book-step{grid-template-columns:minmax(0,1fr)}}
+@media print{.pf-top,.pf-foot,.pf-noprint{display:none!important}:root{--pf-ink:#000!important;--pf-muted:#333!important;--pf-line:#bbb!important;--pf-bg:#fff!important;--pf-surface:#fff!important}body,html{background:#fff!important;color:#000!important}.pf-article *{text-shadow:none}.pf-article>h2,.pf-article h3,.pf-article>p,.pf-book-step>div:last-child,.pf-book-step>div:last-child *,.pf-book-rules,.pf-book-rules *,.pf-guide *{color:#000!important}.ht-art,.ht-art *{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pf-printonly{display:block!important;font:800 30px/1.1 var(--pf-display)}.pf-article{max-width:none}.pf-book-step{grid-template-columns:340px minmax(0,1fr);padding:8px 0}}

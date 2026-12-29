@@ -26,7 +26,7 @@ export function loadGame(id) {
 export function warmGame(id) {
   if (!GAMES[id]) return;
   GAMES[id].load().catch(() => {});
-  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import(`./games/${id}/${DEMOS[id] ? 'demo' : 'howto'}.js?v=my7roabh`).catch(() => {}); if (DEMOS[id]) import('./demo.js?v=my8gvhfn').catch(() => {}); }
+  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import('./coach.js?v=my8gvhfn').catch(() => {}); import(`./games/${id}/howto.js?v=my8gvhfn`).catch(() => {}); }
 }
 
 export const GAMES = {
