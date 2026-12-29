@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Floodward (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's own cards, lamps and colours.
 // Each look has its own words for the slides (Classic here, Desi and Bangla below); the pictures are the same.
-import { KEEP, VILLAGES, HIGH, DRY_POINTS } from './engine.js?v=my8zxf3m';
+import { KEEP, QUICK_KEEP, VILLAGES, HIGH, DRY_POINTS } from './engine.js?v=my8zxf3m';
 import { cardHTML, lampHTML, skinOf } from './view.js?v=my8zxf3m';
 import { wantsEnglish } from '../reword.js?v=my8zxf3m';
 
@@ -14,7 +14,7 @@ const threat = (kind, n, label) => `<span class="fw-threat k-${kind}">${ico(kind
 /** The words of each look's slides: [title, text] in the same order as the pictures. */
 const WORDS = {
   '': S => [
-    [`Keep ${KEEP} villages dry`, `Everyone is one team. ${VILLAGES} villages stand along the river. Keep at least <b>${KEEP}</b> of them dry until the last tide, and you all win together.`],
+    [`Keep ${KEEP} villages dry`, `Everyone is one team. ${VILLAGES} villages stand along the river. Keep at least <b>${KEEP}</b> of them dry until the last tide, and you all win together. In a quick game, keep <b>${QUICK_KEEP}</b>.`],
     ['The river rises', 'Each tide the river rises at a few villages. Each one needs one kind of help, <b>sandbags, boats, medicine or grain</b>, and a strength: the number.'],
     ['Light your lamp', `Your hand is secret. Instead of telling, light a <b>lamp</b> on a village in the kind of a card you hold: a <b>high flame</b> for ${HIGH} or 4, a <b>low flame</b> for 1 or 2. Everyone lights at once. A lamp can't lie, but it doesn't bind you.`],
     ['Then send one card', 'Read the lamps, then everyone sends one card in secret to a village, or puts it in the <b>granary</b>. All the cards are shown together.'],
@@ -23,7 +23,7 @@ const WORDS = {
     ['Team score', `Each dry village is worth <b>${DRY_POINTS}</b>, each card in the ${S.granary.toLowerCase()} 1. A card that helps nowhere is better stored than wasted.`],
   ],
   desi: () => [
-    [`${KEEP} gaon sookhe rakho`, `Tum sab ek hi toli ho. Kosi ke kinare ${VILLAGES} gaon hain. Aakhri lehar tak kam se kam <b>${KEEP}</b> gaon sookhe rakho, toh sab saath mein jeetoge.`],
+    [`${KEEP} gaon sookhe rakho`, `Tum sab ek hi toli ho. Kosi ke kinare ${VILLAGES} gaon hain. Aakhri lehar tak kam se kam <b>${KEEP}</b> gaon sookhe rakho, toh sab saath mein jeetoge. Quick game mein <b>${QUICK_KEEP}</b>.`],
     ['Kosi chadh rahi hai', 'Har lehar mein paani kuch gaon pe chadhta hai. Har gaon ko ek cheez chahiye, <b>bori, naav, dawai ya anaaj</b>, aur utni taakat: yeh number.'],
     ['Laltain jalao', `Tumhare patte chhupe hain. Bolne ki jagah kisi gaon pe <b>laltain</b> jalao, apne kisi patte ki cheez mein: <b>tez lau</b> ${HIGH} ya 4 ke liye, <b>dheemi lau</b> 1 ya 2 ke liye. Sab ek saath jalate hain. Laltain jhooth nahi bolti, par tumhe baandhti bhi nahi.`],
     ['Phir ek patta bhejo', 'Laltainein dekho, phir sab chupke se ek patta kisi gaon ko bhejo, ya <b>kothi</b> mein daalo. Saare patte ek saath khulte hain.'],
@@ -32,7 +32,7 @@ const WORDS = {
     ['Toli ka score', `Har sookhe gaon ke <b>${DRY_POINTS}</b>, kothi ke har patte ka 1. Jo patta kahin kaam ka nahi, use barbaad karne se achha kothi mein rakho.`],
   ],
   bangla: () => [
-    [`${KEEP}টা গ্রাম শুকনো রাখো`, `সবাই এক দল। নদীর ধারে ${VILLAGES}টা গ্রাম। শেষ জোয়ার পর্যন্ত অন্তত <b>${KEEP}টা</b> শুকনো রাখতে পারলে সবাই একসঙ্গে জিতবে।`],
+    [`${KEEP}টা গ্রাম শুকনো রাখো`, `সবাই এক দল। নদীর ধারে ${VILLAGES}টা গ্রাম। শেষ জোয়ার পর্যন্ত অন্তত <b>${KEEP}টা</b> শুকনো রাখতে পারলে সবাই একসঙ্গে জিতবে। ঝটপট খেলায় <b>${QUICK_KEEP}টা</b>।`],
     ['নদী ফুঁসছে', 'প্রতি জোয়ারে কয়েকটা গ্রামে জল ওঠে। প্রতিটা গ্রামের চাই এক রকম সাহায্য, <b>বস্তা, নৌকা, ওষুধ বা চিঁড়ে</b>, আর কতটা চাই: এই সংখ্যা।'],
     ['হ্যারিকেন জ্বালাও', `তোমার হাতের তাস কেউ দেখতে পায় না। মুখে না বলে কোনো গ্রামে <b>হ্যারিকেন</b> জ্বালাও, হাতের কোনো একটা তাসের সাহায্য দেখিয়ে: ${HIGH} বা 4 হলে <b>উঁচু শিখা</b>, 1 বা 2 হলে <b>নিচু শিখা</b>। সবাই একসঙ্গে জ্বালায়। হ্যারিকেন মিথ্যে বলে না, তবে বেঁধেও রাখে না।`],
     ['তারপর একটা তাস', 'হ্যারিকেনগুলো দেখে নাও, তারপর সবাই চুপিচুপি একটা তাস কোনো গ্রামে পাঠাও, নয়তো <b>গোলায়</b> রাখো। সব তাস একসঙ্গে খোলে।'],

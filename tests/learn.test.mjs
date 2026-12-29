@@ -29,4 +29,14 @@ for (const id of Object.keys(CARD)) {
   assert.ok(seen.length >= Math.min(4, count - 2), `${id}: only ${seen} taught`); n++;
   if (process.argv.includes('--show')) console.log(id, seen.join(' '), `of ${count - 1}`);
 }
+// A quick game has its own target: the short guide and the slides must name both, in every look.
+for (const [id, full, quick, inCard] of [['floodward', 'KEEP', 'QUICK_KEEP', true], ['footlight', 'FAME_GOAL', 'QUICK_GOAL', true], ['glasshouse', 'WIN', 'QUICK_WIN', true], ['farholm', 'WIN', 'QUICK_WIN', true], ['dawnchalk', 'STEPS', 'QUICK_STEPS', false]]) {
+  const g = await import(`../web/games/${id}/engine.js`), h = await import(`../web/games/${id}/howto.js`), both = t => [full, quick].every(k => new RegExp(`(^|\\D)${g[k]}(\\D|$)`).test(t));
+  for (const look of ['', 'desi', 'bangla']) {
+    if (inCard) assert.ok(both(CARD[id][look].join(' ')), `${id} ${look}: the guide names one target only`);
+    const slides = look && h.skinned ? h.skinned(look) : h.slides; assert.ok(slides.some(x => both(x.text)), `${id} ${look}: the slides name one target only`);
+  }
+}
+// Later in the same turn the coach only explains a move that is on offer.
+assert.equal(nextLesson('emberdeep', 7, [1, 2, 3, 4, 5, 6].slice(0, 3), [], {}, false), -1); assert.ok(nextLesson('emberdeep', 7, [1, 2, 3], [], {}, true) > 0);
 console.log(`ok   ${n} games: short guide in three looks, and a coach who knows every move`);

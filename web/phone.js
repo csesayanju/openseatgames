@@ -89,31 +89,61 @@ export function phoneBoard(el, id, look, main, stage = null) {
   const onJump = e => { const j = now !== tabs[0] && mq.matches && cfg.jump.find(([tap]) => e.target.closest(tap)); if (j) setTimeout(() => { if (j.slice(1).every(q => el.querySelector(q))) open(tabs[0], true); }); };
   if (cfg.jump) el.addEventListener('click', onJump, true);
 
-  /* The part that gives way. It only gets smaller while you play (a map that grows and shrinks with every hint text
-     would be worse than one a little too small), and starts afresh when the screen turns. */
+  /* The part that gives way. During a turn it only gets smaller (a map that grows and shrinks with every hint text would
+     be worse than one a little too small). It is measured afresh when your next turn begins, or the screen turns. */
   const [how, sel, least] = cfg.fit || [], flex = sel && el.querySelector(/^[.#]/.test(sel) ? sel : `[data-r="${sel}"]`);
-  let size = 0;
+  let size = 0, floor = 0; // floor: the least height at which every sign has been on the map; kept, so it doesn't pump with every turn
   const clear = () => { size = 0; if (flex) { delete flex.dataset.fit; flex.style.removeProperty('--fit'); } };
   // the drawings of a squeezed map are stretched with it, so roads and people still meet the signs
   const stretch = () => { if (size && how === 'tall') flex.querySelectorAll('svg.tall').forEach(x => x.setAttribute('preserveAspectRatio', 'none')); };
-  function fit() {
+  function fit() { squeeze(); unclip(); }
+  function squeeze() {
     if (!flex || !mq.matches || !flex.getClientRects().length) return; stretch();
     const shape = how === 'svg' ? flex.querySelector('svg') : flex; if (!shape) return;
     const vis = parts.filter(p => p.getClientRects().length); if (vis.some(p => p.dataset.r === 'offer')) return; // a trade comes and goes
     const head = el.getBoundingClientRect().top, tall = Math.max(...vis.map(p => p.getBoundingClientRect().bottom)) - head;
     const over = tall + 6 - (stage ? stage.clientHeight - 16 : innerHeight - bar.offsetHeight - head - scrollY);
     const h = shape.getBoundingClientRect().height; if (over < 2 || !h) return;
-    const next = Math.max(least, h - over); if (size && next > size - 2) return;
+    const tips = stage ? null : document.getElementById('pf-hints'), tip = tips && !tips.hidden ? tips.offsetHeight : 0; // suggestions may not eat the map: it keeps most of the size it has without them
+    const next = Math.max(least, floor, h - over, Math.min(h, (h - over + tip) * 0.85)); if (size && next > size - 2) return;
     size = next; flex.dataset.fit = how;
     flex.style.setProperty('--fit', `${Math.floor(size)}px`); stretch();
   }
+  /** Signs stand at a share of the map's height but keep their own size, so a low one can hang over the edge: move it up
+   *  as far as the sign above it allows, and only then make the map taller. */
+  function unclip() {
+    if (how !== 'tall' || !size || !mq.matches || !flex.getClientRects().length) return;
+    const signs = [...flex.querySelectorAll('li,.mh-shop,.hn-stall,.hn-shut')].filter(x => getComputedStyle(x).position === 'absolute');
+    for (let k = 0; k < 14; k++) {
+      signs.forEach(x => { x.style.translate = ''; });
+      const edge = flex.getBoundingClientRect().bottom - 3, box = signs.map(x => { const r = x.getBoundingClientRect(), b = x.querySelector('button'); return { l: r.left, r: r.right, t: r.top, b: Math.max(r.bottom, b ? b.getBoundingClientRect().bottom : 0) }; });
+      let left = 0;
+      box.forEach((s, n) => {
+        const over = s.b - edge; if (over <= 0) return;
+        const above = Math.max(-1e4, ...box.filter(o => o !== s && o.t < s.t && o.l < s.r && o.r > s.l).map(o => o.b)), up = Math.min(over, Math.max(0, s.t - above - 3));
+        signs[n].style.translate = `0 ${-up}px`; left = Math.max(left, over - up);
+      });
+      if (left < 1) break;
+      floor = size += left; flex.style.setProperty('--fit', `${Math.ceil(size)}px`);
+    }
+  }
+  let myTurn = false;
+  /** A new turn of yours: the map may grow back after something tall (tickets, a card, a long hint) has gone. */
+  function regrow() {
+    if (!size) return;
+    const was = size; clear(); fit();
+    if (size > was && size - was < 14) { size = was; flex.style.setProperty('--fit', `${Math.floor(size)}px`); } // hardly a difference: keep still
+  }
+  // a hint longer than its two lines opens on a tap
+  const onHint = e => { const h = mq.matches && !e.target.closest('button,a') && e.target.closest('[class$="-hint"],[class$="-trayhint"],.hint'); if (h && (h.dataset.full !== undefined || h.scrollHeight > h.clientHeight + 2)) h.toggleAttribute('data-full'); };
+  el.addEventListener('click', onHint);
   let wide = innerWidth, high = innerHeight, late = 0;
-  const onSize = () => { if (innerWidth === wide && Math.abs(innerHeight - high) < 120) return; wide = innerWidth; high = innerHeight; clear(); fit(); };
+  const onSize = () => { if (innerWidth === wide && Math.abs(innerHeight - high) < 120) return; wide = innerWidth; high = innerHeight; floor = 0; clear(); fit(); };
   addEventListener('resize', onSize);
   open(tabs[0]);
   return {
     get on() { return mq.matches; },
-    update() { if (!mq.matches) return; fit(); clearTimeout(late); late = setTimeout(fit, 400); }, // again when the look's words are in
+    update(mine) { if (!mq.matches) return; if (mine && !myTurn) regrow(); myTurn = !!mine; fit(); clearTimeout(late); late = setTimeout(fit, 400); }, // again when the look's words are in
     /** Open the tab that holds this part of the board, if it isn't on screen. */
     show(x) { const p = mq.matches && x && parts.find(y => y.contains(x)); if (p && !p.dataset.pt.split(' ').includes(now)) { open(p.dataset.pt.split(' ')[0], true); return true; } return false; },
     /** Open the tab that shows the most of these parts. */
@@ -122,6 +152,6 @@ export function phoneBoard(el, id, look, main, stage = null) {
       const n = t => list.filter(x => parts.some(p => p.contains(x) && p.dataset.pt.split(' ').includes(t))).length;
       const [a, ...rest] = tabs; open(n(a) ? a : rest.reduce((x, t) => (n(t) > n(x) ? t : x), a), true);
     },
-    destroy() { el.removeEventListener('click', onJump, true); removeEventListener('resize', onSize); clearTimeout(late); bar.remove(); if (main) delete main.dataset.tabs; },
+    destroy() { el.removeEventListener('click', onJump, true); el.removeEventListener('click', onHint); removeEventListener('resize', onSize); clearTimeout(late); bar.remove(); if (main) delete main.dataset.tabs; },
   };
 }

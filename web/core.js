@@ -297,7 +297,7 @@ export const turnAlert = (() => {
 })();
 /** "Busy today" panel: the free game server is full until retryAt (shown in the player's own time); `more` adds buttons. */
 export const busyHTML = (retryAt, more = '') => `<div class="pf-card pf-busy" role="status"><h2 class="pf-h2" tabindex="-1">⏳ ${W.busyH}</h2><p>${esc(W.busyText(busyTime(retryAt, { look: pageLook, lang: navigator.language })))}</p><p class="pf-note">${W.busyWhy}</p>${more}</div>`;
-export function setConn(text) { const c = $('conn'); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
+export function setConn(text) { const c = $('conn'); document.documentElement.classList.toggle('pf-offline', !!text); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
 export const tourMod = () => import('./tour.js?v=my8zxf3m');

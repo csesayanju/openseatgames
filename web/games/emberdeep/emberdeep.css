@@ -205,7 +205,7 @@ button.ed-left1{color:var(--ink)}
   .ed[data-ptab] .ed-cave .ed-card .ico{width:15px;height:15px}
   .ed[data-ptab] .ed-left1{min-width:0;padding:0}
   .ed[data-ptab] [data-r="act"]{margin-top:4px}
-  .ed[data-ptab] [data-r="status"]>.ed-hint{flex:1 1 0;align-self:center}
+  .ed[data-ptab] [data-r="status"]>.ed-hint{flex:1 0 100%}
   .ed[data-ptab] [data-r="status"]>.ed-purse{flex:none;gap:8px}
   .ed[data-ptab] .ed-tunnel{min-height:0;height:98px;overflow:hidden}
   .ed[data-ptab] .ed-cartrow{margin-block:2px}
@@ -213,5 +213,5 @@ button.ed-left1{color:var(--ink)}
   .ed[data-ptab] .ed-depth{display:none}
   .ed[data-ptab] [data-r="act"] .ed-hint{margin:4px 0 0}
   .ed[data-ptab] [data-r="act"] .ed-actrow{flex-wrap:nowrap;gap:6px}
-  .ed[data-ptab] [data-r="act"] .ed-btn{padding-inline:8px;font-size:13px;white-space:nowrap}
+  .ed[data-ptab] [data-r="act"] .ed-btn{padding-inline:8px;font-size:13px;line-height:1.2;flex:1 1 auto;min-width:0;justify-content:center}
 }

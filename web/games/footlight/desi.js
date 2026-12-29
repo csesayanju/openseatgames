@@ -5,7 +5,7 @@
 // natak khelo = stage a play, kalakar rakho = hire, chhutti do = retire, phenke card = the discard pile,
 // gaddi = a deck, shohrat = fame, mandali = a troupe, mela = the festival, Abhinay / Sangeet / Naach = the talents.
 import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=my8zxf3m';
-import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL } from './engine.js?v=my8zxf3m';
+import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL, QUICK_GOAL } from './engine.js?v=my8zxf3m';
 
 const TOWNS = { // classic → [real town, a true line about it]
   Ashcombe: ['Bombay', '1853 mein Parsi Natak Mandali ne Bombay ke Grant Road Theatre mein "Rustam aur Sohrab" khela. Yahin se Parsi theatre shuru hua.'],
@@ -111,7 +111,7 @@ export const DESI = {
   <li>Inaam: is baari +₹${REWARD_COIN}, ek card ko chhutti, ya ₹${FREE_CARD_MAX} tak ka ek card free.</li>
   <li>Baari khatam karte hi chale hue aur haath mein bache card phenke cardon mein jaate hain, aur tum ${HAND} naye card uthaate ho. Gaddi khatam ho toh phenke card phentkar nayi gaddi banti hai.</li>
   <li>Har round ke end mein bazaar ka sabse purana kalakar chala jaata hai, aur jo natak ${FADE} round se kisi ne nahi khela, woh utar jaata hai.</li>
-  <li>Natakon ki gaddi khatam ho, ya kisi ki shohrat ${FAME_GOAL} chhoo le, toh woh round poora hote hi mela khatam. Barabar? Toh jisne zyada natak khele, phir jiske kam card.</li></ul></details>`,
+  <li>Natakon ki gaddi khatam ho, ya kisi ki shohrat ${FAME_GOAL} (quick game mein ${QUICK_GOAL}) chhoo le, toh woh round poora hote hi mela khatam. Barabar? Toh jisne zyada natak khele, phir jiske kam card.</li></ul></details>`,
   exact: [
     ...Object.entries(TOWNS).map(([k, [, line]]) => [TOWN_LORE[k], line]),
     ...Object.entries(PLAYS).map(([k, [, line]]) => [PLAY_LORE[k], line]),
@@ -241,7 +241,7 @@ export const SLIDES_DESI = [
   { title: 'Natak khelo', text: 'Tumhare chale cardon ka hunar <b>tumhare shehar</b> ke natak ki maang poori kare, toh natak khelo: uski <b>shohrat</b> aur inaam tumhara. Wahan naya natak lag jaata hai. Ek baari mein ek hi natak.' },
   { title: 'Baari khatam', text: `Jo bhi chala, sab phenke cardon mein jaata hai, aur tum <b>${HAND} naye card</b> uthaate ho. Gaddi khatam hote hi phenke card phentkar nayi gaddi banti hai, naye kalakar bhi saath.` },
   { title: 'Doosri mandali, inaam', text: `Tumhare shehar mein doosri mandali ki gaadi ho toh natak ke <b>₹${COMPETE}</b> zyada lagte hain. Natak inaam de sakta hai: <b>+₹${REWARD_COIN}</b>, kisi card ko <b>chhutti</b>, ya ₹${FREE_CARD_MAX} tak ka ek card <b>free</b>.` },
-  { title: 'Mela khatam', text: `Natakon ki gaddi khatam ho, ya kisi ki shohrat <b>${FAME_GOAL}</b> chhoo le, toh woh round poora hota hai aur mela khatam. Barabar? Toh jisne zyada natak khele, phir jiske kam card.` },
+  { title: 'Mela khatam', text: `Natakon ki gaddi khatam ho, ya kisi ki shohrat <b>${FAME_GOAL}</b> (quick game mein ${QUICK_GOAL}) chhoo le, toh woh round poora hota hai aur mela khatam. Barabar? Toh jisne zyada natak khele, phir jiske kam card.` },
 ];
 
 export const CAPS_DESI = { // captions inside the slide pictures

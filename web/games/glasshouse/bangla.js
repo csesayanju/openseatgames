@@ -4,7 +4,7 @@
 // and tier; every naturalist is a fictional Bengali visitor. Words follow docs/WORDS.md: দান = a turn, চাল = a move,
 // রাউন্ড = a round, পাপড়ি = bloom, কলম = a cutting, রসদ = elements, ভাঁড়ার = the supply, ঝুড়ি = a tray,
 // চারা / বাহার / রত্ন = the three kinds of plant. Digits stay 0-9, as the engine writes them.
-import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=my8zxf3m';
+import { WIN, QUICK_WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=my8zxf3m';
 import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=my8zxf3m';
 
 const ELN = { Sun: 'রোদ', Rain: 'বৃষ্টি', Soil: 'মাটি', Wind: 'হাওয়া', Moonlight: 'জ্যোৎস্না', Moon: 'জ্যোৎস্না', Honey: 'মধু', honey: 'মধু' };
@@ -182,7 +182,7 @@ const BOARD = [ // whole text nodes
 export const BANGLA = {
   title: 'বাগানবাড়ি',
   rules: `<details class="rules" data-keep><summary>বাগানবাড়ি: খেলার নিয়ম</summary><ul>
-  <li><b>লক্ষ্য:</b> ${WIN} পাপড়ি। কেউ ${WIN} ছুঁলে সেই রাউন্ডটা শেষ হয়, তারপর যার পাপড়ি সবচেয়ে বেশি, জিত তার।</li>
+  <li><b>লক্ষ্য:</b> ${WIN} পাপড়ি, ঝটপট খেলায় ${QUICK_WIN}। কেউ ততটা ছুঁলে সেই রাউন্ডটা শেষ হয়, তারপর যার পাপড়ি সবচেয়ে বেশি, জিত তার।</li>
   <li>নিজের দানে একটাই কাজ: <b>রসদ তোলো</b>, <b>গাছ লাগাও</b>, নয়তো <b>কলম নাও</b>।</li>
   <li><b>রসদ তোলো:</b> তিনটে আলাদা রসদ, নয়তো একই রসদ দুটো (ভাঁড়ারে অন্তত 4টা থাকলে)। একই রসদ দু'বার ছুঁলে দুটো নেবে।</li>
   <li><b>গাছ লাগাও:</b> গাছের দাম রসদে মেটাও। তারপর থেকে সারা খেলা ধরে প্রতিটা গাছ নিজের রঙের 1টা রসদ বিনা পয়সায় দেয়।</li>
@@ -277,7 +277,7 @@ export const BANGLA = {
 export const SLIDES_BN = [
   {
     title: `${WIN} পাপড়ির দৌড়`,
-    text: `সবার একটা করে বাগান। গাছ লাগিয়ে আর অতিথি ডেকে <b>পাপড়ি</b> জমাও। কেউ <b>${WIN} পাপড়ি</b> ছুঁলে সেই রাউন্ডটা শেষ হয়, তারপর যার পাপড়ি সবচেয়ে বেশি, জিত তার।`,
+    text: `সবার একটা করে বাগান। গাছ লাগিয়ে আর অতিথি ডেকে <b>পাপড়ি</b> জমাও। কেউ <b>${WIN} পাপড়ি</b> (ঝটপট খেলায় ${QUICK_WIN}) ছুঁলে সেই রাউন্ডটা শেষ হয়, তারপর যার পাপড়ি সবচেয়ে বেশি, জিত তার।`,
   },
   {
     title: 'রসদ তোলো',

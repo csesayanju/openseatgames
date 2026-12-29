@@ -1,7 +1,7 @@
 // Glasshouse board for the Open Seat Games website. Draws the server's view of the game
 // and sends moves; the server decides what is legal.
 import { panes } from '../panes.js?v=my8zxf3m';
-import { EL, ALL, EN, TIER, WIN, CAT, NATS, bonus, ntok, points, canAfford, canMove, takeValid } from './engine.js?v=my8zxf3m';
+import { EL, ALL, EN, TIER, WIN, QUICK_WIN, CAT, NATS, bonus, ntok, points, canAfford, canMove, takeValid } from './engine.js?v=my8zxf3m';
 import { PLANT_SPRITES, plantSVG, natPortrait } from './plants.js?v=my8zxf3m';
 import { PLANT_LORE, NAT_LORE, TIER_LORE } from './lore.js?v=my8zxf3m';
 import { BANGLA } from './bangla.js?v=my8zxf3m';
@@ -38,7 +38,7 @@ const RULES = `<details class="rules"><summary>How to play Glasshouse</summary><
   <li>You may hold at most 10 elements. Return extras at the end of your turn.</li>
   <li>If there is nothing you can do, you pass. If every grower passes in a row, the season ends there.</li>
   <li>A naturalist visits automatically once your plants meet their interests: 3 bloom each.</li>
-  <li>When someone reaches 15 bloom, the round plays out. Most bloom wins; ties go to whoever grew fewer plants.</li></ul></details>`;
+  <li>When someone reaches ${WIN} bloom (${QUICK_WIN} in a quick game), the round plays out. Most bloom wins; ties go to whoever grew fewer plants.</li></ul></details>`;
 
 export function mount(el, ctx) {
   el.classList.add('gh');

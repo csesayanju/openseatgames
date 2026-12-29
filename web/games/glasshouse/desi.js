@@ -4,7 +4,7 @@
 // matched to the same element and tier; every visitor is a fictional guest from a different corner of the country.
 // Every story is true. Words: baari = a turn, chaal = a move, saamaan = elements, bhandaar = the supply,
 // pankhudi = bloom, cutting = a cutting, tokri = a tray, mehmaan = a naturalist, Ankur / Bahaar / Nageena = the tiers.
-import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=my8zxf3m';
+import { WIN, QUICK_WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=my8zxf3m';
 import { PROLOGUE, TIER_LORE, PLANT_LORE, NAT_LORE } from './lore.js?v=my8zxf3m';
 
 const EL = { Sun: 'Dhoop', Rain: 'Baarish', Soil: 'Mitti', Wind: 'Hawa', Moonlight: 'Chandni', Moon: 'Chandni', Honey: 'Shahad', honey: 'Shahad' };
@@ -183,7 +183,7 @@ export const DESI = {
   title: 'Lalbagh',
   wordmark: 'लालबाग',
   rules: `<details class="rules" data-keep><summary>Lalbagh kaise khelte hain</summary><ul>
-  <li><b>Goal:</b> ${WIN} pankhudi. Kisi ne ${WIN} chhoo li toh woh round poora hota hai, phir jiski pankhudi sabse zyada, jeet uski.</li>
+  <li><b>Goal:</b> ${WIN} pankhudi, quick game mein ${QUICK_WIN}. Kisi ne utni chhoo li toh woh round poora hota hai, phir jiski pankhudi sabse zyada, jeet uski.</li>
   <li>Apni baari mein ek hi kaam: <b>saamaan uthao</b>, <b>paudha lagao</b>, ya <b>cutting rakho</b>.</li>
   <li><b>Saamaan uthao:</b> 3 alag cheezein, ya ek hi cheez 2 (agar bhandaar mein kam se kam 4 hon). Ek hi cheez do baar dabao toh 2 milengi.</li>
   <li><b>Paudha lagao:</b> paudhe ka daam saamaan se chukao. Uske baad har paudha poore game apne rang ka 1 saamaan free deta hai.</li>
@@ -279,7 +279,7 @@ export const DESI = {
 export const SLIDES_DESI = [
   {
     title: `${WIN} pankhudi ki race`,
-    text: `Sabka apna garden. Paudhe lagao, mehmaan bulao, <b>pankhudi</b> jodo. Kisi ne <b>${WIN} pankhudi</b> chhoo li toh woh round poora hota hai, aur jiski pankhudi sabse zyada, jeet uski.`,
+    text: `Sabka apna garden. Paudhe lagao, mehmaan bulao, <b>pankhudi</b> jodo. Kisi ne <b>${WIN} pankhudi</b> (quick game mein ${QUICK_WIN}) chhoo li toh woh round poora hota hai, aur jiski pankhudi sabse zyada, jeet uski.`,
   },
   {
     title: 'Saamaan uthao',
