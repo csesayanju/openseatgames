@@ -5,7 +5,7 @@ import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=
 import { wantsEnglish } from './games/reword.js?v=my93iful';
 import { pageOf } from './games/pages.js?v=my93iful';
 import { DEMOS } from './games/demos.js?v=my93iful';
-import { ART } from './art.js?v=my93iful';
+import { cover } from './covers.js?v=my93iful';
 import { cardHTML, wordsIn } from './coach.js?v=my93iful';
 import { trackVisit } from './stats.js?v=my93iful';
 trackVisit('/rules/');
@@ -56,7 +56,7 @@ async function draw() {
     const [h, rules] = await Promise.all([import(`./games/${id}/howto.js?v=my93iful`), fromBoard(look)]);
     if (mine !== turn) return;
     const slides = look && h.skinned ? h.skinned(look) : h.slides;
-    book.innerHTML = `<div class="pf-banner${ART[id] ? ' has-art' : ''} pf-noprint" style="background:${GAMES[id].art}">${ART[id] || ''}<h1>${langHTML(name)}</h1><p>${t.players(m.minPlayers, m.maxPlayers)} · ${esc(look === 'bangla' ? TIME_BN(m.time) : m.time)}</p></div>
+    book.innerHTML = `<div class="pf-banner${cover(id) ? ' has-art' : ''} pf-noprint" style="background:${GAMES[id].art}">${cover(id) ? `<span class="pf-stand">${cover(id, look, 'play')}</span>` : ''}<h1>${langHTML(name)}</h1><p>${t.players(m.minPlayers, m.maxPlayers)} · ${esc(look === 'bangla' ? TIME_BN(m.time) : m.time)}</p></div>
       <div class="pf-ctarow pf-noprint"><a class="pf-btn primary" href="../?learn=${id}">🎓 ${c.learn}</a><a class="pf-btn" href="../?bots=${id}">${t.bots}</a><button type="button" class="pf-btn" id="book-print">${t.print}</button><a class="pf-btn" href="./">${t.more}</a></div>
       <p class="pf-printonly">${t.of(langHTML(name))}</p><h2>${t.brief}</h2>${cardHTML(id, look)}
       <h2>${t.steps}</h2><div>${slides.map(s => `<section class="pf-book-step"><div class="ht-art ${DEMOS[id]} ${onScreen()}" aria-hidden="true">${typeof s.art === 'string' ? s.art : ''}</div><div><h3>${s.title}</h3><p>${s.text}</p></div></section>`).join('')}</div>

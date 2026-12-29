@@ -13,7 +13,7 @@ const KEEP = ['offline.html', 'icon-192.png', 'favicon.svg'];
 const SHELL = ['./', 'manifest.webmanifest',
   'platform.css?v=my93iful', 'config.js?v=my93iful', 'app.js?v=my93iful', 'core.js?v=my93iful',
   'home.js?v=my93iful', 'room.js?v=my93iful', 'looks.js?v=my93iful', 'stats.js?v=my93iful',
-  'sfx.js?v=my93iful', 'art.js?v=my93iful', 'homeart.js?v=my93iful', 'qr.js?v=my93iful', 'music.js?v=my93iful',
+  'sfx.js?v=my93iful', 'covers.js?v=my93iful', 'homeart.js?v=my93iful', 'qr.js?v=my93iful', 'music.js?v=my93iful',
   'tour.js?v=my93iful', 'games/meta.js?v=my93iful',
   'busy.js?v=my93iful', 'games/panes.js?v=my93iful', 'games/keys.js?v=my93iful', 'games/reword.js?v=my93iful',
   'reviewwords.js?v=my93iful', 'phone.js?v=my93iful', 'night.js?v=my93iful', 'tv.js?v=my93iful', 'replay.js?v=my93iful', 'games/motion.js?v=my93iful', 'games/demos.js?v=my93iful'];

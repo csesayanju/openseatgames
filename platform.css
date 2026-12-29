@@ -1163,6 +1163,57 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
   :root:has(.pf-main[data-tabs]) .pf-tourbtn{background:none!important}
   :root:has(.pf-main[data-tabs]) .pf-tourbtn::before{color:#fff}
 }
+/* covers: the posters on the boxes (covers.js) */
+.pf-poster{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1}
+.pf-cover{content-visibility:auto;contain-intrinsic-size:182px 228px;--mx:0;--my:0}
+.pf-cover::after{height:34%;background:linear-gradient(transparent,rgb(0 0 0 / .3))}
+.pf-cover-t.ink{text-shadow:none}
+.pf-cover-f{left:0;padding-left:20px;background:rgb(12 10 16 / .74)}
+.pf-me:empty{display:none}
+.pf-poster :is(.a,.b,.c){transition:translate .25s ease-out}
+.pf-poster .cv-frame{pointer-events:none}
+@media (hover:hover){
+  .pf-cover:hover{transform:perspective(700px) rotateY(calc(var(--mx) * 11deg)) rotateX(calc(var(--my) * -9deg)) translateY(-6px) scale(1.03)}
+  .pf-cover:hover .a{translate:calc(var(--mx) * -5px) calc(var(--my) * -4px)}
+  .pf-cover:hover .b{translate:calc(var(--mx) * 2px) calc(var(--my) * 2px)}
+  .pf-cover:hover .c{translate:calc(var(--mx) * 7px) calc(var(--my) * 5px)}
+}
+/* the pictures move only on the box you point at or stand in front of you: a still shelf costs nothing */
+@keyframes cv-spin{to{rotate:360deg}}@keyframes cv-sway{0%,100%{rotate:-3deg}50%{rotate:3deg}}@keyframes cv-bob{0%,100%{translate:0 2px}50%{translate:0 -4px}}
+@keyframes cv-glow{0%,100%{opacity:1}50%{opacity:.45}}@keyframes cv-drift{0%,100%{translate:-7px 0}50%{translate:9px 0}}@keyframes cv-go{0%,100%{translate:-9px .6px}50%{translate:14px -.8px}}
+@keyframes cv-rise{0%{translate:0 5px;opacity:.2}40%{opacity:1}100%{translate:5px -9px;opacity:.25}}@keyframes cv-look{0%,30%,100%{translate:0 0}40%,60%{translate:-8px 2px}70%,90%{translate:7px 0}}
+@media (prefers-reduced-motion:no-preference){
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .spin{animation:cv-spin 26s linear infinite}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .spin.slow{animation-duration:44s}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .sway{animation:cv-sway 3.4s ease-in-out infinite}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .bob{animation:cv-bob 3.2s ease-in-out infinite}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .glow{animation:cv-glow 2.8s ease-in-out infinite}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .drift{animation:cv-drift 7s ease-in-out infinite}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .go{animation:cv-go 6s ease-in-out infinite}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .rise{animation:cv-rise 3s ease-in-out infinite}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) :is(.r1,.r3){animation-delay:-1.4s}
+  :is(.pf-cover:is(:hover,:focus-visible),.play) .look{animation:cv-look 5s ease-in-out infinite}
+}
+/* five boxes beside the title */
+.pf-fan{position:relative;height:clamp(300px,31vw,390px);perspective:1200px}
+.pf-fan .pf-cover{position:absolute;left:50%;top:50%;width:clamp(150px,16.5vw,212px);margin:-24% 0 0 calc(clamp(150px,16.5vw,212px) / -2);content-visibility:visible;z-index:calc(5 - max(var(--k),-1 * var(--k)));
+  transform:translate(calc(var(--k) * 44%),calc(max(var(--k),-1 * var(--k)) * 7%)) rotate(calc(var(--k) * 6deg)) scale(calc(1 - max(var(--k),-1 * var(--k)) * .07));transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
+@media (hover:hover){.pf-fan .pf-cover:hover{z-index:9;transform:translate(calc(var(--k) * 48%),-7%) rotate(calc(var(--k) * 3deg)) scale(1.04)}}
+/* a box standing on the table: in the sheet and at the top of a game's page */
+.pf-stand{position:relative;display:block;width:150px;aspect-ratio:4/5;border-radius:4px 8px 8px 4px;overflow:hidden;isolation:isolate;flex:none;transform:perspective(620px) rotateY(20deg);transform-origin:0 50%;
+  box-shadow:-9px 0 0 rgb(0 0 0 / .38),0 1px 0 1px rgb(255 255 255 / .25),16px 18px 26px rgb(0 0 0 / .45)}
+.pf-stand .pf-poster{z-index:0}
+.pf-sheet-art{height:auto;min-height:224px;display:flex;align-items:center;gap:22px;padding:22px 20px 22px 32px}
+.pf-gamesheet .pf-sheet-art h2,:root[data-look] .pf-gamesheet .pf-sheet-art h2{position:static;flex:1;min-width:0;font-size:clamp(25px,6.6vw,36px);overflow-wrap:anywhere;padding-top:18px}
+@media (max-width:640px){.pf-sheet-art{height:auto;min-height:196px;padding:18px 14px 20px 28px;gap:18px}.pf-sheet-art .pf-stand{width:126px}}
+.pf-banner.has-art{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:26px;align-items:end;padding:26px 34px 26px 28px}
+.pf-banner.has-art .pf-stand{grid-column:2;grid-row:1/span 9;align-self:center;width:176px;transform:perspective(620px) rotateY(-18deg);transform-origin:100% 50%;box-shadow:9px 0 0 rgb(0 0 0 / .38),-14px 18px 26px rgb(0 0 0 / .4)}
+.pf-banner.has-art>:is(h1,p){grid-column:1;max-width:none!important}
+@media (max-width:640px){.pf-banner.has-art{grid-template-columns:minmax(0,1fr);padding:22px 20px}.pf-banner.has-art .pf-stand{grid-column:1;grid-row:auto;justify-self:center;width:150px;margin-bottom:10px;transform:none;box-shadow:0 14px 26px rgb(0 0 0 / .45)}}
+/* today's game, as its box */
+.pf-tile .pf-chband.daily .pf-chcard{width:56px;height:70px;left:20px;bottom:10px;border-width:0;border-radius:3px 6px 6px 3px;transform:rotate(-5deg);isolation:isolate}
+@media (max-width:820px){.pf-tile .pf-chband.daily .pf-chcard{width:46px;height:57px;bottom:9px}}
+
 /* the lobby on a phone: code, invite, seats and Start in about one screen */
 .pf-main:has(.pf-ticket) .pf-tablebar .code{display:none}
 .pf-main:has(.pf-ticket) .pf-tablebar .game{font-family:var(--pf-display);font-weight:800;font-size:22px;color:var(--pf-ink)}

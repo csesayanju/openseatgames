@@ -48,23 +48,6 @@ export const nightArt = look => svg(480, 200, `
   <g transform="translate(372 184)">${[-14, 0, 14].map(a => `<rect x="-9" y="-16" width="18" height="26" rx="3" fill="#fff" stroke="#3B2A22" stroke-opacity=".35" transform="rotate(${a} 0 22)"/>`).join('')}</g>
   ${garland(look)}`);
 
-/** The site's own picture: a table from above, a game in the middle, and one seat left open for you. */
-export const heroArt = look => {
-  const seat = (x, y, c) => `<ellipse cx="${x}" cy="${y + 5}" rx="35" ry="27" fill="#000" opacity=".12"/><ellipse cx="${x}" cy="${y}" rx="35" ry="27" fill="${c}"/><ellipse cx="${x}" cy="${y - 4}" rx="25" ry="18" fill="#fff" opacity=".18"/>`;
-  const pawn = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M-4-10h8l5 18h3v7h-24v-7h3z"/><circle cy="-15" r="8"/></g>`;
-  const hex = (x, y, c) => `<path d="M${x} ${y - 21}l19 10.500v21l-19 10.5-19-10.500v-21z" fill="${c}" stroke="#FFF6DF" stroke-width="2.5"/>`;
-  return `<svg class="pf-hero-art" viewBox="0 0 520 300" aria-hidden="true">
-    ${seat(150, 44, '#E4572E')}${seat(370, 44, '#22897F')}${seat(40, 160, '#C2418F')}
-    <g><ellipse cx="478" cy="160" rx="48" ry="40" fill="var(--pf-accent)" opacity=".16"/><ellipse cx="478" cy="160" rx="35" ry="28" fill="none" stroke="var(--pf-accent)" stroke-width="3.5" stroke-dasharray="8 6"/><path d="M478 148v24M466 160h24" stroke="var(--pf-accent)" stroke-width="4.5" stroke-linecap="round"/></g>
-    <ellipse cx="260" cy="172" rx="196" ry="112" fill="#000" opacity=".14"/><ellipse cx="260" cy="160" rx="196" ry="112" fill="#8A5A34"/><ellipse cx="260" cy="154" rx="188" ry="104" fill="#A8703F"/>
-    ${look === 'bangla' || look === 'desi' ? `<g fill="none" stroke="${look === 'desi' ? '#FFD25E' : '#fff'}" stroke-width="2.2" opacity=".85" transform="translate(260 154) scale(1 .56)">${ring(24, a => `<path d="M0-176c8-6 8-16 0-22c-8 6-8 16 0 22z" transform="rotate(${a}) translate(0 22)"/>`)}<circle r="148"/></g>` : '<ellipse cx="260" cy="154" rx="172" ry="90" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>'}
-    ${hex(241, 126, '#8CC7E8')}${hex(279, 126, '#F2C04A')}${hex(222, 158, '#6DAE7A')}${hex(260, 158, '#D9805A')}${hex(298, 158, '#B7A6E0')}${hex(241, 190, '#F2C04A')}${hex(279, 190, '#6DAE7A')}
-    ${pawn(222, 162, '#3B47B8', .8)}${pawn(279, 130, '#C2272D', .8)}${pawn(279, 194, '#22897F', .8)}
-    <g transform="translate(128 156)">${[[-16, '#fff'], [0, '#fff'], [16, '#fff']].map(([a, c], i) => `<g transform="rotate(${a} 0 40)"><rect x="-15" y="-22" width="30" height="42" rx="4" fill="${c}" stroke="#3B2A22" stroke-opacity=".35"/><circle cy="-1" r="7" fill="${['#E4572E', '#F2B233', '#22897F'][i]}"/></g>`).join('')}</g>
-    <g transform="translate(372 128) rotate(12)"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#fff"/>${[[-7, -7], [7, 7], [0, 0], [7, -7], [-7, 7]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="#C2272D"/>`).join('')}</g><g transform="translate(398 162) rotate(-14)"><rect x="-13" y="-13" width="26" height="26" rx="5" fill="#FFE9A8"/>${[[-5, -5], [5, 5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#3B2A22"/>`).join('')}</g>
-    <g>${[0, 5, 10].map(d => `<ellipse cx="352" cy="${206 - d}" rx="13" ry="6.5" fill="#E0A21F" stroke="#FFE9A8" stroke-width="1.5"/>`).join('')}${[0, 5].map(d => `<ellipse cx="176" cy="${220 - d}" rx="13" ry="6.5" fill="#C9CED8" stroke="#fff" stroke-width="1.5"/>`).join('')}</g></svg>`;
-};
-
 /** Small emblems beside the headings of the game groups. */
 export const GROUP_ART = {
   p: '<svg class="pf-emblem" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#E4572E"/><path d="M16 6.500l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" fill="#FFE9A8"/></svg>',
