@@ -9,6 +9,7 @@ import { DESI } from './desi.js?v=my8ayq0v';
 import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const join = (xs, and = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
 const s1 = n => (n === 1 ? '' : 's'), hexes = n => `${n} hex${n === 1 ? '' : 'es'}`;
@@ -315,6 +316,15 @@ export function mount(el, ctx) {
     }
     info = info === h ? -1 : h; render();
   }
+  // what just happened: settlers, reeds and huts go where they were put; the tide says who lost settlers; islands pay points
+  const moves = mover(el, { you, show(e, k) {
+    const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.sh-purse'), hex = h => k.one(`.sh-hex[data-h="${h}"]`);
+    if (e.k === 'land') k.fly(home(e.p), hex(e.h), token(e.p), { onLand: () => k.bump(hex(e.h).querySelector('.sh-ground')) });
+    else if (e.k === 'move') k.fly(hex(e.from), hex(e.to), token(e.p));
+    else if (e.k === 'reeds' || e.k === 'hut') k.fly(home(e.p), hex(e.h), k.bit(ico(e.k)));
+    else if (e.k === 'tide') e.lost.forEach((n, i) => { if (n) k.float(home(i), `−${n}`, { cls: cls(i) }); });
+    else if (e.k === 'score') e.sum.forEach((n, i) => { if (n) k.float(home(i), `+${n}`, { delay: 700, cls: cls(i) }); });
+  } });
   const TAPS = 'button,[data-s],[data-h],[data-lore]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -340,11 +350,13 @@ export function mount(el, ctx) {
   return {
     update(s) {
       const turned = !snap || !snap.view || !s.view || snap.view.round !== s.view.round || snap.view.phase !== s.view.phase;
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false; if (!onMove()) from = -1;
       if (from >= 0 && !(s.view.men[from][you()] >= num)) from = -1;
       if (turned) { info = -1; if (s.view && s.view.phase === 'act') { fd = -1; card = -1; } }
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && onMove(), `${V().round}${V().phase}`, V().phase === 'act' ? S.yourTurn(V().steps) : S.tideYou, $(V().phase === 'act' ? 'river' : 'hand')), // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => S.detail(r.people), // one line under each name in the results panel
     note: () => S.note(V().rounds),

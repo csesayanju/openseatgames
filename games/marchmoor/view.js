@@ -9,6 +9,7 @@ import { DESI } from './desi.js?v=my8ayq0v';
 import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const s1 = n => (n === 1 ? '' : 's');
 
@@ -28,7 +29,7 @@ const CLASSIC = {
   arrow: (a, na, b, nb) => `${a} (${na}) → ${b} (${nb})`, chance: p => `Chance to take it: about ${p}%`, again: 'Tap the same region again for one roll.', confirm: 'Tap it again, or use the button.', pickTarget: r => `From ${r}: now tap a neighbour.`, pickMove: r => `From ${r}: now tap where they go.`,
   btn: { place: (n, r) => `Place ${n} on ${r}`, back: r => `Land at ${r}`, once: 'One roll', all: 'Roll until it is decided', follow: n => (n ? `March ${n} more in` : 'Everyone else stays'), move: n => `March ${n} and end the turn`, last: 'Last march', attack: 'Back to attacking', end: 'End turn', cancel: 'Cancel', max: n => `All ${n}`, none: 'None', less: 'One fewer', more: 'One more' },
   troops: n => `${n} troop${s1(n)}`, count: 'How many troops',
-  fight: (a, b, r) => `${a} attacks ${b} at ${r}`, lost: (n, k) => `${n} lost ${k}`, held: r => `${r} held.`, fell: r => `${r} was taken.`, dice: (n, xs) => `${n}’s dice: ${xs.join(', ')}`, rolls: n => (n > 1 ? `last of ${n} rolls` : ''),
+  fight: (a, b, r) => `${a} against ${b} at ${r}`, lost: (n, k) => `${n} lost ${k}`, held: r => `${r} held.`, fell: r => `${r} was taken.`, dice: (n, xs) => `${n}’s dice: ${xs.join(', ')}`, rolls: n => (n > 1 ? `last of ${n} rolls` : ''),
   cardsH: n => `Your cards: ${n}`, noCards: 'None yet. Take at least one region in a turn and you get a card.', setsHint: `Three alike bring ${SAME} troops, one of each brings ${MIXED}. A goose goes with anything.`, setBtn: (xs, w) => `Trade ${xs.join(', ')} for ${w} troops`, setNow: 'Sets are traded at the start of your turn.', noSet: 'No set yet.',
   players: 'Players', bot: 'Bot', you: 'You', offline: 'Offline', acting: 'on turn', points: 'points', land: n => `${n} region${s1(n)}`, cards: n => `${n} card${s1(n)}`, next: n => `+${n} at the next count`,
   provH: 'Provinces', provHint: 'Hold a whole province for its extra points and troops. Tap one to find it on the map.', mine: (a, b) => `you have ${a} of ${b}`, heldBy: n => `held by ${n}`, open: 'nobody holds it', show: (p, b) => `Show ${p}, worth ${b} extra`,
@@ -253,6 +254,18 @@ export function mount(el, ctx) {
       <div class="lore-box"><p>${esc(tale)}</p></div><div class="mm-row"><button type="button" class="mm-btn" data-s="close">${S.close}</button></div></div></div>`;
   }
 
+  // what just happened: troops arrive and march, both sides see what a fight cost, and cards and points go to their owner
+  const moves = mover(el, { you, show(e, k) {
+    const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i), at = r => k.one(`[data-at="${r}"]`);
+    if (e.k === 'turn') { if (e.pts) k.float(home(e.p), `+${e.pts}`, { cls: cls(e.p) }); }
+    else if (e.k === 'place') { k.fly(e.p === you() ? k.one('.mm-act') : home(e.p), at(e.r), token(e.p)); k.float(at(e.r), `+${e.n}`, { delay: 600, cls: cls(e.p) }); }
+    else if (e.k === 'fight') { k.fly(at(e.r), at(e.to), token(e.p)); if (e.la) k.float(at(e.r), `−${e.la}`, { delay: 500, cls: cls(e.p) }); if (e.ld) k.float(at(e.to), `−${e.ld}`, { delay: 700, cls: cls(e.q) }); }
+    else if (e.k === 'move') { k.fly(at(e.r), at(e.to), token(e.p)); k.float(at(e.to), `+${e.n}`, { delay: 700, cls: cls(e.p) }); }
+    else if (e.k === 'back') k.fly(home(e.p), at(e.r), token(e.p));
+    else if (e.k === 'card') k.fly(k.one('.mm-map'), e.p === you() ? k.one('.mm-cards') : home(e.p), e.c && e.p === you() ? k.bit(cardPic(e.c)) : k.bit('+1'));
+    else if (e.k === 'set') k.float(k.one('.mm-act') || home(e.p), `+${e.n}`, { cls: cls(e.p) });
+    else if (e.k === 'count') e.pts.forEach((n, i) => k.float(home(i), `+${n}`, { cls: cls(i) }));
+  } });
   const TAPS = 'button,[data-s],[data-g]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -285,14 +298,15 @@ export function mount(el, ctx) {
   return {
     update(s) {
       const a = snap && snap.view, b = s.view, was = a && a.phase === 'follow' ? a.follow.to : -1;
-      snap = s; busy = false;
+      moves.before(); snap = s; busy = false;
       if (!a || !b || a.turns !== b.turns || a.phase !== b.phase || a.over !== b.over || a.left !== b.left) {
         reset();
         // march on from the region just taken
         if (b && b.phase === 'attack' && mine() && a) { const r = was >= 0 ? was : b.fight && b.fight.won && b.turns === a.turns ? b.fight.to : -1; if (r >= 0 && targets(b, r).length) sel = r; }
       } else if (to >= 0 && b.own[to] === you()) { sel = targets(b, to).length ? to : -1; to = -1; }
-      render();
+      render(); moves.after(a, b);
     },
+    turn: () => turnOf(snap && mine(), V().turns, S.yourTurn, $('status')), // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => S.detail(r.land, r.provinces, r.troops, r.crown), // one line under each name in the results panel
     note: () => S.note(V().rounds),

@@ -218,3 +218,7 @@
   .dd-ring .dd-sp .wk:not(.n1):not(.n2){flex-wrap:wrap}
   .dd-ring .dd-sp .wk:not(.n1):not(.n2) .dd-man{width:15px;height:15px;font-size:10px;border-width:1px;margin-left:0;margin-right:-1px}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+
+.dd.pf-mine .dd-town .dd-btn.go:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+

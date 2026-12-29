@@ -15,6 +15,7 @@ import { DESI } from './desi.js?v=my8ayq0v';
 import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const s1 = n => (n === 1 ? '' : 's');
 const GOOD = { pie: 'Pie', poster: 'Poster', tea: 'Tea', tune: 'Tune' };
@@ -271,6 +272,15 @@ export function mount(el, ctx) {
   function closeSheet() { sheet = null; renderSheet(); if (back && back.isConnected) back.focus(); back = null; }
   function openSheet(s, from) { if (from && !sheet) back = from; sheet = s; $('overlay').innerHTML = ''; renderSheet(); }
 
+  // what just happened: goods come in, voters move into their doors, and a district says whose it is
+  const moves = mover(el, { you, show(e, k) {
+    const own = e.p === you(), me = own ? 'me' : '', home = i => k.seat(i, '.pb-purse'), at = d => k.one(`.pb-map [data-d="${d}"]`);
+    if (e.k === 'answer') GOODS.filter(g => e.g[g]).forEach((g, i) => k.fly(k.one('.p-status'), (own && k.one(`.pb-pg.g-${g}`)) || home(e.p), k.bit(ico(g), `+${e.g[g]}`), { delay: i * 150 }));
+    else if (e.k === 'win' || e.k === 'grow' || e.k === 'charm') { k.fly(home(e.p), at(e.d), k.bit(seatMark(e.p))); k.float(at(e.d), `+${e.n || 1}`, { delay: 600, cls: me }); }
+    else if (e.k === 'move') k.fly(at(e.d), at(e.e), k.bit(seatMark(e.o)));
+    else if (e.k === 'hold') k.fly(at(e.d), k.seat(e.p), k.bit(ico('vote'), `+${e.n}`), { delay: 700 });
+    else if (e.k === 'favour') k.fly(k.one('.p-status'), home(e.p), k.bit(ico('card')));
+  } });
   const TAPS = 'button,[data-d],[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap || !snap.view) return;
@@ -299,7 +309,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
-    update(s) { snap = s; busy = false; render(); },
+    update(s) { const was = snap && snap.view; moves.before(); snap = s; busy = false; render(); moves.after(was, s.view); },
+    turn: () => turnOf(snap && snap.view && mine(), V().day, S.yourTurn, $('status')), // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => S.detail(r.districts, r.loose), // one line under each name in the results panel
     note: () => S.note,

@@ -166,3 +166,7 @@ button.pb-way{cursor:pointer} button.pb-way:hover{background:color-mix(in srgb,v
 @media (prefers-reduced-motion:reduce){.pb *,.pb *::before,.pb *::after{animation:none!important;transition:none!important}}
 /* How to play pictures */
 .pb .ht-row>.ico,.pb .ht-col>.ico{width:36px;height:36px;color:var(--accent)}
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+
+.pb.pf-mine .pb-way{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+

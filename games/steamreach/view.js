@@ -8,6 +8,7 @@ import { DESI, DESI_RW } from './desi.js?v=my8ayq0v';
 import { BANGLA, BANGLA_RW } from './bangla.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 /** Every player-facing word a look can change. Desi Tadka (Rail Gaadi) lives in desi.js, Bangla (কু ঝিক ঝিক) in bangla.js; map, rules and numbers never change. */
 const CLASSIC = { title: 'Steamreach', cur: '£', companies: 'Railway companies', log: 'The Reach Railway Times', goods: 'Goods', cn: CN, good: GOOD,
@@ -113,7 +114,7 @@ export function mount(el, ctx) {
     EDGES.forEach(([a, b, cost], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       const hot = onPath.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
-      if (l) s += `<line class="sr-track" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/><line class="sr-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      if (l) s += `<line class="sr-track" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/><line class="sr-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       else s += `<line class="sr-route c${cost} ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (hot) s += `<line class="sr-hot" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (!l) s += `<g class="sr-cost c${cost}" transform="translate(${mx} ${my})"><circle r="10"/><text y="4">${cost}</text></g>`;
@@ -247,6 +248,14 @@ export function mount(el, ctx) {
     root.innerHTML = `<div class="sr-overlay" data-s="backdrop"><div class="sr-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
 
+  // what just happened: new track is laid, a cube travels to its city, and everyone whose track it used earns
+  const moves = mover(el, { you, show(e, k) {
+    const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.sr-purse');
+    if (e.k === 'link') k.fly(home(e.p), k.one(`[data-l="${e.e}"]`), k.bit(loco(1).replace(/<\/svg>.*/, '</svg>')));
+    else if (e.k === 'deliver') { k.fly(k.one(`.sr-city[data-town="${e.from}"]`), k.one(`.sr-city[data-town="${e.to}"]`), cube(e.color)); Object.entries(e.pay).forEach(([i, n]) => k.float(home(+i), `+${n}`, { delay: 700, cls: cls(+i) })); }
+    else if (e.k === 'share') k.float(home(e.p), `+${SHARE_CASH}`, { cls: cls(e.p) });
+    else if (e.k === 'upgrade') k.bump(e.p === you() ? k.one('.sr-purse .sr-lo') : k.one(`[data-seat="${e.p}"] .sr-lo`));
+  } });
   const TAPS = 'button,[data-s],[data-edge],[data-town],[data-cube],input[data-h]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     let t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -300,11 +309,13 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.oi, x.view.round, x.view.phase, x.view.log[0] && x.view.log[0].seq]) : '');
       const changed = k(s) !== k(snap);
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
       if (changed && sheet && ['link', 'haul', 'share', 'upgrade'].includes(sheet.kind)) sheet = null;
       if (changed) pick = null;
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && canAct(), `${V().round}${V().phase}`, moving() ? `Your turn · ${V().phase === 'move1' ? 'first' : 'second'} haul` : `Your turn to build · ${BUILDS - V().players[you()].built} links left`, $('status'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => { const q = V().players[r.seat]; return `Income ${q.income}×${INCOME_POINTS} + ${q.links} links − ${q.shares}×${SHARE_POINTS} shares`; }, // one line under each name in the results panel
     note: () => `Income ×${INCOME_POINTS} + links built − ${SHARE_POINTS} per share.`,

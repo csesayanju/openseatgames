@@ -10,6 +10,7 @@ import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { tradeDesk, TRADE_CSS, TRADE_WORDS, ONE_WORDS } from '../tradeview.js?v=my8ayq0v';
 import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -47,7 +48,7 @@ const CLASSIC = {
   log: {
     begin: n => `The bell rings. ${n} goes first.`, roll: (n, k, one) => `${n} rolled ${k}${one ? ' with one die' : ''}.`, stroll: (n, k) => `${n} took a Short Cut: ${k} spaces.`, wage: (n, k) => `${n} passed the Market Cross: +${k}.`, mud: n => `${n} is stuck in the Muddy Ford.`, rates: (n, k) => `${n} paid ${k} at the Rates Office.`, coach: n => `${n} stopped at the Coach Yard.`,
     free: (n, d) => `${n} came to ${d}: nobody owns it.`, home: (n, d) => `${n} is at home on ${d}.`, norent: (n, d) => `${d} is pledged: ${n} pays nothing.`, favour: (n, q, d, k) => `A Good Turn paid ${n}’s rent of ${k} on ${d}.`, buy: (n, d, k) => `${n} bought ${d} for ${k}.`, auction: (n, d) => `${n} sent ${d} to auction.`,
-    won: (n, d, k, all) => `${n} won ${d} for ${k}. Bids: ${all}.`, nobid: d => `Nobody bid for ${d}.`, whole: (n, g) => `${n} has all of ${g}!`, build: (n, d, f) => `${n} built floor ${f} on ${d}.`, sell: (n, d, k) => `${n} sold a floor of ${d} for ${k}.`, pledge: (n, d, k) => `${n} pledged ${d} for ${k}.`, redeem: (n, d, k) => `${n} redeemed ${d} for ${k}.`,
+    won: (n, d, k, all) => `${n} won ${d} for ${k}. Bids: ${all}.`, nobid: d => `Nobody bid for ${d}.`, whole: (n, g) => `${g} is complete: ${n}!`, build: (n, d, f) => `${n} built floor ${f} on ${d}.`, sell: (n, d, k) => `${n} sold a floor of ${d} for ${k}.`, pledge: (n, d, k) => `${n} pledged ${d} for ${k}.`, redeem: (n, d, k) => `${n} redeemed ${d} for ${k}.`,
     rent: (n, q, k, d) => `${n} paid ${q} ${k} rent on ${d}.`, paid: (n, k) => `${n} paid the town ${k}.`, short: (n, q, k) => `${n} owes ${q || 'the town'} ${k} and has to raise it.`, broke: (n, q, k) => `${n} couldn’t pay and left everything to ${q || 'the town'}. A fresh start: ${k} coins on loan.`, stay: n => `${n} let the coach go.`, ride: (n, d) => `${n} rode to ${d}.`,
     post: (n, t) => `${n} got a letter. ${t}`, kept: n => `${n} got a letter and kept it.`, lampsPaid: (n, k) => `${n} pays ${k}.`, reliefPaid: (n, k) => `${n} gets ${k}.`, gained: k => `+${k}.`, cost: k => `−${k}.`,
     offer: (n, a, b) => `${n} offers ${a} for ${b}.`, yes: n => `${n} agrees.`, no: n => `${n} says no.`, counter: (n, a, b) => `${n} would give ${a} for ${b}.`, deal: (n, q, a, b) => `${n} gave ${q} ${a} for ${b}.`, last: 'The bell is wound for the last round.', over: (n, k) => `${n} wins, worth ${k}!`,
@@ -342,6 +343,18 @@ export function mount(el, ctx) {
   const openSheet = x => { sheet = x; renderSheet(); const b = $('overlay').querySelector('[data-s="close"]'); if (b) b.focus({ preventScroll: true }); };
   const showDesk = () => { const d = $('desk'), r = d.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.6) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 
+  // what just happened: the walker walks, coins change purses, and deeds and floors land in the town
+  const moves = mover(el, { you, show(e, k, a, b) {
+    const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.dd-purse'), space = d => k.one(`[data-sp="${DEEDS[d].at}"]`), pay = (i, n, delay = 600) => k.float(home(i), n > 0 ? `+${n}` : `−${-n}`, { delay, cls: cls(i) });
+    if (['roll', 'stroll', 'ride'].includes(e.k)) k.fly(k.one(`[data-sp="${a.players[e.p].at}"]`), k.one(`[data-sp="${b.players[e.p].at}"]`), token(e.p));
+    else if (e.k === 'wage') pay(e.p, e.n);
+    else if (e.k === 'buy' || e.k === 'won') k.fly(home(e.p), space(e.d), k.bit(ico('coin'), e.n), { onLand: () => k.bump(space(e.d)) });
+    else if (e.k === 'rent') { k.fly(home(e.p), home(e.q), k.bit(ico('coin'), e.n), { delay: 700 }); k.float(space(e.d), `−${e.n}`, { delay: 500, cls: cls(e.p) }); }
+    else if (e.k === 'build') k.fly(home(e.p), space(e.d), k.bit(ico('build')));
+    else if (e.k === 'whole') k.bump(k.one(`[data-seat="${e.p}"] .dd-own .g${e.g}`));
+  } });
+  /** Which decision is waiting for you: one turn of your own is one, however many steps it has. */
+  const asks = () => { const v = V(), own = v.turn === you(); return v.phase === 'bid' ? [`b${v.turns}`, S.bidYou(S.deed[v.sale.d])] : own ? [`t${v.turns}`, S.yourTurn] : [`o${v.turns}.${v.offers}`, S.offerYou]; };
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -373,10 +386,11 @@ export function mount(el, ctx) {
 
   return {
     update(s) {
-      const a = snap && snap.view, b = s.view;
+      const a = snap && snap.view, b = s.view; moves.before();
       snap = s; busy = false; if (!a || !b || a.turns !== b.turns || a.phase !== b.phase) { stroll = false; if (sheet && sheet.sp !== undefined && a && b && a.turns !== b.turns && you() === a.turn) sheet = null; }
-      render();
+      render(); moves.after(a, b);
     },
+    turn: () => { const on = snap && snap.view && onMove(), [id, text] = on ? asks() : []; return turnOf(on, id, text, $(on && V().phase !== 'bid' && V().turn !== you() ? 'offer' : 'town')); }, // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => S.detail(r.coins, r.deeds, r.floors, r.loans), // one line under each name in the results panel
     note: () => S.note(V().rounds),
