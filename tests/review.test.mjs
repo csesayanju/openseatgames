@@ -37,7 +37,7 @@ for (const id of only.length ? only : ids) {
   const got = copy(rec), states = replay(g, got);
   assert.equal(json(states[states.length - 1]), json(s), `${id}: the replay ends differently`);
   assert.ok(json(rec).length < RECORD_SIZE / 2, `${id}: the record is ${json(rec).length} characters`);
-  if (!['ironvale', 'hopnight', 'steamreach'].includes(id)) assert.ok(changed > 0 || seen === 0, `${id}: no new deal was any different`);
+  if (!['ironvale', 'hopnight', 'steamreach', 'fogbound'].includes(id)) assert.ok(changed > 0 || seen === 0, `${id}: no new deal was any different`);
 
   const t = story(g, got), end = g.ranking(s), w = wins(end, n); assert.equal(t.moves, got.moves.length); if (t.held) assert.ok(t.held.every(x => x >= 0 && x <= 1));
   assert.ok(end[0].team || end.some(x => x.role) || Math.abs(w.reduce((a, b) => a + b, 0) - 1) < 1e-9, `${id}: one win to share`);
@@ -50,6 +50,12 @@ for (const id of only.length ? only : ids) {
   console.log(`ok   ${id.padEnd(11)} ${String(got.moves.length).padStart(4)} moves, ${(json(rec).length / 1000).toFixed(0)}k, ${r.picks.length} choices`);
 }
 
+// Fogbound: the patrol's new deals put the smuggler anywhere the fog allows, and the smuggler's own knowledge stays
+{
+  const g = await import('../web/games/fogbound/engine.js'), s = g.setup([{ bot: true, side: 'smuggler' }, { bot: true }, { bot: true }], dice(3)), at = new Set();
+  for (let i = 0; i < 200; i++) { const c = structuredClone(s); redeal('fogbound', c, 1, dice(i)); assert.ok(s.fog.includes(c.smuggler.at)); at.add(c.smuggler.at); const d = structuredClone(s); redeal('fogbound', d, 0, dice(i)); assert.equal(d.smuggler.at, s.smuggler.at); }
+  assert.equal(at.size, s.fog.length);
+}
 // grades
 const c = (lost, se = 0.01, o = {}) => ({ n: 30, lost, se, chance: 0.5, bestChance: 0.5 + lost, ...o });
 assert.deepEqual([-0.1, 0, 0.03, 0.06, 0.12, 0.3].map(x => grade(c(x))), ['great', 'best', 'good', 'slip', 'mistake', 'blunder']);

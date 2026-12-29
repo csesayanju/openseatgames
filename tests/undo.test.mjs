@@ -19,7 +19,8 @@ for (const id of fs.readdirSync(dir).filter(d => fs.existsSync(new URL(`${d}/eng
     for (let k = 0; k < 1500 && !G.isOver(s) && Date.now() - t0 < SEC * 3000; k++) {
       const i = G.actors ? G.actors(s)[0] : G.actor(s), m = G.botMove(s, i), before = copy(s), next = copy(s);
       const { result: err, used } = watchChance(() => G.applyMove(next, i, copy(m))); if (err) break;
-      const ok = !used && quiet(G, before, next, i, m), b = by[m.k || '?'] || (by[m.k || '?'] = [0, 0]); b[1]++; if (ok) b[0]++;
+      const dry = id === 'railspan' && m.k === 'open' && !before.deck.length && !before.discard.length; // no card left to turn over: nothing new to see
+      const ok = !dry && !used && quiet(G, before, next, i, m), b = by[m.k || '?'] || (by[m.k || '?'] = [0, 0]); b[1]++; if (ok) b[0]++;
       check(!ok || !G.isOver(next), `${id}: the last move of a game stays`);
       s = next;
     }
