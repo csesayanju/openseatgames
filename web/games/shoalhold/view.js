@@ -319,7 +319,7 @@ export function mount(el, ctx) {
   // what just happened: settlers, reeds and huts go where they were put; the tide says who lost settlers; islands pay points
   const moves = mover(el, { you, show(e, k) {
     const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.sh-purse'), hex = h => k.one(`.sh-hex[data-h="${h}"]`);
-    if (e.k === 'land') k.fly(home(e.p), hex(e.h), token(e.p), { onLand: () => k.bump(hex(e.h).querySelector('.sh-ground')) });
+    if (e.k === 'land') k.fly(home(e.p), hex(e.h), token(e.p), { onLand: () => k.bump(k.one(`.sh-hex[data-h="${e.h}"] .sh-ground`)) });
     else if (e.k === 'move') k.fly(hex(e.from), hex(e.to), token(e.p));
     else if (e.k === 'reeds' || e.k === 'hut') k.fly(home(e.p), hex(e.h), k.bit(ico(e.k)));
     else if (e.k === 'tide') e.lost.forEach((n, i) => { if (n) k.float(home(i), `−${n}`, { cls: cls(i) }); });
