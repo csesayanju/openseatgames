@@ -1,10 +1,10 @@
 // Illustrated How to play slides for Marchmoor (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each look has its own titles and texts; the pictures
 // are drawn by the board itself.
-import { REGIONS, PROVINCES, FOLK, LAND, CROWN, ROUNDS, QUICK_ROUNDS, PER_TROOP, MIN_TROOPS, SAME, MIXED, HAND_MAX, BACK_TROOPS } from './engine.js?v=my8ayq0v';
-import { skinOf, cardPic, die } from './view.js?v=my8ayq0v';
-import { moorSVG } from './draw.js?v=my8ayq0v';
-import { wantsEnglish } from '../reword.js?v=my8ayq0v';
+import { REGIONS, PROVINCES, FOLK, LAND, CROWN, ROUNDS, QUICK_ROUNDS, PER_TROOP, MIN_TROOPS, SAME, MIXED, HAND_MAX, BACK_TROOPS } from './engine.js?v=my8f06tp';
+import { skinOf, cardPic, die } from './view.js?v=my8f06tp';
+import { moorSVG } from './draw.js?v=my8f06tp';
+import { wantsEnglish } from '../reword.js?v=my8f06tp';
 
 const row = (inner, gap = 10) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;
