@@ -225,3 +225,20 @@
 }
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .lh.pf-mine .lh-space.ok:not(.sel),.lh.pf-mine .lh-cell.open,.lh.pf-mine [data-a="weave"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .lh[data-ptab] .lh-label[data-r="wheellabel"],.lh[data-ptab] .lh-key{display:none}
+  .lh[data-ptab] [data-r="status"]>.lh-hint{display:none}
+  .lh[data-ptab] .lh-purse{gap:12px}
+  .lh[data-ptab] .lh-purse b{font-size:18px;line-height:1}
+  .lh[data-ptab] .lh-wheelwrap{width:216px;margin:4px auto 0}
+  .lh[data-ptab] .lh-wheel .lh-tile{width:20px;height:20px}
+  .lh[data-ptab] .lh-trayhint{font-size:12.5px;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .lh[data-ptab] .lh-cloth{width:236px;margin-inline:auto;padding:5px}
+  .lh[data-ptab] .lh-hubn{font-size:20px;line-height:1}
+  .lh[data-ptab] .lh-wheelwrap{width:204px}
+  .lh[data-ptab] .lh-cloth{width:204px}
+  .lh[data-ptab] [data-r="status"]>.lh-purse{flex:none;order:-1;margin-left:auto}
+  .lh[data-ptab] [data-r="status"]>.lh-label:first-child{display:none}
+  .lh[data-ptab] [data-r="mypane"]>.lh-label{display:none}
+}

@@ -188,3 +188,15 @@
 .rs .rs-chip.big{width:32px;height:32px;color:#fff} .rs .rs-chip.big .rs-mk{width:24px;height:24px} .rs .ht-row>.ico{width:42px;height:42px;color:var(--accent)} .rs .ht-row .rs-slots{gap:3px}
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .rs.pf-mine .rs-card:not(:disabled),.rs.pf-mine [data-a="keep"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .rs[data-ptab] [data-r="status"]>.rs-hint,.rs[data-ptab] [data-r="cards"]>.rs-label,.rs[data-ptab] .rs-got,.rs[data-ptab] .p-cards .rs-actrow .rs-hint,.rs[data-ptab] .p-map>.rs-label h2{display:none}
+  .rs[data-ptab] .rs-open .rs-card{height:70px;min-height:70px;padding-block:6px}
+  .rs[data-ptab] .rs-open .rs-card small{font-size:10px;line-height:1.05}
+  .rs[data-ptab] .p-cards .rs-sub{margin:8px 0 4px}
+  .rs[data-ptab] .rs-hc{min-height:34px}
+  .rs[data-ptab] .p-cards .rs-actrow{margin-top:6px}
+  .rs[data-ptab] .p-map{position:relative;padding:2px}
+  .rs[data-ptab] .p-map>.rs-label{position:absolute;right:6px;top:6px;z-index:2;margin:0;padding:0;min-height:0;border:0;background:none}
+  .rs[data-ptab] .rs-zoom{min-height:36px;padding:4px 10px;font-size:12px}
+}

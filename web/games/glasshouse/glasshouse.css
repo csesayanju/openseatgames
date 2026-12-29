@@ -250,3 +250,30 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .gh.pf-mine .tokbtn:not(:disabled,.sel),.gh.pf-mine .card.can,.gh.pf-mine [data-a="collect"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
 .pf-bit svg.nat-pic,.pf-bit svg{width:34px;height:34px}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .gh[data-ptab] .tray{gap:4px}
+  .gh[data-ptab] .p-market>.label{display:none}
+  .gh[data-ptab] .deck{min-height:22px;height:22px;padding-block:0}
+  .gh[data-ptab] .tray+.tray{margin-top:6px}
+  .gh[data-ptab] .tray .card{min-height:0;height:96px;padding:4px 5px;display:flex;flex-direction:column}
+  .gh[data-ptab] .tray .card .c-pic{display:none}
+  .gh[data-ptab] .tray .card .c-name{font-size:11px;line-height:1.1;margin:0;max-height:25px;overflow:hidden}
+  .gh[data-ptab] .tray .card .c-top{height:19px}
+  .gh[data-ptab] .tray .card .pts{font-size:16px;line-height:1}
+  .gh[data-ptab] .tray .card .c-cost{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:auto;width:100%}
+  .gh[data-ptab] .tray .card .cost{padding-inline:3px;justify-content:center;width:auto;min-width:0}
+  .gh[data-ptab] #supply-pane{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;box-shadow:none}
+  .gh[data-ptab] #supply-pane>.status{flex:1;margin:0;order:0}
+  .gh[data-ptab] #supply-pane>.actrow{order:1;margin:0;width:190px;gap:6px}
+  .gh[data-ptab] #supply-pane>.actrow .btn{min-height:36px;padding-block:4px}
+  .gh[data-ptab] #supply-pane>*{flex:1 0 100%;margin:0;order:2}
+  .gh[data-ptab] #supply-pane>.actrow{flex:none}
+  .gh[data-ptab] #supply-pane>.status{flex:1 1 0}
+  .gh[data-ptab] #supply-pane>.hint{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .gh[data-ptab] .tray .card{height:88px}
+  .gh[data-ptab] .deck{height:20px;min-height:20px}
+  .gh[data-ptab] .tray+.tray{margin-top:4px}
+  .gh[data-ptab] .tokbtn{min-height:46px;padding-block:2px}
+  .gh[data-ptab] .tokbtn .tok{width:28px;height:28px}
+}

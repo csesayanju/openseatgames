@@ -223,3 +223,13 @@ button.fw-card{cursor:pointer}
 }
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .fw.pf-mine .fw-hand .fw-card:not(.sel),.fw.pf-mine .fw-v.can:not(.sel),.fw.pf-mine .fw-btn.primary:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .fw[data-ptab] .fw-river{padding:3px}
+  .fw[data-ptab] .fw-river>.fw-label,.fw[data-ptab] [data-r="hand"]>.fw-label{display:none}
+  .fw[data-ptab] .fw-pane:has(>[data-r="hand"])>.fw-label{display:none}
+  .fw[data-ptab] [data-r="act"]{margin-top:6px}
+  .fw[data-ptab] .fw-hand .fw-card{min-height:66px;height:66px;padding-block:3px}
+  .fw[data-ptab] .fw-meter{margin:0}
+  .fw[data-ptab] .fw-hand .fw-card{min-height:60px;height:60px}
+}

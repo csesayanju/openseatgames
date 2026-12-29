@@ -13,6 +13,8 @@ Read this first, then open only the file you need.
 | `looks.js` | All site words in EN, DESI and BN; look picker; theme colours | any visible site text (add a word to all three) |
 | `platform.css` | Site styles (one file, sections by feature) | layout and look styles |
 | `tour.js`, `pagetour.js` | Site tour and how-to-play slides engine; game pages' slides | |
+| `phone.js` | A table on a phone (560px and less): the board's parts shared out over tabs at the bottom so a move fits on one screen, and the map that gives way (`TABS`; a new game needs a line there, and its small sizes at the end of its stylesheet). `tests/phone.test.mjs` checks both | |
+| `replay.js` | "What happened": the others' moves since yours, played again on the real board from the tables this device was sent (`tape`, `playBack`) | |
 | `demo.js` | "Watch a round": a game plays itself on its real board (finger, one line a step). Opens on the first game on a device, from How to play, and on the game page. Games that have one: `games/demos.js` | |
 | `web/review.js, reviewwords.js, reviewworker.js, analyse.js` | the game review: screen, words, worker, and the analysis (playouts by the game bots). games/redeal.js deals what a player could not see again; a new game needs a rule there |
 | `sfx.js`, `music.js` | Sound effects and live music (Web Audio, no files) | |

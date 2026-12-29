@@ -811,3 +811,72 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 .pf-book-board{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 @media (max-width:640px){.pf-book-step{grid-template-columns:minmax(0,1fr)}}
 @media print{.pf-top,.pf-foot,.pf-noprint{display:none!important}:root{--pf-ink:#000!important;--pf-muted:#333!important;--pf-line:#bbb!important;--pf-bg:#fff!important;--pf-surface:#fff!important}body,html{background:#fff!important;color:#000!important}.pf-article *{text-shadow:none}.pf-article>h2,.pf-article h3,.pf-article>p,.pf-book-step>div:last-child,.pf-book-step>div:last-child *,.pf-book-rules,.pf-book-rules *,.pf-guide *{color:#000!important}.ht-art,.ht-art *{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pf-printonly{display:block!important;font:800 30px/1.1 var(--pf-display)}.pf-article{max-width:none}.pf-book-step{grid-template-columns:340px minmax(0,1fr);padding:8px 0}}
+
+/* ---------- a table on a phone: the whole game on one screen (phone.js) ---------- */
+.pf-tabs{display:none}
+@media (max-width:560px){
+  .pf-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--pf-surface);border-top:1px solid var(--pf-line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .pf-tabs button{flex:1 1 0;min-width:0;height:52px;border:0;border-top:3px solid transparent;background:none;color:var(--pf-muted);font:600 12px/1.2 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px}
+  .pf-tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pf-tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pf-tabs button[aria-pressed="true"]{color:var(--pf-accent);border-top-color:var(--pf-accent)}
+  .pf-tabs button:focus-visible{outline:3px solid var(--pf-accent);outline-offset:-4px}
+  /* the board: one column, only the open tab's parts, in the order phone.js gives them */
+  .pf-gamewrap[data-ptab] :is([class$="-board"],.board){display:flex!important;flex-direction:column;gap:8px;padding:0}
+  .pf-gamewrap[data-ptab] [data-pcol]{display:contents!important}
+  .pf-gamewrap [data-pt]{order:var(--po);margin:0;position:static}
+  .pf-gamewrap[data-ptab="play"] [data-pt]:not([data-pt~="play"]),.pf-gamewrap[data-ptab="map"] [data-pt]:not([data-pt~="map"]),.pf-gamewrap[data-ptab="cards"] [data-pt]:not([data-pt~="cards"]),
+  .pf-gamewrap[data-ptab="orders"] [data-pt]:not([data-pt~="orders"]),.pf-gamewrap[data-ptab="goals"] [data-pt]:not([data-pt~="goals"]),.pf-gamewrap[data-ptab="stock"] [data-pt]:not([data-pt~="stock"]),
+  .pf-gamewrap[data-ptab="mine"] [data-pt]:not([data-pt~="mine"]),.pf-gamewrap[data-ptab="players"] [data-pt]:not([data-pt~="players"]),.pf-gamewrap[data-ptab="more"] [data-pt]:not([data-pt~="more"]){display:none!important}
+  .pf-gamewrap [data-fit="svg"]:not(.big) svg{max-height:var(--fit);width:100%}
+  .pf-gamewrap[data-ptab] [data-r="overlay"]>*{z-index:45} /* over the bar of tabs */
+  .pf-gamewrap [data-fit="tall"]{height:var(--fit)}
+  .pf-gamewrap [data-fit="tall"] svg.tall{width:100%;height:100%}
+  .pf-gamewrap[data-ptab] :is([data-pcol],.p-status)::before{content:none!important} /* the game's name: it is in the bar at the top */
+  .pf-gamewrap[data-ptab] [data-pt]{align-self:stretch;padding:8px 10px}
+  .pf-gamewrap[data-ptab] details[data-pt]>summary{pointer-events:none;list-style:none}
+  .pf-gamewrap[data-ptab] details.rules[data-pt]>summary{pointer-events:auto}
+  .pf-gamewrap[data-ptab]:is([data-ptab="play"],[data-ptab="map"],[data-ptab="cards"]) :is(.lore-tip,.lab-tip){display:none}
+  .pf-gamewrap[data-ptab] [data-pt]>[class$="-label"]:first-child{margin-bottom:6px}
+  /* whose turn it is, on one line with the round; what to do under it */
+  .pf-gamewrap[data-ptab] [data-pt][data-r="status"]:not([hidden]){display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .pf-gamewrap[data-ptab] [data-r="status"]>*{flex:1 0 100%;margin:0}
+  .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-status"]{order:-2;flex:0 1 auto;font-size:18px;line-height:1.25}
+  .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-label"]:first-child{order:-1;flex:1 1 0;margin:0 0 0 auto;text-align:right;white-space:nowrap}
+  .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-hint"]{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .pf-gamewrap[data-ptab="more"] details.rules{order:1}
+  /* one bar at the top instead of two: the table's code and buttons sit in the site's header */
+  :root:has(.pf-main[data-tabs]) .pf-brand,:root:has(.pf-main[data-tabs]) .pf-foot{display:none}
+  :root:has(.pf-main[data-tabs]) .pf-top-in{justify-content:flex-end}
+  :root:has(.pf-main[data-tabs]) .pf-tourbtn{width:40px;height:40px;padding:0;font-size:0;border-color:transparent;background:none;justify-content:center;flex:none}
+  :root:has(.pf-main[data-tabs]) .pf-tourbtn::before{content:"?";font-size:20px;font-weight:800;color:var(--pf-ink)}
+  .pf-main[data-tabs] .pf-tablebar{position:fixed;top:0;left:12px;right:104px;height:52px;z-index:31}
+  .pf-main[data-tabs] .pf-tablebar .pf-btn{width:40px}
+  .pf-main[data-tabs]{padding-block:6px calc(62px + env(safe-area-inset-bottom,0px))!important;min-height:0!important}
+  .pf-main[data-tabs] .pf-tablefoot{display:none}
+  .pf-main[data-tabs="more"] .pf-tablefoot{display:block}
+  .pf-main[data-tabs] .pf-turnline{margin:0 0 6px;flex-wrap:nowrap;overflow:hidden}
+  .pf-main[data-tabs] .pf-turnline>*{white-space:nowrap;flex:none}
+  .pf-main[data-tabs] .pf-turnline>.pf-lastmove{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* suggestions: the best one, the others on request */
+  .pf-main[data-tabs] .pf-hints:not(.pf-coach){min-height:0!important;padding:4px 8px;margin-bottom:6px}
+  .pf-main[data-tabs] .pf-hints:not(.pf-coach) h2{display:none}
+  .pf-main[data-tabs] .pf-hints:not(.pf-coach):not(.all) li:nth-child(n+2){display:none}
+}
+/* what the others did, played again (replay.js) */
+.pf-turnrow{display:flex;align-items:center;gap:10px;margin:0 0 8px;min-height:36px}
+.pf-turnrow .pf-turnline{flex:1 1 auto;min-width:0;margin:0}
+.pf-replaybtn{flex:none;height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;border-color:var(--pf-accent);white-space:nowrap}
+.pf-replaybtn[hidden]{display:none}
+.pf-replay .pf-replay-t{min-height:4.2em;max-height:30dvh;overflow:auto;font-size:17px;line-height:1.4;font-weight:600}
+.pf-replay .pf-replay-t p{min-height:0;margin:0 0 4px;font-size:inherit}
+.pf-allhints{display:none}
+@media (max-width:560px){
+  .pf-main[data-tabs] .pf-allhints{display:inline-flex}
+  .pf-main[data-tabs] .pf-hints:not(.pf-coach) li>span{flex:1}
+  .pf-main[data-tabs] .pf-turnrow{margin-bottom:6px}
+  .pf-main[data-tabs] .pf-turnrow .pf-turnline{margin:0;min-height:20px;align-items:center}
+  .pf-main[data-tabs]:has(.pf-undo:not([hidden])) .pf-replaybtn{display:none}
+  .pf-main[data-tabs] .pf-undo{top:56px}
+  .pf-main[data-tabs] .pf-undo .pf-btn{height:36px;min-height:0;margin-top:-42px;padding-block:0}
+}

@@ -231,3 +231,34 @@
 }
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .fl.pf-mine .fl-card[data-where="hand"],.fl.pf-mine [data-a="stage"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .fl[data-ptab] [data-r="status"]>.fl-hint:not(.fl-stageline){display:none}
+  .fl[data-ptab] .fl-pv{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:4px;min-height:32px}
+  .fl[data-ptab] .fl-pv b{font-size:18px;line-height:1}
+  .fl[data-ptab] .fl-pv small{display:none}
+  .fl[data-ptab] .fl-pool{margin:0}
+  .fl[data-ptab] .fl-hand{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .fl[data-ptab] .fl-hand .fl-card,.fl[data-ptab] .fl-market .fl-card{min-height:74px;padding:9px 5px 4px;gap:2px}
+  .fl[data-ptab] .fl-hand .fl-cname{font-size:11px;line-height:1.1;overflow-wrap:anywhere}
+  .fl[data-ptab] .fl-hand .fl-cab{font-size:11px}
+  .fl[data-ptab] .fl-market{gap:5px}
+  .fl[data-ptab] [data-r="mine"] .fl-actrow{margin-top:5px}
+  .fl[data-ptab="map"] .fl-pane:has(.fl-map){padding:3px}
+  .fl[data-ptab="map"] .fl-pane:has(.fl-map)>.fl-label,.fl[data-ptab="map"] .fl-pool{display:none}
+  .fl[data-ptab] .fl-stageline{-webkit-line-clamp:1}
+  .fl[data-ptab] [data-r="status"] .fl-actrow{flex-wrap:nowrap;gap:5px}
+  .fl[data-ptab] [data-r="status"] .fl-btn{padding-inline:9px;font-size:13px;white-space:nowrap;min-height:40px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .fl[data-ptab] [data-r="mine"]{position:relative}
+  .fl[data-ptab] [data-r="mine"] .fl-actrow{position:absolute;right:8px;top:3px;margin:0;font-size:12px}
+  .fl[data-ptab] [data-r="mine"] .fl-actrow .fl-btn{min-height:30px;padding:2px 10px;font-size:12px}
+  .fl[data-ptab] .fl-hand .fl-card{padding-inline:3px}
+  .fl[data-ptab] .fl-hand .fl-cname{font-size:10.5px;overflow-wrap:normal;letter-spacing:-.02em}
+  .fl[data-ptab] .fl-hand .fl-card,.fl[data-ptab] .fl-market .fl-card{min-height:66px}
+  .fl[data-ptab="cards"] .fl-stageline{display:none}
+  .fl[data-ptab] .fl-hand{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
+  .fl[data-ptab] .fl-card .fl-cab{line-height:1.15}
+  .fl[data-ptab] .fl-market .fl-card{display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:3px 5px}
+  .fl[data-ptab] .fl-market .fl-cname{flex:1 0 100%;font-size:12px;line-height:1.1;max-height:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .fl[data-ptab] .fl-market .fl-cab{font-size:11px}
+}

@@ -194,3 +194,24 @@ button.ed-left1{color:var(--ink)}
 }
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .ed.pf-mine [data-a="dig"],.ed.pf-mine [data-a="haul"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .ed[data-ptab] .ed-status{font-size:18px}
+  .ed[data-ptab] .ed-purse{flex:1 1 100%}
+  .ed[data-ptab] .ed-tunnel{min-height:100px;padding-block:4px}
+  .ed[data-ptab] .ed-cartrow{margin-block:4px}
+  .ed[data-ptab] .ed-cave{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+  .ed[data-ptab] .ed-cave .ed-card{width:32px;height:44px}
+  .ed[data-ptab] .ed-cave .ed-card .ico{width:15px;height:15px}
+  .ed[data-ptab] .ed-left1{min-width:0;padding:0}
+  .ed[data-ptab] [data-r="act"]{margin-top:4px}
+  .ed[data-ptab] [data-r="status"]>.ed-hint{flex:1 1 0;align-self:center}
+  .ed[data-ptab] [data-r="status"]>.ed-purse{flex:none;gap:8px}
+  .ed[data-ptab] .ed-tunnel{min-height:0;height:98px;overflow:hidden}
+  .ed[data-ptab] .ed-cartrow{margin-block:2px}
+  .ed[data-ptab] .ed-tunnel{height:84px}
+  .ed[data-ptab] .ed-depth{display:none}
+  .ed[data-ptab] [data-r="act"] .ed-hint{margin:4px 0 0}
+  .ed[data-ptab] [data-r="act"] .ed-actrow{flex-wrap:nowrap;gap:6px}
+  .ed[data-ptab] [data-r="act"] .ed-btn{padding-inline:8px;font-size:13px;white-space:nowrap}
+}

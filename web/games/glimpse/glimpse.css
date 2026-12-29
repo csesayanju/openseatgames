@@ -218,3 +218,30 @@
 }
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .gl.pf-mine .gl-send,.gl.pf-mine .gl-chip:not(.on){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .gl[data-ptab] [data-r="status"]>.gl-head{order:-1;flex:1 1 0;justify-content:flex-end}
+  .gl[data-ptab] .gl-stage{gap:6px}
+  .gl[data-ptab] .gl-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+  .gl[data-ptab] .gl-strip .gl-g{min-width:0;width:auto}
+  .gl[data-ptab] .gl-strip .gl-item{width:100%;height:50px}
+  .gl[data-ptab] .gl-mine>.gl-label{margin-bottom:2px}
+  .gl[data-ptab] .gl-mine .gl-hint{display:none}
+  .gl[data-ptab] [data-r="trunk"]>.gl-hint,.gl[data-ptab] .gl-padh,.gl[data-ptab] .gl-num small,.gl[data-ptab] .gl-mine>.gl-label{display:none}
+  .gl[data-ptab] .gl-trunk{padding:5px}
+  .gl[data-ptab] .gl-trunk .gl-item{height:62px;min-height:0}
+  .gl[data-ptab] [data-r="trunk"],.gl[data-ptab] [data-r="bids"]{margin:0}
+  .gl[data-ptab] .gl-calls{gap:4px;margin-top:6px;flex-wrap:nowrap;overflow-x:auto}
+  .gl[data-ptab] .gl-call1{padding:2px 7px;font-size:12px;min-height:0;white-space:nowrap}
+  .gl[data-ptab] [data-r="bids"]>.gl-hint,.gl[data-ptab] .gl-pad>.gl-hint{font-size:12px;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .gl[data-ptab] .gl-pad{padding:6px 8px;margin-top:6px}
+  .gl[data-ptab] .gl-dial{margin:0}
+  .gl[data-ptab] .gl-step{width:44px;height:44px}
+  .gl[data-ptab] .gl-num{font-size:30px;line-height:1}
+  .gl[data-ptab] .gl-chips{margin:4px 0}
+  .gl[data-ptab] .gl-chip{min-height:38px;height:38px}
+  .gl[data-ptab] .gl-send{min-height:42px;padding-block:4px}
+  .gl[data-ptab] .gl-stage{gap:4px}
+  .gl[data-ptab] .gl-trunk .gl-item{height:54px}
+  .gl[data-ptab] .gl-strip .gl-item{height:44px}
+}

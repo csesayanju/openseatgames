@@ -2,7 +2,7 @@
 // game server and a local copy of the site. For each game: did it start and finish, does the shared
 // results panel show a score line for every player, any page errors, and (for Bangla) any English
 // left on screen. Prints a short report; exits 1 on any problem.
-// Usage: node tools/check.mjs [--look bangla|desi|classic] [--game id[,id]] [--players 3] [--show]
+// Usage: node tools/check.mjs [--look bangla|desi|classic] [--game id[,id]] [--players 3] [--phone] [--show]
 //        node tools/check.mjs --weekly [game[,game]|all]  (the weekly challenge: started from the home page card,
 //        played to the end against its Hard bot; with no game, this week's real game)
 //        node tools/check.mjs --daily [game[,game]|all]  (today's deal, the same way from its card at the top of the
@@ -243,6 +243,7 @@ const server = await devServer();
 let b = null, problems = 0;
 try {
   b = await browser();
+  if (args.includes('--phone')) await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 664, deviceScaleFactor: 1, mobile: true });
   await b.navigate(site);
   await b.evaluate(PREFS);
   await b.navigate(site); b.pageErrors();
