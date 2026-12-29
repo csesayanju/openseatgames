@@ -1,0 +1,38 @@
+/* Preview 2, anime and Gen Z: thick ink outlines, sticker buttons that bounce, candy gradients */
+:root{--pf-band:#5B1FE0;--pf-band2:#3D0FA8;--pf-pop:#FFE83D;--pf-pop-ink:#1B1030;--pf-r:22px;--gz-ink:#1B1030;--gz-hot:linear-gradient(100deg,#5B1FE0,#C026D3 55%,#FF4D8D)}
+:root[data-look="desi"]{--pf-band:#D8175F;--pf-band2:#A30F47;--gz-hot:linear-gradient(100deg,#C2185B,#FF3E6E 55%,#FF9A3D)}
+:root[data-look="bangla"]{--pf-band:#C62828;--pf-band2:#941616;--gz-hot:linear-gradient(100deg,#B3123F,#E53935 50%,#FF8A3D)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pf-band:#34108A;--pf-band2:#230A60;--gz-hot:linear-gradient(100deg,#34108A,#7A1FA2 55%,#B31B6B)}:root[data-look="desi"]:not([data-theme="light"]){--pf-band:#8E0F45;--gz-hot:linear-gradient(100deg,#7A0E3E,#B3123F 55%,#B8501F)}:root[data-look="bangla"]:not([data-theme="light"]){--pf-band:#7A1414;--gz-hot:linear-gradient(100deg,#6B0F1F,#A32020 50%,#B3541F)}}
+:root[data-theme="dark"]{--pf-band:#34108A;--gz-hot:linear-gradient(100deg,#34108A,#7A1FA2 55%,#B31B6B)}
+body{background-image:radial-gradient(color-mix(in srgb,var(--pf-band) 13%,transparent) 1.6px,transparent 2px)!important;background-size:16px 16px!important}
+.pf-hero{background:none;position:relative;isolation:isolate;overflow:visible;clip-path:none;box-shadow:none}
+.pf-hero::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;background:radial-gradient(rgb(255 255 255 / .2) 1.8px,transparent 2.3px) 0 0/12px 12px,var(--gz-hot);clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),0 100%)}
+.pf-hero{padding-bottom:62px}
+html,body{overflow-x:clip}
+.pf-hero h1,:root[data-look] .pf-hero h1{text-shadow:3px 3px 0 var(--gz-ink),0 0 26px rgb(255 255 255 / .25)}
+:root:not([data-look]) .pf-hero h1{font-style:italic;transform:rotate(-1.2deg);transform-origin:0 100%}
+/* stickers */
+.pf-btn{border-width:2px;border-color:color-mix(in srgb,var(--pf-ink) 82%,transparent);border-radius:999px;box-shadow:3px 3px 0 color-mix(in srgb,var(--pf-ink) 82%,transparent);transition:transform .16s cubic-bezier(.3,1.9,.5,1),box-shadow .16s}
+.pf-btn.primary,.pf-sheet-go .pf-btn.primary,.pf-hero .pf-btn.primary,.pf-quickstart .pf-btn{border:2px solid var(--gz-ink)!important;border-radius:999px!important;box-shadow:4px 4px 0 var(--gz-ink)!important}
+.pf-btn:hover:not(:disabled){transform:translate(-1px,-2px) rotate(-1deg)}
+.pf-btn:active:not(:disabled){transform:translate(3px,3px)!important;box-shadow:none!important}
+.pf-top-in .pf-btn{box-shadow:none;border-color:rgb(255 255 255 / .4)}
+.pf-joinbar .pf-field .pf-row{border:2px solid var(--gz-ink);border-radius:999px;box-shadow:4px 4px 0 var(--gz-ink)}
+.pf-joinbar .pf-field .pf-btn{box-shadow:none;border-radius:999px}
+.pf-tile,:root[data-look] .pf-tile{border:2.5px solid color-mix(in srgb,var(--pf-ink) 86%,transparent);box-shadow:5px 5px 0 color-mix(in srgb,var(--pf-band) 70%,transparent)}
+@media (hover:hover){.pf-tile{transition:transform .2s cubic-bezier(.3,1.9,.5,1)}.pf-tile:hover{transform:translateY(-4px) rotate(-.5deg)}}
+.pf-pick button[aria-pressed="true"],.pf-pick .on{transform:rotate(-2deg)}
+/* boxes: ink edge, big outlined titles set at an angle, facts on a sticker */
+.pf-cover{border:3px solid var(--gz-ink);border-radius:18px;box-shadow:4px 5px 0 color-mix(in srgb,var(--pf-band) 78%,#000)}
+.pf-cover::after{display:none}
+.pf-cover-t,.pf-cover-t.ink{left:12px;right:8px;top:11px;color:#fff;text-shadow:-2px -2px 0 var(--gz-ink),2px -2px 0 var(--gz-ink),-2px 2px 0 var(--gz-ink),2px 2px 0 var(--gz-ink),0 -2.5px 0 var(--gz-ink),0 2.5px 0 var(--gz-ink),-2.5px 0 0 var(--gz-ink),2.5px 0 0 var(--gz-ink),4px 5px 0 var(--gz-ink)}
+:root:not([data-look]) .pf-cover-t{font:800 italic clamp(22px,2.15vw,27px)/1 "Bricolage Grotesque","Arial Black",sans-serif;letter-spacing:-.02em;transform:rotate(-4deg);transform-origin:0 100%}
+.pf-cover-f{left:7px;right:7px;bottom:7px;height:31px;padding:0 11px;border-radius:999px;background:var(--gz-ink);border:1.5px solid #fff}
+@media (hover:hover){.pf-cover:hover{box-shadow:7px 9px 0 color-mix(in srgb,var(--pf-band) 78%,#000);transform:perspective(700px) rotateY(calc(var(--mx) * 12deg)) rotateX(calc(var(--my) * -10deg)) translateY(-6px) rotate(-1.5deg) scale(1.05)}}
+.pf-stand{border:3px solid var(--gz-ink);border-radius:14px}
+.pf-sheet-art,.pf-banner.has-art{background:radial-gradient(rgb(255 255 255 / .22) 1.8px,transparent 2.3px) 0 0/12px 12px,var(--gz-hot)!important}
+.pf-gamesheet h2,.pf-banner.has-art h1{color:#fff;text-shadow:3px 3px 0 var(--gz-ink)}
+/* ready pictures on the shelf */
+.pf-still>:is(img,svg){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* in a game the board leads: small tools stay flat */
+:root:has(.pf-ingame) .pf-btn:not(.primary):not(dialog *,.pf-modal *,.pf-sheet *){box-shadow:none}

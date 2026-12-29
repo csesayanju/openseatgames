@@ -1,0 +1,7 @@
+/* Preview 1, mixed art: many kinds of picture, one kind of box (cream edge, same title, same strip) */
+.pf-cover::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;box-shadow:inset 0 0 0 5px #FBF3E0,inset 0 0 0 6px rgb(0 0 0 / .18);pointer-events:none}
+.pf-cover-t{z-index:1;text-shadow:0 1px 3px rgb(0 0 0 / .55),0 0 12px rgb(0 0 0 / .45)}
+.pf-cover-f{left:5px;right:5px;bottom:5px;height:36px;padding-left:15px}
+.pf-hero{background-image:radial-gradient(rgb(255 255 255 / .07) 1px,transparent 1.4px);background-size:7px 7px}
+/* ready pictures on the shelf */
+.pf-still>:is(img,svg){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
