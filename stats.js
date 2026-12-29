@@ -20,7 +20,7 @@ function get(k) { try { return localStorage.getItem(k) || ''; } catch { return '
 function set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
 
 export function optedOut() {
-  return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1' || get('osg-noanalytics') === '1';
+  return !!(window.OSG_CONFIG && window.OSG_CONFIG.preview) || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1' || get('osg-noanalytics') === '1';
 }
 
 /** This browser's anonymous device id, or '' when not counting. */

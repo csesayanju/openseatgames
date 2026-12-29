@@ -39,6 +39,15 @@ export const weeklyArt = look => svg(480, 200, `
     <path d="M362 81l4.4 9 9.9 1.4-7.2 7 1.7 9.8-8.8-4.6-8.8 4.6 1.7-9.8-7.2-7 9.9-1.400z" fill="#B87A0C"/></g>
   ${garland(look)}`);
 
+/** An evening with friends: a lit window, a string of lamps and a table with a game on it. */
+export const nightArt = look => svg(480, 200, `
+  <rect x="318" y="34" width="116" height="78" rx="6" fill="#0C2A3A"/><rect x="324" y="40" width="104" height="66" rx="3" fill="#FFD98A"/>
+  ${[[346, 60, '#D9805A'], [370, 60, '#8CC7E8'], [394, 60, '#6DAE7A'], [358, 80, '#F2C04A'], [382, 80, '#B7A6E0'], [406, 80, '#D9805A']].map(([x, y, c]) => `<path d="M${x} ${y - 11}l10 5.500v11l-10 5.500-10-5.500v-11z" fill="${c}" stroke="#FFF6DF" stroke-width="1.5"/>`).join('')}
+  <path d="M356 112h40v8h-40z" fill="#0C2A3A"/><ellipse cx="372" cy="196" rx="150" ry="42" fill="#7A4B2B"/><ellipse cx="372" cy="191" rx="143" ry="37" fill="#A8703F"/>
+  ${[[286, 178, '#FF7A6B'], [324, 168, '#6FD3C0'], [420, 168, '#FFD25E'], [458, 178, '#B7A6E0']].map(([x, y, c]) => `<path d="M${x - 5} ${y - 14}h10l6 22h-22z" fill="${c}"/><circle cx="${x}" cy="${y - 20}" r="9" fill="${c}"/>`).join('')}
+  <g transform="translate(372 184)">${[-14, 0, 14].map(a => `<rect x="-9" y="-16" width="18" height="26" rx="3" fill="#fff" stroke="#3B2A22" stroke-opacity=".35" transform="rotate(${a} 0 22)"/>`).join('')}</g>
+  ${garland(look)}`);
+
 /** The site's own picture: a table from above, a game in the middle, and one seat left open for you. */
 export const heroArt = look => {
   const seat = (x, y, c) => `<ellipse cx="${x}" cy="${y + 5}" rx="35" ry="27" fill="#000" opacity=".12"/><ellipse cx="${x}" cy="${y}" rx="35" ry="27" fill="${c}"/><ellipse cx="${x}" cy="${y - 4}" rx="25" ry="18" fill="#fff" opacity=".18"/>`;
