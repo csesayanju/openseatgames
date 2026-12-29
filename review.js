@@ -158,7 +158,7 @@ export async function openReview({ id, skin = '', english = false, name, seats, 
       <p class="pf-rv-did"><span>${isMe() ? W.youPlayed : esc(W.played(people[seat].name))}</span>${esc(text(now.base, rec.moves[at.k][1]) || '–')}</p>
       ${best && x && x !== 'best' ? `<p class="pf-rv-did better"><span>${bad || x === 'good' ? W.better : W.alsoGood}</span>${esc(best)}</p>` : ''}
       <p class="pf-rv-why">${x ? W.why[x] : W.unchecked}${bad && gain > 1 && !tale.roles ? ` ${W.more(gain)}` : ''}</p>
-      <p class="pf-note">${bad && now.chance !== null ? W.chance(pc(now.chance), pc(now.bestChance)) : c ? W.now(pc(c[seat])) : ''}</p>
+      <p class="pf-note">${bad ? W.chance(pc(now.lost)) : c ? W.now(pc(c[seat])) : ''}</p>
       <div class="pf-row"><button type="button" class="pf-btn" data-r="prev" ${i > 0 ? '' : 'disabled'}>‹ ${W.prev}</button><button type="button" class="pf-btn" data-r="next" ${i < list.length - 1 ? '' : 'disabled'}>${W.next} ›</button>${later ? `<button type="button" class="pf-btn primary" data-r="key">${W.key}</button>` : ''}</div>
       ${!later && res.done ? `<p class="pf-note">${W.noKey}</p>` : ''}`;
   }
