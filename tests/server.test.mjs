@@ -14,10 +14,10 @@ async function api(path, opts = {}) {
   const r = await fetch(BASE + path, { ...opts, headers: { 'Content-Type': 'application/json', Origin: ORIGIN } });
   return { status: r.status, body: await r.json().catch(() => null) };
 }
-function client(code, name, pid = rid(), did = '') {
+function client(code, name, pid = rid(), did = '', extra = '') {
   const c = { name, pid, last: null, errors: [], waiters: [], reacts: [] };
   c.open = () => new Promise((res, rej) => {
-    const ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${code}/ws?pid=${pid}&name=${encodeURIComponent(name)}${did ? `&did=${did}` : ''}`, { headers: { Origin: ORIGIN } });
+    const ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${code}/ws?pid=${pid}&name=${encodeURIComponent(name)}${did ? `&did=${did}` : ''}${extra}`, { headers: { Origin: ORIGIN } });
     c.ws = ws;
     ws.onopen = () => res(c);
     ws.onerror = e => rej(e);
@@ -536,6 +536,61 @@ s1.send({ t: 'close' }); await sleep(200);
     check(!/Undo [AB]/.test(JSON.stringify(full)) && !JSON.stringify(full).includes(off.pid) && !JSON.stringify(full).includes(code), 'report: no names, player ids or table code in it');
   }
   for (const c of [a, b]) try { c.ws.close(); } catch {}
+}
+// Game night (one table, several games, one score) and the big screen
+{
+  const made = await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'loomhall', night: ['nightfeast', 'nope'], hints: true, listed: false }) }), cn = made.body.code;
+  const a = await client(cn, 'NightA').open(), b = await client(cn, 'NightB').open();
+  a.send({ t: 'sit' }); await a.until(s => s.room.you === 0 && s.room.isHost); b.send({ t: 'sit' }); await b.until(s => s.room.you === 1);
+  check(JSON.stringify(a.last.room.night) === JSON.stringify({ plan: ['nightfeast'], done: [], rows: [] }), 'night: the table knows the games to come (unknown ones are dropped)');
+  b.send({ t: 'night', plan: [] }); b.send({ t: 'next' }); await sleep(250);
+  check(a.last.room.night.plan.length === 1 && a.last.room.game === 'loomhall', 'night: only the host changes the evening');
+  for (let k = 0; k < 2; k++) a.send({ t: 'addBot' });
+  await a.until(s => s.room.seats.length === 4);
+
+  const tv = await client(cn, 'Sneaky', a.pid, '', '&tv=1').open(); await tv.until(s => s.room.tv);
+  check(tv.last.room.you === -1 && !tv.last.room.isHost && tv.last.room.spectators === 0, 'tv: with a player\'s own id it is still only a watcher, and not counted as one');
+  a.send({ t: 'start' }); await a.until(s => s.room.status === 'playing'); await tv.until(s => s.room.status === 'playing');
+  a.send({ t: 'next' }); tv.send({ t: 'rematch' }); tv.send({ t: 'close' }); await sleep(250);
+  check(a.last.room.status === 'playing' && a.last.room.game === 'loomhall', 'night: no skipping in the middle of a game; the big screen can\'t do anything');
+
+  const play = async ms => { // both people play the first suggestion
+    const t0 = Date.now(); let seen = [null, null];
+    while (a.last.room.status === 'playing' && Date.now() - t0 < ms) {
+      [a, b].forEach((c, i) => { if (c.last !== seen[i] && c.last.hints && c.last.hints[0]) { seen[i] = c.last; c.send({ t: 'move', move: c.last.hints[0].move }); } });
+      await sleep(40);
+    }
+    return a.last.room.status === 'over';
+  };
+  check(await play(45000), 'night: the first game is played out');
+  const n1 = a.last.room.night;
+  check(n1.done.join() === 'loomhall' && n1.rows.length === 4 && n1.rows.map(x => x.total).join() === '5,3,2,1', 'night: everybody has points for it');
+  check(!JSON.stringify(b.last.room).includes(a.pid), 'night: no player ids are sent');
+
+  const late = await client(cn, 'NightC').open(); a.send({ t: 'night', plan: ['nightfeast', 'kitefall'] }); await a.until(s => s.room.night.plan.length === 2);
+  a.send({ t: 'night', on: false }); await sleep(200); check(!!a.last.room.night, 'night: an evening with a score is not thrown away');
+  a.send({ t: 'next' }); await a.until(s => s.room.game === 'nightfeast' && s.room.status === 'lobby');
+  check(a.last.room.seats.length === 4 && a.last.room.you === 0 && a.last.room.night.plan.join() === 'kitefall', 'night: the next game, with everybody still in their seats');
+  late.send({ t: 'sit' }); await late.until(s => s.room.you >= 0);
+  a.send({ t: 'next' }); await a.until(s => s.room.game === 'kitefall');
+  check(a.last.room.seats.length === 4 && a.last.room.seats.filter(s => s.bot).length === 1 && late.last.room.you >= 0, 'night: five at a table for four: a bot makes room, never a person');
+
+  a.send({ t: 'start' }); await tv.until(s => s.room.status === 'playing' && s.view); const w = await client(cn, 'Watcher').open(); await w.until(s => s.view);
+  await sleep(200);
+  const cards = v => JSON.stringify(v.players.map(p => p.hand || null));
+  check(cards(tv.last.view) === cards(w.last.view) && cards(tv.last.view) !== cards(a.last.view), 'tv: it is sent what any watcher is sent, never a hand');
+
+  const big = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'nightfeast', night: ['kitefall'], listed: false }) })).body.code, five = [];
+  for (let k = 0; k < 5; k++) { const c = await client(big, 'Five' + k).open(); c.send({ t: 'sit' }); await c.until(s => s.room.you >= 0); five.push(c); }
+  five[0].send({ t: 'next' }); await sleep(300);
+  check(five[0].last.room.game === 'nightfeast' && five[0].errors.some(e => /at most 4/.test(e)), 'night: too many people for the next game: it says so and nothing changes');
+  five[0].send({ t: 'private', on: true }); await five[0].until(s => s.room.private && s.room.key);
+  const tvKnock = extra => new Promise(res => {
+    const ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${big}/ws?pid=${five[0].pid}&name=x&tv=1${extra}`, { headers: { Origin: ORIGIN } });
+    ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.t === 'private' || m.t === 'state') { res(m.t); try { ws.close(); } catch {} } }; setTimeout(() => res('timeout'), 4000);
+  });
+  check(await tvKnock('') === 'private' && await tvKnock('&key=' + five[0].last.room.key) === 'state', 'tv: a private table needs its key on the big screen too');
+  for (const c of [a, b, tv, late, w, ...five]) try { c.ws.close(); } catch {}
 }
 // Rate limits (last: this uses up this address's allowance for making tables)
 {

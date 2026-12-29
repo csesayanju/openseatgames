@@ -4,6 +4,8 @@
 export const still = () => typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden;
 const box = x => (x && x.getBoundingClientRect ? x.getBoundingClientRect() : x);
 const seen = r => r && (r.width || r.height) && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+// a board that is enlarged as a whole (the big screen, tv.js): places on the screen, in the board's own pixels
+const zoomOf = root => root.currentCSSZoom || 1;
 const mid = r => [r.left + r.width / 2, r.top + r.height / 2];
 
 /** A small copy (`html`) flies from one element or box to another inside `root` (so the game's colours apply). Nothing
@@ -12,7 +14,7 @@ export function fly(root, from, to, html, { delay = 0, ms = 620, onLand } = {}) 
   if (still()) return;
   const a = box(from), b = box(to);
   if (!a || !b || !(a.width || a.height) || !(b.width || b.height) || !(seen(a) || seen(b))) return;
-  const [x0, y0] = mid(a), [x1, y1] = mid(b), n = document.createElement('span');
+  const z = zoomOf(root), [x0, y0] = mid(a).map(v => v / z), [x1, y1] = mid(b).map(v => v / z), n = document.createElement('span');
   n.className = 'pf-fly'; n.setAttribute('aria-hidden', 'true'); n.innerHTML = html;
   root.appendChild(n);
   const w = n.offsetWidth / 2, h = n.offsetHeight / 2, at = (x, y, s) => `translate(${(x - w).toFixed(1)}px,${(y - h).toFixed(1)}px) scale(${s})`;
@@ -33,7 +35,7 @@ export function float(root, from, text, { delay = 0, cls = '' } = {}) {
   const n = document.createElement('span');
   n.className = `pf-fly pf-rise ${cls}`; n.setAttribute('aria-hidden', 'true'); n.textContent = text;
   root.appendChild(n);
-  const [x] = mid(a), w = n.offsetWidth / 2, at = (dy, s) => `translate(${(x - w).toFixed(1)}px,${(a.top - 14 + dy).toFixed(1)}px) scale(${s})`;
+  const z = zoomOf(root), x = mid(a)[0] / z, w = n.offsetWidth / 2, at = (dy, s) => `translate(${(x - w).toFixed(1)}px,${(a.top / z - 14 + dy).toFixed(1)}px) scale(${s})`;
   const run = n.animate([{ transform: at(12, 0.5), opacity: 0 }, { transform: at(0, 1.25), opacity: 1, offset: 0.25 }, { transform: at(-6, 1), opacity: 1, offset: 0.75 }, { transform: at(-26, 1), opacity: 0 }],
     { duration: 1300, delay, easing: 'ease-out', fill: 'both' });
   run.onfinish = run.oncancel = () => n.remove();

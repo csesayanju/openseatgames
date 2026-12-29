@@ -11,6 +11,7 @@ import { readBoards, putBoards } from './backup.js';
 import { cleanName, badName } from './names.js';
 import { tryMove, botTurn, safely, stalled, MOVE_LIMIT } from './guard.js';
 import { quiet, keep } from './undo.js';
+import { cleanPlan, addGame, nightView } from './night.js';
 import { newSeed, startRecord, record, unrecord } from './record.js';
 import { together, actorsOf, nextClocks, seatDue } from './turns.js';
 import { lockout } from './lockout.js';
@@ -275,7 +276,7 @@ async function route(req, env) {
       for (let i = 0; i < 8; i++) {
         const code = Array.from({ length: 4 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
         const stub = roomStub(env, code);
-        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level, quick: !!body.quick, weekly: body.weekly || '' }) });
+        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level, quick: !!body.quick, weekly: body.weekly || '', night: !wk && Array.isArray(body.night) ? body.night : null }) });
         if (r.status === 201) return json({ code }, 201, origin);
       }
       return json({ error: 'Could not find a free table code. Try again.' }, 503, origin);
@@ -324,6 +325,7 @@ export class Room extends DurableObject {
   }
   async ended() {
     const r = this.room; r.status = 'over'; r.undo = [];
+    if (r.night) addGame(r.night, r.game, safely(() => this.game().ranking(r.state), null) || [], r.seats);
     if (r.weekly) { // the player's score goes on this week's (or today's) board (worked out here, so it can't be faked)
       try {
         const i = r.seats.findIndex(x => !x.bot), score = i >= 0 ? safely(() => weeklyScore(this.game(), r.state, i), null) : null;
@@ -357,8 +359,8 @@ export class Room extends DurableObject {
     await this.load();
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
-      const { code, game, listed, hints, skin, level, quick, weekly } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', private: false, key: newKey(), status: 'lobby', host: null, seats: [], state: null, created: Date.now(), updated: Date.now() };
+      const { code, game, listed, hints, skin, level, quick, weekly, night } = await req.json();
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', private: false, key: newKey(), status: 'lobby', host: null, seats: [], state: null, night: night ? { plan: cleanPlan(night, GAMES), done: [] } : null, created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -377,18 +379,20 @@ export class Room extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     // a private table lets in only people with the invite key, and players already seated (coming back)
-    if (this.room.private && !this.room.seats.some(s => s.pid === pid) && (url.searchParams.get('key') || '').toUpperCase() !== this.room.key) {
+    if (this.room.private && (url.searchParams.get('tv') === '1' || !this.room.seats.some(s => s.pid === pid)) && (url.searchParams.get('key') || '').toUpperCase() !== this.room.key) {
       server.send(JSON.stringify({ t: 'private' }));
       server.close(4403, 'Private table');
       return new Response(null, { status: 101, webSocket: client });
     }
-    const asked = url.searchParams.get('name') || '', name = cleanName(asked);
+    // a big screen (a TV in the room): it watches, is never sent anybody's hidden cards, and can't do anything
+    const tv = url.searchParams.get('tv') === '1';
+    const asked = tv ? '' : url.searchParams.get('name') || '', name = cleanName(asked);
     if (badName(asked)) { try { server.send(JSON.stringify({ t: 'error', code: 'name', msg: "That name can't be shown here, so you're playing as Player. You can change it on the home page." })); } catch {} }
-    const did = url.searchParams.get('did') || '';
+    const did = tv ? '' : url.searchParams.get('did') || '';
     const sid = DID_RE.test(did) ? crypto.randomUUID() : null;
-    server.serializeAttachment({ pid, name, sid, did: sid ? did : '' });
+    server.serializeAttachment(tv ? { pid: `tv-${crypto.randomUUID()}`, name: '', sid: null, did: '', tv: true } : { pid, name, sid, did: sid ? did : '' });
     if (sid) this.note('open', { sid, did, game: this.room.game, code: this.room.code, seated: this.room.seats.some(s => s.pid === pid), status: this.room.status });
-    const seat = this.room.seats.find(s => s.pid === pid);
+    const seat = tv ? null : this.room.seats.find(s => s.pid === pid);
     if (seat && seat.name !== name) { seat.name = name; await this.save(); await this.syncLobby(); }
     if (seat && (seat.goneAt || seat.auto)) { // back again: take the seat back from the stand-in bot
       const r = this.room, g = this.game();
@@ -434,7 +438,8 @@ export class Room extends DurableObject {
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '', away: !!s.auto })),
         you, isHost: pid === host,
-        spectators: [...conn].filter(p => !r.seats.some(s => s.pid === p)).length,
+        spectators: [...conn].filter(p => !String(p).startsWith('tv-') && !r.seats.some(s => s.pid === p)).length,
+        tv: [...conn].some(p => String(p).startsWith('tv-')), night: nightView(r),
       },
       view: r.state ? safely(() => g.view(r.state, you >= 0 ? you : null), null, e => this.logError('view', { crash: e })) : null,
       ranking: r.state && (r.status === 'over' || safely(() => g.isOver(r.state), false)) ? safely(() => g.ranking(r.state), null) : null,
@@ -579,7 +584,8 @@ export class Room extends DurableObject {
     let msg;
     try { msg = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw)); } catch { return; }
     if (!msg || typeof msg !== 'object') return;
-    const { pid, name } = ws.deserializeAttachment() || {};
+    const { pid, name, tv } = ws.deserializeAttachment() || {};
+    if (tv) return; // a big screen only watches
     const g = this.game();
     const conn = this.connectedPids();
     const isHost = pid === this.effectiveHost(conn);
@@ -674,6 +680,20 @@ export class Room extends DurableObject {
         if (r.seats.length > ng.meta.maxPlayers) return fail(`${ng.meta.name} takes at most ${ng.meta.maxPlayers} players.`);
         if (!ng.meta.bots && r.seats.some(x => x.bot)) return fail(`${ng.meta.name} doesn't have bots.`);
         r.game = msg.game; r.skin = skinFor(msg.game, r.skin); r.state = null; r.rec = null; r.undo = []; r.status = 'lobby';
+        changed = lobbyChanged = true; break;
+      }
+      case 'night': { // a game night: the games still to come (the host changes them any time), or on: false to end it
+        if (!isHost || r.weekly) return;
+        if (msg.on === false) { if (r.night && r.night.done.length) return; r.night = null; } else r.night = { done: [], ...(r.night || {}), plan: cleanPlan(msg.plan, GAMES) };
+        changed = true; break;
+      }
+      case 'next': { // the evening's next game: back to the lobby with everyone still seated (extra bots make room)
+        if (!isHost || !r.night || !r.night.plan.length || (r.status !== 'over' && r.status !== 'lobby')) return;
+        const id = r.night.plan[0], max = GAMES[id].meta.maxPlayers;
+        if (r.seats.filter(x => !x.bot).length > max) return failAs('nightfull', `${GAMES[id].meta.name} takes at most ${max} players.`);
+        while (r.seats.length > max) r.seats.splice(r.seats.findLastIndex(x => x.bot), 1);
+        r.night.plan = r.night.plan.slice(1);
+        r.game = id; r.skin = skinFor(id, r.skin); r.state = null; r.rec = null; r.undo = []; r.status = 'lobby';
         changed = lobbyChanged = true; break;
       }
       case 'start':

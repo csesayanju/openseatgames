@@ -11,13 +11,13 @@ const later = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { t
 let asked = 0; // counts page changes, so a table page that arrives late doesn't replace a newer one
 function route() {
   const mine = ++asked;
-  // #ABCD is a table; #ABCD-K3X9Q2 is a private table's invite (the code, then its key)
-  const m = (location.hash || '').replace('#', '').toUpperCase().match(/^([A-Z]{4})(?:-([A-Z0-9]{6}))?$/);
+  // #ABCD is a table; #ABCD-K3X9Q2 is a private table's invite (the code, then its key); ~TV after either is the big screen (tv.js)
+  const m = (location.hash || '').replace('#', '').toUpperCase().match(/^([A-Z]{4})(?:-([A-Z0-9]{6}))?(~TV)?$/);
   if (current) { current.destroy(); setCurrent(null); }
   setConn('');
   later(() => trackVisit(m ? '/table' : '/'));
   if (!m) { setCurrent(homeView()); later(() => roomMod().catch(() => {})); return; } // the table page comes next: have it ready
-  roomMod().then(r => { if (mine === asked) setCurrent(r.roomView(m[1], m[2] || '')); }).catch(() => {
+  roomMod().then(r => { if (mine === asked) setCurrent(r.roomView(m[1], m[2] || '', !!m[3])); }).catch(() => {
     if (mine !== asked) return;
     $('main').innerHTML = `<div class="pf-card"><p style="margin:0;font-weight:600">${W.loadFail}</p><div class="pf-row"><button class="pf-btn primary" type="button">${W.retry}</button></div></div>`;
     $('main').querySelector('button').addEventListener('click', () => location.reload());
