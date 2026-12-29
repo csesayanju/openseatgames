@@ -91,6 +91,16 @@ const markOf = (names, i) => { const L = names.map(n => ([...String(n).trim()][0
 const X = x => +(x * 43.3).toFixed(1), Y = y => y * 25; // engine places to picture units: an edge is 50 long
 const PT = VERTS.map(v => [X(v.x), Y(v.y)]), MID = EDGES.map(e => [(PT[e.a][0] + PT[e.b][0]) / 2, (PT[e.a][1] + PT[e.b][1]) / 2]);
 const HEX = '0,-50 43.3,-25 43.3,25 0,50 -43.3,25 -43.3,-25';
+/* The land of each hex as cut layers: l lighter, s shaded, e a lit edge. Quiet in the middle, where the number stands. */
+const RISE = (d, k = 's') => `<path class="s2" d="${d}" transform="translate(0 -2.500)"/><path class="${k} e" d="${d}"/>`, PINE = (x, y, z) => `<g transform="translate(${x} ${y}) scale(${z})"><path class="s2" d="M2-28 13 2H-9z"/><path class="tr" d="M0-16 11 0H-11z"/><path class="tr2 e" d="M0-24 9-8H-9z"/><path class="tr e" d="M0-31 6-17H-6z"/></g>`;
+const LAND_ART = {
+  wood: RISE('M-44 22Q-24 12-4 30T44 20V52H-44z') + PINE(-31, 20, 0.95) + PINE(-24, 40, 0.6) + PINE(30, 14, 0.8) + PINE(35, 34, 0.75),
+  turf: RISE('M-44-2-26-6-24 2-6-1-4 6 18 1 20 8 44 2V52H-44z') + RISE('M-44 18-30 16-28 25-10 22-8 30 16 25 18 33 44 26V52H-44z') + '<path class="e2" d="M-38 10h7M32 14h7M-36 34h6M29 40h6"/>',
+  fish: RISE('M-44-6Q-33-16-22-6T0-6 22-6 44-6V52H-44z') + RISE('M-44 16Q-33 6-22 16T0 16 22 16 44 16V52H-44z') + RISE('M-44 36Q-33 26-22 36T0 36 22 36 44 36V52H-44z'),
+  grain: RISE('M-44 0Q-10-16 44 6V52H-44z', 'l') + RISE('M-44 26Q0 4 44 30V52H-44z') + '<path class="e2" d="M-40 18Q-32 8-24 2M-30 38Q-26 24-20 20M38 20Q32 10 24 5M31 40Q27 28 22 22M-8 48V38M8 48V38"/>',
+  stone: '<path class="s2" d="M-46 34-33-8-24 4-16 34zM46 32 34-12 24 2 15 32z" transform="translate(2 3)"/><path class="s e" d="M-46 34-33-8-24 4-16 34zM46 32 34-12 24 2 15 32z"/><path class="l" d="M-33-8-24 4-29 12-36 6zM34-12 24 2 30 10 38 4z"/>' + RISE('M-44 32-20 27 0 38 22 28 44 34V52H-44z'),
+  bare: RISE('M-44 8Q-10-6 14 10T44 6V52H-44z', 'l') + RISE('M-44 28Q-16 14 10 30T44 24V52H-44z'),
+};
 const SHAPE = { 1: '<path d="M0-21-19-4h4V15h30V-4h4z"/>', 2: '<path d="M-22 16V-5H-4V-16L6.5-27 17-16V-5h5V16z"/>' };
 /** Where the harbour's sign stands: out to sea from its edge. */
 const seaSide = e => { const h = HEXES[EDGES[e].h[0]], [mx, my] = MID[e], dx = mx - X(h.x), dy = my - Y(h.y), l = Math.hypot(dx, dy); return [mx + dx / l * 27, my + dy / l * 27]; };
@@ -101,6 +111,9 @@ export const die = n => `<svg class="fh-die" viewBox="-12 -12 24 24" aria-hidden
 const at = (S, v, hs, sea) => S.place([...hs.map(h => (v.num[h] ? `${S.good[v.land[h]]} ${v.num[h]}` : S.bareAt)), ...(sea ? [S.sea] : [])]);
 export const cornerAt = (S, v, c) => at(S, v, VERTS[c].h, VERTS[c].h.length < 3), edgeAt = (S, v, e) => at(S, v, EDGES[e].h, EDGES[e].h.length < 2);
 
+/** The beach the island stands on: two sheets, one lying on the other. */
+const COAST = [[1.3, 'c2', 6], [1.17, 'c1', 5]].map(([k, c, d]) => ['fh-cast', c].map(q => `<g class="fh-coast ${q}" ${q === c ? '' : `transform="translate(1 ${d})"`}>${HEXES.map(h => `<polygon points="${HEX}" transform="translate(${X(h.x)} ${Y(h.y)}) scale(${k})"/>`).join('')}</g>`).join('')).join('');
+
 /** The island as an SVG. `o`: names, S, tv / te / th (lists of corners, edges and hexes a tap can pick), sel ({ v, e, h }), verb
  *  ('village' or 'town' for the corners' labels), you, dim (numbers that paid stand out: the last roll), still (no taps: How to play), box. */
 export function islandSVG(v, o = {}) {
@@ -110,8 +123,8 @@ export function islandSVG(v, o = {}) {
     const who = can ? [...new Set(h.v.flatMap(c => (v.corners[c] && v.corners[c][0] !== o.you ? [v.corners[c][0]] : [])))].map(q => names[q]).join(', ') : '';
     const label = can ? S.hexPick(S.land[l], n, who) : S.hexLabel(S.land[l], n, gale);
     return `<g class="fh-hex l-${l} ${gale ? 'gale' : ''} ${can ? 'can' : ''} ${sel.h === i ? 'sel' : ''} ${o.paid && o.paid === n && !gale ? 'paid' : ''}" transform="translate(${X(h.x)} ${Y(h.y)})" ${o.still ? '' : can ? `data-h="${i}" aria-label="${esc(label)}"` : `role="img" aria-label="${esc(label)}"`}>
-      <polygon class="g" points="${HEX}"/>${l === 'bare' ? '<path class="fh-rock" d="M-22 14l8-16 9 6 6-12 12 9 7 13z"/>' : `<svg class="fh-glyph" x="-14" y="-35" width="28" height="28"><use href="#fh-i-${l}"/></svg>`}
-      ${n ? `<g class="fh-num ${hot ? 'hot' : ''}" transform="translate(0 13)"><rect x="-18" y="-16" width="36" height="35" rx="9"/><text y="7">${n}</text><path d="M${-2.5 * (pips(n) - 1)} 13.500h${5 * (pips(n) - 1) + 0.4}" stroke-dasharray="0.01 5"/></g>` : ''}
+      <polygon class="g" points="${HEX}"/><g class="fh-art" clip-path="url(#fh-clip)">${LAND_ART[l]}</g>${l === 'bare' ? '<path class="fh-rock" d="M-22 14l8-16 9 6 6-12 12 9 7 13z"/>' : `<svg class="fh-glyph" x="-14" y="-35" width="28" height="28"><use href="#fh-i-${l}"/></svg>`}
+      ${n ? `<g class="fh-num ${hot ? 'hot' : ''}" transform="translate(0 13)"><path class="cast" d="M-17-13h37v35h-37z"/><rect x="-18" y="-16" width="36" height="35" rx="6"/><text y="7">${n}</text><path d="M${-2.5 * (pips(n) - 1)} 13.500h${5 * (pips(n) - 1) + 0.4}" stroke-dasharray="0.01 5"/></g>` : ''}
       ${gale ? `<g class="fh-gale"><circle r="21" cy="8"/><svg x="-15" y="-7" width="30" height="30"><use href="#fh-i-gale"/></svg></g>` : ''}${can ? `<polygon class="fh-ring" points="${HEX}" transform="scale(.9)"/>` : ''}</g>`;
   }).join('');
   const ports = (v.harbours || []).map(h => {
@@ -124,11 +137,11 @@ export function islandSVG(v, o = {}) {
   const homes = v.corners.map((c, i) => (!c || tv.includes(i) ? '' : home(c, i))).join('');
   function home(c, i, pick = '') {
     const label = (c[1] === 2 ? S.hasTown : S.hasVillage)(names[c[0]], cornerAt(S, v, i));
-    return `<g class="fh-home c${c[0]} k${c[1]} ${o.fresh && o.fresh.has('v' + i) ? 'fresh' : ''}" transform="translate(${PT[i]})" ${o.still || pick ? pick : `role="img" aria-label="${esc(label)}"`}>${SHAPE[c[1]]}<text y="${c[1] === 2 ? 11.5 : 11}">${esc(markOf(names, c[0]))}</text></g>`;
+    return `<g class="fh-home c${c[0]} k${c[1]} ${o.fresh && o.fresh.has('v' + i) ? 'fresh' : ''}" transform="translate(${PT[i]})" ${o.still || pick ? pick : `role="img" aria-label="${esc(label)}"`}>${SHAPE[c[1]].replace('<path', '<path class="cast" transform="translate(2 4)"')}${SHAPE[c[1]]}<text y="${c[1] === 2 ? 11.5 : 11}">${esc(markOf(names, c[0]))}</text></g>`;
   }
   const edges = te.map(e => `<g class="fh-edge ${sel.e === e ? 'sel' : ''}" data-e="${e}" aria-label="${esc(S.edgeLabel(edgeAt(S, v, e)))}"><path class="hit" d="${seg(e, 0.1)}"/><path class="s" d="${seg(e, 0.2)}"/></g>`).join('');
   const corners = tv.map(i => `<g class="fh-spot ${sel.v === i ? 'sel' : ''}" data-v="${i}" aria-label="${esc((v.corners[i] ? S.townLabel : S.cornerLabel)(cornerAt(S, v, i)))}">${v.corners[i] ? home(v.corners[i], i, 'aria-hidden="true"') : ''}<circle class="hit" cx="${PT[i][0]}" cy="${PT[i][1]}" r="20"/><circle class="s" cx="${PT[i][0]}" cy="${PT[i][1]}" r="${v.corners[i] ? 30 : sel.v === i ? 15 : 9}"/></g>`).join('');
-  return `<svg class="fh-svg" viewBox="${o.box || '-91 -99 442 568'}" ${o.still ? 'aria-hidden="true"' : `role="group" aria-label="${esc(S.mapH)}"`}>${ports}${hexes}${roads}${edges}${homes}${corners}</svg>`;
+  return `<svg class="fh-svg" viewBox="${o.box || '-91 -99 442 568'}" ${o.still ? 'aria-hidden="true"' : `role="group" aria-label="${esc(S.mapH)}"`}><clipPath id="fh-clip"><polygon points="${HEX}"/></clipPath>${o.box ? '' : COAST}${ports}${hexes}${roads}${edges}${homes}${corners}</svg>`;
 }
 
 /** What a thing costs, as small pictures. */

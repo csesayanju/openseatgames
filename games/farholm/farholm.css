@@ -242,3 +242,22 @@ button.fh-good.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--ac
   .fh[data-ptab] .fh-act{padding:4px;margin:0}
   .fh[data-ptab] .fh-act .fh-btn{min-height:42px;padding-block:4px}
 }
+
+/* == paper theatre: a windy island cut in layers, standing on its beach in a paper sea == */
+.fh{--sea:#7FB4C4; --sea2:#5C95AB; --edge:#FFF8E4; --wood:#5E9A86; --turf:#B9805A; --fish:#8CC5E2; --grain:#F0C95F; --stone:#AEB3C6; --bare:#DDD2C0; --beach:#F3DFAE; --shoal:#A9D6DA}
+.fh.desi{--sea:#5FB3AC; --sea2:#3B8F8B; --wood:#6DAA6C; --turf:#D07F55; --grain:#F2D25C; --beach:#F8DDA0; --shoal:#97DACF} .fh.bangla{--sea:#86B39E; --sea2:#5F927D; --wood:#62A05C; --grain:#E9D05C; --beach:#EBDCB0; --shoal:#B4D6BF}
+.fh-island,.fh-pane.fh-island{background-image:var(--pp-grain),var(--pp-waves),linear-gradient(170deg,var(--sea),var(--sea2))}
+.fh-coast{fill:var(--beach);stroke:var(--beach);stroke-width:9;stroke-linejoin:round} .fh-coast.c2{fill:var(--shoal);stroke:var(--shoal);stroke-width:13} .fh-coast.fh-cast{fill:#0B2635;stroke:#0B2635;opacity:.26}
+.fh-hex .g{stroke-width:3} .fh-art{pointer-events:none} .fh-art .s{fill:#2A1206;fill-opacity:.13} .fh-art .l{fill:#fff;fill-opacity:.26} .fh-art .s2{fill:#1A0B04;fill-opacity:.15}
+.fh-art .e{stroke:#FFF8E4;stroke-opacity:.5;stroke-width:.9} .fh-art .e2{fill:none;stroke:#2A1206;stroke-opacity:.28;stroke-width:1.8;stroke-linecap:round} .fh-art .tr{fill:#2F6A5A} .fh-art .tr2{fill:#3D7E6B}
+.fh.desi .fh-art .tr,.fh.bangla .fh-art .tr{fill:#2F6B38} .fh.desi .fh-art .tr2,.fh.bangla .fh-art .tr2{fill:#438347}
+.fh-num rect{stroke:rgb(255 255 255 / .8)} .fh-num path.cast,.fh-home path.cast{fill:#1A0B04;stroke:none;opacity:.34} .fh-road .o{stroke:#FFF8E4}
+.gale .fh-art{opacity:.4} .fh-port path{stroke:#FFF8E4;stroke-width:6} .fh-port rect{stroke-width:1.6}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .fh{--sea:#1F3F4F; --sea2:#152D3A; --beach:#8C7A54; --shoal:#38606A; --edge:#E7DCC0}
+:root:not([data-theme="light"]) .fh.desi{--sea:#1C4A47; --sea2:#123331; --beach:#94754A; --shoal:#2F6D66}
+:root:not([data-theme="light"]) .fh.bangla{--sea:#27433A; --sea2:#1A2F28; --beach:#887A55; --shoal:#40675A}
+}
+:root[data-theme="dark"] .fh{--sea:#1F3F4F; --sea2:#152D3A; --beach:#8C7A54; --shoal:#38606A; --edge:#E7DCC0}
+:root[data-theme="dark"] .fh.desi{--sea:#1C4A47; --sea2:#123331; --beach:#94754A; --shoal:#2F6D66}
+:root[data-theme="dark"] .fh.bangla{--sea:#27433A; --sea2:#1A2F28; --beach:#887A55; --shoal:#40675A}
