@@ -1,6 +1,6 @@
 // Dawnchalk's "Watch a round" (played by web/demo.js on the real board, through the real engine): three strokes.
-import { setup, CELLS, SMUDGE, MIN_SHAPE, BIG_SHAPE, STEPS, sideBySide } from './engine.js?v=my8gij7c';
-import { seeded, others } from '../demokit.js?v=my8gij7c';
+import { setup, CELLS, SMUDGE, MIN_SHAPE, BIG_SHAPE, STEPS, sideBySide } from './engine.js?v=my8gvhfn';
+import { seeded, others } from '../demokit.js?v=my8gvhfn';
 
 const SAY = {
   '': {

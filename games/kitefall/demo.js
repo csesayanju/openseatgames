@@ -1,7 +1,7 @@
 // Kitefall's "Watch a round" (played by web/demo.js on the real board, through the real engine): a round of two tricks.
-import { setup, EXACT_BASE, PER_TRICK, MISS, HANDS, valueOf } from './engine.js?v=my8gij7c';
-import { skinOf } from './view.js?v=my8gij7c';
-import { seeded, others, NAMES, ta } from '../demokit.js?v=my8gij7c';
+import { setup, EXACT_BASE, PER_TRICK, MISS, HANDS, valueOf } from './engine.js?v=my8gvhfn';
+import { skinOf } from './view.js?v=my8gvhfn';
+import { seeded, others, NAMES, ta } from '../demokit.js?v=my8gvhfn';
 
 const SAY = {
   '': {
