@@ -26,32 +26,42 @@ const PIECES = {
   light: '<path class="w" d="M-7 0-4.5-32h9L7 0z"/><path class="r" d="m-6.3-9 .7-8H5.600l.7 8zM-5.1-23l.6-9h9l.6 9z"/><path class="g" d="M-4-32v-7h8v7z"/><path class="r2" d="M-6-39 0-46l6 7z"/>',
   stage: '<path class="d" d="M-19 0v-18h38V0z"/><path class="r" d="M-23-17 0-33l23 16z"/><path class="r2" d="M-19-18h9q0 11-6 18h-3zM19-18h-9q0 11 6 18h3z"/><path class="s" d="M-22-3h44v4h-44z"/><path class="n k" d="M0-33v-9"/><path class="r2" d="M0-42l9 3-9 3z"/><path class="n g" d="M-5-3v-7a2 2 0 1 1 4 0v7zM3-3v-6a2 2 0 1 1 4 0v6z"/>',
   stall: '<path class="w2" d="M-12 0v-8h24V0z"/><path class="n k" d="M-11-8v-9M11-8v-9"/><path class="r" d="M-14-15l3-7h22l3 7-3.5 3-3.5-3-3.5 3-3.5-3-3.5 3L-7-15l-3.5 3z"/><path class="r2" d="M-7-15l1.5-7h5L0-15l-3.5 3zM7-15l-1.5-7h5L14-15l-3.5 3z"/>',
-  tree: '<path class="t" d="M-1.5 0v-8h3v8z"/><path class="l" d="M0-25c5-1 9 2 9 6 4 2 3 9-3 9-3 3-9 3-12 0-6 0-7-7-3-9 0-4 4-7 9-6z"/><path class="n l3" d="M-6-13c-1-4 2-8 6-9-3 3-3 6-6 9z"/>',
-  pine: '<path class="t" d="M-1.5 0v-5h3v5z"/><path class="l2" d="M0-28l5 8H3l5 8H5l4 8H-9l4-8h-3l5-8h-2z"/>',
-  bush: '<path class="l" d="M-8 0c-4-3-1-8 3-7 1-4 8-4 9 0 5-1 7 4 4 7z"/>',
+  tree: '<path class="t" d="M-1.5 0v-9h3v9z"/><path class="l2" d="M0-26c6-1 10 2 10 7 4 2 3 10-3 10-4 3-10 3-14 0-6 0-7-8-3-10 0-5 5-8 10-7z"/><path class="l" d="M-1-24c4-1 7 1 7 5 3 1 2 6-2 6-3 2-7 2-9 0-4 0-5-5-2-6 0-3 3-5 6-5z"/>',
+  pine: '<path class="t" d="M-1.5 0v-5h3v5z"/><path class="l2" d="M0-18 10-4Q0-1-10-4z"/><path class="l4" d="M0-24 8-11Q0-8-8-11z"/><path class="l2" d="M0-31 6-18Q0-15-6-18z"/>',
+  bush: '<path class="l2" d="M-9 0c-4-3-1-9 3-8 1-4 8-4 10 0 5-1 7 5 4 8z"/><path class="l" d="M-5 0c-3-2-1-6 2-5 1-3 5-2 6 0 3 0 4 3 2 5z"/>',
   palm: '<path class="t" d="M-1.5 0Q1-14-3-25l2.5-.500Q4-14 2 0z"/><path class="l" d="M-2-25q-9-7-15 2 8-3 15-2zM-2-25q-5-11-14-8 9 1 14 8zM-2-25q4-12 13-9-8 2-13 9zM-2-25q9-6 14 3-7-4-14-3zM-2-25q-8 2-8 10 5-5 8-10zM-2-25q7 3 6 11-4-5-6-11z"/>',
   banana: '<path class="l" d="M0 0q-3-10-14-13Q-6-17 0-8q-2-12-7-17 9 2 8 15 3-9 13-10Q5-15 2 0z"/>',
   hay: '<path class="y" d="M-8 0c-1-8 3-14 8-16 5 2 9 8 8 16z"/><path class="n k" d="M-4-2-2-12M1-2V-13M5-2 3-11"/>',
   boat: '<path class="t" d="M-13-4h26l-5 7H-9z"/><path class="s" d="M-1-6v-20L-12-6zM2-6v-17q9 6 9 17z"/><path class="n k" d="M.5-4v-24"/>',
   nouka: '<path class="t" d="M-21-6Q0 3 21-6 13 5 0 5T-21-6z"/><path class="r2" d="M-8-2v-5q7-7 14 0v5z"/><path class="n k" d="M13-1 17-20"/>',
   cow: '<path class="s" d="M-8-8Q-8-10-5-10H6l3-2 3 2-1 4H8v6H6v-4h-9v4h-2v-5q-3 0-3-3z"/>',
-  hill: '<path class="n h" d="M-60 0Q-42-8-28-26T4-40 34-20 60 0z"/><path class="n h2" d="M4-40Q-6-30 4-22T8 0H60Q46-8 34-20T4-40z"/>',
-  peak: '<path class="n h" d="M-44 0-6-48 2-42 44 0z"/><path class="n h2" d="M-6-48 2-42 44 0H8L0-16l5-12z"/>',
+  hill: '<path class="n h" d="M-60 0Q-42-8-28-26T4-40 34-20 60 0z"/><path class="h2" d="M-34 0Q-24-6-15-18T7-28 27-13 42 0z"/><path class="h" d="M-14 0Q-6-4-1-10T10-14 27 0z"/>',
+  peak: '<path class="n h" d="M-44 0-6-48 2-42 44 0z"/><path class="n h2" d="M-6-48 2-42 44 0H8L0-16l5-12z"/><path class="snow" d="M-6-48 2-42 12-32 5-29 0-34-6-28-11-33-17-34z"/>',
 };
+/* Paper: the same speckle as --pp-grain on the site's own sheets. */
+const GRAIN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .05 .5 0 0 0 -.19'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E";
 /** The shapes and their colours, once per board. extra: more pieces of the game's own, { name: svg }. */
-export const sceneDefs = (extra = {}) => `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${Object.entries({ ...PIECES, ...extra }).map(([k, d]) => `<g id="sc-${k}" class="sc">${d}</g>`).join('')}</defs></svg><style>
-.sc{stroke:var(--sc-ink,#4a3b2a);stroke-width:.9;stroke-linejoin:round;stroke-linecap:round;fill:none}
+export const sceneDefs = (extra = {}) => `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${Object.entries({ ...PIECES, ...extra }).map(([k, d]) => `<g id="sc-${k}" class="sc"><g class="sh" transform="translate(1.8 2.2)">${d.replace(/<use[^>]*>/g, '')}</g>${d}</g>`).join('')}
+<pattern id="sc-grain" width="220" height="220" patternUnits="userSpaceOnUse"><image width="220" height="220" href="${GRAIN}"/></pattern></defs></svg><style>
+.sc{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .sc .n{stroke:none}.sc .k{stroke:var(--sc-ink,#4a3b2a);fill:none}
 .sc .w{fill:var(--sc-wall,#f6ead2)}.sc .w2{fill:var(--sc-wall2,#e2cfaa)}.sc .r{fill:var(--sc-roof,#b5533c)}.sc .r2{fill:var(--sc-roof2,#6c7f8d)}
 .sc .y{fill:var(--sc-hay,#dcb75f)}.sc .d{fill:var(--sc-door,#6b4a33)}.sc .g{fill:var(--sc-win,#f3c95b);stroke-width:.6}.sc .s{fill:var(--sc-stone,#ddd3c0)}.sc .a{fill:var(--sc-smoke,#fff);opacity:.6}
 .sc .l{fill:var(--sc-leaf,#7da05a)}.sc .l2{fill:var(--sc-leaf2,#5c8253)}.sc .l3{fill:#fff;opacity:.22}.sc .t{fill:var(--sc-trunk,#8a6242)}
+.sc .l4{fill:color-mix(in srgb,var(--sc-leaf2,#5c8253) 72%,var(--sc-leaf,#7da05a))}.sc .snow{fill:#fffaf0;opacity:.8;stroke:none}
 .sc .h{fill:var(--sc-hill,#a9bd7c)}.sc .h2{fill:var(--sc-hill2,#93aa69)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sc-edge:rgb(255 240 215 / .17);--sc-dim:.5}}:root[data-theme="dark"]{--sc-edge:rgb(255 240 215 / .17);--sc-dim:.5}
+.sc .sh{opacity:var(--sc-dim,.3)}.sc .sh *{fill:var(--sc-cast,#2a1608)!important;stroke:var(--sc-cast,#2a1608)!important}.sc .sh .k{fill:none!important}
+.sc-under{fill:var(--sc-cast,#2a1608);opacity:var(--sc-dim,.3)}.sc-under.ln{fill:none;stroke:var(--sc-cast,#2a1608);stroke-linecap:round;stroke-linejoin:round}
+.sc-c1,.sc-c2,.sc-c3{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}.sc-c1{fill:color-mix(in srgb,var(--sc-grass,#cfdcaa) 66%,var(--sc-hill,#a9bd7c))}.sc-c2{fill:color-mix(in srgb,var(--sc-grass,#cfdcaa) 30%,var(--sc-hill,#a9bd7c))}.sc-c3{fill:color-mix(in srgb,var(--sc-hill,#a9bd7c) 82%,var(--sc-hill2,#93aa69))}
+.sc-f1,.sc-f2{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:1}.sc-f1{fill:var(--sc-frame,color-mix(in srgb,var(--sc-grass,#cfdcaa) 38%,var(--sc-leaf2,#5c8253)))}.sc-f2{fill:var(--sc-frame2,color-mix(in srgb,var(--sc-frame,var(--sc-leaf2,#5c8253)) 55%,var(--sc-grass,#cfdcaa)))}
+.sc-deep{fill:color-mix(in srgb,var(--sc-water,#9cc7d8) 72%,var(--sc-cast,#1b3f55))}.sc-deep.ln{fill:none;stroke:color-mix(in srgb,var(--sc-water,#9cc7d8) 72%,var(--sc-cast,#1b3f55));stroke-linecap:round;stroke-linejoin:round}.sc-glint{fill:color-mix(in srgb,var(--sc-water,#9cc7d8) 82%,#fff)}.sc-beach{fill:var(--sc-shore,#e9dcb4);stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}
 .sc-land{fill:var(--sc-grass,#cfdcaa)}.sc-water{fill:var(--sc-water,#9cc7d8)}.sc-shore{fill:none;stroke:var(--sc-shore,#e9dcb4);stroke-width:7}
 .sc-river{fill:none;stroke:var(--sc-water,#9cc7d8);stroke-linecap:round;stroke-linejoin:round}.sc-bank{fill:none;stroke:var(--sc-shore,#e9dcb4);stroke-linecap:round;stroke-linejoin:round}
 .sc-road{fill:none;stroke:var(--sc-road,#f1e2bd);stroke-linejoin:round;stroke-linecap:round}.sc-kerb{fill:none;stroke:var(--sc-kerb,#b99d6b);stroke-linejoin:round;stroke-linecap:round}
 .sc-wave{fill:none;stroke:var(--sc-wave,#fff);stroke-width:1.6;stroke-linecap:round;opacity:.65}
-.sc-field{fill:var(--sc-field,#dfd48f)}.sc-field2{fill:var(--sc-field2,#bccf87)}.sc-rows{fill:none;stroke:var(--sc-ink,#4a3b2a);stroke-width:1;opacity:.16}
-.sc-man .b{fill:var(--w);stroke:var(--sc-ink,#4a3b2a);stroke-width:1.2}.sc-man .z{fill:#000;opacity:.25}.sc-man text{font:800 12.5px var(--body);text-anchor:middle;fill:var(--man-ink,#fff)}
+.sc-field{fill:var(--sc-field,#dfd48f)}.sc-field2{fill:var(--sc-field2,#bccf87)}.sc-field,.sc-field2{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}.sc-rows{fill:none;stroke:var(--sc-ink,#4a3b2a);stroke-width:1;opacity:.16}
+.sc-man .b{fill:var(--w);stroke:#fff8e6;stroke-width:1.4}.sc-man .z{fill:#000;opacity:.25}.sc-man text{font:800 12.5px var(--body);text-anchor:middle;fill:var(--man-ink,#fff)}
 .sc-plank{fill:var(--sc-stone,#ddd3c0);stroke:var(--sc-ink,#4a3b2a);stroke-width:1}
 </style>`;
 export const SCENE_DEFS = sceneDefs();
@@ -71,9 +81,28 @@ export function curve(pts, { closed = false, step = 16 } = {}) {
   return out;
 }
 export const line = (pts, closed) => `M${pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L')}${closed ? 'z' : ''}`;
-/** A road: its edge, then its surface. */
-export const road = (pts, w = 9, closed = false) => { const d = line(pts, closed); return `<path class="sc-kerb" d="${d}" stroke-width="${w + 3}"/><path class="sc-road" d="${d}" stroke-width="${w}"/>`; };
-export const river = (pts, w = 14) => { const d = line(pts); return `<path class="sc-bank" d="${d}" stroke-width="${w + 7}"/><path class="sc-river" d="${d}" stroke-width="${w}"/>`; };
+/** A road: a strip of card laid on the land, with its shadow. */
+export const road = (pts, w = 9, closed = false) => { const d = line(pts, closed); return `<path class="sc-under ln" d="${d}" stroke-width="${w + 2}" transform="translate(1.6 2.6)"/><path class="sc-kerb" d="${d}" stroke-width="${w + 2}"/><path class="sc-road" d="${d}" stroke-width="${w}"/>`; };
+/** A river: cut through the card, so the near bank is lit and the far one throws a shadow on the water. */
+export const river = (pts, w = 14) => { const d = line(pts); return `<path class="sc-bank" d="${d}" stroke-width="${w + 7}"/><path class="sc-deep ln" d="${d}" stroke-width="${w}"/><path class="sc-river" d="${d}" stroke-width="${w * 0.8}" transform="translate(${f1(w * 0.05)} ${f1(w * 0.1)})"/>`; };
+/** A closed wobbly outline round (x, y), a and b its half width and height. */
+export const blob = (x, y, a, b, k = 1, wob = 0.22, n = 9) => line(curve(Array.from({ length: n }, (_, i) => { const t = i / n * 6.2832, r = 1 - wob / 2 + noise(k * 31 + i) * wob; return [x + Math.cos(t) * a * r, y + Math.sin(t) * b * r]; }), { closed: true, step: 6 }), true);
+/** A sheet of card with its shadow: d its outline, cls its colour. */
+export const sheet = (d, cls, dx = 2, dy = 3) => `<path class="sc-under" d="${d}" transform="translate(${dx} ${dy})"/><path class="${cls}" d="${d}"/>`;
+/** Sea or lake: steps cut down through the card, sand first. */
+export const sea = (x, y, a, b, k = 1) => `<path class="sc-beach" d="${blob(x, y, a + 7, b + 7, k, 0.08, 12)}"/><path class="sc-deep" d="${blob(x, y, a, b, k, 0.08, 12)}"/><path class="sc-water" d="${blob(x + 2, y + 4, a - 1, b - 1, k, 0.08, 12)}"/><path class="sc-glint" d="${blob(x + 2, y + 5, a * 0.72, b * 0.7, k + 1, 0.14, 12)}"/>`;
+/** The lie of the land: heaps of cut contours, at [x, y, size]. */
+export const contours = (at, k = 1) => at.map(([x, y, r], i) => sheet(blob(x, y, r * 1.5, r, k + i * 3), 'sc-c1') + sheet(blob(x + r * 0.1, y - r * 0.08, r * 1.02, r * 0.66, k + i * 3 + 1), 'sc-c2') + sheet(blob(x + r * 0.16, y - r * 0.12, r * 0.56, r * 0.34, k + i * 3 + 2), 'sc-c3')).join('');
+/** The stage: two sheets with a torn opening, the board is seen through them. deep: how far they reach in. */
+export function stage(W, H, deep = 16, k = 1) {
+  const cut = (d, j) => { const nx = Math.max(4, Math.round(W / 70)), ny = Math.max(4, Math.round(H / 70)), p = [], q = i => d * (0.35 + noise(k * 17 + j * 101 + i) * 0.95); let i = 0;
+    for (let a = 0; a < nx; a++) p.push([W * (a + 0.5) / nx, q(i++)]); for (let a = 0; a < ny; a++) p.push([W - q(i++), H * (a + 0.5) / ny]);
+    for (let a = nx - 1; a >= 0; a--) p.push([W * (a + 0.5) / nx, H - q(i++)]); for (let a = ny - 1; a >= 0; a--) p.push([q(i++), H * (a + 0.5) / ny]);
+    return `M-9-9H${W + 9}V${H + 9}H-9z${line(curve(p, { closed: true, step: 5 }), true)}`; };
+  return [[deep * 1.35, 1, 'sc-f2'], [deep * 0.75, 2, 'sc-f1']].map(([d, j, c]) => sheet(cut(d, j), c, 1.5, 3).replaceAll('<path', '<path fill-rule="evenodd"')).join('');
+}
+/** The grain of the paper over a whole picture. */
+export const grain = (W, H) => `<rect width="${W}" height="${H}" fill="url(#sc-grain)" pointer-events="none"/>`;
 /** Little bridges where a road crosses a river (both sampled lines). */
 export function bridges(way, water, w = 9, wide = 14, closed = false) {
   let out = '';
@@ -83,7 +112,7 @@ export function bridges(way, water, w = 9, wide = 14, closed = false) {
     const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / x, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / x;
     if (t < 0 || t >= 1 || u < 0 || u >= 1) continue;
     const L = wide / 2 + 7, h = w / 2 + 3;
-    out += `<g transform="translate(${f1(a[0] + r[0] * t)} ${f1(a[1] + r[1] * t)}) rotate(${f1(Math.atan2(r[1], r[0]) * 180 / Math.PI)})"><path class="sc-plank" d="M${-L} ${-h}h${2 * L}v${2 * h}h${-2 * L}z"/><path class="sc-rows" style="opacity:.4" d="${[-0.6, -0.2, 0.2, 0.6].map(k => `M${f1(k * L)} ${-h}v${2 * h}`).join('')}"/></g>`;
+    out += `<g transform="translate(${f1(a[0] + r[0] * t)} ${f1(a[1] + r[1] * t)}) rotate(${f1(Math.atan2(r[1], r[0]) * 180 / Math.PI)})"><path class="sc-under" d="M${-L} ${-h}h${2 * L}v${2 * h}h${-2 * L}z" transform="translate(1.500 3)"/><path class="sc-plank" d="M${-L} ${-h}h${2 * L}v${2 * h}h${-2 * L}z"/><path class="sc-rows" style="opacity:.4" d="${[-0.6, -0.2, 0.2, 0.6].map(k => `M${f1(k * L)} ${-h}v${2 * h}`).join('')}"/></g>`;
   }
   return out;
 }
@@ -93,7 +122,7 @@ export const waves = at => `<path class="sc-wave" d="${at.map(([x, y]) => `M${f1
 export function field(x, y, w, h, k = 1, cls = 'sc-field') {
   const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b], i) => [x + a * w / 2 * (0.8 + noise(k * 9 + i) * 0.35), y + b * h / 2 * (0.8 + noise(k * 13 + i) * 0.35)]);
   const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-  return `<path class="${cls}" d="${line(c, true)}"/><path class="sc-rows" d="${[0.17, 0.33, 0.5, 0.67, 0.83].map(t => line([mix(c[0], c[1], t), mix(c[3], c[2], t)])).join('')}"/>`;
+  return `${sheet(line(c, true), cls, 1.4, 2)}<path class="sc-rows" d="${[0.17, 0.33, 0.5, 0.67, 0.83].map(t => line([mix(c[0], c[1], t), mix(c[3], c[2], t)])).join('')}"/>`;
 }
 /** Scatter pieces over a W by H map, about one for every `gap` squared, where free(x, y) says there is room. */
 export function scatter(W, H, gap, kinds, free, seed = 1) {
