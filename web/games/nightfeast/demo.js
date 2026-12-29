@@ -1,6 +1,6 @@
 // Nightfeast's "Watch a round" (played by web/demo.js on the real board, through the real engine).
-import { setup, ALL, CRAVING_PTS, LEFTOVER, feastBonus } from './engine.js?v=my8ayq0v';
-import { seeded, others } from '../demokit.js?v=my8ayq0v';
+import { setup, ALL, CRAVING_PTS, LEFTOVER, feastBonus } from './engine.js?v=my8f06tp';
+import { seeded, others } from '../demokit.js?v=my8f06tp';
 
 const SAY = {
   '': {
