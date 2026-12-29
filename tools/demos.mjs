@@ -14,8 +14,9 @@ async function play([game, look]) {
     await b.init(`{const o=performance.now.bind(performance),z=o();performance.now=()=>z+(o()-z)*2.5}try{localStorage.setItem('osg-tour-howto-pics','1');localStorage.setItem('osg-tour-done','1');localStorage.setItem('osg.lookHint','1');localStorage.setItem('osg.look','${look === 'classic' ? '' : look}')}catch{}window.fetch=()=>Promise.resolve(new Response('{}'))`);
     await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
     await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
-    await b.send('Page.navigate', { url: `${site}${game}/` }); await nap(2000);
-    if (!await b.evaluate(`(()=>{const x=document.getElementById('pf-watchdemo');if(x)x.click();return !!x})()`)) wrong.add('no button');
+    await b.send('Page.navigate', { url: `${site}${game}/` }); let on = false;
+    for (let i = 0; i < 20 && !on; i++) { await nap(500); on = await b.evaluate(`(()=>{const x=document.getElementById('pf-watchdemo');if(x&&document.readyState==='complete')x.click();return !!document.querySelector('.pf-demo')})()`); }
+    if (!on) wrong.add('no button');
     for (let done = false; !done && !wrong.has('no button');) {
       await nap(500);
       const o = await b.evaluate(`(()=>{const e=document.querySelector('.pf-demo-end');return{end:e?!e.hidden:null,over:document.documentElement.scrollWidth>innerWidth+1,step:(document.querySelector('.pf-demo-say p')||{}).textContent}})()`);

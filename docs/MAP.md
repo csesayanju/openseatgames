@@ -32,6 +32,8 @@ Read this first, then open only the file you need.
 | `games/reword.js` | Swaps English board text for a look's words (`reword`, `swapper`) | |
 | `games/panes.js` | `const $ = panes(el)`: a board's `[data-r]` parts, redrawn only when their HTML changes. Every `view.js` uses it; set parts with `innerHTML`/`textContent` | |
 | `games/motion.js` | Movement: `fly`, `float`, `bump`, `tumble`. A board calls them in `happened(before, after)`; off with reduced motion | |
+| `games/moves.js` | What boards share for movement and your turn: `mover(el, { you, keep, show })` finds the new log lines and calls `show(entry, kit)`; `turnOf(...)` makes the answer of `turn()` | |
+| `games/demokit.js` | Helpers for the demo scripts: names, steady chance, `others(...)` | |
 | `games/keys.js` | Keyboard play: `keyboard(el, TAPS)` makes a board's tap targets reachable with Tab and played with Enter/Space, and keeps focus on the board across redraws (`data-nokey` leaves one out) | |
 
 ### A game: `web/games/<id>/`
@@ -131,6 +133,7 @@ For games where the player on turn offers goods to the table and everyone answer
 | `tools/ogimages.mjs` | Share pictures for game pages (`og-<id>.png`); a new game needs a tagline there. `tests/seo.test.mjs` checks every public page: title and description length, links, pictures, structured data, sitemap | |
 | `tools/perf.mjs` | Loading and redraw speed on a slowed-down phone: `node tools/perf.mjs --game farholm,glasshouse`. `tools/browser.mjs` is the hidden browser it shares with `check.mjs` | |
 | `tools/check.mjs` | Every game played to the end in a hidden Edge/Chrome; results and leftover English. `--weekly [game\|all]` and `--daily [game\|all]` play the weekly challenge or today's deal from its home card on a server of its own |
+| `tools/demos.mjs` | Plays "Watch a round" in a hidden browser: `node tools/demos.mjs --game deedham --look bangla --size 1280x800 --theme dark` |
 | `tools/release.mjs` | Test, stamp, commit, push, publish, wait until live (`--server` deploys the Worker too) |
 | `tools/langpages.mjs` | Writes the Bengali and Hindi game pages (`web/bn/`, `web/hi/`), hreflang links and sitemap entries; the words live in this file (stamp runs it) |
 | `tools/stamp.mjs`, `tools/meta.mjs` | Cache-busting `?v=` stamps; regenerate `games/meta.js` |
