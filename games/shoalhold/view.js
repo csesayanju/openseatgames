@@ -101,6 +101,10 @@ const SPOT = [[], [[0, 12]], [[-17, 12], [17, 12]], [[-27, 13], [0, 13], [27, 13
 const GRAINS = '<path class="sh-grain" d="M-24-6h.1M20-12h.1M-8 30h.1M27 14h.1M-30 16h.1M6-2h.1M12 34h.1M-14 14h.1"/>';
 const TUFTS = '<path class="sh-tuft" d="M-30 20q-1-8-5-11M-28 20q0-9 1-13M-26 20q1-8 5-10M26 22q-1-8-5-11M28 22q0-9 1-13M30 22q1-8 5-10M-3 42q-1-7-4-9M0 42V31M3 42q1-7 4-9"/>';
 
+/** What lies under the land: a shelf of pale water and wet sand round every bank, with its shadow. */
+const shelf = v => [[1.24, 'c2', 5], [1.1, 'c1', 6]].map(([k, c, d]) => ['cast', c].map(q => `<g class="sh-shelf ${q}" ${q === c ? '' : `transform="translate(1 ${d})"`}>${HEXES.map((_, h) => (v.land[h] ? `<polygon points="${poly(k)}" transform="translate(${HX[h].toFixed(1)} ${HY[h]})"/>` : '')).join('')}</g>`).join('')).join('');
+/** The heap on a bank: one more cut sheet on sand, two and a line of reeds on firm ground. */
+const HEAP = ['', '<path class="sh-up" d="M-33 2Q-28-19-6-17T31-9 27 21 0 33-27 22z"/>', '<path class="sh-up" d="M-36 0Q-30-24-6-22T34-12 31 23 0 37-31 25z"/><path class="sh-up" d="M-24 6Q-22-11-4-11T23-5 20 17 0 26-20 18z"/>'];
 /** The river as an SVG. `o`: names, targets (Set of hexes a tap plays on) and verb (what the tap does), from, info,
  *  fc (forecast), fresh (Set of new sand), S; still and box for a picture that takes no taps (How to play). */
 export function riverSVG(v, o = {}) {
@@ -115,17 +119,17 @@ export function riverSVG(v, o = {}) {
     const who = [...v.players.map((_, p) => (v.men[h][p] ? S.whoMen(names[p], v.men[h][p]) : '')), hut !== null ? S.whoHut(names[hut]) : ''].filter(Boolean).join(', ');
     const label = land ? S.hexLabel(HEX_NAME[h], S.landName[land], who, tg.has(h) ? S.doHere[o.verb] : o.from === h ? S.doHere.from : '') : '';
     return `<g class="${cls}" transform="translate(${HX[h].toFixed(1)} ${HY[h]})" ${land && !o.still ? `data-h="${h}" aria-label="${esc(label)}"` : ''}>
-      <polygon class="sh-ground" points="${FULL}"/>${land === 1 ? GRAINS : land === 2 ? TUFTS : ''}${shoreline ? `<path class="sh-foam" d="${shoreline}"/>` : ''}
+      <polygon class="sh-ground" points="${FULL}"/>${HEAP[land]}${land === 1 ? GRAINS : land === 2 ? TUFTS : ''}${shoreline ? `<path class="sh-foam" d="${shoreline}"/>` : ''}
       ${land ? `<text class="sh-name" y="-24">${HEX_NAME[h]}</text>` : ''}
       ${items.slice(0, 4).map((p, i) => { const [x, y] = spots[i]; return p === 'h'
-        ? `<g class="sh-hutp c${hut}" transform="translate(${x} ${y})"><path d="M0-20-18-3h4V13h28V-3h4z"/><text y="9">${esc(marks[hut])}</text></g>`
-        : `<g class="sh-man c${p}" transform="translate(${x} ${y})"><circle r="14"/><text y="6.5">${esc(marks[p])}</text></g>`; }).join('')}
+        ? `<g class="sh-hutp c${hut}" transform="translate(${x} ${y})"><path class="cast" d="M2-16-16 1h4V17h28V1h4z"/><path d="M0-20-18-3h4V13h28V-3h4z"/><text y="9">${esc(marks[hut])}</text></g>`
+        : `<g class="sh-man c${p}" transform="translate(${x} ${y})"><circle class="cast" cx="1.500" cy="4" r="14.500"/><circle r="14"/><text y="6.5">${esc(marks[p])}</text></g>`; }).join('')}
       ${tg.has(h) || o.from === h || o.info === h ? `<polygon class="sh-ring" points="${INNER}"/>` : ''}
       ${has('washed', h) ? '<g class="sh-mark"><path d="M-36-34 36 34M36-34-36 34"/></g>' : has('worn', h) ? '<g class="sh-mark dn"><path d="M-34-25l7 8 7-8M20-25l7 8 7-8"/></g>' : ghost ? '<g class="sh-mark up"><path d="M-14 0h28M0-14v28"/></g>' : ''}</g>`;
   };
   const d = o.fc && o.fc.s ? o.fc.d : null;
   const flow = d === null ? '' : `<g class="sh-flow" aria-hidden="true">${[[255, -222], [-255, 222], [255, 222]].map(([x, y]) => `<g transform="translate(${x} ${y}) rotate(${d * 60})"><path d="M-30-7h32v-15L32 0 2 22V7h-32z"/></g>`).join('')}</g>`;
-  return `<svg class="sh-svg" viewBox="${o.box || '-306 -278 612 556'}" ${o.still ? 'aria-hidden="true"' : `role="group" aria-label="${esc(S.boardH)}"`}>${HEXES.map((_, h) => cell(h)).join('')}${flow}</svg>`;
+  return `<svg class="sh-svg" viewBox="${o.box || '-306 -278 612 556'}" ${o.still ? 'aria-hidden="true"' : `role="group" aria-label="${esc(S.boardH)}"`}>${shelf(v)}${HEXES.map((_, h) => cell(h)).join('')}${flow}</svg>`;
 }
 
 const rules = S => `<details class="rules"><summary>How to play ${S.title}</summary><ul>
