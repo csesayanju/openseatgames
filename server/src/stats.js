@@ -8,6 +8,7 @@
 // Raw events are deleted after RETAIN_DAYS.
 import { DurableObject } from 'cloudflare:workers';
 import { POSTS_TABLE, listPosts, changePost } from './social.js';
+import { readPage, putBack } from './backup.js';
 
 const DAY = 86400e3;
 // How long things are kept (also on the privacy page, web/privacy/): visits, table sessions, games and funnel steps
@@ -161,6 +162,10 @@ export class Stats extends DurableObject {
         if (req.method === 'POST') { const r = changePost(q, body, now); if (r.error) return Response.json(r, { status: 400 }); return Response.json({ ...r, posts: listPosts(q) }); }
         return Response.json({ now, posts: listPosts(q), saving: this.saving(now) > 0 });
       }
+      case '/backup': { // the admin's backup (backup.js): GET one page of a table, POST rows to put back
+        const q = (sql, ...a) => this.q(sql, ...a), r = req.method === 'POST' ? putBack(q, body.part, body.cols, body.rows) : readPage(q, url.searchParams.get('part'), url.searchParams.get('after'));
+        return Response.json(r, { status: r.error ? 400 : 200 });
+      }
       case '/ping': return new Response('ok');
       case '/forget': { // "Forget this device": everything kept under its id goes
         if (!DID_RE.test(body.did || '')) return new Response('bad', { status: 400 });
@@ -180,7 +185,9 @@ export class Stats extends DurableObject {
     const hits = n('SELECT COUNT(*) n FROM hits WHERE ts >= ?'), sessions = n('SELECT COUNT(*) n FROM sessions WHERE start >= ?');
     const games = n('SELECT COUNT(*) n FROM games WHERE start >= ?'), events = n('SELECT COUNT(*) n FROM events WHERE ts >= ?');
     const errors = n('SELECT COUNT(*) n FROM errors WHERE ts >= ?'), moves = n('SELECT COALESCE(SUM(moves), 0) n FROM games WHERE end >= ?');
-    const rows = hits * 3 + sessions * 5 + games * 4 + events * 2 + errors * 2 + moves * 2;   // a save and an alarm per move, index rows
+    // counted on a test server (December 2026): a visit 4 rows; joining and leaving a table 6, and 3 more when it is mid-game;
+    // a game 8 besides its moves; a move 1, or 2 when a bot or a move clock is waiting for it
+    const rows = hits * 4 + sessions * 9 + games * 8 + events * 3 + errors * 2 + moves * 2;
     const requests = hits + events + errors + sessions * 2 + games * 3 + Math.round(moves * 1.3); // bot alarms, messages (1/20 each), lobby syncs
     return { hits, sessions, games, moves, rows, requests, rowsPct: Math.round(rows / 1000), requestsPct: Math.round(requests / 1000) };
   }

@@ -206,6 +206,59 @@ document.addEventListener('click', async e => {
   try { await fetch(`${API}/api/admin/weekly/hide`, { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ week: b.dataset.week, id: b.dataset.hide, hide: b.dataset.on === '1' }) }); } catch { /* shown on refresh */ }
   load();
 });
+// ---- backup: everything kept, page by page, into one file; restore only adds what is missing (server/src/backup.js)
+const PARTS = ['posts', 'problems', 'games', 'devices', 'sessions', 'events', 'errors', 'hits']; // what matters most first
+const ROWS_A_DAY = 15000; // a big restore stops here, so it can't use up the games' daily allowance
+let backupMsg = '', backupBusy = false;
+const sayBackup = t => { backupMsg = t; const n = $('bk-msg'); if (n) n.textContent = t; };
+async function adminCall(path, body) {
+  const r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + KEY, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body), cache: 'no-store' });
+  const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error || `Server error ${r.status}`); return b;
+}
+async function makeBackup() {
+  const out = { kind: 'openseatgames-backup', v: 1, at: new Date().toISOString(), tables: {} }; let n = 0;
+  sayBackup('Reading the boards…'); out.boards = (await adminCall('/api/admin/backup?part=boards')).boards;
+  for (const part of PARTS) {
+    const t = out.tables[part] = { cols: [], rows: [] }; let after = 0;
+    while (after !== null) { const p = await adminCall(`/api/admin/backup?part=${part}&after=${after}`); t.cols = p.cols; t.rows.push(...p.rows); n += p.rows.length; after = p.next; sayBackup(`Reading ${part}… ${fmtN(n)} rows`); }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+  a.download = `openseatgames-backup-${out.at.slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+  try { localStorage.setItem('osg-backup-at', String(Date.now())); } catch {}
+  return `Saved ${fmtN(n)} rows and ${fmtN(Object.keys(out.boards).length)} boards to your downloads.`;
+}
+async function restoreBackup(file) {
+  let b; try { b = JSON.parse(await file.text()); } catch { throw new Error('That file is not a backup.'); }
+  if (!b || b.kind !== 'openseatgames-backup' || !b.tables) throw new Error('That file is not a backup.');
+  if (!confirm(`Put back what is missing from the backup of ${when(Date.parse(b.at))}? Nothing on the server is changed or deleted.`)) return 'Nothing was restored.';
+  let added = (await adminCall('/api/admin/backup', { part: 'boards', boards: b.boards || {} })).added;
+  for (const part of PARTS) {
+    const t = b.tables[part]; if (!t || !Array.isArray(t.rows)) continue;
+    for (let i = 0; i < t.rows.length;) {
+      const rows = []; let size = 0;
+      while (i < t.rows.length && rows.length < 400 && size < 2e6) { rows.push(t.rows[i]); size += JSON.stringify(t.rows[i++]).length; }
+      added += (await adminCall('/api/admin/backup', { part, cols: t.cols, rows })).added; sayBackup(`Restoring ${part}… ${fmtN(added)} put back`);
+      if (added >= ROWS_A_DAY) return `${fmtN(added)} rows put back. That is enough for one day on the free plan: restore the same file again tomorrow for the rest.`;
+    }
+  }
+  return `Done: ${fmtN(added)} rows were missing and are back.`;
+}
+function backupCard() {
+  let at = 0; try { at = Number(localStorage.getItem('osg-backup-at')) || 0; } catch {}
+  const old = Date.now() - at > 7 * 86400e3;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Backup</h2><span class="muted">${at ? `Last saved on this device ${ago(at)}` : 'Not saved on this device yet'}${old ? ' · time for a new one' : ''}</span></div>
+    <p class="muted">One file with the visitor stats, table reports, weekly and daily boards, and your social posts. Keep it private, and delete copies older than 30 days.</p>
+    <div class="row"><button class="pf-btn${old ? ' primary' : ''}" type="button" id="bk-save" ${backupBusy ? 'disabled' : ''}>Download backup</button><button class="pf-btn" type="button" id="bk-load" ${backupBusy ? 'disabled' : ''}>Restore from a file</button><span class="muted" id="bk-msg" role="status">${esc(backupMsg)}</span></div></div>`;
+}
+async function backupRun(fn) {
+  if (backupBusy) return; backupBusy = true; ['bk-save', 'bk-load'].forEach(x => { if ($(x)) $(x).disabled = true; });
+  let t; try { t = await fn(); } catch (e) { t = 'It stopped: ' + e.message; }
+  backupBusy = false; backupMsg = t; if (data) render();
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'bk-save') backupRun(makeBackup);
+  if (e.target.id === 'bk-load') { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = () => { if (f.files[0]) backupRun(() => restoreBackup(f.files[0])); }; f.click(); }
+});
 function render() {
   const d = data, s = d.summary;
   const q = ($('q') && $('q').value || '').toLowerCase();
@@ -227,6 +280,7 @@ function render() {
   <div class="grid2">${hbars('Arrived by a shared link · 30 days (devices)', d.arrivals, srcName)}${hbars('Invites sent · 30 days', d.invitesSent, srcName)}${hbars('Tables made · 30 days', d.created, srcName)}
     <div class="card"><h2>By first link · 30 days</h2>${d.bySource.length ? `<div class="tw"><table><thead><tr><th>Came by</th><th class="num">Devices</th><th class="num">Took a seat</th><th class="num">Finished a game</th></tr></thead><tbody>
       ${d.bySource.map(x => `<tr><td>${esc(srcName(x.k))}</td><td class="num">${fmtN(x.visited)}</td><td class="num">${fmtN(x.seated)}</td><td class="num">${fmtN(x.finished)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Nothing yet.</p>'}</div></div>` : ''}
+  ${backupCard()}
   ${reports(d.reports)}
   <div class="grid2">${problems(d.problems)}${weeklyBoard(d.weeklyBoard)}</div>
   <div class="grid2">${columns(d.daily, 'devices', 'Active devices per day', 'devices')}${columns(d.daily, 'playMin', 'Minutes played per day', 'minutes')}</div>

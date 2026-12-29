@@ -7,6 +7,7 @@ import { GAMES, useTestGames } from './games.js';
 import { levelMove, BOT_LEVELS } from '../../web/games/levels.js';
 import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
 import { weekOf, dayOf, PERIOD_RE, seeded, who, saveScore, topScores, weeklyScore, reportScore, boardFor, hideScore } from './weekly.js';
+import { readBoards, putBoards } from './backup.js';
 import { cleanName, badName } from './names.js';
 import { tryMove, botTurn, safely, stalled, MOVE_LIMIT } from './guard.js';
 import { quiet, keep } from './undo.js';
@@ -215,6 +216,19 @@ async function route(req, env) {
       const text = req.method === 'POST' ? await req.text() : undefined;
       if (text && text.length > 40e3) return json({ error: 'That is too long.' }, 413, origin);
       const r = await statsStub(env).fetch('https://stats/social', { method: req.method, body: text });
+      return json(await r.json(), r.status, origin);
+    }
+    // GET /api/admin/backup?part=boards|<table>&after=N and POST /api/admin/backup {part, cols, rows} or {part: 'boards', boards}
+    // — the admin's backup and restore (admin key; backup.js). A restore only adds what is missing.
+    if (url.pathname === '/api/admin/backup' && (req.method === 'GET' || req.method === 'POST')) {
+      { const no = await adminCheck(req, env, origin); if (no) return no; }
+      const text = req.method === 'POST' ? await req.text() : '';
+      if (text.length > 6e6) return json({ error: 'That is too long.' }, 413, origin);
+      let b = {}; if (text) { try { b = JSON.parse(text) || {}; } catch { return json({ error: 'That is not a backup.' }, 400, origin); } }
+      const boards = (text ? b.part : url.searchParams.get('part')) === 'boards';
+      if (boards && text) { const n = thisWeek(env).n, d = thisDay(env).n; b.weeks = ['w' + n, 'w' + (n - 1), 'w' + (n - 2), dayOf(d * 86400e3).id, dayOf((d - 1) * 86400e3).id]; }
+      const stub = boards ? lobbyStub(env) : statsStub(env), at = boards ? 'https://lobby/backup' : 'https://stats/backup' + url.search;
+      const r = await stub.fetch(at, req.method === 'POST' ? { method: 'POST', body: JSON.stringify(b) } : undefined);
       return json(await r.json(), r.status, origin);
     }
     // GET /api/games — catalog
@@ -801,6 +815,10 @@ export class Lobby extends DurableObject {
     if (url.pathname === '/weekly/report') return Response.json(await reportScore(this.ctx.storage, await req.json()));
     if (url.pathname === '/weekly/board') { const q = url.searchParams, day = q.get('day'); return Response.json({ ...(await boardFor(this.ctx.storage, q.get('week') || '')), ...(day ? { daily: await boardFor(this.ctx.storage, day) } : {}) }); }
     if (url.pathname === '/weekly/hide') return Response.json(await hideScore(this.ctx.storage, await req.json()));
+    if (url.pathname === '/backup') { // the boards, for the admin's backup (backup.js)
+      if (req.method !== 'POST') return Response.json({ boards: await readBoards(this.ctx.storage) });
+      const b = await req.json(), r = await putBoards(this.ctx.storage, b.boards, b.weeks); return Response.json(r, { status: r.error ? 400 : 200 });
+    }
     if (url.pathname === '/list') {
       const all = await this.ctx.storage.list({ prefix: 'r:' });
       const now = Date.now(), rooms = [], stale = [];

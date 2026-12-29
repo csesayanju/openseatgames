@@ -459,6 +459,7 @@ s1.send({ t: 'close' }); await sleep(200);
 // The admin's social page: posts, only with the admin key (the local server's key is a throwaway value)
 {
   check((await api('/api/admin/social')).status === 401, 'social: needs the admin key');
+  check((await api('/api/admin/backup?part=hits')).status === 401 && (await api('/api/admin/backup', { method: 'POST', body: '{}' })).status === 401, 'backup: needs the admin key, to read and to restore');
   const adm = async body => { const r = await fetch(BASE + '/api/admin/social', { method: body ? 'POST' : 'GET', headers: { Origin: ORIGIN, Authorization: 'Bearer local-test-only', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, body: await r.json() }; };
   const s = await adm({ op: 'save', place: 'webgames', game: 'dawnchalk', lang: 'bn', title: 'Try it', text: 'আলপনা {link}' }), p = s.body.posts.find(x => x.id === s.body.id);
   check(s.status === 200 && p.text === 'আলপনা {link}' && /^x[a-z]{5}$/.test(p.tag), 'social: a post is saved with its own link tag');
@@ -545,8 +546,8 @@ s1.send({ t: 'close' }); await sleep(200);
   check(spam.ws.readyState === 1 && spam.last.room.seats.length === 0, 'a burst of messages is dropped (the connection stays, the extra messages do nothing)');
   try { spam.ws.close(); } catch {}
   let status = 0, n = 0;
-  while (n++ < 90 && status !== 429) status = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).status;
-  check(status === 429 && n > 10, `making tables too fast is refused after a while (after ${n})`);
+  while (n++ < 330 && status !== 429) status = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).status;
+  check(status === 429 && n > 150, `one address can make many tables, but not without end (after ${n})`);
 }
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll server checks passed');
 process.exit(failures ? 1 : 0);

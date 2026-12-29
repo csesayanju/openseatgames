@@ -117,13 +117,14 @@ For games where the player on turn offers goods to the table and everyone answer
 | `src/names.js` | Public names: `cleanName` / `badName` (abusive words in English, Hindi, Bengali; whole-word list for short ones) |
 | `src/turns.js` | Who is on move and when: `actorsOf` (one seat, or several in a game with `actors`), per-seat clocks (`nextClocks`) and deadlines (`seatDue`) |
 | `src/social.js` | The admin's social page (`web/admin/social/`): posts made by hand, each with its own link tag, and how many people it brought. Never posts anywhere |
+| `src/backup.js` | The admin's backup and restore (`/api/admin/backup`): every stats table and the boards. A new stats table or column goes in its `TABLES` (checked by `tests/backup.test.mjs`) |
 | `src/undo.js` | Taking back a move: `quiet` (the move showed its player nothing hidden), `watchChance`, `keep`. An engine can add `export const undo = { never: [move kinds], ignore: [hidden fields] }`: `never` for a move whose answer tells you something, `ignore` for hidden parts whose change tells nobody anything. Allowed until someone else moves; alone with bots also after their answer (not in the weekly or daily) |
 | `server/src/record.js` | the record of a game (first position, moves, seeds of any chance), sent to the table when it is over |
 | `src/guard.js` | Game-loop guards: moves tried on a copy (`tryMove`), bot turn with fallbacks (`botTurn`), `safely`, stall detection |
 | `src/lockout.js` | Admin key lockout: 5 wrong keys per address in 15 min, or 100 in total in an hour, lock for an hour (state in the Lobby) |
 | `src/weekly.js` | Weekly challenge and daily game ("Today's deal"): week and game (`weekOf`), day in India and its game, never the weekly one (`dayOf`, changes 18:30 UTC), board ids `w154` / `d2026-12-17` (`PERIOD_RE`), seeded deal (`seeded`), best scores kept in the Lobby under `wk:<id>` (`saveScore`, `topScores`; only today's and yesterday's daily boards are kept), reports and admin hide (`reportScore`, `boardFor`, `hideScore`) for both boards. In `src/index.js`: `/api/weekly` also carries `daily`; a room made with `daily: true` is a weekly-style room whose `weekly` is the day's id |
 | `src/stats.js` | Anonymous visits, play time, link sources and the funnel (`events` table; `report()` feeds `web/admin/`) |
-| rate limits | `overLimit` in `src/index.js`: per-address windows in memory (make tables, join, read, counts); 40 messages per 10 s per connection |
+| rate limits | `overLimit` in `src/index.js`: per-address windows in memory, a minute and an hour (make tables, join, read, counts), with room for 300 phones on one Wi-Fi; 40 messages per 10 s per connection |
 | `wrangler.jsonc` | Worker settings; `ALLOWED_ORIGINS`. Local tests run with `BOT_DELAY_MS=40`, `AWAY_MS=2000`, `TIMER_UNIT_MS=50`, `TEST_GAMES=1` |
 
 ## Tools and tests
@@ -134,6 +135,7 @@ For games where the player on turn offers goods to the table and everyone answer
 | `tools/perf.mjs` | Loading and redraw speed on a slowed-down phone: `node tools/perf.mjs --game farholm,glasshouse`. `tools/browser.mjs` is the hidden browser it shares with `check.mjs` | |
 | `tools/check.mjs` | Every game played to the end in a hidden Edge/Chrome; results and leftover English. `--weekly [game\|all]` and `--daily [game\|all]` play the weekly challenge or today's deal from its home card on a server of its own |
 | `tools/demos.mjs` | Plays "Watch a round" in a hidden browser: `node tools/demos.mjs --game deedham --look bangla --size 1280x800 --theme dark` |
+| `tools/crowd.mjs` | Crowd test: many phones on one Wi-Fi sit, play, lose the Wi-Fi and return (`--phones 300`); `--live` tries the real server without starting games |
 | `tools/release.mjs` | Test, stamp, commit, push, publish, wait until live (`--server` deploys the Worker too) |
 | `tools/langpages.mjs` | Writes the Bengali and Hindi game pages (`web/bn/`, `web/hi/`), hreflang links and sitemap entries; the words live in this file (stamp runs it) |
 | `tools/stamp.mjs`, `tools/meta.mjs` | Cache-busting `?v=` stamps; regenerate `games/meta.js` |
