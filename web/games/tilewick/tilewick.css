@@ -193,3 +193,22 @@
   .tw[data-ptab] .tw-act{position:static;margin:0;padding:0;border:0;box-shadow:none}
   .tw[data-ptab] .tw-hint{-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+/* == paper theatre: thick card tiles on a table of rose paper == */
+.tw{--land:#C3DB8C; --h1:#AFCE7C; --h2:#98BF6D; --tuft:#5E8E4A; --town:#F1D3B0; --wall:#8E4A44; --post:#5C2B33; --lane:#FFF6DF; --lane-b:#A9774C; --hr:#B8503F; --hd:#5C2B33; --edge:rgb(255 250 230 / .6); --table:#EBCBC0; --side:#9A6A4C; --cast:rgb(60 26 20 / .24)}
+.tw-map{background-image:var(--pp-grain)}
+.tw-h1{fill:var(--h1)} .tw-h2{fill:var(--h2)} .tw-c{opacity:.4}
+.tw-cast{fill:none;stroke:var(--cast);stroke-width:7;transform:translate(1.5px,3px)} .tw-cast.ln{stroke-width:15}
+.tw-sd{fill:var(--cast)} .tw-edge{stroke-width:1.6}
+.tw-thick path{fill:var(--cast)} .tw-thick path+path{fill:var(--side)}
+.tw-new{stroke-width:5;opacity:1} .tw-man .tw-mb{stroke-width:2.6}
+.tw.bangla{--land:#B5D383; --h1:#A2C671; --h2:#A2C671; --town:#F8DB8C; --edge:rgb(255 250 220 / .6); --table:#EDD2BC; --side:#8A5638}
+.tw.desi{--land:#F0D180; --h1:#E8C264; --h2:#DDB24F; --town:#F0BDAA; --edge:rgb(255 250 220 / .6); --table:#BFD9DA; --side:#9A6A38}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tw{--land:#7E9560; --h1:#718A56; --h2:#647D4C; --tuft:#3F5C33; --town:#B79A7E; --wall:#5F2F2E; --post:#3B1B22; --lane:#EFE2C6; --lane-b:#6E4B30; --hr:#96473A; --edge:rgb(255 240 210 / .22); --table:#2C1E27; --side:#46302A; --cast:rgb(0 0 0 / .34)}
+:root:not([data-theme="light"]) .tw.bangla{--land:#7C9A5B; --h1:#6E8C4F; --h2:#6E8C4F; --town:#C2A35C; --table:#2B1D16; --side:#48301F; --edge:rgb(255 240 210 / .22)}
+:root:not([data-theme="light"]) .tw.desi{--land:#B09455; --h1:#A28649; --h2:#94793F; --town:#B98575; --table:#18272D; --side:#4A3722; --edge:rgb(255 240 210 / .22)}
+}
+:root[data-theme="dark"] .tw{--land:#7E9560; --h1:#718A56; --h2:#647D4C; --tuft:#3F5C33; --town:#B79A7E; --wall:#5F2F2E; --post:#3B1B22; --lane:#EFE2C6; --lane-b:#6E4B30; --hr:#96473A; --edge:rgb(255 240 210 / .22); --table:#2C1E27; --side:#46302A; --cast:rgb(0 0 0 / .34)}
+:root[data-theme="dark"] .tw.bangla{--land:#7C9A5B; --h1:#6E8C4F; --h2:#6E8C4F; --town:#C2A35C; --table:#2B1D16; --side:#48301F; --edge:rgb(255 240 210 / .22)}
+:root[data-theme="dark"] .tw.desi{--land:#B09455; --h1:#A28649; --h2:#94793F; --town:#B98575; --table:#18272D; --side:#4A3722; --edge:rgb(255 240 210 / .22)}
