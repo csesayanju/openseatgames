@@ -180,3 +180,22 @@
   .mm[data-ptab] .mm-fight .mm-roll{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
   .mm[data-ptab] .mm-zoom{position:static;margin:4px 4px 0 auto;display:block;min-height:32px}
 }
+
+/* == paper theatre: a moor of torn card between two lochs, with stones, gorse and heather == */
+.mm{--sea:#86AFC0; --sea2:#5D8CA3; --sign:#0E2D38; --folk:#E6DABA; --coast:#FFF6E0; --sandy:#EBD7A8; --surf:#B9D9E0; --l0:#EFA391; --l1:#9DBCF0; --l2:#F6DC82; --l3:#93CDA8; --l4:#CFABE6}
+.mm.desi{--sea:#79BDBE; --sea2:#4B979C; --sandy:#F2D6A0; --surf:#AFE0DB; --coast:#FFF6E0} .mm.bangla{--sea:#8CBBAE; --sea2:#5E978B; --sandy:#E3D9A8; --surf:#BBDDD0; --coast:#FFF9E6}
+.mm-moor,.mm-pane.mm-moor{background-image:var(--pp-grain),var(--pp-waves),linear-gradient(170deg,var(--sea),var(--sea2))}
+.mm-cast,.mm-surf,.mm-sand{fill:none;stroke-linejoin:round;stroke-linecap:round;pointer-events:none} .mm-cast{stroke:#0B2431;stroke-width:36;opacity:.2} .mm-surf{stroke:var(--surf);stroke-width:36;opacity:1} .mm-cast.t{stroke-width:21;opacity:.26} .mm-sand{stroke:var(--sandy);stroke-width:21}
+.mm-map:not(.big) .mm-svg{overflow:visible} .mm-reg .t{opacity:.17} .mm-lines .lift{stroke:#1E0F1C;stroke-width:6;opacity:.3} .mm-lines .coast{stroke-width:3.4} .mm-lines .prov{stroke:#FFF8E6;stroke-width:5.5} .mm-lines .in{opacity:.4} .mm-lines .in.lit{stroke:#FFF8E6;opacity:.75;stroke-width:1.5}
+.mm-lines .rock path{fill:#8A7F93;stroke:#FFF3E0;stroke-width:1.1} .mm-lines .crag{stroke-width:6}
+.mm-moorland{pointer-events:none} .mm-st{fill:#7C7389;stroke:#FFF3E0;stroke-width:.8} .mm-go{fill:#4F6B3E;stroke:#FFF3E0;stroke-width:.8} .mm-gb{stroke:#FFD23F;stroke-width:3.2;stroke-linecap:round} .mm-he{fill:none;stroke:#7A3E8C;stroke-width:2.6;stroke-linecap:round} .mm-sh{fill:#1E0F1C;opacity:.22}
+.mm-flag .cast{fill:#1E0F1C;opacity:.36} .mm-flag .b{stroke:#FFFBF0}
+.mm-sail{stroke:#fff;stroke-width:4.5} .mm-boat{stroke-width:1.6}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .mm{--sea:#23424F; --sea2:#152B35; --sandy:#77684C; --surf:#335A68; --sign:#E3F1F4; --coast:#E4D5B6}
+:root:not([data-theme="light"]) .mm.desi{--sea:#1E4A4B; --sea2:#123233; --sandy:#83673F; --surf:#2F6A67}
+:root:not([data-theme="light"]) .mm.bangla{--sea:#24443C; --sea2:#172E28; --sandy:#746B47; --surf:#38655A}
+}
+:root[data-theme="dark"] .mm{--sea:#23424F; --sea2:#152B35; --sandy:#77684C; --surf:#335A68; --sign:#E3F1F4; --coast:#E4D5B6}
+:root[data-theme="dark"] .mm.desi{--sea:#1E4A4B; --sea2:#123233; --sandy:#83673F; --surf:#2F6A67}
+:root[data-theme="dark"] .mm.bangla{--sea:#24443C; --sea2:#172E28; --sandy:#746B47; --surf:#38655A}
