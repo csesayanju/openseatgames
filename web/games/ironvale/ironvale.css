@@ -234,3 +234,20 @@
   .iv[data-ptab] .iv-acts{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:5px}
   .iv[data-ptab] .iv-acts>.iv-btn{grid-column:auto;width:auto;min-width:0;padding-inline:3px;font-size:13px;white-space:nowrap}
 }
+
+/* == paper theatre: ridge behind ridge at dusk, with smoking works behind the towns == */
+.iv{--sky:#F7D9A6; --sun:#E9683C; --t0:#EDBE8B; --t1:#E3A878; --t2:#D69569; --t3:#C7835B; --map:#F3D3A4; --route:#5A3324; --town:#FFF8EA; --town-line:#B98B66; --sc-frame:#4A2632; --sc-frame2:#8A4A3E; --sc-roof:#8E3B2B; --sc-roof2:#5D5A70; --sc-wall:#F8E3C2; --sc-wall2:#E2BF95; --sc-stone:#A85A40; --sc-smoke:#FFF6E8; --sc-win:#FFCF5C; --sc-leaf:#A6924F; --sc-leaf2:#7A6B3C; --sc-water:#6FA3AE; --sc-shore:#F6E2B8; --sc-cast:#36150C; --sc-hay:#E8B75A}
+.iv.desi{--sky:#F6E3B2; --sun:#D9543A; --t0:#E4C99A; --t1:#CDB493; --t2:#B2A08F; --t3:#98908E; --map:#EADCBC; --sc-frame:#27315F; --sc-frame2:#5B6592; --sc-leaf:#8E9A62; --sc-leaf2:#64744E}
+.iv.bangla{--sky:#F9DFB0; --sun:#D23A2A; --t0:#E9C98F; --t1:#C9C48C; --t2:#A9B882; --t3:#8CA876; --map:#EBD9A6; --sc-frame:#6E1E16; --sc-frame2:#A5503C; --sc-leaf:#7C9E55; --sc-leaf2:#55793F}
+.iv-mapwrap{padding:0;overflow:hidden;background:var(--t1)} .iv-map{border-radius:11px}
+.iv-sky{fill:var(--sky)} .iv-sun{fill:var(--sun)} .iv-sun.s2{opacity:.28} .iv-cast{fill:var(--sc-cast);opacity:.38}
+.iv-bed{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:7;stroke-linecap:round;opacity:.55;pointer-events:none}
+.iv-link{filter:none} .iv-tbg{stroke-width:1.2}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .iv{--sky:#4A2A2C; --sun:#C9502E; --t0:#4B3029; --t1:#402A25; --t2:#352320; --t3:#2B1D1B; --map:#2A1B18; --route:#D3A988; --town:#2B211C; --town-line:#7A5C48; --sc-frame:#150A0E; --sc-frame2:#36201F; --sc-roof:#7E3626; --sc-wall:#8A7056; --sc-wall2:#6C5542; --sc-stone:#7A4533; --sc-smoke:#A08E86; --sc-leaf:#5F5A35; --sc-leaf2:#48452B; --sc-water:#2C5662; --sc-shore:#6B563E; --sc-cast:#0A0403}
+:root:not([data-theme="light"]) .iv.desi{--sky:#3A3350; --t0:#3F3A4A; --t1:#35313F; --t2:#2B2833; --t3:#222029; --map:#211F28; --sc-frame:#0D1022; --sc-frame2:#252A45}
+:root:not([data-theme="light"]) .iv.bangla{--t0:#4A3B28; --t1:#3B3A28; --t2:#2F3325; --t3:#262B20; --map:#23271D; --sc-frame:#240A07; --sc-frame2:#45201A}
+}
+:root[data-theme="dark"] .iv{--sky:#4A2A2C; --sun:#C9502E; --t0:#4B3029; --t1:#402A25; --t2:#352320; --t3:#2B1D1B; --map:#2A1B18; --route:#D3A988; --town:#2B211C; --town-line:#7A5C48; --sc-frame:#150A0E; --sc-frame2:#36201F; --sc-roof:#7E3626; --sc-wall:#8A7056; --sc-wall2:#6C5542; --sc-stone:#7A4533; --sc-smoke:#A08E86; --sc-leaf:#5F5A35; --sc-leaf2:#48452B; --sc-water:#2C5662; --sc-shore:#6B563E; --sc-cast:#0A0403}
+:root[data-theme="dark"] .iv.desi{--sky:#3A3350; --t0:#3F3A4A; --t1:#35313F; --t2:#2B2833; --t3:#222029; --map:#211F28; --sc-frame:#0D1022; --sc-frame2:#252A45}
+:root[data-theme="dark"] .iv.bangla{--t0:#4A3B28; --t1:#3B3A28; --t2:#2F3325; --t3:#262B20; --map:#23271D; --sc-frame:#240A07; --sc-frame2:#45201A}
