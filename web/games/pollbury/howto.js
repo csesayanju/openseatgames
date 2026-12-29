@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Pollbury (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each look has its own titles and texts; the pictures
 // use the board's own goods, voters and styles.
-import { HAND, FAVOUR, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, VOTES, price } from './engine.js?v=my8zxf3m';
-import { skinOf, ico, seatMark, goodIcons } from './view.js?v=my8zxf3m';
-import { wantsEnglish } from '../reword.js?v=my8zxf3m';
+import { HAND, FAVOUR, STEP1, STEP2, QUICK_STEP1, QUICK_STEP2, VOTES, price } from './engine.js?v=my93iful';
+import { skinOf, ico, seatMark, goodIcons } from './view.js?v=my93iful';
+import { wantsEnglish } from '../reword.js?v=my93iful';
 
 const row = (inner, gap = 10) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;
