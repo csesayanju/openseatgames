@@ -1,13 +1,13 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
-import { panes } from '../panes.js?v=my8tntzh';
-import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=my8tntzh';
-import { ROLE_LORE, ISLE_LORE } from './lore.js?v=my8tntzh';
-import { BANGLA } from './bangla.js?v=my8tntzh';
-import { DESI } from './desi.js?v=my8tntzh';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my8tntzh';
-import { keyboard } from '../keys.js?v=my8tntzh';
-import { mover, turnOf } from '../moves.js?v=my8tntzh';
+import { panes } from '../panes.js?v=my8zxf3m';
+import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=my8zxf3m';
+import { ROLE_LORE, ISLE_LORE } from './lore.js?v=my8zxf3m';
+import { BANGLA } from './bangla.js?v=my8zxf3m';
+import { DESI } from './desi.js?v=my8zxf3m';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=my8zxf3m';
+import { keyboard } from '../keys.js?v=my8zxf3m';
+import { mover, turnOf } from '../moves.js?v=my8zxf3m';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

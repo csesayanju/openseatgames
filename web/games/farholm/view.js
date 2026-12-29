@@ -1,17 +1,17 @@
 // Farholm board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The island is one SVG; places are picked by tap and confirmed with a second tap or the button under the map.
 // Trading is the shared panel in ../tradeview.js.
-import { panes } from '../panes.js?v=my8tntzh';
+import { panes } from '../panes.js?v=my8zxf3m';
 import { HEXES, VERTS, EDGES, GOODS, COST, CARDS, PIECES, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, WIN, QUICK_WIN, BANK_SHOWN,
-  actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=my8tntzh';
-import { PROLOGUE, STORIES } from './lore.js?v=my8tntzh';
-import { DESI } from './desi.js?v=my8tntzh';
-import { BANGLA } from './bangla.js?v=my8tntzh';
-import { covers, sizeOf } from '../trade.js?v=my8tntzh';
-import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=my8tntzh';
-import { swapper, wantsEnglish } from '../reword.js?v=my8tntzh';
-import { keyboard } from '../keys.js?v=my8tntzh';
-import { still, fly, bump, tumble } from '../motion.js?v=my8tntzh';
+  actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=my8zxf3m';
+import { PROLOGUE, STORIES } from './lore.js?v=my8zxf3m';
+import { DESI } from './desi.js?v=my8zxf3m';
+import { BANGLA } from './bangla.js?v=my8zxf3m';
+import { covers, sizeOf } from '../trade.js?v=my8zxf3m';
+import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=my8zxf3m';
+import { swapper, wantsEnglish } from '../reword.js?v=my8zxf3m';
+import { keyboard } from '../keys.js?v=my8zxf3m';
+import { still, fly, bump, tumble } from '../motion.js?v=my8zxf3m';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);

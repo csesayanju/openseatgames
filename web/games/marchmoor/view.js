@@ -1,15 +1,15 @@
 // Marchmoor board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The moor is one SVG (draw.js): tap a region, set how many troops, and confirm with the button under the map or a second tap.
-import { panes } from '../panes.js?v=my8tntzh';
+import { panes } from '../panes.js?v=my8zxf3m';
 import { REGIONS, PROVINCES, NEXT, ROUNDS, QUICK_ROUNDS, LAND, CROWN, CARDS, SAME, MIXED, HAND_MAX, PER_TROOP, MIN_TROOPS, BACK_TROOPS, FOLK, FOLK_TROOPS,
-  actor, income, landOf, provincesOf, troopsOf, targets, joined, landings, setWorth, odds } from './engine.js?v=my8tntzh';
-import { moorSVG, markOf, esc, DEFS } from './draw.js?v=my8tntzh';
-import { PROLOGUE, STORIES } from './lore.js?v=my8tntzh';
-import { DESI } from './desi.js?v=my8tntzh';
-import { BANGLA } from './bangla.js?v=my8tntzh';
-import { swapper, wantsEnglish } from '../reword.js?v=my8tntzh';
-import { keyboard } from '../keys.js?v=my8tntzh';
-import { mover, turnOf } from '../moves.js?v=my8tntzh';
+  actor, income, landOf, provincesOf, troopsOf, targets, joined, landings, setWorth, odds } from './engine.js?v=my8zxf3m';
+import { moorSVG, markOf, esc, DEFS } from './draw.js?v=my8zxf3m';
+import { PROLOGUE, STORIES } from './lore.js?v=my8zxf3m';
+import { DESI } from './desi.js?v=my8zxf3m';
+import { BANGLA } from './bangla.js?v=my8zxf3m';
+import { swapper, wantsEnglish } from '../reword.js?v=my8zxf3m';
+import { keyboard } from '../keys.js?v=my8zxf3m';
+import { mover, turnOf } from '../moves.js?v=my8zxf3m';
 
 const s1 = n => (n === 1 ? '' : 's');
 
