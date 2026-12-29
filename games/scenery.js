@@ -48,9 +48,10 @@ export const sceneDefs = (extra = {}) => `<svg style="position:absolute;width:0;
 .sc .w{fill:var(--sc-wall,#f6ead2)}.sc .w2{fill:var(--sc-wall2,#e2cfaa)}.sc .r{fill:var(--sc-roof,#b5533c)}.sc .r2{fill:var(--sc-roof2,#6c7f8d)}
 .sc .y{fill:var(--sc-hay,#dcb75f)}.sc .d{fill:var(--sc-door,#6b4a33)}.sc .g{fill:var(--sc-win,#f3c95b);stroke-width:.6}.sc .s{fill:var(--sc-stone,#ddd3c0)}.sc .a{fill:var(--sc-smoke,#fff);opacity:.6}
 .sc .l{fill:var(--sc-leaf,#7da05a)}.sc .l2{fill:var(--sc-leaf2,#5c8253)}.sc .l3{fill:#fff;opacity:.22}.sc .t{fill:var(--sc-trunk,#8a6242)}
-.sc .l4{fill:color-mix(in srgb,var(--sc-leaf2,#5c8253) 72%,var(--sc-leaf,#7da05a))}.sc .snow{fill:#fffaf0;opacity:.8;stroke:none}
+.sc .l4{fill:color-mix(in srgb,var(--sc-leaf2,#5c8253) 72%,var(--sc-leaf,#7da05a))}.sc .snow{fill:var(--sc-snow,#fffaf0);opacity:.8;stroke:none}
 .sc .h{fill:var(--sc-hill,#a9bd7c)}.sc .h2{fill:var(--sc-hill2,#93aa69)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sc-edge:rgb(255 240 215 / .17);--sc-dim:.5}}:root[data-theme="dark"]{--sc-edge:rgb(255 240 215 / .17);--sc-dim:.5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sc-edge:rgb(255 240 215 / .17);--sc-dim:.5;--sc-snow:#8fa3ae}}:root[data-theme="dark"]{--sc-edge:rgb(255 240 215 / .17);--sc-dim:.5;--sc-snow:#8fa3ae}
+.sc-t0,.sc-t1,.sc-t2,.sc-t3{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}.sc-t0{fill:var(--t0)}.sc-t1{fill:var(--t1)}.sc-t2{fill:var(--t2)}.sc-t3{fill:var(--t3)}
 .sc .sh{opacity:var(--sc-dim,.3)}.sc .sh *{fill:var(--sc-cast,#2a1608)!important;stroke:var(--sc-cast,#2a1608)!important}.sc .sh .k{fill:none!important}
 .sc-under{fill:var(--sc-cast,#2a1608);opacity:var(--sc-dim,.3)}.sc-under.ln{fill:none;stroke:var(--sc-cast,#2a1608);stroke-linecap:round;stroke-linejoin:round}
 .sc-c1,.sc-c2,.sc-c3{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}.sc-c1{fill:color-mix(in srgb,var(--sc-grass,#cfdcaa) 66%,var(--sc-hill,#a9bd7c))}.sc-c2{fill:color-mix(in srgb,var(--sc-grass,#cfdcaa) 30%,var(--sc-hill,#a9bd7c))}.sc-c3{fill:color-mix(in srgb,var(--sc-hill,#a9bd7c) 82%,var(--sc-hill2,#93aa69))}
@@ -101,6 +102,21 @@ export function stage(W, H, deep = 16, k = 1) {
     return `M-9-9H${W + 9}V${H + 9}H-9z${line(curve(p, { closed: true, step: 5 }), true)}`; };
   return [[deep * 1.35, 1, 'sc-f2'], [deep * 0.75, 2, 'sc-f1']].map(([d, j, c]) => sheet(cut(d, j), c, 1.5, 3).replaceAll('<path', '<path fill-rule="evenodd"')).join('');
 }
+/** Sheets standing one in front of another from the top of a picture to its foot, each with a wavy top edge. len, amp: the waves; cls: the colours, far to near. */
+export function tiers(W, H, n, { amp = 8, len = 60, k = 1, cls = ['sc-t0', 'sc-t1', 'sc-t2', 'sc-t3'], from = 0, dy = -3 } = {}) {
+  let out = '';
+  for (let j = 0; j < n; j++) {
+    const y = from + (H - from) * j / n, off = noise(k + j * 7) * len, p = [];
+    for (let i = -2; i * len - off < W + len * 2; i++) p.push([i * len - off, y + (i % 2 ? amp : -amp) * (0.5 + noise(k * 5 + j * 91 + i) * 0.8)]);
+    out += sheet(`${line(curve(p, { step: 6 }))}V${H + 9}H-99z`, cls[Math.min(cls.length - 1, Math.floor(j * cls.length / n))], 0, dy);
+  }
+  return out;
+}
+/** Distance from a place to a straight piece of way. */
+export const beside = ([a, b], [c, d], x, y) => { const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); return Math.hypot(x - a - u * t, y - b - v * t); };
+/** Keeps a drawing that never changes, so that a board drawn again at every tap does not work it out again. */
+const kept = new Map();
+export const keep = (key, make) => { if (!kept.has(key)) kept.set(key, make()); return kept.get(key); };
 /** The grain of the paper over a whole picture. */
 export const grain = (W, H) => `<rect width="${W}" height="${H}" fill="url(#sc-grain)" pointer-events="none"/>`;
 /** Little bridges where a road crosses a river (both sampled lines). */

@@ -1,6 +1,7 @@
 // Fogbound board for the Open Seat Games website. Draws the archipelago and sends moves;
 // the server decides what is legal and keeps the Smuggler's position secret.
 import { panes } from '../panes.js?v=my93iful';
+import { SCENE_DEFS, tiers, stage, grain, blob, sheet, put, keep, noise } from '../scenery.js?v=my93iful';
 import { NODES, EDGES, NAMES, HARBOURS, ADJ, DROPS_TO_WIN, NIGHT_LENGTH, FAST_SAILS, SAIL, smugglerMoves, isOpenHarbour, boatsOf } from './engine.js?v=my93iful';
 import { ROLE_LORE, ISLE_LORE } from './lore.js?v=my93iful';
 import { BANGLA } from './bangla.js?v=my93iful';
@@ -21,13 +22,24 @@ const RULES = `<details class="rules"><summary>How to play Fogbound</summary><ul
   <li>The shaded islands are everywhere the Smuggler could be, worked out from what everyone has seen.</li>
   <li>If dawn breaks after ${NIGHT_LENGTH} smuggler moves, the Patrol wins.</li></ul></details>`;
 
+/** The sea at night: cut waves one behind another, and a small island under every stop. P: where the stops are on this shape of map. */
+const GROW = { '': ['pine', 'tree', 'pine'], desi: ['palm', 'palm', 'tree'], bangla: ['bush', 'palm', 'tree'] };
+const seaArt = (look, tall, P) => keep(`fb${look}${tall}`, () => {
+  const [X, Y, W, H] = tall ? [-44, 36, 724, 930] : [30, 26, 920, 606], grow = GROW[look] || GROW[''];
+  const isle = i => { const [x, y] = P(i), big = HARBOURS.includes(i) ? 1.2 : 1;
+    return sheet(blob(x, y + 2, 32 * big, 23 * big, i + 3, 0.34, 8), 'fb-sand', 1.5, 4) + sheet(blob(x, y, 23 * big, 16 * big, i + 40, 0.3, 8), 'fb-turf', 0, 1.5) + put(grow[i % 3], x + 19 * big, y - 6, 0.7) + (noise(i) > 0.5 ? put(grow[(i + 1) % 3], x - 19 * big, y - 5, 0.6) : ''); };
+  return `<svg x="${X}" y="${Y}" width="${W}" height="${H}" pointer-events="none">${tiers(W, H, tall ? 15 : 10, { amp: 7, len: 46, k: 3 })}${stage(W, H, tall ? 13 : 16, 11)}</svg>|${NODES.map((_, i) => isle(i)).join('')}`;
+});
+/** A bank of fog over an island where the smuggler could be. */
+const FOG = 'M-37 11a11 11 0 0 1 3-20 15 15 0 0 1 24-13 17 17 0 0 1 28 4 13 13 0 0 1 17 15 9 9 0 0 1-1 16q-8 5-16 0-9 6-18 0-9 6-19 0-10 5-18-2z';
+
 export function mount(el, ctx) {
   el.classList.add('fb');
   // a look (Bangla or Desi): same board in that look's colours and words; Bangla shows English if this player chose it
   if (ctx.skin) el.classList.add(ctx.skin);
   const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null, unword = LOOK ? reword(el, LOOK) : null;
   el.innerHTML = `<div class="fb-board">
-    <div class="fb-left"><section class="fb-pane fb-mapwrap"><div data-r="map"></div></section>${(LOOK && LOOK.rules) || RULES}</div>
+    <div class="fb-left"><section class="fb-pane fb-mapwrap">${SCENE_DEFS}<div data-r="map"></div></section>${(LOOK && LOOK.rules) || RULES}</div>
     <div class="fb-right">
       <section class="fb-pane" data-r="status"></section>
       <section class="fb-pane"><h2 class="fb-label">The night<span class="lore-tip"> · tap any island for its story</span></h2><div data-r="night"></div></section>
@@ -71,10 +83,12 @@ export function mount(el, ctx) {
     const portrait = el.clientWidth > 0 && el.clientWidth < 600;
     const P = i => (portrait ? [NODES[i][1], NODES[i][0]] : NODES[i]);
     const myB = you() >= 0 && v.phase === 'patrol' && canAct() ? boatsOf(v, you()) : [];
-    let s = `<svg viewBox="${portrait ? '-44 36 724 930' : '30 26 920 606'}" class="fb-map" role="group" aria-label="Archipelago map">
-      <defs><radialGradient id="fb-mist"><stop offset="0" style="stop-color:var(--mist)" stop-opacity=".85"/><stop offset="1" style="stop-color:var(--mist)" stop-opacity="0"/></radialGradient></defs>`;
+    let s = `<svg viewBox="${portrait ? '-44 36 724 930' : '30 26 920 606'}" class="fb-map" role="group" aria-label="Archipelago map">`;
+    const [water, isles] = seaArt(ctx.skin || '', portrait, P).split('|');
+    s += water;
     s += EDGES.map(([a, b]) => `<line class="fb-lane" x1="${P(a)[0]}" y1="${P(a)[1]}" x2="${P(b)[0]}" y2="${P(b)[1]}"/>`).join('');
-    if (!v.over) s += [...fog].map(i => `<circle class="fb-fog" cx="${P(i)[0]}" cy="${P(i)[1]}" r="40" fill="url(#fb-mist)"/>`).join('');
+    s += isles;
+    if (!v.over) s += [...fog].map(i => `<g class="fb-fog" transform="translate(${P(i)[0]} ${P(i)[1]}) scale(${i % 2 ? -1.12 : 1.12} 1.12)"><path class="fb-fogs" d="${FOG}" transform="translate(0 4)"/><path d="${FOG}"/></g>`).join('');
     // smuggler trail (only the smuggler, and everyone after the game)
     if (seeSm && v.smuggler.path && v.smuggler.path.length > 1) {
       s += `<polyline class="fb-trail" points="${v.smuggler.path.map(i => P(i).join(',')).join(' ')}"/>`;
@@ -108,7 +122,7 @@ export function mount(el, ctx) {
       s += `<g class="fb-smug" transform="translate(${x} ${y}) scale(${portrait ? 1.4 : 1.2})" aria-label="${isSm ? 'You' : 'The smuggler'}"><circle r="19" class="fb-smug-ring"/>
         <path d="M-15 4h30l-5 9h-20z"/><path d="M0 -19v21h-13z"/><path d="M2 -16v18h11z" opacity=".8"/></g>`;
     }
-    return s + '</svg>';
+    return s + `<g transform="translate(${portrait ? '-44 36' : '30 26'})">${portrait ? grain(724, 930) : grain(920, 606)}</g></svg>`;
   }
 
   function logText(e) {
