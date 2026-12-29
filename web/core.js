@@ -5,6 +5,8 @@ import { siteLook, applyLook, wordsFor } from './looks.js?v=my8gij7c';
 import { isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=my8gij7c';
 import { busyTime } from './busy.js?v=my8gij7c';
 import { DEMOS } from './games/demos.js?v=my8gij7c';
+import { pageOf } from './games/pages.js?v=my8gij7c';
+export { pageOf };
 
 const styled = {};
 /** Load a game's stylesheet once, then its board module. */
@@ -59,7 +61,7 @@ export const FIND = {
   fogbound: { themes: ['Sea & rivers', 'Mystery'], style: 'Hidden movement', level: 'Medium', words: 'smuggler patrol islands fog deduction one versus many hide seek' },
   emberdeep: { themes: ['Adventure', 'Mining'], style: 'Push your luck', level: 'Easy', words: 'gems cave mine dig tunnel lantern risk golconda diamonds india desi' },
   kitefall: { themes: ['Festival', 'Cards'], style: 'Trick-taking', level: 'Easy', words: 'kites tricks bidding wind card game patang uttarayan india desi' },
-  ironvale: { themes: ['Industry & trains', 'Trading', 'History'], style: 'Network building', level: 'Hard', words: 'industrial revolution canals railways coal iron factories mills economic strategy' },
+  ironvale: { themes: ['Industry & trains', 'Trading', 'History'], style: 'Network building', level: 'Hard', words: 'industrial revolution canals railways coal iron factories mills economic strategy ironvale' },
   steamreach: { themes: ['Industry & trains', 'Trading', 'History'], style: 'Pick up and deliver', level: 'Hard', words: 'railway train track locomotive freight goods shares economic strategy rail gaadi india desi' },
   nightfeast: { themes: ['Food', 'Cards'], style: 'Set collection', level: 'Easy', words: 'food street food night market dishes feast cards collect kolkata fuchka chaat india desi' },
   loomhall: { themes: ['Crafts', 'Puzzle'], style: 'Tile drafting', level: 'Medium', words: 'weaving loom textiles tiles pattern colours motifs drafting silk sari banarasi india desi' },
@@ -191,7 +193,7 @@ export const quickChip = (id, on, attr) => (GAMES[id].meta.quick ? `<div class="
 /** Links the site hands out. They open the game's own page (so chat apps show that game's picture), which
  *  forwards a table code to the table. s= says how the link was sent, for the admin page. */
 export const siteBase = () => new URL('./', location.href.split('#')[0].split('?')[0]).href;
-export const gameLink = (game, src) => `${siteBase()}${game}/?s=${src}`;
+export const gameLink = (game, src) => `${siteBase()}${pageOf(game)}/?s=${src}`;
 export const tableLink = (game, code, src) => `${gameLink(game, src)}#${code}`;
 /** A friend's challenge ("beat 42"), from a shared result link; kept for this tab. */
 export function setChallenge(game, score) { try { sessionStorage.setItem('osg-beat', JSON.stringify({ game, score })); } catch { /* private mode */ } }

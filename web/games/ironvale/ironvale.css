@@ -1,4 +1,4 @@
-/* Ironvale board styles, scoped to .iv. A map of the Vale on the left; turn, industries,
+/* Sootwater board styles, scoped to .iv. A map of the Vale on the left; turn, industries,
    markets, players and the gazette on the right. Stacks on phones. */
 .iv{
   --bg:#EEE8DF; --pane:#F8F4EE; --panel:#FFFFFF; --ink:#26211C; --muted:#75685B; --line:#DDD2C3; --accent:#A8432A; --accent-ink:#FFFFFF;

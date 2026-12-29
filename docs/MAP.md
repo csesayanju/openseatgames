@@ -31,6 +31,7 @@ Read this first, then open only the file you need.
 | `games/scenery.js` | Drawn landscape for boards that are maps: `put('house', x, y)` pieces (houses, temples, trees, boats, hills), `curve`, `road`, `river`, `bridges`, `field`, `scatter`. Colours are `--sc-…` variables set in each game's stylesheet, per look and for dark mode. A game's own `map.js` places them (footlight, floodward, hopnight, masterhall, pollbury): a wide and a tall shape of the same map, with HTML signs on top so the print never shrinks | |
 | `games/reword.js` | Swaps English board text for a look's words (`reword`, `swapper`) | |
 | `games/panes.js` | `const $ = panes(el)`: a board's `[data-r]` parts, redrawn only when their HTML changes. Every `view.js` uses it; set parts with `innerHTML`/`textContent` | |
+| `games/pages.js` | Renamed games: the id stays, the name and page address change (Ironvale became Sootwater: id `ironvale`, page `sootwater/`). `pageOf(id)` gives the page; the old addresses send people on | |
 | `games/motion.js` | Movement: `fly`, `float`, `bump`, `tumble`. A board calls them in `happened(before, after)`; off with reduced motion | |
 | `games/moves.js` | What boards share for movement and your turn: `mover(el, { you, keep, show })` finds the new log lines and calls `show(entry, kit)`; `turnOf(...)` makes the answer of `turn()` | |
 | `games/demokit.js` | Helpers for the demo scripts: names, steady chance, `others(...)` | |

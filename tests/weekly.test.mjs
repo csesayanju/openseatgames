@@ -40,7 +40,7 @@ for (const id of WEEKLY_GAMES) {
     let m = 0; while (!g.isOver(s) && m++ < 3000) { const a = g.actor(s); const e = g.applyMove(s, a, g.botMove(s, a, r)); if (e && g.pass) g.pass(s); steps.push(JSON.stringify(s)); }
     return JSON.stringify(g.ranking(s)) + steps.join('');
   };
-  // Ironvale has no shuffled cards (only who goes first), so different weeks only need to be able to differ
+  // Sootwater has no shuffled cards (only who goes first), so different weeks only need to be able to differ
   const deals = new Set(Array.from({ length: 10 }, (_, k) => JSON.stringify(g.setup([{ bot: true }, { bot: true }], seeded(`w${k}:${id}`)))));
   check(play() === play() && deals.size > 1, `${id}: a week's deal replays exactly, and other weeks can differ`);
 }

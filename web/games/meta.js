@@ -239,7 +239,7 @@ export const META = {
   },
   "ironvale": {
     "id": "ironvale",
-    "name": "Ironvale",
+    "name": "Sootwater",
     "minPlayers": 2,
     "maxPlayers": 4,
     "bots": true,

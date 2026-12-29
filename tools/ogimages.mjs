@@ -5,9 +5,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './devserver.mjs';
 import { browser } from './browser.mjs';
+import { pageOf } from '../web/games/pages.js';
 
 const WEB = path.join(ROOT, 'web'), SITE = 'https://csesayanju.github.io/openseatgames/';
-const TAG = { dawnchalk: 'A mirror puzzle race: same strokes, your own doorstep', hopnight: 'A party game: pick a stall in secret, dodge the crowd',
+const TAG = { ironvale: 'An industry building game: canals, then railways', dawnchalk: 'A mirror puzzle race: same strokes, your own doorstep', hopnight: 'A party game: pick a stall in secret, dodge the crowd',
   shoalhold: 'An area control game on river islands that drift', masterhall: 'A worker placement game in an old guild town',
   farholm: 'Trade, build and settle a windy island', railspan: 'A train route game across a mountain country', tilewick: 'A tile-laying game: build one map together',
   marchmoor: 'Dice, banners and a windy moor to conquer', deedham: 'Buy, bid and trade your way round town', pollbury: 'A funny small-town election game' };
@@ -24,8 +25,8 @@ try {
       ${ART[id]}<h1>${m.name}</h1><p style="top:214px;font-size:38px">${TAG[id]}</p><p style="top:272px;font-size:29px;opacity:.95">${m.minPlayers}–${m.maxPlayers} players · Play free online · Open Seat Games</p></body>`;
     await b.evaluate(`document.open();document.write(${JSON.stringify('<!doctype html>' + html)});document.close();new Promise(r=>setTimeout(r,250))`);
     const r = await b.send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(WEB, id, `og-${id}.png`), Buffer.from(r.result.data, 'base64'));
-    const f = path.join(WEB, id, 'index.html'), url = `${SITE}${id}/og-${id}.png`;
+    fs.writeFileSync(path.join(WEB, pageOf(id), `og-${pageOf(id)}.png`), Buffer.from(r.result.data, 'base64'));
+    const f = path.join(WEB, pageOf(id), 'index.html'), url = `${SITE}${pageOf(id)}/og-${pageOf(id)}.png`;
     fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll(`${SITE}og-image.png`, url).replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${m.name}: ${TAG[id]}`));
     console.log(id);
   }

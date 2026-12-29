@@ -1,4 +1,4 @@
-// Ironvale board for the Open Seat Games website. Draws the valley map and sends moves;
+// Sootwater board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
 import { panes } from '../panes.js?v=my8gij7c';
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
@@ -53,7 +53,7 @@ function nearest(svg, e) {
   return best;
 }
 
-const RULES = `<details class="rules"><summary>How to play Ironvale</summary><ul>
+const RULES = `<details class="rules"><summary>How to play Sootwater</summary><ul>
   <li>Two ages, the <b>canal age</b> and the <b>rail age</b>. Each round, everyone takes <b>2 actions</b> (just 1 in the very first round). Whoever spent least this round goes first next round.</li>
   <li><b>Build</b> an industry in your network: a town with one of your industries or links. Your first build can go anywhere. Build your lowest level of each type first. In the canal age, one of your industries per town.</li>
   <li><b>Coal</b> must reach the build along built links (anyone's), or be bought from the market through a link to a port. <b>Iron</b> can come from anywhere. Using the last cube from a colliery or ironworks scores it for its owner.</li>
@@ -76,7 +76,7 @@ export function mount(el, ctx) {
       <section class="iv-pane"><h2 class="iv-label">Your industries<span class="lore-tip"> · tap one for its story</span></h2><div data-r="stacks"></div></section>
       <details class="iv-pane iv-fold" ${fold}><summary><h2 class="iv-label">Markets and ports</h2></summary><div data-r="markets"></div></details>
       <section class="iv-pane"><h2 class="iv-label">Industrialists</h2><div data-r="players"></div></section>
-      <details class="iv-pane iv-fold" ${fold}><summary><h2 class="iv-label">The Vale gazette</h2></summary><ol class="iv-log" data-r="log"></ol></details>
+      <details class="iv-pane iv-fold" ${fold}><summary><h2 class="iv-label">The Sootwater gazette</h2></summary><ol class="iv-log" data-r="log"></ol></details>
     </div></div><div data-r="overlay"></div>`;
   const $ = panes(el);
   let snap = null, busy = false, sheet = null, mode = null, btype = null;

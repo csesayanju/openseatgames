@@ -112,7 +112,7 @@ const SOUNDS = {
   trick: () => { noise({ dur: 0.25, freq: 800, to: 2400, q: 1, vol: 0.08 }); tone(784, { at: 0.08, dur: 0.2, type: 'triangle', vol: 0.12 }); },
   gust: () => { noise({ dur: 0.7, freq: 400, to: 2600, q: 0.8, vol: 0.13 }); tone(988, { at: 0.3, dur: 0.35, vol: 0.12 }); },
   score: () => notes([659, 784, 988, 1319], { step: 0.08, dur: 0.3, type: 'triangle', vol: 0.15 }),
-  // Ironvale and Steamreach
+  // Sootwater and Steamreach
   forge: () => { [0, 0.16, 0.32].forEach((a, i) => { noise({ at: a, dur: 0.06, freq: 2400 - i * 200, q: 5, vol: 0.2 }); tone(620 - i * 40, { at: a, dur: 0.18, type: 'triangle', vol: 0.1 }); }); noise({ at: 0.45, dur: 0.5, freq: 300, q: 0.8, vol: 0.12, type: 'lowpass' }); },
   splash: () => { noise({ dur: 0.35, freq: 1800, to: 500, q: 1, vol: 0.16 }); noise({ at: 0.18, dur: 0.5, freq: 600, to: 250, q: 0.8, vol: 0.1, type: 'lowpass' }); },
   rail: () => { [0, 0.13, 0.42, 0.55].forEach(a => { noise({ at: a, dur: 0.04, freq: 3200, q: 8, vol: 0.18 }); tone(1900, { at: a, dur: 0.12, type: 'square', vol: 0.04 }); }); },

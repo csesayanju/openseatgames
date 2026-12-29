@@ -3,17 +3,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PAGE, pageOf } from '../web/games/pages.js';
 const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'web'), SITE = 'https://csesayanju.github.io/openseatgames/';
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name === 'index.html' ? [path.join(d, e.name)] : []));
 const chars = s => [...new Intl.Segmenter('bn', { granularity: 'grapheme' }).segment(s.replace(/&amp;/g, '&'))].length;
 const sitemap = [...fs.readFileSync(path.join(WEB, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-const GAMES = fs.readdirSync(path.join(WEB, 'games'), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
+const GAMES = fs.readdirSync(path.join(WEB, 'games'), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => pageOf(e.name));
 const local = u => (u.startsWith(SITE) ? path.join(WEB, u.slice(SITE.length).split(/[?#]/)[0], u.endsWith('/') ? 'index.html' : '') : null);
-let bad = 0, pages = 0; const titles = new Map(), descs = new Map(), urls = new Set();
+let bad = 0, pages = 0, moved = 0; const titles = new Map(), descs = new Map(), urls = new Set();
 for (const f of walk(WEB)) {
   const s = fs.readFileSync(f, 'utf8'), rel = path.relative(WEB, f).replace(/\\/g, '/').replace(/index\.html$/, ''), url = SITE + rel, no = [];
   const get = re => (s.match(re) || [])[1] || '', need = (ok, why) => { if (!ok) no.push(why); };
   if (/name="robots" content="[^"]*noindex/.test(s)) { if (sitemap.includes(url)) { bad++; console.log(`FAIL ${rel}: hidden from search but in the sitemap`); } continue; }
+  if (/http-equiv="refresh"/.test(s)) { // a renamed game's old address: sends people on, and is not in the sitemap
+    const was = rel.split('/').at(-2), to = url.replace(`/${was}/`, `/${PAGE[was]}/`);
+    if (!PAGE[was] || sitemap.includes(url) || !s.includes(`<link rel="canonical" href="${to}">`) || !fs.existsSync(local(to)) || !s.includes(`location.replace('../${PAGE[was]}/' + location.search + location.hash)`)) { bad++; console.log(`FAIL ${rel}: the old address doesn't lead to the new page`); }
+    moved++; continue;
+  }
   pages++; urls.add(url);
   const title = get(/<title>([^<]*)<\/title>/), desc = get(/<meta name="description" content="([^"]*)"/), plain = rel === 'privacy/';
   need(title && chars(title) <= 62, `title is ${chars(title)} characters (62 at most)`); need(chars(desc) >= 50 && chars(desc) <= 160, `description is ${chars(desc)} characters (50 to 160)`);
@@ -33,5 +39,6 @@ for (const f of walk(WEB)) {
   if (no.length) { bad++; console.log(`FAIL ${rel || 'home'}: ${no.join('; ')}`); }
 }
 for (const u of sitemap) if (!urls.has(u)) { bad++; console.log(`FAIL sitemap lists a page that isn't there: ${u}`); }
+if (moved !== Object.keys(PAGE).length * 3) { bad++; console.log('FAIL a renamed game needs its old address in all three languages (node tools/langpages.mjs)'); }
 console.log(bad ? `${bad} page(s) need work` : `ok   ${pages} pages: titles, descriptions, language versions, share pictures, structured data and links`);
 process.exit(bad ? 1 : 0);
