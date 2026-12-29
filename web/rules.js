@@ -1,13 +1,13 @@
 // The rulebooks (rules/?game=<id>): the short guide, the pictures and the full rules of a game in the look on screen, to
 // read at the table or print. The rules are taken from the game's own board, so a rule is written in one place only.
-import { GAMES, LOOKS, TIME_BN, esc, langHTML } from './core.js?v=my8of0dn';
-import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=my8of0dn';
-import { wantsEnglish } from './games/reword.js?v=my8of0dn';
-import { pageOf } from './games/pages.js?v=my8of0dn';
-import { DEMOS } from './games/demos.js?v=my8of0dn';
-import { ART } from './art.js?v=my8of0dn';
-import { cardHTML, wordsIn } from './coach.js?v=my8of0dn';
-import { trackVisit } from './stats.js?v=my8of0dn';
+import { GAMES, LOOKS, TIME_BN, esc, langHTML } from './core.js?v=my8tntzh';
+import { siteLook, setSiteLook, applyLook, mountLookPicker } from './looks.js?v=my8tntzh';
+import { wantsEnglish } from './games/reword.js?v=my8tntzh';
+import { pageOf } from './games/pages.js?v=my8tntzh';
+import { DEMOS } from './games/demos.js?v=my8tntzh';
+import { ART } from './art.js?v=my8tntzh';
+import { cardHTML, wordsIn } from './coach.js?v=my8tntzh';
+import { trackVisit } from './stats.js?v=my8tntzh';
 trackVisit('/rules/');
 
 const T = {
@@ -28,7 +28,7 @@ function list() {
 }
 /** The rules as the board has them: the game's own view draws its demo table once, out of sight (which also brings its icons). */
 async function fromBoard(look) {
-  const [D, V, E] = await Promise.all([import(`./games/${id}/demo.js?v=my8of0dn`), import(`./games/${id}/view.js?v=my8of0dn`), import(`./games/${id}/engine.js?v=my8of0dn`)]);
+  const [D, V, E] = await Promise.all([import(`./games/${id}/demo.js?v=my8tntzh`), import(`./games/${id}/view.js?v=my8tntzh`), import(`./games/${id}/engine.js?v=my8tntzh`)]);
   const s = D.script(look).state, n = s.players ? s.players.length : s.n, box = document.createElement('div');
   box.className = 'pf-book-board'; box.inert = true; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = '<div class="pf-gamewrap"></div>'; document.querySelectorAll('.pf-book-board').forEach(x => x.remove()); document.body.appendChild(box);
@@ -51,9 +51,9 @@ async function draw() {
   if (!id) { list(); return; }
   const mine = ++turn, look = words(), t = T[look], c = wordsIn(look), m = GAMES[id].meta, name = nameOf(id, look);
   document.title = `${t.of(name)} | Open Seat Games`;
-  if (!document.querySelector(`link[data-game="${id}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=my8of0dn`; l.dataset.game = id; document.head.appendChild(l); }
+  if (!document.querySelector(`link[data-game="${id}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../games/${id}/${id}.css?v=my8tntzh`; l.dataset.game = id; document.head.appendChild(l); }
   try {
-    const [h, rules] = await Promise.all([import(`./games/${id}/howto.js?v=my8of0dn`), fromBoard(look)]);
+    const [h, rules] = await Promise.all([import(`./games/${id}/howto.js?v=my8tntzh`), fromBoard(look)]);
     if (mine !== turn) return;
     const slides = look && h.skinned ? h.skinned(look) : h.slides;
     book.innerHTML = `<div class="pf-banner${ART[id] ? ' has-art' : ''} pf-noprint" style="background:${GAMES[id].art}">${ART[id] || ''}<h1>${langHTML(name)}</h1><p>${t.players(m.minPlayers, m.maxPlayers)} · ${esc(look === 'bangla' ? TIME_BN(m.time) : m.time)}</p></div>

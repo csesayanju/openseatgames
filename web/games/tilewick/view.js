@@ -1,18 +1,18 @@
 // Tilewick board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. A turn: pick a place on the map, turn the tile until you like it, choose where a helper stands, then confirm.
 // The map pans and zooms: drag, pinch, the wheel, the arrow keys, or the buttons on its corner.
-import { panes } from '../panes.js?v=my8of0dn';
+import { panes } from '../panes.js?v=my8tntzh';
 import {
   TILES, HELPERS, ROAD, TOWN, TOWN_OPEN, MARKET, MARKET_OPEN, SHRINE, FIELD,
   features, places, preview, standable, pointsOf, worthOf, holders, totals, drawsFor,
-} from './engine.js?v=my8of0dn';
-import { tileArt, tileSVG, helperArt, spotOf } from './draw.js?v=my8of0dn';
-import { PROLOGUE, STORIES } from './lore.js?v=my8of0dn';
-import { DESI } from './desi.js?v=my8of0dn';
-import { BANGLA } from './bangla.js?v=my8of0dn';
-import { swapper, wantsEnglish } from '../reword.js?v=my8of0dn';
-import { keyboard } from '../keys.js?v=my8of0dn';
-import { mover, turnOf } from '../moves.js?v=my8of0dn';
+} from './engine.js?v=my8tntzh';
+import { tileArt, tileSVG, helperArt, spotOf } from './draw.js?v=my8tntzh';
+import { PROLOGUE, STORIES } from './lore.js?v=my8tntzh';
+import { DESI } from './desi.js?v=my8tntzh';
+import { BANGLA } from './bangla.js?v=my8tntzh';
+import { swapper, wantsEnglish } from '../reword.js?v=my8tntzh';
+import { keyboard } from '../keys.js?v=my8tntzh';
+import { mover, turnOf } from '../moves.js?v=my8tntzh';
 
 const s1 = n => (n === 1 ? '' : 's');
 const pt = n => `${n} point${s1(n)}`;
