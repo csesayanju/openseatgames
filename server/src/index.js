@@ -75,14 +75,20 @@ async function sameKey(a, b) {
 /* ---------------- rate limits ----------------
  * A fixed window per address and kind, kept in this Worker's memory only (addresses are never stored or logged).
  * Each Cloudflare location runs its own copy, so this stops floods and scripts rather than counting exactly.
- * Generous on purpose: many phones share one address (carrier NAT), as do schools and offices. */
-const LIMITS = { create: [60, 600e3], join: [120, 60e3], read: [600, 60e3], count: [300, 60e3] };
+ * Two windows each: a short one with room for a full hall on one Wi-Fi (300 phones that all lose it and come back; see
+ * tools/crowd.mjs), and an hour that keeps one address from using up the free plan's day. */
+const HOUR = 3600e3;
+const LIMITS = { create: [[300, 600e3], [600, HOUR]], join: [[800, 60e3], [6000, HOUR]], read: [[3000, 60e3], [40000, HOUR]], count: [[1000, 60e3], [6000, HOUR]] };
 const windows = new Map();
 function overLimit(kind, req, env) {
-  const ip = req.headers.get('CF-Connecting-IP') || 'local', [max, span] = LIMITS[kind], now = Date.now();
-  const key = kind + ':' + ip; let w = windows.get(key);
-  if (!w || now - w.t > span) { if (windows.size > 50000) windows.clear(); w = { t: now, n: 0 }; windows.set(key, w); }
-  return ++w.n > max * (Number(env.RATE_SCALE) || 1);
+  const ip = req.headers.get('CF-Connecting-IP') || 'local', now = Date.now(), scale = Number(env.RATE_SCALE) || 1;
+  let over = false;
+  for (const [max, span] of LIMITS[kind]) {
+    const key = `${kind}:${span}:${ip}`; let w = windows.get(key);
+    if (!w || now - w.t > span) { if (windows.size > 50000) windows.clear(); w = { t: now, n: 0 }; windows.set(key, w); }
+    if (++w.n > max * scale) over = true;
+  }
+  return over;
 }
 const tooMany = origin => new Response(JSON.stringify({ error: 'Too many requests from your connection. Please wait a minute and try again.' }),
   { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '60', ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}) } });
@@ -300,7 +306,7 @@ export class Room extends DurableObject {
   async stopGame(why) {
     const r = this.room; r.status = 'over'; r.stopped = why; r.undo = [];
     await this.logError('stopped', { msg: why, moves: r.moves || 0 });
-    await this.stat('game', { code: r.code, end: true, moves: r.moves || 0 });
+    this.note('game', { code: r.code, end: true, moves: r.moves || 0 });
   }
   async ended() {
     const r = this.room; r.status = 'over'; r.undo = [];
@@ -313,12 +319,14 @@ export class Room extends DurableObject {
         }
       } catch { /* the board is best effort */ }
     }
-    await this.stat('game', { code: r.code, end: true, moves: r.moves || 0 });
+    this.note('game', { code: r.code, end: true, moves: r.moves || 0 });
     for (const ws of this.openSockets()) {
       const a = ws.deserializeAttachment() || {};
-      if (a.did && r.seats.some(x => !x.bot && x.pid === a.pid)) await this.stat('ev', { did: a.did, ev: 'finish', game: r.game });
+      if (a.did && r.seats.some(x => !x.bot && x.pid === a.pid)) this.note('ev', { did: a.did, ev: 'finish', game: r.game });
     }
   }
+  /** The stats are written after the players have been answered: a hall full of phones must not queue for them. */
+  note(path, body) { this.ctx.waitUntil(this.stat(path, body)); }
   async stat(path, body) { try { await statsStub(this.env).fetch('https://stats/' + path, { method: 'POST', body: JSON.stringify(body) }); } catch { /* stats are optional */ } }
   async endSession(ws) {
     const a = ws.deserializeAttachment() || {};
@@ -326,7 +334,7 @@ export class Room extends DurableObject {
     a.ended = true;
     try { ws.serializeAttachment(a); } catch { /* closed */ }
     const seated = !!(this.room && this.room.seats.some(s => s.pid === a.pid));
-    await this.stat('close', { sid: a.sid, seated, status: this.room ? this.room.status : 'closed' });
+    this.note('close', { sid: a.sid, seated, status: this.room ? this.room.status : 'closed' });
   }
   game() { return GAMES[this.room.game]; }
 
@@ -365,7 +373,7 @@ export class Room extends DurableObject {
     const did = url.searchParams.get('did') || '';
     const sid = DID_RE.test(did) ? crypto.randomUUID() : null;
     server.serializeAttachment({ pid, name, sid, did: sid ? did : '' });
-    if (sid) await this.stat('open', { sid, did, game: this.room.game, code: this.room.code, seated: this.room.seats.some(s => s.pid === pid), status: this.room.status });
+    if (sid) this.note('open', { sid, did, game: this.room.game, code: this.room.code, seated: this.room.seats.some(s => s.pid === pid), status: this.room.status });
     const seat = this.room.seats.find(s => s.pid === pid);
     if (seat && seat.name !== name) { seat.name = name; await this.save(); await this.syncLobby(); }
     if (seat && (seat.goneAt || seat.auto)) { // back again: take the seat back from the stand-in bot
@@ -668,7 +676,7 @@ export class Room extends DurableObject {
         r.weeklyRes = null;
         r.status = 'playing'; r.moveAt = Date.now(); r.at = null; r.last = null;
         r.seats.forEach(x => { x.auto = false; });
-        await this.stat('game', { code: r.code, game: r.game, humans: r.seats.filter(s => !s.bot).length, bots: r.seats.filter(s => s.bot).length });
+        this.note('game', { code: r.code, game: r.game, humans: r.seats.filter(s => !s.bot).length, bots: r.seats.filter(s => s.bot).length });
         changed = lobbyChanged = true; break;
       case 'move': {
         if (r.status !== 'playing' || !r.state) return fail('The game is not in play.');
@@ -685,7 +693,7 @@ export class Room extends DurableObject {
         r.rec = record(r.rec, seatIdx, msg.move, chance ? seed : 0, took);
         r.state = res.state; r.moves = (r.moves || 0) + 1; this.history = [];
         r.seats[seatIdx].auto = false; this.moved(seatIdx, false, before);
-        { const at = ws.deserializeAttachment() || {}; if (at.did && !at.moved) { at.moved = true; try { ws.serializeAttachment(at); } catch {} await this.stat('ev', { did: at.did, ev: 'move', game: r.game }); } } // funnel: first move this visit
+        { const at = ws.deserializeAttachment() || {}; if (at.did && !at.moved) { at.moved = true; try { ws.serializeAttachment(at); } catch {} this.note('ev', { did: at.did, ev: 'move', game: r.game }); } } // funnel: first move this visit
         if (safely(() => g.isOver(r.state), false)) { await this.ended(); }
         changed = true; break;
       }
