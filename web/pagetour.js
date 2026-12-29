@@ -3,6 +3,7 @@
 // each one beside the rule on this page that it pictures. Opens by itself the first time a device
 // visits one of these pages; the header Tour button replays it.
 import { startTour, tourSeen } from './tour.js?v=my8gvhfn';
+import { wordsIn } from './coach.js?v=my8gvhfn';
 import { DEMOS } from './games/demos.js?v=my8gvhfn';
 import { ART } from './art.js?v=my8gvhfn';
 import { trackVisit } from './stats.js?v=my8gvhfn';
@@ -86,7 +87,10 @@ if (banner && ART[id]) { banner.insertAdjacentHTML('afterbegin', ART[id]); banne
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-look'] });
     b.addEventListener('click', () => import('./demo.js?v=my8gvhfn').then(d => d.playDemo({ id, skin: lookNow(), name: name.trim(), onRules: go,
       onPlay: () => { const a = document.querySelector('.pf-cta-bots') || cta; if (a) location.href = a.href; } })).catch(go));
-    row.append(b);
+    const learn = document.createElement('a'), book = document.createElement('a'), words = () => { const w = wordsIn(lookNow()); learn.textContent = `🎓 ${w.learn}`; book.textContent = w.book; };
+    learn.className = book.className = 'pf-btn'; learn.href = `../?learn=${id}`; book.href = `../rules/?game=${id}`; words();
+    new MutationObserver(words).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-look'] });
+    row.append(learn, b, book);
   }
 }
 document.getElementById('pf-tour').addEventListener('click', go);

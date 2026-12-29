@@ -229,7 +229,7 @@ export function roomView(code, key = '') {
   /* "Confirm each move" (per device): the server checks and describes the move, then you send it or change it */
   const confirmOn = () => lsGet('confirm') === '1';
   let hintBack = 0; // the timer that gives the suggestion buttons back if a tapped move gets no answer
-  const sendMove = move => (confirmOn() ? send({ t: 'preview', move }) : send({ t: 'move', move }));
+  const sendMove = move => { if (coach) coach.moved(); return (confirmOn() ? send({ t: 'preview', move }) : send({ t: 'move', move })); };
   function closeConfirm(resetBoard) {
     const box = $('pf-confirm'); if (!box) return;
     box.remove(); document.removeEventListener('keydown', confirmKey, true);
@@ -307,10 +307,11 @@ export function roomView(code, key = '') {
       if (m.room.you >= 0 && lsGet(`howto-${m.room.game}`) !== '1') hold('tour', true); // the guide is about to open: no bot moves before it is read
       roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>${W.watching}</p><p class="pf-turnline" id="pf-turnline" hidden></p><div class="pf-undo" id="pf-undo" hidden><button class="pf-btn" type="button" data-act="undo"><span aria-hidden="true">↶</span> ${W.undo}</button></div><section class="pf-results" id="pf-results" hidden aria-live="polite"></section><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div><p class="pf-tablefoot" id="pf-tablefoot" hidden><button class="pf-linkbtn" type="button" data-act="report">${W.reportBtn}</button></p>`;
       $('pf-hints').addEventListener('click', e => {
+        const k = e.target.closest('button[data-coach]'); if (k && coach) { if (k.dataset.coach === 'stop') stopCoach(); else coach.show(); return; }
         const b = e.target.closest('button[data-hint]'); if (!b || !snap || !snap.hints) return;
         const h = snap.hints[+b.dataset.hint]; if (!h) return;
-        $('pf-hints').querySelectorAll('button').forEach(x => { x.disabled = true; });
-        play('hint');
+        $('pf-hints').querySelectorAll('[data-hint]').forEach(x => { x.disabled = true; });
+        play('hint'); if (coach) coach.moved();
         send({ t: 'move', move: h.move });
         // a new board redraws the suggestions; if none comes (a dropped message), give the buttons back instead of leaving them dead
         clearTimeout(hintBack); hintBack = setTimeout(() => { if (mode === 'game' && snap) renderHints(); }, 4000);
@@ -331,7 +332,8 @@ export function roomView(code, key = '') {
       gameView = mod.mount(gameEl, { send: sendMove, command: send, toast, skin: m.room.skin || '' });
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
-      tourMod().then(t => { if (!t.tourSeen(`osg-howto-${m.room.game}`)) setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600); else hold('tour', false); }).catch(() => hold('tour', false));
+      if (m.room.you >= 0 && lsGet(`howto-${m.room.game}`) !== '1') setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600);
+      else { hold('tour', false); if (sessionStorage.getItem('osg-learn') === code && m.room.you >= 0) startCoach(); }
     }
     const w = $('pf-watch'); if (w) w.hidden = m.room.you >= 0;
     renderHints();
@@ -361,7 +363,8 @@ export function roomView(code, key = '') {
     if (!moment || !alive || !gameEl || reading.size || document.querySelector('.pf-ask,.pf-tour,.pf-demo')) return;
     const { text, el } = moment, quiet = still(); moment = null;
     const r = el && el.getBoundingClientRect();
-    if (r && r.height && (r.bottom < 70 || r.top > innerHeight - 40)) el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' });
+    if (sessionStorage.getItem('osg-learn') === code) seeCoach(); // the lesson first; it can show the place itself
+    else if (r && r.height && (r.bottom < 70 || r.top > innerHeight - 40)) el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' });
     gameEl.querySelectorAll('.pf-moment').forEach(x => x.remove());
     if (!text) return; // the board says it itself (an offer to answer)
     const n = document.createElement('div'); n.className = 'pf-moment'; n.setAttribute('aria-hidden', 'true'); n.textContent = text; // the turn is read out by sounds()
@@ -627,21 +630,63 @@ export function roomView(code, key = '') {
     const el = $('pf-hints'); if (!el) return;
     const h = snap.hints || [], r = snap.room;
     // while the others play (or answer your offer), the box keeps its place with its buttons off: the board below must not jump twice a turn
-    if (!h.length && r.status === 'playing' && r.hints && el.innerHTML) { el.classList.add('wait'); el.querySelectorAll('button').forEach(b => { b.disabled = true; }); return; }
+    if (!h.length && r.status === 'playing' && r.hints && el.innerHTML) { el.classList.add('wait'); el.querySelectorAll('[data-hint]').forEach(b => { b.disabled = true; }); return; }
     el.classList.remove('wait');
+    el.classList.toggle('pf-coach', !!coach);
+    if (coach && r.status === 'over') { el.style.minHeight = ''; el.hidden = false; el.innerHTML = coach.html([], snap.view, true); return; }
     if (!h.length) { el.hidden = true; el.innerHTML = ''; el.style.minHeight = ''; return; }
     if (!el.hidden) el.style.minHeight = `${Math.min(260, Math.max(parseFloat(el.style.minHeight) || 0, el.offsetHeight))}px`; // as tall as the tallest so far
     el.hidden = false;
-    el.innerHTML = `<h2>${W.suggested}</h2><ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button></li>`).join('')}</ol>`;
+    el.innerHTML = `${coach ? `${coach.html(h, snap.view)}<h3>${coach.words.tryIt}</h3>` : `<h2>${W.suggested}</h2>`}<ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button></li>`).join('')}</ol>`;
   }
-  /** In a game, the header button (and the first game on a device) shows one round playing itself, where the game has a
-   *  demo; its last card leads on to the illustrated How to play. */
+  /** In a game, the header button (and the first game on a device) opens the short guide: the goal, your turn, the end.
+   *  From there: the coach, one round playing itself, the pictures, or the rulebook. */
+  let coach = null;
+  const guideLook = () => { const s = snap.room.skin || ''; return s === 'bangla' && wantsEnglish() ? '' : s; };
+  const guideName = () => bare(lookName(snap.room.game, snap.room.skin) || GAMES[snap.room.game].meta.name);
+  const alone = () => snap.room.seats.every((s, i) => s.bot || i === snap.room.you);
   function gameTour() {
+    if (mode !== 'game' || !snap) return false;
+    const r = snap.room, id = r.game, learning = sessionStorage.getItem('osg-learn') === code;
+    // the coach needs the suggested moves: they are on, or you are the host with only bots to play against
+    const canTeach = r.you >= 0 && r.status === 'playing' && !r.weekly && (r.hints || (r.isHost && alone()));
+    closeReveal(); hold('tour', true);
+    import('./coach.js?v=my8gvhfn').then(c => {
+      if (!alive || mode !== 'game') return;
+      c.shortGuide({ id, look: guideLook(), name: guideName(), teach: canTeach && !coach && !learning, done: key => {
+        lsSet(`howto-${id}`, '1');
+        if (key === 'watch') { watchRound(); return; }
+        if (key === 'pics') { rulesTour(); return; }
+        if (key === 'teach' || (learning && canTeach)) startCoach();
+        hold('tour', false);
+      } });
+    }).catch(rulesTour);
+    return true;
+  }
+  /** Turn the coach on at this table (kept if the page reloads). */
+  function startCoach() {
+    const r = snap.room, id = r.game, look = guideLook(), name = guideName();
+    sessionStorage.setItem('osg-learn', code);
+    if (r.isHost && alone()) { if (!r.hints) send({ t: 'hints', on: true }); if (r.level !== 'easy') send({ t: 'level', level: 'easy' }); }
+    Promise.all([import('./coach.js?v=my8gvhfn'), import(`./games/${id}/howto.js?v=my8gvhfn`)]).then(([c, h]) => {
+      if (!alive || mode !== 'game' || snap.room.game !== id) return;
+      coach = c.makeCoach({ id, code, look, name, slides: look && h.skinned ? h.skinned(look) : h.slides }); renderHints(); seeCoach();
+    }).catch(() => {}); // the suggested moves are still there
+  }
+  function seeCoach() {
+    const el = $('pf-hints'), r = el && el.getBoundingClientRect();
+    if (r && r.height && (r.top < 60 || r.top > innerHeight / 2)) el.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
+  }
+  function stopCoach() {
+    coach = null; sessionStorage.removeItem('osg-learn'); const el = $('pf-hints'); el.innerHTML = ''; el.hidden = true;
+    if (snap.room.isHost && alone()) send({ t: 'hints', on: false }); else renderHints();
+  }
+  function watchRound() {
     if (mode !== 'game' || !snap) return false;
     const id = snap.room.game, skin = snap.room.skin || '';
     if (!DEMOS[id]) return rulesTour();
     closeReveal(); hold('tour', true);
-    import('./demo.js?v=my8gvhfn').then(d => d.playDemo({ id, skin, english: wantsEnglish(), name: bare(lookName(id, skin) || GAMES[id].meta.name),
+    import('./demo.js?v=my8gvhfn').then(d => d.playDemo({ id, skin, english: wantsEnglish(), name: guideName(),
       onClose: () => { lsSet(`howto-${id}`, '1'); hold('tour', false); }, onRules: rulesTour })).catch(rulesTour);
     return true;
   }
@@ -672,7 +717,7 @@ export function roomView(code, key = '') {
     clearTimeout(tasteTimer); startMusic(theme);
     tasteTimer = setTimeout(() => { if (mode === 'lobby') stopMusic(); }, 3000);
   }
-  function teardownGame() { closeReveal(); if (document.querySelector('.pf-review')) import('./review.js?v=my8gvhfn').then(x => x.closeReview()).catch(() => {}); record = stats = null; asked = ''; hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=my8gvhfn').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { coach = null; const gd = $('pf-guide'); if (gd) gd.remove(); closeReveal(); if (document.querySelector('.pf-review')) import('./review.js?v=my8gvhfn').then(x => x.closeReview()).catch(() => {}); record = stats = null; asked = ''; hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=my8gvhfn').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function skinPicker(r, g) {
     const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
