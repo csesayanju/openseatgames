@@ -1,6 +1,7 @@
 // The Railspan map: one layout for each look (same cities by number, same routes; only the places on the paper differ),
 // the scenery behind it, and the drawing itself. No borders are drawn on any map: only hills, rivers and the sea.
 import { ROUTES, CITY } from './engine.js?v=my93iful';
+import { blob, keep } from '../scenery.js?v=my93iful';
 
 /** pos: where each city stands; lab: where its name goes; art: small scenery as "kind x y"; sea and river: paths. */
 export const LAYOUT = {
@@ -44,7 +45,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 /** One piece of scenery, moved a little and sized a little differently each time so it doesn't stand in rows; some are left out. */
 const scenery = (t, i) => {
   const [k, x, y] = t.split(' '), wob = n => ((i * 7919 + n * 104729) % 97) / 97; if (k !== 'boat' && wob(3) < 0.26) return '';
-  return `<g transform="translate(${(+x + 30 * wob(1) - 15).toFixed(0)} ${(+y + 34 * wob(2) - 17).toFixed(0)}) scale(${(0.78 + 0.5 * wob(5)).toFixed(2)})">${ART[k]}</g>`;
+  return `<g transform="translate(${(+x + 30 * wob(1) - 15).toFixed(0)} ${(+y + 34 * wob(2) - 17).toFixed(0)}) scale(${(0.78 + 0.5 * wob(5)).toFixed(2)})"><g class="sh">${ART[k]}</g>${ART[k]}</g>`;
+};
+/** One sheet of cut paper made of many blobs: its shadow, its light edge, then the paper, so blobs that touch are one shape. */
+const cut = (d, c) => (d ? `<path class="cast" d="${d}" transform="translate(3 5)"/><path class="rim" d="${d}"/><path class="${c}" d="${d}"/>` : '');
+/** The high ground under the hills and the woods, in layers. */
+const ground = M => {
+  const at = M.art.split(',').map(t => t.split(' ')), of = (kinds, a, b, n) => at.map(([k, x, y], i) => (kinds.includes(k) ? blob(+x, +y + 6, a, b, i + n, 0.2, 9) : '')).join('');
+  return cut(of(['pine', 'palm'], 52, 44, 1), 'wood') + cut(of(['peak', 'dune'], 66, 52, 40), 'hi1') + cut(of(['pine', 'palm'], 39, 34, 80), 'wood2') + cut(of(['peak'], 44, 33, 120), 'hi2');
 };
 /** Where a name is written, by its side of the city: x, y, anchor. */
 const SIDE = { n: [0, -20, 'middle'], s: [0, 38, 'middle'], e: [19, 9, 'start'], w: [-19, 9, 'end'], ne: [9, -17, 'start'], nw: [-9, -17, 'end'], se: [9, 34, 'start'], sw: [-9, 34, 'end'] };
@@ -68,13 +76,13 @@ export function mapSVG(v, o) {
     }
     const mid = own === null ? '' : `<g class="tag" transform="translate(${(d * (R.twin === null ? 0.5 : off < 0 ? 0.36 : 0.64)).toFixed(1)} ${off}) rotate(${(-turn).toFixed(1)})"><circle r="11"/><text y="5.5">${esc(o.marks[own])}</text></g>`;
     return `<g class="rs-tr ${own !== null ? `own c${own}` : R.c ? `k-${R.c}` : 'any'} ${can.has(R.id) ? 'can' : ''} ${shut.has(R.id) ? 'shut' : ''} ${o.fresh === R.id ? 'fresh' : ''}" transform="translate(${a[0]} ${a[1]}) rotate(${turn.toFixed(1)})" ${o.still ? '' : `data-link="${R.link}" data-nokey`}>
-      <path class="hit" d="M20 ${off * 1.6}H${(d - 20).toFixed(1)}" style="stroke-width:${off ? 24 : 42}"/>${slots}${mid}</g>`;
+      <path class="hit" d="M20 ${off * 1.6}H${(d - 20).toFixed(1)}" style="stroke-width:${off ? 24 : 42}"/><path class="bed" d="M15 ${off + 1.5}H${(d - 15).toFixed(1)}"/>${slots}${mid}</g>`;
   };
   const town = (n, i) => {
     const [x, y, anchor] = SIDE[M.lab[i]];
-    return `<g class="rs-city ${hot.has(i) ? 'hot' : ''}" transform="translate(${P[i][0]} ${P[i][1]})" ${o.still ? '' : `data-city="${i}" aria-label="${esc(o.label(i))}"`}><circle class="hit" r="34"/>${hot.has(i) ? '<circle class="ring" r="23"/>' : ''}<circle class="dot" r="12"/><circle class="pip" r="4.5"/><text x="${x}" y="${y}" text-anchor="${anchor}">${esc(n)}</text></g>`;
+    return `<g class="rs-city ${hot.has(i) ? 'hot' : ''}" transform="translate(${P[i][0]} ${P[i][1]})" ${o.still ? '' : `data-city="${i}" aria-label="${esc(o.label(i))}"`}><circle class="hit" r="34"/>${hot.has(i) ? '<circle class="ring" r="23"/>' : ''}<circle class="cast" cx="1.5" cy="3.5" r="13.500"/><circle class="dot" r="12"/><circle class="pip" r="4.5"/><text x="${x}" y="${y}" text-anchor="${anchor}">${esc(n)}</text></g>`;
   };
   return `<svg class="rs-map" viewBox="${o.box || M.box}" ${o.still ? 'aria-hidden="true"' : `role="group" aria-label="${esc(o.title || '')}"`}>
-    <g class="rs-land" aria-hidden="true">${M.sea.map(d => `<path class="sea" d="${d}"/>`).join('')}${M.river.map(d => `<path class="river" d="${d}"/>`).join('')}${M.art.split(',').map(scenery).join('')}</g>
+    <g class="rs-land" aria-hidden="true">${keep(`rs-${o.skin || ''}`, () => ground(M) + M.river.map(d => `<path class="bank" d="${d}"/><path class="river" d="${d}"/>`).join('') + M.sea.map(d => `<path class="beach" d="${d}"/><path class="deep" d="${d}"/><path class="sea" d="${d}"/>`).join('') + M.art.split(',').map(scenery).join(''))}</g>
     <g>${ROUTES.map(track).join('')}</g><g>${CITY.map((_, i) => town(o.city[i], i)).join('')}</g></svg>`;
 }
