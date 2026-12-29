@@ -182,3 +182,5 @@
 @media (prefers-reduced-motion:reduce){
   .nf *,.nf *::before,.nf *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.nf.pf-mine [data-m]:not(:disabled),.nf.pf-mine [data-h]:not(.sel){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

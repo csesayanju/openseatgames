@@ -7,6 +7,7 @@ import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { DESI } from './desi.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -183,6 +184,15 @@ export function mount(el, ctx) {
     if (key !== focused) { focused = key; const f = root.querySelector && root.querySelector('.nf-sheet .nf-btn:not(:disabled)'); if (f && f.focus) f.focus(); }
   }
 
+  // what just happened: a dish goes from its stall to whoever took it; a platter's points rise above it
+  const token = c => `<span class="cu-${CARDS[c].cu}" style="color:var(--c)">${ico(CARDS[c].cu)}</span>`;
+  const moves = mover(el, { you: () => R().you, keep: ['[data-m]', '[data-h]'], show(e, k, a) {
+    const me = e.p === R().you, home = k.seat(e.p, '.nf-hand');
+    if (e.k === 'take') { const to = (me && k.one(`[data-h="${e.c}"]`)) || home; k.fly(k.was('[data-m]', e.slot), to, token(e.c), { onLand: () => k.bump(to) }); }
+    else if (e.k === 'serve') { const s = k.seat(e.p); e.cards.forEach((c, n) => { const h = me && a.players[e.p].hand ? a.players[e.p].hand.indexOf(c) : -1; if (h >= 0) k.fly(k.was('[data-h]', h), s, token(c), { delay: n * 80 }); });
+      e.cr.forEach(id => k.bump(k.one(`[data-crave="${id}"]`))); k.float(me ? home : s, `+${e.pts + e.cr.length * CRAVING_PTS}`, { delay: 500, cls: me ? 'me' : '' }); }
+  } });
+
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -216,11 +226,13 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
       if (changed && sheet && sheet.kind === 'dish' && snap.view && !snap.view.market.includes(sheet.c)) sheet = null;
       if (changed) sel = [];
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && mine(), V() && V().round, 'Your turn', $('market'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('nf'); },
   };

@@ -57,6 +57,18 @@ export const slides = [
   },
 ];
 
+const SLIDES_DESI = [
+  { title: 'Lakeer sabki ek, aangan apna', text: `Sabko <b>wahi ${STEPS} lakeerein</b> usi order mein milti hain, aur har koi apne ${SIZE}×${SIZE} aangan mein lagata hai. Sab <b>ek saath</b> lagate hain, toh kisi ka intezaar nahi. Sabse sundar aangan jeeta.` },
+  { title: 'Lakeer lagao', text: 'Ek khaali khana dabao, phir uske <b>bagal wala</b>. Palto toh dono rang jagah badal lete hain. Pasand aaye toh Banao dabao.' },
+  { title: 'Aaina chhaap deta hai', text: 'Phir is baari ka <b>aaina</b> dono khane dobara chhaapta hai: daayein-baayein, upar-neeche, tirchha, ya aadha chakkar. Abhi ka aaina <b>aur agle do</b> pehle se dikhte hain, toh aage ka soch ke lagao.' },
+  { title: 'Dhabbe se bacho', text: `Chhaap khaali khane pe giri toh rang lag jaata hai. Usi rang pe giri toh kuch nahi hota. <b>Doosre rang pe giri toh dhabba: −${SMUDGE}</b>.` },
+  { title: 'Bade design banao', text: `<b>Design</b> matlab ek rang ke khane, bagal-bagal jude hue. ${MIN_SHAPE} ya zyada khane: <b>har khane ka 1</b>. ${BIG_SHAPE} ya zyada: <b>har khane ke 2</b>. Aakhri lakeer ke baad jiske sabse zyada points, jeet uski. Barabari ho toh jiske dhabbe kam.` },
+];
+const CAPS_DESI = {
+  'One stroke': 'Ek lakeer', 'Your doorstep': 'Tumhara aangan', 'This stroke': 'Yeh lakeer', 'Flipped': 'Palti hui', 'Four mirrors': 'Chaar aaine',
+  'Left–right copy': 'Daayein-baayein chhaap', 'White copy on Blue': 'Neel pe Safed chhaap', 'Smudge': 'Dhabba', 'Shape of 3: 3 · shape of 6: 12': '3 ka design: 3 · 6 ka design: 12',
+};
+
 const SLIDES_BN = [
   { title: 'একই টান, নিজের উঠোন', text: `সবাই পায় <b>একই ${STEPS}টা টান</b>, একই ক্রমে, আর আঁকে নিজের ${SIZE}×${SIZE} উঠোনে। প্রতিটা টান সবাই দেয় <b>একসঙ্গে</b>, তাই কাউকে বসে থাকতে হয় না। সেরা উঠোন জেতে।` },
   { title: 'টান বসাও', text: 'একটা ফাঁকা ঘর ছোঁও, তারপর তার <b>পাশের</b> একটা। উল্টে দিলে রং দুটো জায়গা বদলায়। পছন্দ হলে \'আঁকো\' টেপো।' },
@@ -72,7 +84,7 @@ const CAPS_BN = {
 
 /** The slides in a table's look: the Bangla look shows Bengali slides and captions (drawings unchanged). */
 export function skinned(skin) {
-  if (skin === 'desi') { const sw = swapper(DESI); return slides.map(sl => ({ ...sl, title: sw(sl.title), text: sw(sl.text), art: sl.art.replace(/>([^<>]+)</g, (m, t) => (t.trim() ? `>${sw(t)}<` : m)) })); }
+  if (skin === 'desi') { const sw = swapper(DESI), cap = s => CAPS_DESI[s.trim()] || sw(s); return slides.map((sl, i) => ({ ...sl, ...SLIDES_DESI[i], art: sl.art.replace(/>([^<>]+)</g, (m, t) => (t.trim() ? `>${cap(t)}<` : m)) })); }
   if (skin !== 'bangla' || wantsEnglish()) return slides;
   const capBn = s => s.replace(/>([^<>]+)</g, (m, t) => (CAPS_BN[t.trim()] ? `>${CAPS_BN[t.trim()]}<` : m));
   return slides.map((sl, i) => ({ ...sl, ...SLIDES_BN[i], art: capBn(sl.art) }));

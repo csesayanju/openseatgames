@@ -9,6 +9,7 @@ import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { DESI } from './desi.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -228,6 +229,14 @@ export function mount(el, ctx) {
   }
 
   const focusCell = i => { const c = el.querySelector(`[data-cell="${i}"]`); if (c) c.focus(); };
+  // what just happened: everyone's strokes and copies appear together, and what each one earned rises above it
+  const moves = mover(el, { you, show(e, k, a, b) {
+    if (e.k !== 'step' || !b.shown) return;
+    const mineNow = b.shown.picks[you()];
+    if (mineNow) (mineNow.copies || []).forEach(c => k.bump(k.one(`[data-r="mine"] .dc-cell`, c)));
+    e.res.forEach(([g], i) => { const at = i === you() ? k.one('[data-r="mine"]') : k.one(`[data-seat="${i}"]`); if (g) k.float(at, `${g > 0 ? '+' : '−'}${Math.abs(g)}`, { delay: 250, cls: i === you() ? 'me' : '' }); });
+  } });
+
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -268,9 +277,11 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.step, x.view.over]) : '');
       if (k(s) !== k(snap)) { sel = null; flip = false; }
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => { const v = snap && snap.view; return turnOf(v && me() && !v.over && v.picks && v.picks[you()] === null, v && v.step, 'Place the stroke', $('mine'), LOOK && swapper(LOOK)); }, // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('dc'); },
   };

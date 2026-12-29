@@ -196,3 +196,5 @@
 @media (prefers-reduced-motion:reduce){
   .kf *,.kf *::before,.kf *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.kf.pf-mine .kf-bidn,.kf.pf-mine .kf-hcard:not(:disabled):not(.no):not(.look){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

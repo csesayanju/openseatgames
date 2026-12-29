@@ -10,6 +10,7 @@ import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
 import { SCENE_DEFS } from '../scenery.js?v=my8ayq0v';
 import { SHAPES, landSVG, floodSVG } from './map.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** Every player-facing word. Desi Tadka (Baandh, the Kosi) lives in desi.js, Bangla (বাদাবন, the Sundarbans) in
@@ -242,6 +243,16 @@ export function mount(el, ctx) {
     root.innerHTML = '';
   }
 
+  // what just happened: lamps go out to their villages; then every card sent arrives at once, and a village holds or floods
+  const moves = mover(el, { you: () => R().you, show(e, k, a, b) {
+    const spot = i => k.one('.fw-villages > li', i), from = i => (i === R().you ? k.one('[data-r="hand"]') : k.seat(i));
+    if (e.k === 'lamps') (e.lamps || []).forEach((l, i) => { if (l) k.fly(from(i), spot(l.v), lampHTML(l, S), { delay: i * 120, onLand: () => k.bump(spot(l.v)) }); });
+    else if (e.k === 'reveal') {
+      e.commits.forEach((p, i) => { if (p && p.k === 'send') k.fly(from(i), spot(p.v), cardHTML(p.c, { S, size: 'sm' }), { delay: i * 120 }); });
+      e.results.forEach(r => k.float(spot(r.v), r.held ? '✓' : '✗', { delay: 800, cls: r.held ? 'me' : '' }));
+    }
+  } });
+
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -263,7 +274,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
-    update(s) { snap = s; busy = false; render(); },
+    update(s) { const was = snap && snap.view; moves.before(); snap = s; busy = false; render(); moves.after(was, s.view); },
+    turn: () => { const v = snap && snap.view; return turnOf(v && onMove(), v && `${v.tide}.${v.phase}`, v && (v.phase === 'lamp' ? S.phaseLamp : S.phaseHelp), $('hand')); }, // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => S.detail(r), // one line under the team in the results panel
     note: () => S.note(dryCount(V()), V().granary.length),

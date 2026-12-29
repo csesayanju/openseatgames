@@ -8,6 +8,7 @@ import { DESI } from './desi.js?v=my8ayq0v';
 import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 /** The word table for a table's look ('' classic, 'desi', 'bangla'); Bangla players may ask for English words. */
 export const wordsOf = skin => (skin === 'desi' ? DESI : skin === 'bangla' && !wantsEnglish() ? BANGLA : EN);
@@ -198,6 +199,13 @@ export function mount(el, ctx) {
     root.innerHTML = '';
   }
 
+  // what just happened: the trunk opens and its four things go to whoever bought it
+  const moves = mover(el, { you: youOf, keep: ['[data-r="trunk"]'], show(e, k, a, b) {
+    if (e.k === 'sold') { const tr = b.trunks[e.t], to = k.seat(e.p); tr.items.forEach((id, n) => k.fly(k.was('[data-r="trunk"]'), to, itemHTML(id, { size: 'sm', T }), { delay: n * 120, onLand: () => k.bump(to) })); k.float(to, `−${e.price}`, { delay: 200, cls: e.p === youOf() ? 'me' : '' }); }
+    else if (e.k === 'fee') k.float(k.seat(e.p), `+${FEE}`, { delay: 700, cls: e.p === youOf() ? 'me' : '' });
+    else if (e.k === 'first') k.bump(k.one('.gl-call1.top'));
+  } });
+
   const TAPS = 'button,[data-s],[data-item],[data-lore]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -219,7 +227,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
-    update(s) { snap = s; busy = false; render(); },
+    update(s) { const was = snap && snap.view; moves.before(); snap = s; busy = false; render(); moves.after(was, s.view); },
+    turn: () => { const v = snap && snap.view; return turnOf(v && mustPick(), v && `${v.t}.${v.call}`, v && (v.call === 1 ? T.yourFirst : T.yourLast), $('act')); }, // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => T.detail(r.coins, r.items, r.sets), // one line under each name in the results panel
     note: () => T.note,
