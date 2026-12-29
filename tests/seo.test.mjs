@@ -29,7 +29,7 @@ for (const f of walk(WEB)) {
   if (!plain) {
     for (const l of ['en', 'bn', 'hi', 'x-default']) { const h = get(new RegExp(`hreflang="${l}" href="([^"]*)"`)); need(h && fs.existsSync(local(h)), `language version ${l}`); }
     const og = get(/<meta property="og:image" content="([^"]*)"/); need(og && fs.existsSync(local(og)), 'share picture');
-    const id = GAMES.find(g => rel.endsWith(`${g}/`)); if (id) need(og.endsWith(`/${id}/og-${id}.png`), 'its own share picture (node tools/ogimages.mjs)');
+    const id = GAMES.find(g => rel.endsWith(`${g}/`)); if (id) need(og.endsWith(`/${id}/og-${id}.jpg`), 'its own share picture (node tools/ogimages.mjs)');
     let types = []; try { types = JSON.parse(get(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/))['@graph'].map(x => x['@type']); } catch { /* reported below */ }
     need(types.includes(id ? 'Game' : 'ItemList'), 'structured data');
     if (id) for (const g of GAMES) if (g !== id) need(s.includes(`/${g}/">`), `link to ${g}`);

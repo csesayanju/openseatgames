@@ -117,7 +117,7 @@ const alt = (id = '') => ['en', 'bn', 'hi'].map(l => `<link rel="alternate" href
   + `\n<link rel="alternate" hreflang="x-default" href="${SITE}${id ? id + '/' : ''}">`;
 const FONTS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=Hind+Siliguri:wght@500;600;700&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap';
 const crumbs = (...l) => ({ '@type': 'BreadcrumbList', itemListElement: [['Open Seat Games', ''], ...l].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) });
-const imageOf = id => (fs.existsSync(path.join(WEB, pageOf(id), `og-${pageOf(id)}.png`)) ? `${SITE}${pageOf(id)}/og-${pageOf(id)}.png` : `${SITE}og-image.png`);
+const imageOf = id => (fs.existsSync(path.join(WEB, pageOf(id), `og-${pageOf(id)}.jpg`)) ? `${SITE}${pageOf(id)}/og-${pageOf(id)}.jpg` : `${SITE}og-image.jpg`);
 function page({ u, path: p, title, desc, h1, image, imageAlt, body, depth, ld }) {
   const up = '../'.repeat(depth);
   return `<!doctype html>
@@ -209,7 +209,7 @@ export async function writeLangPages() {
         { '@type': 'Game', '@id': `${SITE}${p}#game`, name, alternateName: [roman(names[id], u.look), en], url: `${SITE}${p}`, description: words.desc, inLanguage: L, image: imageOf(id), isAccessibleForFree: true,
           numberOfPlayers: { '@type': 'QuantitativeValue', minValue: m.minPlayers, maxValue: m.maxPlayers }, sameAs: `${SITE}${pageOf(id)}/` },
         crumbs([u.home, `${L}/`], [name, p])],
-        desc: words.desc, h1: `${name} · Open Seat Games`, ...(!imageOf(id).endsWith('/og-image.png') ? { image: imageOf(id), imageAlt: `${name} (${en})` } : { image: `${SITE}og-image.png`, imageAlt: 'Open Seat Games' }), body, depth: 2 }));
+        desc: words.desc, h1: `${name} · Open Seat Games`, ...(!imageOf(id).endsWith('/og-image.jpg') ? { image: imageOf(id), imageAlt: `${name} (${en})` } : { image: `${SITE}og-image.jpg`, imageAlt: 'Open Seat Games' }), body, depth: 2 }));
       urls.push(p);
     }
     // the list page for the language
@@ -218,7 +218,7 @@ export async function writeLangPages() {
     fs.writeFileSync(path.join(WEB, L, 'index.html'), page({ u, path: `${L}/`, title: `${u.home} | Open Seat Games`, desc: u.homeDesc, h1: u.home, ld: [
       { '@type': 'ItemList', name: u.home, inLanguage: L, numberOfItems: IDS.length, itemListElement: IDS.map((id, i) => ({ '@type': 'ListItem', position: i + 1, name: native(names[id], u.look), url: `${SITE}${L}/${pageOf(id)}/` })) },
       crumbs([u.home, `${L}/`])],
-      image: `${SITE}og-image.png`, imageAlt: 'Open Seat Games', depth: 1, body: `    <h1>${esc(u.home)}</h1>
+      image: `${SITE}og-image.jpg`, imageAlt: 'Open Seat Games', depth: 1, body: `    <h1>${esc(u.home)}</h1>
     <p>${esc(u.homeIntro)}</p>
     <ul class="pf-langlist">
 ${list}
@@ -271,7 +271,7 @@ ${list}
   const git = published('index.html') !== null; // no published copy at hand (a fresh checkout): keep the dates as they are
   const rows = ['', ...PAGES.map(x => x + '/'), 'bn/', ...PAGES.map(x => `bn/${x}/`), 'hi/', ...PAGES.map(x => `hi/${x}/`), 'privacy/'].map(p => {
     const f = `${p}index.html`, was = git ? published(f) : null, same = !git || (was !== null && bare(was) === bare(fs.readFileSync(path.join(WEB, f), 'utf8')));
-    const id = IDS.find(x => pageOf(x) === p.split('/').at(-2)), img = id ? imageOf(id) : p === 'privacy/' ? '' : `${SITE}og-image.png`;
+    const id = IDS.find(x => pageOf(x) === p.split('/').at(-2)), img = id ? imageOf(id) : p === 'privacy/' ? '' : `${SITE}og-image.jpg`;
     return `  <url><loc>${SITE}${p}</loc><lastmod>${(same && old.get(SITE + p)) || today}</lastmod>${img ? `<image:image><image:loc>${img}</image:loc></image:image>` : ''}</url>`;
   });
   fs.writeFileSync(sm, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${rows.join('\n')}\n</urlset>\n`);

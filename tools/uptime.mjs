@@ -12,7 +12,7 @@ async function step(name, fn) {
 const get = async (url, opts = {}) => { const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(15000) }); return { status: r.status, text: await r.text() }; };
 
 await step('Home page', async () => { const r = await get(SITE); if (r.status !== 200 || !/app\.js\?v=/.test(r.text)) throw new Error(`status ${r.status}`); });
-await step('A game page', async () => { const r = await get(SITE + 'tidemark/'); if (r.status !== 200 || !/og-tidemark\.png/.test(r.text)) throw new Error(`status ${r.status}`); });
+await step('A game page', async () => { const r = await get(SITE + 'tidemark/'); if (r.status !== 200 || !/og-tidemark\.jpg/.test(r.text)) throw new Error(`status ${r.status}`); });
 await step('Game server health', async () => {
   const r = await get(API + '/api/health?deep=1'), b = JSON.parse(r.text);
   if (!b.ok) throw new Error(`not ok: ${r.text.slice(0, 120)}`);

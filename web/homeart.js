@@ -1,5 +1,5 @@
 // Art for the home page. Three kinds, so each reads at a glance: today's deal is a sunrise, the weekly challenge is a
-// night arena with a trophy, and ordinary games keep their own scenes (art.js). Colours come from platform.css
+// night arena with a trophy, and the evening with friends is a lit window. All cut from paper (class ps: a piece with a shadow). Colours come from platform.css
 // (--ch-…); the ornament changes with the look: pennants, a marigold toran (Desi) or alpona (Bangla).
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f(Math.round(i * 3600 / n) / 10, i)).join('');
 const star = (x, y, r, o = 1) => `<path d="M${x} ${y - r}l${r * .28} ${r * .72} ${r * .72} ${r * .28}-${r * .72} ${r * .28}-${r * .28} ${r * .72}-${r * .28}-${r * .72}-${r * .72}-${r * .28} ${r * .72}-${r * .28}z" fill="#FFF3CF" opacity="${o}"/>`;
@@ -20,33 +20,37 @@ const garland = look => {
   return `<path d="M0 6q60 26 120 0t120 0 120 0 120 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>` + Array.from({ length: 16 }, (_, i) => { const x = i * 30 + 8, y = 7 + 11 * Math.sin((i * 30 + 15) % 120 / 120 * Math.PI) * (Math.floor((i * 30 + 15) / 120) % 2 ? -.3 : 1); return `<path d="M${x} ${y}h15l-7.5 17z" fill="${['#FF7A6B', '#FFD25E', '#6FD3C0', '#A9A4FF'][i % 4]}"/>`; }).join('');
 };
 
-/** Today's deal: the sun comes up behind hills, over a fan of freshly dealt cards. */
+/** One opening cut in a sheet of paper; the sheets lie one behind the other. n bumps, k turns them. */
+const cut = (cx, cy, rx, ry, n, k, bump = .09) => { let d = ''; for (let i = 0; i < 120; i++) { const a = i * Math.PI / 60, r = 1 - bump + bump * Math.abs(Math.sin(a * n / 2 + k)); d += `${i ? 'L' : 'M'}${(cx + rx * r * Math.sin(a)).toFixed(1)} ${(cy - ry * r * Math.cos(a)).toFixed(1)}`; } return d + 'z'; };
+/** A pile of sheets round a light: colours from the far one to the near one, which is the tile itself. */
+const pile = (cx, cy, r, ry, n, cols) => cols.map((c, i) => `<path class="ps" d="${cut(cx, cy, r * (1 + (cols.length - i) * .27), ry * (1 + (cols.length - i) * .27), n, i * .8)}" fill="${c}"/>`).join('');
+const layers = (cx, cy, r, ry, n, cols, light) => `${pile(cx, cy, r, ry, n, cols)}<path class="ps in" d="${cut(cx, cy, r, ry, n, .4)}" fill="${light}"/>`;
+
+/** Today's deal: the sun comes up behind paper hills. */
 export const dailyArt = look => svg(480, 130, `
-  <g transform="translate(398 78)">${rays(look)}<circle r="27" fill="#FFD25E"/><circle r="27" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/></g>
-  <g fill="#fff" opacity=".75"><path d="M272 58h40a8 8 0 0 0-8-10 13 13 0 0 0-24 1 7 7 0 0 0-8 9z"/><path d="M300 22h30a7 7 0 0 0-7-8 10 10 0 0 0-18 1 6 6 0 0 0-5 7z" opacity=".8"/></g>
-  <path d="M0 112q80-34 170-14t170-10 140 4v38H0z" fill="var(--ch-hill1)"/><path d="M0 124q120-26 240-8t240-10v24H0z" fill="var(--ch-hill2)"/>`);
+  ${layers(398, 78, 62, 56, 14, ['#F7A867', '#FBBE7E', '#FFD59A'], '#FFF0C6')}
+  <g class="ps"><g transform="translate(398 78) scale(.8)">${rays(look)}<circle r="27" fill="#FFC53D"/></g></g>
+  <path class="ps" d="M0 116q80-34 170-14t170-10 140 4v44H0z" fill="var(--ch-hill1)"/><path class="ps" d="M0 128q120-26 240-8t240-10v30H0z" fill="var(--ch-hill2)"/>`);
 
-/** The weekly challenge: spotlights on a trophy, a podium, stars and the look's garland. */
+/** The weekly challenge: a trophy in the light at the bottom of a star of paper, and the look's garland. */
 export const weeklyArt = look => svg(480, 200, `
-  <path d="M340 200L250 0h52zM384 200L470 0h-52z" fill="#fff" opacity=".1"/><path d="M362 200L334 0h56z" fill="#fff" opacity=".09"/>
-  ${star(300, 74, 8)}${star(438, 66, 9)}${star(452, 122, 5, .8)}${star(284, 118, 5, .7)}${star(236, 150, 5, .6)}${star(206, 172, 4, .5)}${star(258, 46, 4, .5)}
-  ${[[312, 100, '#FF7A6B', 20], [420, 96, '#6FD3C0', -30], [330, 58, '#A9A4FF', 60], [402, 52, '#FFD25E', 10], [262, 92, '#FFD25E', -20], [444, 146, '#FF7A6B', 45]].map(([x, y, c, a]) => `<rect x="${x}" y="${y}" width="9" height="4.5" rx="1" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('')}
-  <path d="M286 200v-26h46v-16h60v22h46v20z" fill="var(--ch-stand)"/><path d="M332 158h60v7h-60zM286 174h46v5h-46zM392 180h46v5h-46z" fill="#fff" opacity=".22"/>
-  <g font-family="Georgia,serif" font-weight="700" fill="#fff" text-anchor="middle"><text x="362" y="190" font-size="21">1</text><text x="309" y="195" font-size="14">2</text><text x="415" y="197" font-size="13">3</text></g>
-  <circle cx="362" cy="104" r="50" fill="#FFD25E" opacity=".16"/>
-  <g><path d="M340 78h-15c-2 22 8 32 22 34M384 78h15c2 22-8 32-22 34" fill="none" stroke="#E0A21F" stroke-width="5.5" stroke-linecap="round"/>
-    <path d="M337 70h50c0 32-6 50-20 54v14h12a5 5 0 0 1 5 5v7h-44v-7a5 5 0 0 1 5-5h12v-14c-14-4-20-22-20-54z" fill="#F6C343"/><path d="M345 76h8c0 20 2 30 7 40-10-6-14-20-15-40z" fill="#FFF0B8" opacity=".85"/><path d="M335 67h54v6h-54z" fill="#FFE08A"/>
-    <path d="M362 81l4.4 9 9.9 1.4-7.2 7 1.7 9.8-8.8-4.6-8.8 4.6 1.7-9.8-7.2-7 9.9-1.400z" fill="#B87A0C"/></g>
-  ${garland(look)}`);
+  ${layers(362, 104, 62, 62, 16, ['#5A35A8', '#8A4FC0', '#C27BCB'], '#FFE9B0')}
+  <path class="ps" d="M286 210v-34h46v-14h60v20h46v28z" fill="var(--ch-stand)"/>
+  <g font-family="Georgia,serif" font-weight="700" fill="#fff" text-anchor="middle"><text x="362" y="186" font-size="19">1</text><text x="309" y="195" font-size="14">2</text><text x="415" y="198" font-size="13">3</text></g>
+  <g class="ps"><path d="M340 78h-15c-2 22 8 32 22 34M384 78h15c2 22-8 32-22 34" fill="none" stroke="#D9921A" stroke-width="6" stroke-linecap="round"/><path d="M337 70h50c0 32-6 50-20 54v18h12v18h-34v-18h12v-18c-14-4-20-22-20-54z" fill="#F0B02E"/></g>
+  <path class="ps" d="M332 62h60v10h-60zM342 148h40v14h-40z" fill="#FFD566"/>
+  <path class="ps" d="M362 80l4.400 9 9.900 1.400-7.200 7 1.700 9.800-8.800-4.600-8.800 4.600 1.700-9.800-7.200-7 9.900-1.400z" fill="#FFF6DC"/>
+  <g class="ps">${star(284, 70, 9)}${star(446, 60, 10)}${star(262, 128, 6, .85)}${star(228, 162, 6, .7)}</g><g class="ps">${garland(look)}</g>`);
 
-/** An evening with friends: a lit window, a string of lamps and a table with a game on it. */
+/** An evening with friends: a lit window cut through the wall, and paper players round the table. */
 export const nightArt = look => svg(480, 200, `
-  <rect x="318" y="34" width="116" height="78" rx="6" fill="#0C2A3A"/><rect x="324" y="40" width="104" height="66" rx="3" fill="#FFD98A"/>
-  ${[[346, 60, '#D9805A'], [370, 60, '#8CC7E8'], [394, 60, '#6DAE7A'], [358, 80, '#F2C04A'], [382, 80, '#B7A6E0'], [406, 80, '#D9805A']].map(([x, y, c]) => `<path d="M${x} ${y - 11}l10 5.500v11l-10 5.500-10-5.500v-11z" fill="${c}" stroke="#FFF6DF" stroke-width="1.5"/>`).join('')}
-  <path d="M356 112h40v8h-40z" fill="#0C2A3A"/><ellipse cx="372" cy="196" rx="150" ry="42" fill="#7A4B2B"/><ellipse cx="372" cy="191" rx="143" ry="37" fill="#A8703F"/>
-  ${[[286, 178, '#FF7A6B'], [324, 168, '#6FD3C0'], [420, 168, '#FFD25E'], [458, 178, '#B7A6E0']].map(([x, y, c]) => `<path d="M${x - 5} ${y - 14}h10l6 22h-22z" fill="${c}"/><circle cx="${x}" cy="${y - 20}" r="9" fill="${c}"/>`).join('')}
-  <g transform="translate(372 184)">${[-14, 0, 14].map(a => `<rect x="-9" y="-16" width="18" height="26" rx="3" fill="#fff" stroke="#3B2A22" stroke-opacity=".35" transform="rotate(${a} 0 22)"/>`).join('')}</g>
-  ${garland(look)}`);
+  ${layers(372, 92, 74, 60, 0, ['#1D5E72', '#3F8C98', '#86C3BE'], '#FFE7AE')}
+  <g class="ps"><rect x="322" y="54" width="100" height="66" rx="7" fill="#143646"/></g><rect x="329" y="61" width="86" height="52" rx="3" fill="#FFF3D2"/>
+  ${[[346, 78, '#D9805A'], [372, 78, '#2F8F86'], [398, 78, '#E9A63A'], [359, 97, '#7A5AA8'], [385, 97, '#D9805A']].map(([x, y, c]) => `<circle class="ps" cx="${x}" cy="${y}" r="8.500" fill="${c}"/>`).join('')}
+  <ellipse class="ps" cx="372" cy="200" rx="152" ry="46" fill="#7A4B2B"/><ellipse class="ps" cx="372" cy="198" rx="140" ry="37" fill="#B5793F"/>
+  ${[[278, 180, '#E4572E'], [322, 168, '#2F8F86'], [422, 168, '#F0B02E'], [464, 180, '#8A6BC0']].map(([x, y, c]) => `<path class="ps" d="M${x - 5} ${y - 14}a10 10 0 1 1 10 0l6 24h-22z" fill="${c}"/>`).join('')}
+  ${[-14, 0, 14].map(a => `<rect class="ps" x="363" y="170" width="18" height="26" rx="3" fill="#FFFDF6" transform="rotate(${a} 372 206)"/>`).join('')}
+  <g class="ps">${garland(look)}</g>`);
 
 /** Small emblems beside the headings of the game groups. */
 export const GROUP_ART = {
