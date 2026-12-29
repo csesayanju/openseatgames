@@ -245,3 +245,18 @@
   .gl[data-ptab] .gl-trunk .gl-item{height:54px}
   .gl[data-ptab] .gl-strip .gl-item{height:44px}
 }
+
+/* == paper theatre: an attic by lamplight, parcels in brown paper == */
+.gl{--veil:transparent; --attic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 200' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 0h900v200H0z' fill='%236A4126'/%3E%3Cpath d='M60 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M152 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M244 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M336 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M428 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M520 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M612 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M704 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M796 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M888 0v200' stroke='%234E2D19' stroke-width='3'/%3E%3Cpath d='M450 0 690 200H210z' fill='%23FFD98A' opacity='.2'/%3E%3Cpath d='M450 0 590 200H310z' fill='%23FFD98A' opacity='.22'/%3E%3Cpath d='M-10 172H910V210H-10z' fill='%23201008' opacity='.2' transform='translate(3 5)'/%3E%3Cpath d='M-10 172H910V210H-10z' fill='%234E2D19' stroke='%23fff' stroke-opacity='.35'/%3E%3Cpath d='M424-4h52l12 22h-76z' fill='%23201008' opacity='.2' transform='translate(3 5)'/%3E%3Cpath d='M424-4h52l12 22h-76z' fill='%23C9963E' stroke='%23fff' stroke-opacity='.35'/%3E%3Ccircle cx='450' cy='24' r='8' fill='%23FFF1C0'/%3E%3Cpath d='M24 172v-58h92v58zM40 114v-34h66v34z' fill='%23201008' opacity='.2' transform='translate(3 5)'/%3E%3Cpath d='M24 172v-58h92v58zM40 114v-34h66v34z' fill='%238E5A34' stroke='%23fff' stroke-opacity='.35'/%3E%3Cpath d='M800 172v-84h64v84z' fill='%23201008' opacity='.2' transform='translate(3 5)'/%3E%3Cpath d='M800 172v-84h64v84z' fill='%237A4A2C' stroke='%23fff' stroke-opacity='.35'/%3E%3Ccircle cx='832' cy='112' r='17' fill='%23F2DFB4'/%3E%3Cpath d='M832 112v-11M832 112h8' stroke='%234E2D19' stroke-width='2.500'/%3E%3C/svg%3E"); --kraft:#D9B07A; --string:#8E3B2C}
+.gl .gl-trunk,.gl .gl-open{background:linear-gradient(var(--veil),var(--veil)),var(--attic) center/cover no-repeat,#6A4126;border:0;border-radius:8px;box-shadow:inset 0 4px 12px rgb(20 8 2 / .5);padding:16px 12px}
+.gl-item{box-shadow:0 4px 6px rgb(30 12 2 / .35);background:linear-gradient(0deg,color-mix(in srgb,var(--k) 20%,var(--panel)) 0 30%,var(--panel) 30%)}
+.gl-item.k-x,.gl-item.k-g{background:linear-gradient(0deg,color-mix(in srgb,var(--k) 26%,var(--panel)) 0 30%,color-mix(in srgb,var(--k) 8%,var(--panel)) 30%)}
+.gl-item.back{border:1.5px solid #A87C46;color:#4E2D19;background:linear-gradient(90deg,transparent 47%,var(--string) 47% 53%,transparent 53%),linear-gradient(0deg,transparent 48%,var(--string) 48% 52%,transparent 52%),linear-gradient(200deg,transparent 78%,rgb(80 40 10 / .16) 78.5%),var(--kraft)}
+.gl-item.back .nm{color:#3A200E;opacity:1;background:var(--kraft);border-radius:9px;padding:0 7px} .gl-item.back .ico{background:var(--kraft);border-radius:7px}
+.gl-item.seen{box-shadow:0 0 0 3px #FFCF6B,0 4px 8px rgb(30 12 2 / .4)}
+.gl-open .gl-saw{color:#FFF0D2;background:#3A2012;border-radius:7px;padding:1px 7px}
+@media (min-width:561px){.gl .gl-trunk{padding:44px 14px 26px;gap:16px} .gl .gl-trunk .gl-item{width:84px;height:110px} .gl .gl-trunk .gl-item .ico{font-size:40px} .gl .gl-trunk .gl-eye .ico{font-size:17px} .gl .gl-trunk .gl-slot{max-width:none}}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .gl{--veil:rgb(16 7 2 / .45); --kraft:#B98F5C}
+}
+:root[data-theme="dark"] .gl{--veil:rgb(16 7 2 / .45); --kraft:#B98F5C}
