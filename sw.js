@@ -8,7 +8,7 @@
 //   web/, this file included, so the ?v= stamps below always match the release; tests/sw.test.mjs checks that
 //   every SHELL file exists. The game server (another site), /api/ calls and WebSockets are never cached.
 const CACHE = 'osg-2';
-const MAX = 100; // entries; the oldest go first, the shell and offline page are never evicted
+const MAX = 130; // entries; the oldest go first, the shell and offline page are never evicted
 const KEEP = ['offline.html', 'icon-192.png', 'favicon.svg'];
 const SHELL = ['./', 'manifest.webmanifest',
   'platform.css?v=my93iful', 'config.js?v=my93iful', 'app.js?v=my93iful', 'core.js?v=my93iful',
@@ -25,7 +25,7 @@ function cacheKey(url, mode, scope = self.location.origin) {
   const u = new URL(url);
   if (u.origin !== new URL(scope).origin || !/^https?:$/.test(u.protocol) || u.pathname.includes('/api/')) return null;
   if (mode === 'navigate') return u.origin + u.pathname;
-  if (/\.(js|css|png|svg|webmanifest)$/.test(u.pathname)) return u.origin + u.pathname + u.search;
+  if (/\.(js|css|png|webp|svg|webmanifest)$/.test(u.pathname)) return u.origin + u.pathname + u.search;
   return null;
 }
 

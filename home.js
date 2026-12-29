@@ -1,6 +1,6 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
 import { wordsIn } from './coach.js?v=my93iful';
-import { cover, COVER_INK } from './covers.js?v=my93iful';
+import { cover } from './covers.js?v=my93iful';
 import { dailyArt, weeklyArt, nightArt, GROUP_ART } from './homeart.js?v=my93iful';
 import { deviceId, track } from './stats.js?v=my93iful';
 import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my93iful';
@@ -171,7 +171,7 @@ const nightHTML = () => { const L = nightWords(); return `<section class="pf-til
 /** Five boxes fanned out beside the title, a different five each day; a click opens the game. */
 function heroFan() {
   const ids = Object.keys(GAMES), day = Math.floor(Date.now() / 86400e3), five = [0, 1, 2, 3, 4].map(k => ids[(day * 5 + k * 7) % ids.length]);
-  return `<div class="pf-fan">${five.map((id, k) => `<button class="pf-cover" type="button" data-open="${id}" aria-haspopup="dialog" style="--k:${k - 2}">${cover(id, pageLook)}<b class="pf-cover-t${COVER_INK[id] ? ' ink' : ''}"${COVER_INK[id] ? ` style="color:${COVER_INK[id]}"` : ''}>${langHTML(titleOf(id).title)}</b></button>`).join('')}</div>`;
+  return `<div class="pf-fan">${five.map((id, k) => `<button class="pf-cover" type="button" data-open="${id}" aria-haspopup="dialog" style="--k:${k - 2}">${cover(id, pageLook)}<b class="pf-cover-t">${langHTML(titleOf(id).title)}</b></button>`).join('')}</div>`;
 }
 /** The box under the pointer turns a little towards it, and its layers slide apart (platform.css, --mx and --my from -1 to 1). */
 function tilt(e) {
@@ -214,7 +214,7 @@ export function homeView() {
     const { own, title } = titleOf(id), li = LEVELS.indexOf(FIND[id].level), m = g.meta;
     return `
     <article class="pf-game" data-game="${id}"><button class="pf-cover" type="button" data-open="${id}" aria-haspopup="dialog" style="background:${g.art}">${cover(id, pageLook)}
-      <b class="pf-cover-t${COVER_INK[id] ? ' ink' : ''}"${COVER_INK[id] ? ` style="color:${COVER_INK[id]}"` : ''}>${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</b>
+      <b class="pf-cover-t">${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</b>
       <span class="pf-cover-f"><span aria-label="${esc(W.players(m.minPlayers, m.maxPlayers))}">${PAWN}${m.minPlayers}–${m.maxPlayers}</span><span data-time="${id}">${esc(bn ? TIME_BN(m.time) : m.time)}</span><span class="pf-cover-l l${li}">${W.levels[li]}</span></span></button></article>`; };
   // Popular games (FIND: popular) come first and show only there; the rest are split into light and deep
   const sort = id => (FIND[id].popular ? 'p' : isLight(id) ? 'l' : 'd');
