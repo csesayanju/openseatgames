@@ -221,3 +221,5 @@ button.fw-card{cursor:pointer}
   .fw *,.fw *::before,.fw *::after{animation:none!important;transition:none!important}
   .fw-card.sel{transform:none}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.fw.pf-mine .fw-hand .fw-card:not(.sel),.fw.pf-mine .fw-v.can:not(.sel),.fw.pf-mine .fw-btn.primary:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

@@ -7,6 +7,7 @@ import { DESI, DESI_RW } from './desi.js?v=my8ayq0v';
 import { BANGLA, BANGLA_RW } from './bangla.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 /** Every player-facing word that a skin can change. Desi Tadka lives in desi.js, Bangla in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Kitefall', cn: CN, kite: 'kite', kites: 'kites', gust: 'the gust', gustTitle: 'The gust', ride: 'ride the gust', riding: 'riding the gust',
@@ -180,6 +181,15 @@ export function mount(el, ctx) {
     root.innerHTML = ''; // results live in the shared panel now
   }
 
+  // what just happened: a kite goes up from whoever played it, and the trick flies to whoever won it
+  const moves = mover(el, { you: () => R().you, keep: ['.kf-hcard'], show(e, k, a, b) {
+    if (e.k === 'play') {
+      const to = [...el.querySelectorAll('[data-r="trick"] [data-kite]')].find(x => x.dataset.kite === e.c), h = e.p === R().you && a.players[e.p].hand ? a.players[e.p].hand.indexOf(e.c) : -1;
+      if (to) k.fly(h >= 0 ? k.was('.kf-hcard', h) : k.seat(e.p), to, card(e.c, { size: 'sm' }), { onLand: () => k.bump(to) });
+    } else if (e.k === 'trick') { const all = [...el.querySelectorAll('[data-r="trick"] [data-kite]')]; if (b.lastTrick) all.forEach((x, n) => k.fly(x, k.seat(e.p), card(x.dataset.kite, { size: 'sm' }), { delay: 900 + n * 80 })); }
+    else if (e.k === 'score') e.pts.forEach((p, i) => k.float(k.seat(i), `${p > 0 ? '+' : '−'}${Math.abs(p)}`, { delay: 300, cls: i === R().you ? 'me' : '' }));
+  } });
+
   const TAPS = 'button,[data-s],[data-kite]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -208,8 +218,10 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.phase, x.view.round]) : '');
       if (k(s) !== k(snap)) { sel = null; bid = null; }
-      snap = s; busy = false; if (!s.ranking) results = false; render();
+      const was = snap && snap.view; moves.before();
+      snap = s; busy = false; if (!s.ranking) results = false; render(); moves.after(was, s.view);
     },
+    turn: () => { const v = snap && snap.view; return turnOf(v && mine(), v && `${v.round}.${v.phase}.${v.tricksPlayed}`, v && (v.phase === 'bid' ? 'Your bid' : v.trick.length ? 'Your play' : 'Your lead'), v && v.phase === 'bid' ? $('bid') : $('hand'), LOOK && swapper(LOOK)); }, // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('kf', 'desi', 'bangla'); },
   };

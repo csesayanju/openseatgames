@@ -7,6 +7,7 @@ import { DESI } from './desi.js?v=my8ayq0v';
 import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 /** Every player-facing word a look can change. Desi Tadka (Golconda) lives in desi.js, Bangla (Raniganj) in bangla.js; the rules never change. */
 const CLASSIC = { title: 'Emberdeep', gem: GEM_NAME, crack: 'Crack', cracks: 'Cracks', timber: 'Timber', lantern: 'Lantern',
@@ -178,6 +179,14 @@ export function mount(el, ctx) {
     root.innerHTML = ''; // results live in the shared panel now
   }
 
+  // what just happened: the card comes up out of the cave, a full cart goes to its miner, a cave-in takes it all
+  const moves = mover(el, { you: () => R().you, keep: ['.ed-slot:not(.next)'], show(e, k, a) {
+    const home = k.seat(e.p, '.ed-purse b');
+    if (e.k === 'dig') { const s = k.one('.ed-slot:not(.next)', -1); k.fly(k.one('[data-r="cave"]'), s, card(e.id, { size: 'sm' }), { onLand: () => k.bump(s) }); }
+    else if (e.k === 'haul') { a.cart.forEach((id, n) => { if (cardOf(id).kind === 'gem') k.fly(k.was('.ed-slot:not(.next)', n), home, card(id, { size: 'sm' }), { delay: n * 70 }); }); k.float(home, `+${e.v}`, { delay: 600, cls: e.p === R().you ? 'me' : '' }); }
+    else if (e.k === 'cavein') { const t = k.one('[data-r="tunnel"]'); t.animate([{ transform: 'none' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(7px,-3px)' }, { transform: 'translate(-5px,2px)' }, { transform: 'none' }], { duration: 480 }); if (e.lost) k.float(t, `−${e.lost}`, { delay: 200 }); }
+  } });
+
   const TAPS = 'button,[data-s],[data-card]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -196,7 +205,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
-    update(s) { snap = s; busy = false; if (!s.ranking) results = false; render(); },
+    update(s) { const was = snap && snap.view; moves.before(); snap = s; busy = false; if (!s.ranking) results = false; render(); moves.after(was, s.view); },
+    turn: () => turnOf(snap && snap.view && mine(), `${V().round}`, 'Your turn to dig', $('act'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => `best haul ${r.best}`, // one line under each name in the results panel
     note: () => `Gems banked after ${V().round} round${V().round === 1 ? '' : 's'}.`,

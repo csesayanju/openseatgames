@@ -192,3 +192,5 @@ button.ed-left1{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){
   .ed *,.ed *::before,.ed *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.ed.pf-mine [data-a="dig"],.ed.pf-mine [data-a="haul"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

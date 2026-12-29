@@ -7,13 +7,13 @@
 //
 // A script is `script(look) -> { seats, state, steps }`. A step: { say (text, or a function of the state), look (what to
 // bring into view), mark (what lights up), taps (what the finger taps, one after another), see (brought into view after
-// the taps), then(s, kit) (moves by the others), rest (ms) }.
+// the taps), sends (the moves those taps make, for tests/demo.test.mjs), then(s, kit) (moves by the others), rest (ms) }.
 const WORDS = {
   '': { kicker: n => `${n}: watch a round`, skip: 'Skip', pause: 'Pause', go: 'Play', next: 'Next', of: (a, b) => `Step ${a} of ${b}`, endH: 'That is the game', end: 'Your turn to try it.', play: "Let's play", again: 'Watch again', rules: 'See the rules', you: 'You' },
   desi: { kicker: n => `${n}: ek round dekho`, skip: 'Chhodo', pause: 'Roko', go: 'Chalao', next: 'Aage', of: (a, b) => `${b} mein se ${a}`, endH: 'Bas, yahi hai game', end: 'Ab tumhari baari.', play: 'Chalo, khelte hain!', again: 'Phir se dekho', rules: 'Rules dekho', you: 'Tum' },
   bangla: { kicker: n => `${n}: এক রাউন্ড দেখো`, skip: 'থাক', pause: 'থামাও', go: 'চালাও', next: 'এগোও', of: (a, b) => `${b} ধাপের ${a}`, endH: 'ব্যস, এই হল খেলা', end: 'এবার তোমার পালা।', play: 'চলো খেলি', again: 'আবার দেখো', rules: 'নিয়ম দেখো', you: 'তুমি' },
 };
-const NAMES = { '': ['Asha', 'Bilal', 'Chitra'], desi: ['Asha', 'Bilal', 'Chitra'], bangla: ['আশা', 'বিলাল', 'চিত্রা'] };
+import { NAMES } from './games/demokit.js?v=my8ayq0v';
 const HAND = '<svg viewBox="0 0 48 56" width="48" height="56"><path d="M17 5a5 5 0 0 1 10 0v18l1-1a5 5 0 0 1 8 2 5 5 0 0 1 8 4v11c0 9-6 15-14 15h-3c-5 0-8-2-11-6L4 34c-3-5 3-9 7-6l6 6z" fill="#fff" stroke="#14110A" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 
 let open = null;
@@ -76,7 +76,7 @@ export async function playDemo({ id, skin = '', name = '', english = false, onCl
     q('.pf-demo-say').hidden = false; q('.pf-demo-end').hidden = true; hand.hidden = true; stage.classList.remove('done');
     if (view) view.destroy();
     const el = q('.pf-gamewrap'), sc = D.script(look), s = sc.state;
-    const seats = [W.you, ...NAMES[look]].slice(0, s.players.length).map((n, i) => ({ name: n, bot: false, connected: true, i }));
+    const seats = [W.you, ...NAMES[look]].slice(0, s.players ? s.players.length : s.n).map((n, i) => ({ name: n, bot: false, connected: true, i }));
     const draw = () => {
       const on = E.actors ? E.actors(s) : [E.actor(s)];
       if (view) view.update({ view: E.view(s, 0), room: { game: id, skin, seats, you: 0, status: 'playing', actors: on, actor: on[0] ?? null, together: !!sc.together } });
@@ -84,7 +84,7 @@ export async function playDemo({ id, skin = '', name = '', english = false, onCl
     };
     const move = (seat, m) => { const err = E.applyMove(s, seat, m); if (err) throw new Error(`demo ${id}: ${err}`); draw(); };
     el.className = 'pf-gamewrap'; view = V.mount(el, { send: m => { if (!dead()) move(0, m); }, command() {}, toast() {}, skin });
-    stage.scrollTop = 0; draw();
+    stage.scrollTop = 0; draw(); box.style.setProperty('--say', `${q('.pf-demo-say').offsetHeight}px`); // a board's pop-up sits above the text
     const kit = { move, wait: ms => wait(ms, mine), dead };
     for (let i = 0; i < sc.steps.length; i++) {
       const st = sc.steps[i], text = typeof st.say === 'function' ? st.say(s) : st.say;

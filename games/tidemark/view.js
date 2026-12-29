@@ -7,6 +7,7 @@ import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { DESI } from './desi.js?v=my8ayq0v';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -196,6 +197,16 @@ export function mount(el, ctx) {
     root.innerHTML = `<div class="tm-overlay" data-s="backdrop"><div class="tm-sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
 
+  // what just happened: goods come off the boat, go up to the pier or to a buyer, and the coins come back
+  const token = g => `<span class="tm-boat-ico g-${g}">${ico(g)}</span>`;
+  const moves = mover(el, { you: () => R().you, keep: ['.tm-boat', '.tm-order'], show(e, k, a) {
+    const me = e.p === R().you, purse = k.seat(e.p, '.tm-purse'), good = g => (me ? k.one(`.tm-hgood.g-${g}`) : k.seat(e.p)), won = c => k.float(purse, `+${c}`, { delay: 500, cls: me ? 'me' : '' });
+    if (e.k === 'take') { let n = e.n; a.river.forEach((g, i) => { if (n && g === e.g) { n--; k.fly(k.was('.tm-boat', i), good(g), token(g), { delay: n * 110, onLand: () => k.bump(good(g)) }); } }); }
+    else if (e.k === 'sell') { for (let i = 0; i < e.n; i++) k.fly(good(e.g), k.one(`[data-r="prices"] [data-lore="${e.g}"]`), token(e.g), { delay: i * 90 }); won(e.c); }
+    else if (e.k === 'fill') { let n = 0; for (const [g, c] of Object.entries(ORDERS[e.o].need)) for (let i = 0; i < c; i++) k.fly(good(g), k.was('.tm-order', a.orders.indexOf(e.o)), token(g), { delay: n++ * 90 }); won(e.c); }
+    else if (e.k === 'work') won(e.c);
+  } });
+
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -234,11 +245,13 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.log.length, x.view.log[0]]) : '');
       const changed = k(s) !== k(snap);
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
       if (changed && sheet && (sheet.kind === 'sell' || sheet.kind === 'order')) sheet = null;
       if (changed) sel = [];
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && mine(), V() && V().round, 'Your turn', $('river'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('tm'); },
   };

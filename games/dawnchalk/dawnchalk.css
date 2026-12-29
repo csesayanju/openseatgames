@@ -190,3 +190,5 @@ button.dc-cell:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){
   .dc *,.dc *::before,.dc *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.dc.pf-mine .dc-stroke,.dc.pf-mine [data-a="draw"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

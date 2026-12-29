@@ -190,3 +190,5 @@
 @media (prefers-reduced-motion:reduce){
   .tm *,.tm *::before,.tm *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.tm.pf-mine .tm-boat:not(:disabled):not(.sel),.tm.pf-mine .tm-hgood:not(:disabled),.tm.pf-mine .tm-order.can{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
