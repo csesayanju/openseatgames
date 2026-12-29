@@ -23,17 +23,22 @@ const ico = g => `<svg class="ico" aria-hidden="true"><use href="#kf-i-${g}"/></
 /** Icon sprite; also used by the How to play pictures. */
 export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <symbol id="kf-i-kite" viewBox="0 0 24 32"><path d="M12 1 22 11 12 22 2 11z"/><path d="M12 1v21M2 11h20" style="stroke:var(--kf-spar,#fff)" stroke-width="1.2" opacity=".7"/><path d="M12 22c-2 3 2 4 0 7s2 3 1 3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 25l-2 1 2 1zM14 28l2 1-2 1z"/></symbol>
+  <symbol id="kf-i-swallow" viewBox="0 0 24 32"><path d="M12 3Q17 5 23 4 21 11 15 13l3 10-6-5-6 5 3-10Q3 11 1 4 7 5 12 3z"/><path d="M12 3v15M3.500 6 12 12l8.500-6" style="stroke:var(--kf-spar,#fff)" stroke-width="1.2" opacity=".7" fill="none"/><path d="M12 18v5c-2 3 2 4 0 7" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="kf-i-box" viewBox="0 0 24 32"><path d="M4 2 14 1l6 3v6l-10 1-6-3zM4 15l10-1 6 3v6l-10 1-6-3z"/><path d="M4 2v19M10 5v19M20 4v19M14 1v13" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 2l6 3 10-1M4 15l6 3 10-1" style="stroke:var(--kf-spar,#fff)" stroke-width="1.2" opacity=".7" fill="none"/><path d="M12 24c-2 3 2 4 0 7" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="kf-i-sled" viewBox="0 0 24 32"><path d="M6 1h12l5 9-5 12-6-4-6 4L1 10z"/><path d="M6 1v21M18 1v21M1 10h22" style="stroke:var(--kf-spar,#fff)" stroke-width="1.2" opacity=".7" fill="none"/><path d="M7 22c-2 3 1 4 0 8M17 22c-2 3 1 4 0 8" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
   <symbol id="kf-i-patang" viewBox="0 0 24 32"><path d="M12 1 23 12 12 23 1 12z"/><path d="M12 1v22" style="stroke:var(--kf-spar,#fff)" stroke-width="1.2" opacity=".75"/><path d="M2.6 12.4Q12 3.5 21.4 12.4" fill="none" style="stroke:var(--kf-spar,#fff)" stroke-width="1.2" opacity=".75"/><path d="M12 22.4 8.6 26.6h6.8z"/><path d="M12 26.6c-1.5 1.8 1.5 2.6 0 5" fill="none" stroke="currentColor" stroke-width="1.1"/></symbol>
   <symbol id="kf-i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="kf-i-trick" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z" opacity=".35"/><path d="M3 5h10l4 4v12H3z"/></symbol>
 </svg>`;
 
+/** Each colour flies a kite of its own shape: a diamond, a swallow, a box and a sled, so colour is never the only sign. */
+const KITES = { r: 'kite', b: 'swallow', y: 'box', g: 'sled' };
 /** One kite card. */
 export function cardHTML(id, { size = '', gust = false, win = false, cls = '', S = CLASSIC } = {}) {
   if (!id) return `<span class="kf-card back ${size}">${ico(S.icon)}</span>`;
   const c = colorOf(id), v = valueOf(id);
   return `<span class="kf-card c-${c} ${size} ${gust ? 'gust' : ''} ${win ? 'win' : ''} ${cls}" aria-label="${S.cn[c]} ${v}${gust ? `, ${S.riding}` : ''}">
-    <b class="v">${v}</b>${ico(S.icon)}<b class="v2">${v}</b></span>`;
+    <b class="v">${v}</b>${ico(S.icon === 'kite' ? KITES[c] : S.icon)}<b class="v2">${v}</b></span>`;
 }
 
 const rules = S => `<details class="rules"><summary>How to play ${S.title}</summary><ul>
