@@ -221,4 +221,12 @@
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 
 .dd.pf-mine .dd-town .dd-btn.go:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
-
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .dd[data-ptab] .dd-town{padding:3px}
+  .dd[data-ptab] .dd-ring{--dd-row:max(42px,calc((100dvh - 252px) / 9));grid-template-rows:repeat(9,var(--dd-row));gap:1px}
+  .dd[data-ptab] .dd-ring .dd-sp{min-height:0;height:auto}
+  .dd[data-ptab] .dd-mid{padding-block:4px;min-height:0;overflow:auto}
+  .dd[data-ptab] .dd-news{margin-top:4px}
+  .dd[data-ptab] [data-r="status"]>.dd-hint{min-height:0!important}
+}

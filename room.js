@@ -9,6 +9,8 @@ import { busyAt, busyRecheck } from './busy.js?v=my8of0dn';
 import { DEMOS } from './games/demos.js?v=my8of0dn';
 import { still } from './games/motion.js?v=my8of0dn';
 import { wantsEnglish } from './games/reword.js?v=my8of0dn';
+import { phoneBoard } from './phone.js?v=my8of0dn';
+import { tape, playBack, closeReplay } from './replay.js?v=my8of0dn';
 import { reviewWords } from './reviewwords.js?v=my8of0dn';
 
 /* ================= room ================= */
@@ -39,6 +41,7 @@ export function roomView(code, key = '') {
   let shownResults = '', pickOpen = false, settingsOpen = false, resultHead = '';
   // move timer and last move: server clock offset, the last move seen, log lines added since your own last move
   let clockOff = 0, lastN = 0, warned = 0; const fresh = new Set();
+  const past = tape(); let phone = null; // the others' moves since yours (replay.js); the board's tabs on a phone (phone.js)
   let heard = [], scores = null; // the others' newest log lines (copies, to read out), and the last scores read out
   const clockTimer = setInterval(() => { if (mode === 'game') renderTurn(); }, 1000);
 
@@ -305,9 +308,9 @@ export function roomView(code, key = '') {
     if (mode !== 'game') {
       mode = 'game'; main.classList.add('pf-ingame'); revealed = null;
       if (m.room.you >= 0 && lsGet(`howto-${m.room.game}`) !== '1') hold('tour', true); // the guide is about to open: no bot moves before it is read
-      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>${W.watching}</p><p class="pf-turnline" id="pf-turnline" hidden></p><div class="pf-undo" id="pf-undo" hidden><button class="pf-btn" type="button" data-act="undo"><span aria-hidden="true">↶</span> ${W.undo}</button></div><section class="pf-results" id="pf-results" hidden aria-live="polite"></section><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div><p class="pf-tablefoot" id="pf-tablefoot" hidden><button class="pf-linkbtn" type="button" data-act="report">${W.reportBtn}</button></p>`;
+      roomEl.innerHTML = `<p class="pf-note" id="pf-watch" hidden>${W.watching}</p><div class="pf-turnrow"><p class="pf-turnline" id="pf-turnline" hidden></p><button class="pf-btn pf-replaybtn" id="pf-replaybtn" type="button" data-act="replay" hidden></button></div><div class="pf-undo" id="pf-undo" hidden><button class="pf-btn" type="button" data-act="undo"><span aria-hidden="true">↶</span> ${W.undo}</button></div><section class="pf-results" id="pf-results" hidden aria-live="polite"></section><section class="pf-hints" id="pf-hints" hidden aria-live="polite"></section><div id="pf-game" class="pf-gamewrap"></div><p class="pf-tablefoot" id="pf-tablefoot" hidden><button class="pf-linkbtn" type="button" data-act="report">${W.reportBtn}</button></p>`;
       $('pf-hints').addEventListener('click', e => {
-        const k = e.target.closest('button[data-coach]'); if (k && coach) { if (k.dataset.coach === 'stop') stopCoach(); else coach.show(); return; }
+        const k = e.target.closest('button[data-coach]'); if (k && coach) { if (k.dataset.coach === 'stop') stopCoach(); else coach.show(x => phone && phone.show(x)); return; }
         const b = e.target.closest('button[data-hint]'); if (!b || !snap || !snap.hints) return;
         const h = snap.hints[+b.dataset.hint]; if (!h) return;
         $('pf-hints').querySelectorAll('[data-hint]').forEach(x => { x.disabled = true; });
@@ -330,6 +333,7 @@ export function roomView(code, key = '') {
       gameMod = mod;
       startMusic(lookName(m.room.game, m.room.skin) ? m.room.skin : m.room.game);
       gameView = mod.mount(gameEl, { send: sendMove, command: send, toast, skin: m.room.skin || '' });
+      phone = phoneBoard(gameEl, m.room.game, guideLook(), main); 
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
       if (m.room.you >= 0 && lsGet(`howto-${m.room.game}`) !== '1') setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600);
@@ -339,7 +343,8 @@ export function roomView(code, key = '') {
     renderHints();
     const prevTop = logTop();
     if (gameView) keepFocus(() => gameView.update(snap));
-    renderUndo(m);
+    renderUndo(m); if (phone) phone.update();
+    past.keep(m); renderReplay();
     $('pf-tablefoot').hidden = m.room.you < 0;
     markLast(m, prevTop);
     tellHold(); checkReveal(); keepAwake();
@@ -362,6 +367,7 @@ export function roomView(code, key = '') {
   function showMoment() {
     if (!moment || !alive || !gameEl || reading.size || document.querySelector('.pf-ask,.pf-tour,.pf-demo')) return;
     const { text, el } = moment, quiet = still(); moment = null;
+    if (phone) phone.show(el);
     const r = el && el.getBoundingClientRect();
     if (sessionStorage.getItem('osg-learn') === code) seeCoach(); // the lesson first; it can show the place itself
     else if (r && r.height && (r.bottom < 70 || r.top > innerHeight - 40)) el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' });
@@ -369,6 +375,18 @@ export function roomView(code, key = '') {
     if (!text) return; // the board says it itself (an offer to answer)
     const n = document.createElement('div'); n.className = 'pf-moment'; n.setAttribute('aria-hidden', 'true'); n.textContent = text; // the turn is read out by sounds()
     gameEl.appendChild(n); setTimeout(() => n.remove(), 1900);
+  }
+  /** The others' moves since yours, played again on the board: offered when it is your turn. */
+  function renderReplay() {
+    const b = $('pf-replaybtn'); if (!b) return;
+    const on = past.steps() > 0 && snap.room.status === 'playing' && onMove(snap.room);
+    if (!on && document.activeElement === b) { gameEl.tabIndex = -1; gameEl.focus({ preventScroll: true }); }
+    b.hidden = !on; if (on && b.dataset.w !== W.happened) { b.dataset.w = W.happened; b.innerHTML = `<span aria-hidden="true">▶</span> ${W.happened}`; }
+  }
+  function showReplay() {
+    if (mode !== 'game' || !gameMod || !past.steps()) return;
+    closeReveal(); hold('replay', true);
+    playBack({ ...past.get(), id: snap.room.game, skin: snap.room.skin || '', look: guideLook(), mount: gameMod.mount, onClose: () => hold('replay', false) });
   }
   /** The "take back" button (the server says when your last move can still be undone), and the news that someone did. */
   let undoneN = null; // the last move already told about
@@ -637,7 +655,7 @@ export function roomView(code, key = '') {
     if (!h.length) { el.hidden = true; el.innerHTML = ''; el.style.minHeight = ''; return; }
     if (!el.hidden) el.style.minHeight = `${Math.min(260, Math.max(parseFloat(el.style.minHeight) || 0, el.offsetHeight))}px`; // as tall as the tallest so far
     el.hidden = false;
-    el.innerHTML = `${coach ? `${coach.html(h, snap.view)}<h3>${coach.words.tryIt}</h3>` : `<h2>${W.suggested}</h2>`}<ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button></li>`).join('')}</ol>`;
+    el.innerHTML = `${coach ? `${coach.html(h, snap.view)}<h3>${coach.words.tryIt}</h3>` : `<h2>${W.suggested}</h2>`}<ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button>${!i && h.length > 1 && !coach ? `<button class="pf-btn pf-allhints" type="button" data-act="allhints" aria-expanded="${el.classList.contains('all')}">${W.moreMoves}</button>` : ''}</li>`).join('')}</ol>`;
   }
   /** In a game, the header button (and the first game on a device) opens the short guide: the goal, your turn, the end.
    *  From there: the coach, one round playing itself, the pictures, or the rulebook. */
@@ -717,7 +735,7 @@ export function roomView(code, key = '') {
     clearTimeout(tasteTimer); startMusic(theme);
     tasteTimer = setTimeout(() => { if (mode === 'lobby') stopMusic(); }, 3000);
   }
-  function teardownGame() { coach = null; const gd = $('pf-guide'); if (gd) gd.remove(); closeReveal(); if (document.querySelector('.pf-review')) import('./review.js?v=my8of0dn').then(x => x.closeReview()).catch(() => {}); record = stats = null; asked = ''; hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=my8of0dn').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { coach = null; closeReplay(); past.clear(); if (phone) phone.destroy(); phone = null; const gd = $('pf-guide'); if (gd) gd.remove(); closeReveal(); if (document.querySelector('.pf-review')) import('./review.js?v=my8of0dn').then(x => x.closeReview()).catch(() => {}); record = stats = null; asked = ''; hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=my8of0dn').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function skinPicker(r, g) {
     const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
@@ -825,6 +843,8 @@ export function roomView(code, key = '') {
     if (a === 'addbot') { send({ t: 'addBot' }); return; }
     if (a === 'retryload') { if (snap) onState(snap); return; }
     if (a === 'busyretry') { clearTimeout(retryTimer); busyChecked = 0; retry = 0; setConn(W.reconnecting); connect(); return; }
+    if (a === 'replay') { showReplay(); return; }
+    if (a === 'allhints') { $('pf-hints').classList.toggle('all'); t.setAttribute('aria-expanded', String($('pf-hints').classList.contains('all'))); return; }
     if (a === 'undo') { t.disabled = true; closeConfirm(false); send({ t: 'undo' }); setTimeout(() => { t.disabled = false; }, 3000); return; }
     if (a === 'report') { askReport(t); return; }
     if (a === 'rematch') { send({ t: 'rematch' }); return; }

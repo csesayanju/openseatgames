@@ -227,3 +227,23 @@
 @media (prefers-reduced-motion:reduce){.mh *,.mh *::before,.mh *::after{animation:none!important;transition:none!important}}
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .mh.pf-mine .mh-worker:not(:disabled,.on),.mh.pf-mine .mh-shop.can .mh-go{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .mh[data-ptab] [data-pt]:has(>[data-r="shops"])>.mh-label{display:none}
+  .mh[data-ptab] .mh-workers{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .mh[data-ptab] .mh-worker{min-height:46px;padding:4px 6px}
+  .mh[data-ptab] .mh-worker .mh-pips{display:none}
+  .mh[data-ptab] .mh-stock{margin:6px 0 0;gap:5px}
+  .mh[data-ptab] .mh-g{padding-block:2px}
+  .mh[data-ptab] .mh-pane:has(.mh-map)>.mh-label{display:none}
+  .mh[data-ptab] .mh-pane:has(.mh-map){padding:3px}
+  .mh[data-ptab] .mh-shop .mh-go{padding-block:3px}
+  .mh[data-ptab="play"] [data-r="house"]>:is(.mh-label,.mh-sub,.mh-orders),.mh[data-ptab="play"] [data-r="house"]>.mh-hint,.mh[data-ptab="play"] [data-r="house"] .mh-actrow .mh-hint{display:none}
+  .mh[data-ptab="goals"] [data-r="house"]>:is(.mh-workers,.mh-actrow){display:none}
+  .mh[data-ptab="play"] [data-r="house"] .mh-actrow{margin-top:6px}
+  .mh[data-ptab="play"] [data-r="house"] .mh-btn{min-height:34px;padding-block:4px}
+  .mh[data-ptab] [data-r="status"]>.mh-hint{display:none}
+  .mh[data-ptab] .mh-shop .mh-info{transform:scale(.85)}
+  .mh[data-ptab] .mh-workers+.mh-stock{margin-top:4px}
+  .mh[data-ptab] .mh-worker{min-height:42px;padding-block:2px}
+}

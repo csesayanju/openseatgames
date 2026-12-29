@@ -184,3 +184,11 @@
 }
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .nf.pf-mine [data-m]:not(:disabled),.nf.pf-mine [data-h]:not(.sel){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .nf[data-ptab] .nf-mhint{display:none}
+  .nf[data-ptab] .nf-purse{margin:0}
+  .nf[data-ptab] .nf-hand{gap:6px}
+  .nf[data-ptab] .nf-hand .nf-card{min-height:84px;height:auto;padding-block:4px}
+  .nf[data-ptab] .nf-hand .nf-cico{margin:0}
+}

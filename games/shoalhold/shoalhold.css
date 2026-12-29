@@ -199,4 +199,16 @@
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 
 .sh.pf-mine .sh-card:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
-
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .sh[data-ptab] [data-r="status"] .sh-purse{gap:2px 10px;font-size:13px}
+  .sh[data-ptab] .sh-river>.sh-label{display:none}
+  .sh[data-ptab] .sh-purse b{font-size:18px;line-height:1}
+  .sh[data-ptab] .sh-card{font-size:12px}
+  .sh[data-ptab="play"] [data-r="hand"]:not(:has([data-a="play"])){display:none!important}
+  .sh[data-ptab="play"] .sh-card{min-height:62px;padding-block:4px}
+  .sh[data-ptab="play"] .sh-card .ico{font-size:22px}
+  .sh[data-ptab="play"] .sh-card b{font-size:18px}
+  .sh[data-ptab="play"] [data-r="hand"]>:is(.sh-label,.sh-hint){display:none}
+  .sh[data-ptab="play"] [data-r="hand"] .sh-btn.go{min-height:42px;margin-top:6px}
+}

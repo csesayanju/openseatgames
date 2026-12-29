@@ -67,9 +67,10 @@ export function makeCoach({ id, code, look, name, slides }) {
       return `${head}<div class="pf-coach-row">${s && s.sel ? `<button type="button" class="pf-linkbtn" data-coach="show">${W.show}</button>` : ''}<button type="button" class="pf-linkbtn" data-coach="stop">${W.stop}</button></div>`;
     },
     /** Light up the part of the board the lesson is about. */
-    show() {
+    show(open) { // open: brings its tab up on a phone
       const s = slides[now]; let el = s && s.sel ? document.querySelector(s.sel) : null; if (!el) return false;
       if (s.up) el = el.closest(s.up) || el;
+      if (open) open(el);
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
       el.classList.add('pf-lit'); setTimeout(() => el.classList.remove('pf-lit'), 3500);

@@ -169,4 +169,18 @@ button.pb-way{cursor:pointer} button.pb-way:hover{background:color-mix(in srgb,v
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 
 .pb.pf-mine .pb-way{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
-
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .pb[data-ptab] .pb-status{font-size:18px;line-height:1.2}
+  .pb[data-ptab] [data-r="status"]>.pb-sub,.pb[data-ptab] [data-r="act"]>.pb-label:first-child,.pb[data-ptab] .p-map>.pb-label{display:none}
+  .pb[data-ptab] .pb-q{padding:6px 10px;font-size:15px;line-height:1.25}
+  .pb[data-ptab] .pb-ways{gap:6px}
+  .pb[data-ptab] .pb-way{padding:5px 10px;min-height:52px}
+  .pb[data-ptab] .pb-wt{line-height:1.2}
+  .pb[data-ptab] .pb-wg{margin-top:2px}
+  .pb[data-ptab] .p-map{padding:2px}
+  .pb[data-ptab] .pb-pg{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:3px}
+  .pb[data-ptab] .pb-pg small{display:none}
+  .pb[data-ptab] .pb-way{min-height:46px;padding-block:3px}
+  .pb[data-ptab] .pb-ways{gap:5px;margin-top:0}
+}

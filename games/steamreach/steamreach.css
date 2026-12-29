@@ -193,4 +193,9 @@
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 
 .sr.pf-mine .sr-btn.primary{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
-
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .sr[data-ptab] .sr-mapwrap{padding:2px}
+  .sr[data-ptab] .sr-phases{gap:4px}
+  .sr[data-ptab] .sr-phases span{padding-block:2px}
+}

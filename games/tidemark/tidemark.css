@@ -192,3 +192,22 @@
 }
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .tm.pf-mine .tm-boat:not(:disabled):not(.sel),.tm.pf-mine .tm-hgood:not(:disabled),.tm.pf-mine .tm-order.can{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .tm[data-ptab] .tm-prices{gap:2px}
+  .tm[data-ptab] .tm-prow{min-height:22px;row-gap:0}
+  .tm[data-ptab] .tm-price{font-size:19px;line-height:1.1}
+  .tm[data-ptab] .tm-pg,.tm[data-ptab] .tm-pg.lore-btn{min-height:22px;padding-block:0}
+  .tm[data-ptab] [data-r="riveract"]{margin-top:6px}
+  .tm[data-ptab] .tm-purse{margin:0}
+  .tm[data-ptab] .tm-hand{margin:0}
+  .tm[data-ptab] .tm-hgood{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px}
+  .tm[data-ptab] .tm-hl{display:none}
+  .tm[data-ptab] [data-r="news"]{margin-top:10px}
+  .tm[data-ptab] [data-r="riveract"] .tm-hint,.tm[data-ptab] [data-r="status"]>.tm-label:not(:first-child){display:none}
+  .tm[data-ptab] .tm-purse .tm-btn{min-height:36px}
+  .tm[data-ptab] .tm-boat{min-height:0;padding-block:6px 4px}
+  .tm[data-ptab] .tm-boat-ico{height:20px}
+  .tm[data-ptab] [data-r="riveract"] .tm-actrow{margin-top:0}
+  .tm[data-ptab] .tm-hgood{min-height:40px}
+}

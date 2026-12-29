@@ -170,4 +170,13 @@
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 
 .mm.pf-mine .mm-btn.go:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
-
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .mm[data-ptab] .mm-moor{position:relative;padding:3px}
+  .mm[data-ptab] .mm-zoom{position:absolute;right:6px;top:6px;z-index:2;min-height:36px;padding:4px 10px;font-size:12px;margin:0}
+  .mm[data-ptab] .mm-act{position:static;margin:4px 0 0}
+  .mm[data-ptab] .mm-act:has(>.mm-hint:only-child){display:none}
+  .mm[data-ptab] .mm-fight{margin-top:4px;padding:6px 8px}
+  .mm[data-ptab] .mm-fight .mm-roll{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+  .mm[data-ptab] .mm-zoom{position:static;margin:4px 4px 0 auto;display:block;min-height:32px}
+}

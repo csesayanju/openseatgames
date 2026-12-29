@@ -198,3 +198,10 @@
 }
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 .kf.pf-mine .kf-bidn,.kf.pf-mine .kf-hcard:not(:disabled):not(.no):not(.look){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .kf[data-ptab] .kf-trick{margin-top:6px}
+  .kf[data-ptab] .kf-actrow{flex-wrap:nowrap;margin-top:8px}
+  .kf[data-ptab] .kf-actrow .kf-hint{font-size:12.5px;line-height:1.25;flex:1 1 0;min-width:0}
+  .kf[data-ptab] .kf-actrow .kf-btn{flex:none}
+}

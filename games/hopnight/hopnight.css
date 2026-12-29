@@ -179,3 +179,12 @@
   .hn.pf-mine .hn-stall:not(:disabled)::after{content:"";position:absolute;inset:-2px;border-radius:9px;pointer-events:none;box-shadow:0 0 0 3px var(--accent),0 0 18px 4px var(--accent);animation:hn-glow 1.7s ease-in-out infinite}
   @keyframes hn-glow{0%,100%{opacity:0}50%{opacity:.75}}
 }
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .hn[data-ptab] [data-r="status"] .hn-purse b{font-size:20px;line-height:1.1}
+  .hn[data-ptab] .hn-label[data-r="fairlabel"]{display:none}
+  .hn[data-ptab] [data-r="act"] .hn-hint{display:none}
+  .hn[data-ptab] [data-r="act"] .hn-actrow{margin-top:6px}
+  .hn[data-ptab] [data-r="closed"]{font-size:12px;margin:4px 0 0}
+  .hn[data-ptab] [data-r="act"]{margin:0}
+}

@@ -228,4 +228,9 @@
 /* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
 
 .iv.pf-mine .iv-btn.primary:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
-
+/* on a phone, at a table: everything for a move on one screen (web/phone.js) */
+@media (max-width:560px){
+  .iv[data-ptab] .iv-mapwrap{padding:2px}
+  .iv[data-ptab] .iv-acts{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:5px}
+  .iv[data-ptab] .iv-acts>.iv-btn{grid-column:auto;width:auto;min-width:0;padding-inline:3px;font-size:13px;white-space:nowrap}
+}
