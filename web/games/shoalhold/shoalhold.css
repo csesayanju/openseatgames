@@ -217,6 +217,8 @@
 .sh{--water:#4F93A6; --water2:#3E7E92; --wet:#8CC3CB; --shore:#F7E9BE; --sand:#EFD493; --firm:#A8C06A; --grain:#B78F4A}
 .sh.desi{--water:#5B9C88; --water2:#468672; --wet:#98CDB5; --sand:#F4CE78} .sh.bangla{--water:#B08F62; --water2:#99794F; --wet:#D3B98C; --shore:#FFF3D3; --sand:#F6E4B2; --firm:#A6C36F; --tuft:#3F6A2B}
 .sh-river,.sh-pane.sh-river{background-image:var(--pp-grain),var(--pp-waves),linear-gradient(170deg,color-mix(in srgb,var(--water) 82%,#fff),var(--water) 40%,var(--water2))}
+@media (max-width:560px){.sh[data-ptab] [data-r="status"]>.sh-label{white-space:normal!important;flex:1 1 55%!important} .sh .sh-name{transform:translateY(4px)}}
+.sh-name{paint-order:stroke;stroke:var(--sand);stroke-width:4;stroke-linejoin:round} .l2 .sh-name{stroke:var(--firm)} .sh-river .sh-btn.quiet{background:var(--pane)}
 .sh-river>.sh-label,.sh-push{color:#fff;text-shadow:0 1px 2px rgb(0 20 30 / .55)} .sh-river>.sh-label{font-size:14px} .sh-push{background:#0E3140;border-radius:6px;padding:3px 9px 3px 5px;text-shadow:none;box-shadow:0 2px 3px rgb(0 20 30 / .4)}
 .sh-river .sh-hint,.sh-river .sh-info:not(:empty),.sh-river .sh-key{background:var(--pane);border-radius:8px;padding:6px 10px}
 .l0 .sh-ground{fill:#fff;fill-opacity:.05;stroke:#fff;stroke-opacity:.26;stroke-width:1.6} .grown.l0 .sh-ground{fill-opacity:1;stroke-opacity:1}
