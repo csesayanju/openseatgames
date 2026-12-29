@@ -234,3 +234,18 @@ button.fw-card{cursor:pointer}
   .fw[data-ptab] .fw-meter{margin:0}
   .fw[data-ptab] .fw-hand .fw-card{min-height:60px;height:60px}
 }
+
+/* == paper theatre: a storm over the delta, slate clouds and wet land == */
+.fw{--sc-grass:#AFC9B4; --sc-field:#D9CF95; --sc-field2:#93B795; --sc-water:#4F97B5; --sc-shore:#E9DDB6; --sc-hill:#8FB09C; --sc-hill2:#6F9484; --sc-leaf:#6E9E6C; --sc-leaf2:#467760; --sc-frame:#2C5063; --map-edge:#1E3947; --c1:#5C7887; --c2:#7D97A3}
+.fw.desi{--sc-grass:#D8CFA4; --sc-field:#E7C566; --sc-hill:#BCB083; --sc-hill2:#9A9169; --sc-water:#6E9DA8; --sc-frame:#5B4632; --map-edge:#3E2E20; --c1:#74706A; --c2:#97908A}
+.fw.bangla{--sc-grass:#A6CB93; --sc-field:#D3D28A; --sc-hill:#84B07C; --sc-hill2:#658F63; --sc-water:#4E9C98; --sc-frame:#1F4B40; --map-edge:#15352D; --c1:#5A7A78; --c2:#7E9B97}
+.fw-map{box-shadow:var(--pp-sh)} .fw-c1{fill:var(--c1)} .fw-c2{fill:var(--c2)} .fw-c1,.fw-c2{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-linejoin:round} .fw-rain{fill:none;stroke:var(--c1);stroke-width:1.6;stroke-linecap:round;opacity:.6}
+.fw-v{box-shadow:0 1px 0 rgb(255 255 255 / .4) inset,0 2px 2px rgb(10 25 35 / .3),0 7px 12px -3px rgb(10 25 35 / .5)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .fw{--sc-grass:#22343A; --sc-hill:#2C434A; --sc-hill2:#37525A; --sc-water:#23607F; --sc-shore:#4F4B38; --sc-frame:#12232C; --map-edge:#0C181E; --c1:#2E4350; --c2:#405866}
+:root:not([data-theme="light"]) .fw.desi{--sc-grass:#38321F; --sc-hill:#474027; --sc-hill2:#574F32; --sc-frame:#251B12}
+:root:not([data-theme="light"]) .fw.bangla{--sc-grass:#22382C; --sc-hill:#2D4838; --sc-hill2:#395945; --sc-frame:#0F2620}
+}
+:root[data-theme="dark"] .fw{--sc-grass:#22343A; --sc-hill:#2C434A; --sc-hill2:#37525A; --sc-water:#23607F; --sc-shore:#4F4B38; --sc-frame:#12232C; --map-edge:#0C181E; --c1:#2E4350; --c2:#405866}
+:root[data-theme="dark"] .fw.desi{--sc-grass:#38321F; --sc-hill:#474027; --sc-hill2:#574F32; --sc-frame:#251B12}
+:root[data-theme="dark"] .fw.bangla{--sc-grass:#22382C; --sc-hill:#2D4838; --sc-hill2:#395945; --sc-frame:#0F2620}
