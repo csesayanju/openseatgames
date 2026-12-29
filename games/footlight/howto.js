@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Footlight (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's colours and icon sprites
 // (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FAME_GOAL, CARDS, SHOWS } from './engine.js?v=my8zxf3m';
+import { HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FAME_GOAL, QUICK_GOAL, CARDS, SHOWS } from './engine.js?v=my8zxf3m';
 import { wantsEnglish } from '../reword.js?v=my8zxf3m';
 import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=my8zxf3m';
 
@@ -72,7 +72,7 @@ export const slides = [
     page: '#how ~ ol + p + p',
     sel: '#pf-game [data-r="players"]', up: '.fl-pane',
     title: 'The festival ends',
-    text: `When the play deck runs out, or someone reaches <b>${FAME_GOAL} fame</b>, the round plays out and the festival ends. Ties go to more plays staged, then fewer cards.`,
+    text: `When the play deck runs out, or someone reaches <b>${FAME_GOAL} fame</b> (${QUICK_GOAL} in a quick game), the round plays out and the festival ends. Ties go to more plays staged, then fewer cards.`,
     art: `<div class="ht-row"><span class="ht-badge" style="--c:var(--gold)">${ico('fame')}${FAME_GOAL}</span><span class="ht-op">→</span><span class="ht-badge" style="--c:var(--accent)">Last round</span><span class="ht-op">→</span><span class="ht-badge big" style="--c:var(--gold)">Curtain</span></div>`,
   },
 ];
@@ -86,7 +86,7 @@ const SLIDES_BN = [
   { title: 'পালা নামাও', text: 'যে তাস খেলেছ তার গুণ <b>তোমার শহরের</b> পালার চাহিদা মেটালে পালা নামাও: <b>খ্যাতি</b> আর পুরস্কার তোমার। সেখানে নতুন পালা ওঠে। এক দানে একটাই পালা।' },
   { title: 'দান শেষ করো', text: `খেলা সব তাস বাতিলের গাদায় যায়, তুমি <b>${HAND}টা নতুন তাস</b> তোলো। গোছা ফুরোলে বাতিলের গাদা ফেটিয়ে নতুন গোছা হয়, নতুন শিল্পীরাও তাতে থাকে।` },
   { title: 'অন্য দল আর পুরস্কার', text: `তোমার শহরে অন্য দলের গাড়ি থাকলে পালা নামাতে আরও <b>${COMPETE} টাকা</b> লাগে। পালার পুরস্কার হতে পারে <b>+${REWARD_COIN} টাকা</b>, একজনকে <b>বিদায়</b>, বা ${FREE_CARD_MAX} টাকা পর্যন্ত দামের একটা তাস <b>বিনা পয়সায়</b>।` },
-  { title: 'উৎসব শেষ', text: `পালার গোছা ফুরোলে, বা কারও খ্যাতি <b>${FAME_GOAL}</b> ছুঁলে, সেই রাউন্ড শেষ হয়ে উৎসব শেষ। সমান হলে যে বেশি পালা নামিয়েছে সে এগিয়ে, তাতেও সমান হলে যার তাস কম।` },
+  { title: 'উৎসব শেষ', text: `পালার গোছা ফুরোলে, বা কারও খ্যাতি <b>${FAME_GOAL}</b> (ঝটপট খেলায় ${QUICK_GOAL}) ছুঁলে, সেই রাউন্ড শেষ হয়ে উৎসব শেষ। সমান হলে যে বেশি পালা নামিয়েছে সে এগিয়ে, তাতেও সমান হলে যার তাস কম।` },
 ];
 const CAPS_BN = {
   'Your company': 'তোমার দল', Fame: 'খ্যাতি', 'Your wagon': 'তোমার গাড়ি', '1 town': '1 শহর', Free: 'বিনা খরচে', '+1 town': '+1 শহর',

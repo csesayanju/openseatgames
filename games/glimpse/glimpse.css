@@ -233,7 +233,7 @@
   .gl[data-ptab] [data-r="trunk"],.gl[data-ptab] [data-r="bids"]{margin:0}
   .gl[data-ptab] .gl-calls{gap:4px;margin-top:6px;flex-wrap:nowrap;overflow-x:auto}
   .gl[data-ptab] .gl-call1{padding:2px 7px;font-size:12px;min-height:0;white-space:nowrap}
-  .gl[data-ptab] [data-r="bids"]>.gl-hint,.gl[data-ptab] .gl-pad>.gl-hint{font-size:12px;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .gl[data-ptab] [data-r="bids"]>.gl-hint,.gl[data-ptab] .gl-pad>.gl-hint{font-size:12px;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .gl[data-ptab] .gl-pad{padding:6px 8px;margin-top:6px}
   .gl[data-ptab] .gl-dial{margin:0}
   .gl[data-ptab] .gl-step{width:44px;height:44px}

@@ -3,7 +3,7 @@
 // (whole texts, then sentence patterns, then words). Words (docs/WORDS.md): দান = a turn, চাল = a move, রাউন্ড = a round,
 // পালা = a play, অধিকারী = the company owner, বিবেক = the singer-conscience of jatra.
 import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=my8zxf3m';
-import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL } from './engine.js?v=my8zxf3m';
+import { CARDS as KINDS, HAND, MOVE_COST, COMPETE, REWARD_COIN, FREE_CARD_MAX, FADE, FAME_GOAL, QUICK_GOAL } from './engine.js?v=my8zxf3m';
 
 const TOWNS = { // classic → [Bengali town, a true line]
   Ashcombe: ['চিৎপুর', 'কলকাতার চিৎপুর রোড যাত্রাপাড়া নামে খ্যাত। এখানে বহু যাত্রাদলের গদিঘর, আর রথযাত্রার দিন থেকে নতুন মরসুমের বায়না শুরু হয়।'],
@@ -109,7 +109,7 @@ export const BANGLA = {
   <li>পুরস্কার: এই দানেই +${REWARD_COIN} টাকা, একজনকে বিদায়, নয়তো ${FREE_CARD_MAX} টাকা পর্যন্ত দামের একটা তাস বিনা পয়সায়।</li>
   <li>দান শেষ করলে খেলা তাস আর হাতে বাকি তাস বাতিলের গাদায় যায়, তুমি নতুন ${HAND}টা তাস তোলো। গোছা ফুরোলে বাতিলের গাদা ফেটিয়ে নতুন গোছা হয়।</li>
   <li>প্রতি রাউন্ডের শেষে হাটের সবচেয়ে পুরোনো শিল্পী চলে যায়, আর ${FADE} রাউন্ড ধরে কেউ না নামানো পালা আসর থেকে উঠে যায়।</li>
-  <li>পালার গোছা ফুরোলে, বা কারও খ্যাতি ${FAME_GOAL} ছুঁলে, সেই রাউন্ড শেষ হয়ে উৎসব শেষ। সমান হলে যে বেশি পালা নামিয়েছে সে এগিয়ে, তাতেও সমান হলে যার তাস কম।</li></ul></details>`,
+  <li>পালার গোছা ফুরোলে, বা কারও খ্যাতি ${FAME_GOAL} (ঝটপট খেলায় ${QUICK_GOAL}) ছুঁলে, সেই রাউন্ড শেষ হয়ে উৎসব শেষ। সমান হলে যে বেশি পালা নামিয়েছে সে এগিয়ে, তাতেও সমান হলে যার তাস কম।</li></ul></details>`,
   exact: [
     ...from(TOWNS, TOWN_LORE),
     ...from(PLAYS, PLAY_LORE),

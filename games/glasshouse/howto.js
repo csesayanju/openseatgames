@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Glasshouse (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's
 // colours and icon sprites (the board, or pagetour.js on the How to play pages, puts them on the page).
-import { WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=my8zxf3m';
+import { WIN, QUICK_WIN, HAND_LIMIT, MAX_CUTTINGS } from './engine.js?v=my8zxf3m';
 import { plantSVG } from './plants.js?v=my8zxf3m';
 
 const ico = k => `<svg class="ht-ico"><use href="#gh-i-${k}"/></svg>`;
@@ -15,7 +15,7 @@ export const slides = [
     page: '#how + p',
     sel: '#pf-game .p-players',
     title: `Grow ${WIN} bloom`,
-    text: `Everyone runs a glasshouse. Grow plants and attract naturalists to earn <b>bloom</b>. When someone reaches <b>${WIN} bloom</b>, the round plays out and the most bloom wins.`,
+    text: `Everyone runs a glasshouse. Grow plants and attract naturalists to earn <b>bloom</b>. When someone reaches <b>${WIN} bloom</b> (${QUICK_WIN} in a quick game), the round plays out and the most bloom wins.`,
     art: `<div class="ht-row">${card('rain', 1, { rain: 2, soil: 1 }, 'Watercress')}${card('wind', 2, { wind: 3, sun: 2 }, 'Foxtail')}${card('moon', 4, { moon: 4, rain: 3 }, 'Moonflower')}</div>
       <div class="ht-row"><span class="ht-op">=</span><span class="ht-badge big" style="--c:var(--honey)">${WIN} bloom wins</span></div>`,
   },

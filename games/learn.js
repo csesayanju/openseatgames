@@ -31,21 +31,21 @@ export const CARD = {
     desi: ['Sabse pehle 10 points banao, quick game mein 7.', 'Paase phenko, maal lo, sauda karo, phir sadak, gaon aur shehar banao.', 'Apni baari mein utne points hue, toh jeet wahin ke wahin.'],
     bangla: ['সবার আগে 10 পয়েন্ট করো, ঝটপট খেলায় 7।', 'ছক্কা চেলে জিনিস নাও, লেনদেন করো, তারপর রাস্তা, গ্রাম আর গঞ্জ গড়ো।', 'নিজের দানে অত পয়েন্ট হলেই জিত, সঙ্গে সঙ্গে।'] },
   floodward: {
-    '': ['Keep 5 of the 8 villages dry, all together.', 'Light a lamp to hint at a card you hold. Then everyone secretly sends one card to a village.', 'If 5 villages are still dry after the last tide, you all win.'],
-    desi: ['Sab milke 8 mein se 5 gaon sookhe rakho.', 'Laltain jalake apne ek patte ka ishaara do. Phir sab chupke se ek-ek patta kisi gaon ko bhejo.', 'Aakhri lehar ke baad 5 gaon sookhe bache, toh sab jeete.'],
-    bangla: ['সবাই মিলে 8টার মধ্যে 5টা গ্রাম শুকনো রাখো।', 'হ্যারিকেন জ্বেলে হাতের একটা তাসের ইশারা দাও। তারপর সবাই চুপিচুপি একটা করে তাস কোনো গ্রামে পাঠাও।', 'শেষ জোয়ারের পরে 5টা গ্রাম শুকনো থাকলে সবাই জিতলে।'] },
+    '': ['Keep 5 of the 8 villages dry, all together (6 in a quick game).', 'Light a lamp to hint at a card you hold. Then everyone secretly sends one card to a village.', 'If that many are still dry after the last tide, you all win.'],
+    desi: ['Sab milke 8 mein se 5 gaon sookhe rakho, quick game mein 6.', 'Laltain jalake apne ek patte ka ishaara do. Phir sab chupke se ek-ek patta kisi gaon ko bhejo.', 'Aakhri lehar ke baad utne gaon sookhe bache, toh sab jeete.'],
+    bangla: ['সবাই মিলে 8টার মধ্যে 5টা গ্রাম শুকনো রাখো, ঝটপট খেলায় 6টা।', 'হ্যারিকেন জ্বেলে হাতের একটা তাসের ইশারা দাও। তারপর সবাই চুপিচুপি একটা করে তাস কোনো গ্রামে পাঠাও।', 'শেষ জোয়ারের পরে ততগুলো গ্রাম শুকনো থাকলে সবাই জিতলে।'] },
   fogbound: {
     '': ['The Smuggler lands cargo 4 times. The Patrol catches them first.', 'The Smuggler sails in secret. The Patrol moves its four boats, listens for oars and closes in.', 'It ends with a catch, a fourth landing, or dawn after 18 Smuggler moves, which the Patrol wins.'],
     desi: ['Smuggler 4 baar maal utaare. Coast Guard usse pehle pakde.', 'Smuggler chupke se chalta hai. Coast Guard chaar naav chalaati hai, chappu ki awaaz sunti hai aur gherti hai.', 'Smuggler pakda gaya, ya chautha maal utra, ya 18 chaalon baad subah hui: subah pe Coast Guard ki jeet.'],
     bangla: ['চোরাকারবারি 4 বার মাল নামাবে। বনরক্ষীরা তার আগেই ধরবে।', 'চোরাকারবারি চলে লুকিয়ে। বনরক্ষীরা চারটে নৌকা চালায়, দাঁড়ের শব্দ শোনে আর ঘিরে ধরে।', 'ধরা পড়লে, চতুর্থ মাল নামলে, নয়তো 18 চালের পরে ভোর হলে শেষ। ভোর হলে জিত বনরক্ষীদের।'] },
   footlight: {
-    '': ['Win the most fame with your touring company.', 'Play your cards, drive to a town, stage its play if your talent is enough, and hire new people.', 'The festival ends when someone reaches the fame target or the plays run out.'],
-    desi: ['Apni natak company se sabse zyada shohrat kamao.', 'Card chalo, kisi shehar jao, hunar poora ho toh wahan natak khelo, aur naye kalakar rakho.', 'Kisi ki shohrat manzil tak pahunche, ya natak khatam ho jaayein, toh mela khatam.'],
-    bangla: ['নিজের যাত্রাদল নিয়ে সবচেয়ে বেশি খ্যাতি কুড়োও।', 'তাস খেলো, কোনো শহরে যাও, গুণে কুলোলে সেখানে পালা নামাও, আর নতুন শিল্পী নাও।', 'কারও খ্যাতি শেষ দাগ ছুঁলে, নয়তো পালা ফুরোলে, উৎসব শেষ।'] },
+    '': ['Win the most fame with your touring company.', 'Play your cards, drive to a town, stage its play if your talent is enough, and hire new people.', 'The festival ends when someone reaches 30 fame (16 in a quick game) or the plays run out.'],
+    desi: ['Apni natak company se sabse zyada shohrat kamao.', 'Card chalo, kisi shehar jao, hunar poora ho toh wahan natak khelo, aur naye kalakar rakho.', 'Kisi ki shohrat 30 (quick game mein 16) tak pahunche, ya natak khatam ho jaayein, toh mela khatam.'],
+    bangla: ['নিজের যাত্রাদল নিয়ে সবচেয়ে বেশি খ্যাতি কুড়োও।', 'তাস খেলো, কোনো শহরে যাও, গুণে কুলোলে সেখানে পালা নামাও, আর নতুন শিল্পী নাও।', 'কারও খ্যাতি 30 (ঝটপট খেলায় 16) ছুঁলে, নয়তো পালা ফুরোলে, উৎসব শেষ।'] },
   glasshouse: {
-    '': ['Grow the most bloom.', 'Do one thing: collect elements, grow a plant, or take a cutting. Every plant makes later ones cheaper.', 'When someone reaches the bloom target, the round is played out and the most bloom wins.'],
-    desi: ['Sabse zyada pankhudi jodo.', 'Ek kaam karo: saamaan uthao, paudha lagao, ya cutting rakho. Har paudha agle paudhe saste karta hai.', 'Kisi ki pankhudi manzil tak pahunche toh round poora hota hai, aur sabse zyada wale ki jeet.'],
-    bangla: ['সবচেয়ে বেশি পাপড়ি জমাও।', 'একটাই কাজ: রসদ তোলো, গাছ লাগাও, নয়তো কলম নাও। প্রতিটা গাছ পরের গাছের দাম কমায়।', 'কারও পাপড়ি শেষ দাগ ছুঁলে রাউন্ডটা শেষ হয়, তারপর যার পাপড়ি সবচেয়ে বেশি, জিত তার।'] },
+    '': ['Grow the most bloom.', 'Do one thing: collect elements, grow a plant, or take a cutting. Every plant makes later ones cheaper.', 'When someone reaches 15 bloom (8 in a quick game), the round is played out and the most bloom wins.'],
+    desi: ['Sabse zyada pankhudi jodo.', 'Ek kaam karo: saamaan uthao, paudha lagao, ya cutting rakho. Har paudha agle paudhe saste karta hai.', 'Kisi ki 15 pankhudi hui (quick game mein 8) toh round poora hota hai, aur sabse zyada wale ki jeet.'],
+    bangla: ['সবচেয়ে বেশি পাপড়ি জমাও।', 'একটাই কাজ: রসদ তোলো, গাছ লাগাও, নয়তো কলম নাও। প্রতিটা গাছ পরের গাছের দাম কমায়।', 'কারও পাপড়ি 15 (ঝটপট খেলায় 8) ছুঁলে রাউন্ডটা শেষ হয়, তারপর যার পাপড়ি সবচেয়ে বেশি, জিত তার।'] },
   glimpse: {
     '': ['Finish with the most: coins, items and collections.', 'You have seen one item in each trunk. Bid in secret, see the bids, then bid once more.', 'When every trunk has been sold, coins, items and collection bonuses are added up.'],
     desi: ['Sikke, maal aur set milake sabse zyada score karo.', 'Har peti mein tumne ek cheez dekhi hai. Chupke se boli lagao, sabki dekho, phir ek baar aur boli.', 'Saari petiyan nikal jaayein toh sikke, maal aur set ka bonus judta hai.'],

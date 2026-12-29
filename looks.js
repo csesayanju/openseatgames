@@ -358,7 +358,8 @@ export function mountLookPicker({ onPick, current, onText, extra }) {
   function hideHint() { if (hint) { hint.remove(); hint = null; mark('osg.lookHint'); } }
   const want = lookToSuggest();
   if (want) setTimeout(() => {
-    if (current() || seen('osg.lookHint')) return;
+    if (current() || seen('osg.lookHint') || location.hash.length > 4) return; // not at a table: a friend's first screen is for sitting down
+    addEventListener('hashchange', () => { if (hint) { hint.remove(); hint = null; } }, { once: true });
     const W = wordsFor('');
     hint = document.createElement('div'); hint.className = 'pf-lookhint'; hint.setAttribute('role', 'status');
     hint.innerHTML = `<span>${want === 'bangla' ? W.tryBn : want === 'desi' ? W.tryHi : W.tryAny}</span><span class="pf-row"><button type="button" class="pf-btn primary" data-h="try">${W.tryIt}</button><button type="button" class="pf-btn" data-h="no">${W.noThanks}</button></span>`;

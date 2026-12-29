@@ -5,11 +5,11 @@ import { CARD, LESSON, kindOf } from './games/learn.js?v=my8zxf3m';
 
 export const WORDS = {
   '': { h: n => `${n} in 30 seconds`, goal: 'Goal', turn: 'Your turn', end: 'The end', teach: 'Teach me as I play', play: "Let's play", watch: '▶ Watch a round', pics: 'In pictures', book: 'Full rulebook',
-    coach: (a, b) => `Coach · ${a} of ${b}`, show: 'Show me where', stop: 'No more coaching', tryIt: 'Good moves right now', doneH: 'You know the whole game now', done: 'From here the coach only suggests moves.', overH: n => `That was your first game of ${n}`, over: 'Play again without the coach, or bring some friends.', learn: 'Learn by playing', learnSub: 'First time? A short game against an easy bot, with a coach.' },
+    coach: (a, b) => `Coach · ${a} of ${b}`, show: 'Show me where', stop: 'No more coaching', tryIt: 'Good moves right now', doneH: "That's the basics", done: 'From here the coach only suggests moves.', overH: n => `That was your first game of ${n}`, over: 'Play again without the coach, or bring some friends.', learn: 'Learn by playing', learnSub: 'First time? A short game against an easy bot, with a coach.' },
   desi: { h: n => `${n}, 30 second mein`, goal: 'Jeetna kaise', turn: 'Tumhari baari', end: 'Kab khatam', teach: 'Khelte-khelte sikhao', play: 'Chalo, khelte hain!', watch: '▶ Ek round dekho', pics: 'Tasveeron mein', book: 'Poori rulebook',
-    coach: (a, b) => `Ustaad ji · ${a}/${b}`, show: 'Kahan hai, dikhao', stop: 'Bas, ab khud khelna hai', tryIt: 'Abhi ki achhi chaalein', doneH: 'Ab poora game aa gaya', done: 'Ab ustaad ji sirf chaalein sujhayenge.', overH: n => `${n} ka pehla game poora`, over: 'Ab bina ustaad ji ke khelo, ya doston ko bulao.', learn: 'Khelte-khelte seekho', learnSub: 'Pehli baar? Aasaan bot ke saath ek chhota game, ustaad ji saath mein.' },
+    coach: (a, b) => `Ustaad ji · ${a}/${b}`, show: 'Kahan hai, dikhao', stop: 'Bas, ab khud khelna hai', tryIt: 'Abhi ki achhi chaalein', doneH: 'Basics ho gaye', done: 'Ab ustaad ji sirf chaalein sujhayenge.', overH: n => `${n} ka pehla game poora`, over: 'Ab bina ustaad ji ke khelo, ya doston ko bulao.', learn: 'Khelte-khelte seekho', learnSub: 'Pehli baar? Aasaan bot ke saath ek chhota game, ustaad ji saath mein.' },
   bangla: { h: n => `30 সেকেন্ডে ${n}`, goal: 'জেতার উপায়', turn: 'তোমার দান', end: 'শেষ কখন', teach: 'খেলতে খেলতে শেখাও', play: 'চলো খেলি', watch: '▶ এক রাউন্ড দেখো', pics: 'ছবিতে দেখো', book: 'পুরো নিয়মকানুন',
-    coach: (a, b) => `মাস্টারমশাই · ${a}/${b}`, show: 'কোথায়, দেখাও', stop: 'থাক, নিজেই খেলব', tryIt: 'এখনকার ভালো চাল', doneH: 'গোটা খেলাটাই শিখে গেলে', done: 'এবার থেকে মাস্টারমশাই শুধু চাল বাতলাবেন।', overH: n => `${n}: প্রথম খেলা শেষ`, over: 'এবার মাস্টারমশাই ছাড়াই খেলো, নয়তো বন্ধুদের ডাকো।', learn: 'খেলতে খেলতে শেখো', learnSub: 'প্রথমবার? সহজ বটের সঙ্গে একটা ছোট খেলা, পাশে মাস্টারমশাই।' },
+    coach: (a, b) => `মাস্টারমশাই · ${a}/${b}`, show: 'কোথায়, দেখাও', stop: 'থাক, নিজেই খেলব', tryIt: 'এখনকার ভালো চাল', doneH: 'মোটামুটি শিখে গেলে', done: 'এবার থেকে মাস্টারমশাই শুধু চাল বাতলাবেন।', overH: n => `${n}: প্রথম খেলা শেষ`, over: 'এবার মাস্টারমশাই ছাড়াই খেলো, নয়তো বন্ধুদের ডাকো।', learn: 'খেলতে খেলতে শেখো', learnSub: 'প্রথমবার? সহজ বটের সঙ্গে একটা ছোট খেলা, পাশে মাস্টারমশাই।' },
 };
 export const wordsIn = look => WORDS[look] || WORDS[''];
 /** The three lines of a game's short guide, as HTML. */
@@ -41,10 +41,12 @@ export function shortGuide({ id, look, name, teach, done }) {
 }
 export const closeGuide = () => { const g = document.getElementById('pf-guide'); if (g) g.remove(); };
 
-/** What to teach now. seen: the slides taught so far. hints: the bot's advice, best first. Returns a slide number or -1. */
-export function nextLesson(id, count, seen, hints, view) {
+/** What to teach now. seen: the slides taught so far. hints: the bot's advice, best first. Returns a slide number or -1.
+ *  A lesson about a move comes when that move is advised; the others (`general`) only at the start of a turn. */
+export function nextLesson(id, count, seen, hints, view, general = true) {
   const L = LESSON[id], own = new Set(Object.values(L));
   for (const h of hints) { const n = L[kindOf(id, h.move, view)]; if (n !== undefined && !seen.includes(n)) return n; }
+  if (!general) return -1;
   const left = Array.from({ length: count - 1 }, (_, k) => k + 1).filter(n => !seen.includes(n)), free = left.filter(n => !own.has(n));
   return free.length ? free[0] : left.length ? left[0] : -1; // a move the bot never advises (a trade, a loan) is still taught, last
 }
@@ -52,16 +54,23 @@ export function nextLesson(id, count, seen, hints, view) {
 /** The coach of one table. slides: the game's How to play in the table's look. What was taught survives a reload. */
 export function makeCoach({ id, code, look, name, slides }) {
   const W = wordsIn(look), KEY = 'osg-taught';
-  let seen = [], now = -1, answered = true;
+  let seen = [], now = -1, answered = true, fresh = true, some = 0; // fresh: a new turn, nothing taught in it yet; some: lessons this turn
   try { const o = JSON.parse(sessionStorage.getItem(KEY)); if (o && o.code === code && o.id === id) { seen = o.seen; now = o.now; answered = false; } } catch { /* nothing kept */ }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ code, id, seen, now })); } catch { /* private mode */ } };
   return {
     words: W,
     /** You played: the next advice may teach something new. */
     moved() { answered = true; },
-    html(hints, view, over) {
+    /** The others are playing: what comes next is a new turn. */
+    rest() { fresh = true; some = 0; },
+    html(hints, view, over, together) { // together: everyone plays at once, so every move is a turn
       if (over) return `<h2>${W.overH(name)}</h2><p class="pf-coach-text">${W.over}</p>`;
-      if (answered && hints.length) { now = nextLesson(id, slides.length, seen, hints, view); if (now > 0) seen.push(now); answered = false; save(); }
+      if (answered && hints.length) {
+        if (together) some = 0;
+        const n = some < 3 ? nextLesson(id, slides.length, seen, hints, view, fresh || together) : -1;
+        if (n > 0) { some++; now = n; seen.push(n); } else if (seen.length >= slides.length - 1) now = -1; // else the last lesson stays up
+        answered = fresh = false; save();
+      }
       const s = slides[now], head = s ? `<h2>${W.coach(seen.length, slides.length - 1)}</h2><b class="pf-coach-t">${s.title}</b><p class="pf-coach-text">${s.text}</p>`
         : `<h2>${W.coach(seen.length, slides.length - 1)}</h2>${seen.length >= slides.length - 1 ? `<b class="pf-coach-t">${W.doneH}</b><p class="pf-coach-text">${W.done}</p>` : ''}`;
       return `${head}<div class="pf-coach-row">${s && s.sel ? `<button type="button" class="pf-linkbtn" data-coach="show">${W.show}</button>` : ''}<button type="button" class="pf-linkbtn" data-coach="stop">${W.stop}</button></div>`;

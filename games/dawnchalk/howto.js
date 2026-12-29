@@ -1,6 +1,6 @@
 // Illustrated How to play slides for Dawnchalk (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Pictures use the board's chalk colours and mirror icons.
-import { SIZE, SMUDGE, MIN_SHAPE, BIG_SHAPE, STEPS, mirror } from './engine.js?v=my8zxf3m';
+import { SIZE, SMUDGE, MIN_SHAPE, BIG_SHAPE, STEPS, QUICK_STEPS, mirror } from './engine.js?v=my8zxf3m';
 import { mirrorIcon } from './view.js?v=my8zxf3m';
 import { swapper, wantsEnglish } from '../reword.js?v=my8zxf3m';
 import { DESI } from './desi.js?v=my8zxf3m';
@@ -24,7 +24,7 @@ export const slides = [
     page: '#how + p',
     sel: '#pf-game [data-r="mypane"]', up: '.dc-pane',
     title: 'Same strokes, your doorstep',
-    text: `Everyone gets the <b>same ${STEPS} chalk strokes</b> in the same order, and draws them on their own ${SIZE}×${SIZE} doorstep. Everyone places each stroke <b>at the same time</b>, so nobody waits. Best doorstep wins.`,
+    text: `Everyone gets the <b>same ${STEPS} chalk strokes</b> (${QUICK_STEPS} in a quick game) in the same order, and draws them on their own ${SIZE}×${SIZE} doorstep. Everyone places each stroke <b>at the same time</b>, so nobody waits. Best doorstep wins.`,
     art: `<div class="ht-row">${col(`<span style="display:flex;gap:3px">${chalk(0)}${chalk(1)}</span>`, 'One stroke')}<span class="ht-op">→</span>${col(yard(stroke, { ring: [at(1, 1), at(1, 2)] }), 'Your doorstep')}</div>`,
   },
   {
@@ -58,7 +58,7 @@ export const slides = [
 ];
 
 const SLIDES_DESI = [
-  { title: 'Lakeer sabki ek, aangan apna', text: `Sabko <b>wahi ${STEPS} lakeerein</b> usi order mein milti hain, aur har koi apne ${SIZE}×${SIZE} aangan mein lagata hai. Sab <b>ek saath</b> lagate hain, toh kisi ka intezaar nahi. Sabse sundar aangan jeeta.` },
+  { title: 'Lakeer sabki ek, aangan apna', text: `Sabko <b>wahi ${STEPS} lakeerein</b> (quick game mein ${QUICK_STEPS}) usi order mein milti hain, aur har koi apne ${SIZE}×${SIZE} aangan mein lagata hai. Sab <b>ek saath</b> lagate hain, toh kisi ka intezaar nahi. Sabse sundar aangan jeeta.` },
   { title: 'Lakeer lagao', text: 'Ek khaali khana dabao, phir uske <b>bagal wala</b>. Palto toh dono rang jagah badal lete hain. Pasand aaye toh Banao dabao.' },
   { title: 'Aaina chhaap deta hai', text: 'Phir is baari ka <b>aaina</b> dono khane dobara chhaapta hai: daayein-baayein, upar-neeche, tirchha, ya aadha chakkar. Abhi ka aaina <b>aur agle do</b> pehle se dikhte hain, toh aage ka soch ke lagao.' },
   { title: 'Dhabbe se bacho', text: `Chhaap khaali khane pe giri toh rang lag jaata hai. Usi rang pe giri toh kuch nahi hota. <b>Doosre rang pe giri toh dhabba: −${SMUDGE}</b>.` },
@@ -70,7 +70,7 @@ const CAPS_DESI = {
 };
 
 const SLIDES_BN = [
-  { title: 'একই টান, নিজের উঠোন', text: `সবাই পায় <b>একই ${STEPS}টা টান</b>, একই ক্রমে, আর আঁকে নিজের ${SIZE}×${SIZE} উঠোনে। প্রতিটা টান সবাই দেয় <b>একসঙ্গে</b>, তাই কাউকে বসে থাকতে হয় না। সেরা উঠোন জেতে।` },
+  { title: 'একই টান, নিজের উঠোন', text: `সবাই পায় <b>একই ${STEPS}টা টান</b> (ঝটপট খেলায় ${QUICK_STEPS}টা), একই ক্রমে, আর আঁকে নিজের ${SIZE}×${SIZE} উঠোনে। প্রতিটা টান সবাই দেয় <b>একসঙ্গে</b>, তাই কাউকে বসে থাকতে হয় না। সেরা উঠোন জেতে।` },
   { title: 'টান বসাও', text: 'একটা ফাঁকা ঘর ছোঁও, তারপর তার <b>পাশের</b> একটা। উল্টে দিলে রং দুটো জায়গা বদলায়। পছন্দ হলে \'আঁকো\' টেপো।' },
   { title: 'আয়না ছাপ ফেলে', text: 'তারপর এবারের <b>আয়না</b> দুটো ঘরই আরেকবার আঁকে: বাঁ-ডান, ওপর-নিচ, কোনাকুনি, নয়তো আধপাক। এবারের আয়না <b>আর পরের দুটো</b> আগেই দেখা যায়, তাই ভেবেচিন্তে বসাও।' },
   { title: 'ধ্যাবড়া থেকে সাবধান', text: `ছাপ ফাঁকা ঘরে পড়লে সেখানে রং বসে। একই রঙে পড়লে কিছুই হয় না। <b>অন্য রঙে পড়লে ধ্যাবড়া: −${SMUDGE}</b>।` },

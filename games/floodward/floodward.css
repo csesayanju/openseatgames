@@ -113,6 +113,7 @@ button.fw-v::before{content:"";position:absolute;left:0;right:0;top:100%;height:
 
 /* lamps: the kind's colour, with a tall flame (high) or a short one (low) */
 .fw-lamps{display:flex;flex-wrap:wrap;gap:4px}
+.fw-v .fw-lamps:has(>:nth-child(3)){width:100%} .fw-v .fw-lamps:has(>:nth-child(3)) .fw-lamp{flex:1 1 calc(50% - 2px);min-width:0;box-sizing:border-box;padding-left:6px} .fw-v .fw-lamps:has(>:nth-child(3)) .fw-lamp .ico{display:none} .fw-v .fw-lamps:has(>:nth-child(3)) .who{flex:1;text-overflow:clip} /* three or more: two side by side, or the sign outgrows the map */
 .fw-lamp{--c:var(--muted);display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--c);border-radius:999px;padding:1px 6px 1px 3px;background:color-mix(in srgb,var(--c) 10%,var(--panel));font-size:12px;vertical-align:middle;max-width:100%}
 .fw-lamp .ico{font-size:16px;color:var(--c)}
 .fw-lamp.hi .ico{filter:drop-shadow(0 0 3px var(--flame))}

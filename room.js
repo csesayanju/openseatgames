@@ -349,7 +349,7 @@ export function roomView(code, key = '', big = false) {
     renderHints();
     const prevTop = logTop();
     if (gameView) keepFocus(() => gameView.update(snap));
-    renderUndo(m); if (phone) phone.update();
+    renderUndo(m); if (phone) phone.update(m.room.status === 'playing' && (m.room.actors || []).includes(m.room.you));
     past.keep(m); renderReplay();
     $('pf-tablefoot').hidden = m.room.you < 0;
     markLast(m, prevTop);
@@ -674,14 +674,14 @@ export function roomView(code, key = '', big = false) {
     const el = $('pf-hints'); if (!el) return;
     const h = snap.hints || [], r = snap.room;
     // while the others play (or answer your offer), the box keeps its place with its buttons off: the board below must not jump twice a turn
-    if (!h.length && r.status === 'playing' && r.hints && el.innerHTML) { el.classList.add('wait'); el.querySelectorAll('[data-hint]').forEach(b => { b.disabled = true; }); return; }
+    if (!h.length && r.status === 'playing' && r.hints && el.innerHTML) { if (coach) coach.rest(); el.classList.add('wait'); el.querySelectorAll('[data-hint]').forEach(b => { b.disabled = true; }); return; }
     el.classList.remove('wait');
     el.classList.toggle('pf-coach', !!coach);
     if (coach && r.status === 'over') { el.style.minHeight = ''; el.hidden = false; el.innerHTML = coach.html([], snap.view, true); return; }
     if (!h.length) { el.hidden = true; el.innerHTML = ''; el.style.minHeight = ''; return; }
     if (!el.hidden) el.style.minHeight = `${Math.min(260, Math.max(parseFloat(el.style.minHeight) || 0, el.offsetHeight))}px`; // as tall as the tallest so far
     el.hidden = false;
-    el.innerHTML = `${coach ? `${coach.html(h, snap.view)}<h3>${coach.words.tryIt}</h3>` : `<h2>${W.suggested}</h2>`}<ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button>${!i && h.length > 1 && !coach ? `<button class="pf-btn pf-allhints" type="button" data-act="allhints" aria-expanded="${el.classList.contains('all')}">${W.moreMoves}</button>` : ''}</li>`).join('')}</ol>`;
+    el.innerHTML = `${coach ? `${coach.html(h, snap.view, false, r.together && !(snap.view && snap.view.oneByOne))}<h3>${coach.words.tryIt}</h3>` : `<h2>${W.suggested}</h2>`}<ol>${h.map((x, i) => `<li><span>${esc(say(x.text))}</span><button class="pf-btn${i ? '' : ' primary'}" type="button" data-hint="${i}">${W.play}</button>${!i && h.length > 1 && !coach ? `<button class="pf-btn pf-allhints" type="button" data-act="allhints" aria-expanded="${el.classList.contains('all')}">${W.moreMoves}</button>` : ''}</li>`).join('')}</ol>`;
   }
   /** In a game, the header button (and the first game on a device) opens the short guide: the goal, your turn, the end.
    *  From there: the coach, one round playing itself, the pictures, or the rulebook. */
@@ -829,9 +829,12 @@ export function roomView(code, key = '', big = false) {
         <div class="pf-row"><button class="pf-btn primary" type="button" data-act="sit" ${n < r.max ? '' : 'disabled'}>${W.sit}</button></div>
         ${n >= r.max ? `<p class="pf-note">${W.full}</p>` : ''}`;
     }
+    const about = g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(blurbFor(r.game)) : '';
+    // a friend who has just opened the link: the game, their name, the seat; everything else after that
+    const guest = !seated && !r.isHost;
     roomEl.innerHTML = `<div class="pf-cols">
-      <section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>${r.private ? `<p class="pf-note">🔒 ${W.privateNote}</p>` : ""}${inviteTools(r)}<button class="pf-linkbtn pf-tvlink" type="button" data-act="bigscreen">📺 ${nightWords().tv}</button>
-        <p class="pf-note">${W.friends} ${g ? esc(lookName(r.game, r.skin).replace(/ \(.*\)$/, '') || g.meta.name) + ': ' + esc(blurbFor(r.game)) : ''}</p>${actions}</section>
+      ${guest ? `<section class="pf-card pf-guest"><h2 class="pf-h2">${W.tableCode} <b>${esc(r.code)}</b></h2>${actions}<p class="pf-note">${about}</p>${inviteTools(r)}<button class="pf-linkbtn pf-tvlink" type="button" data-act="bigscreen">📺 ${nightWords().tv}</button></section>` : `<section class="pf-card"><h2 class="pf-h2">${W.tableCode}</h2><div class="pf-bigcode">${esc(r.code)}</div>${r.private ? `<p class="pf-note">🔒 ${W.privateNote}</p>` : ""}${inviteTools(r)}<button class="pf-linkbtn pf-tvlink" type="button" data-act="bigscreen">📺 ${nightWords().tv}</button>
+        <p class="pf-note">${W.friends} ${about}</p>${actions}</section>`}
       <section class="pf-card"><h2 class="pf-h2">${W.playersN(n, r.max)}</h2><div class="pf-seats">${seats}</div>
         ${seated && SIDES[r.game] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(r.game, r.seats[r.you].side || '', 'data-myside')}</div>` : ''}
         <p class="pf-note">${esc(W.timeWith(timeFor(r.game, Math.max(n, r.min), r.quick), Math.max(n, r.min)))}</p>

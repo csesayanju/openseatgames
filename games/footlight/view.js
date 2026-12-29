@@ -2,7 +2,7 @@
 // the server decides what is legal.
 import { panes } from '../panes.js?v=my8zxf3m';
 import {
-  TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
+  TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, QUICK_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
   kindOf, card, talents, meets, moveCost, stageFee, needText, cardText, cardsOwned, ringDist,
 } from './engine.js?v=my8zxf3m';
 import { CARD_LORE, TOWN_LORE, PLAY_LORE } from './lore.js?v=my8zxf3m';
@@ -41,7 +41,7 @@ const RULES = `<details class="rules"><summary>How to play Footlight</summary><u
   <li>Rewards: +${REWARD_COIN} coins this turn, retire a card, or a free card costing up to ${FREE_CARD_MAX}.</li>
   <li>When you end your turn, everything you played and anything left in your hand goes to your discard pile, and you draw ${HAND} new cards. Your deck is reshuffled from the discard pile when it runs out.</li>
   <li>At the end of each round the oldest card in the market leaves, and a play that has waited ${FADE} rounds comes off the bill.</li>
-  <li>The festival ends after the round in which the play deck runs out or someone reaches ${FAME_GOAL} fame. Ties go to more plays staged, then fewer cards.</li></ul></details>`;
+  <li>The festival ends after the round in which the play deck runs out or someone reaches ${FAME_GOAL} fame (${QUICK_GOAL} in a quick game). Ties go to more plays staged, then fewer cards.</li></ul></details>`;
 
 /** Short ability tags on a card face. */
 function abil(c) {

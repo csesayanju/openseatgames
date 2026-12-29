@@ -843,7 +843,8 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
   .pf-gamewrap[data-ptab] [data-r="status"]>*{flex:1 0 100%;margin:0}
   .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-status"]{order:-2;flex:0 1 auto;font-size:18px;line-height:1.25}
   .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-label"]:first-child{order:-1;flex:1 1 0;margin:0 0 0 auto;text-align:right;white-space:nowrap}
-  .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-hint"]{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-hint"]{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pf-gamewrap[data-ptab] [data-full]{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}
   .pf-gamewrap[data-ptab="more"] details.rules{order:1}
   /* one bar at the top instead of two: the table's code and buttons sit in the site's header */
   :root:has(.pf-main[data-tabs]) .pf-brand,:root:has(.pf-main[data-tabs]) .pf-foot{display:none}
@@ -960,3 +961,9 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 .pf-tv #pf-reveal .pf-ask-card{zoom:1.5;max-height:62vh}.pf-tv #pf-reveal .pf-btn{display:none}
 @media (max-aspect-ratio:1/1){.pf-tv #main.pf-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.tv-lobby{grid-template-columns:1fr;padding:3vmin}.tv-side{max-height:32vh}}
 .pf-tv .pf-gamewrap :is([class$="-zooms"],[class$="-zoom"],[data-a="fit"],[data-z]){display:none!important}
+
+/* the connection is gone: a strip right under the header, and the table dims until it is back */
+.pf-offline .pf-conn{position:absolute;left:0;right:0;top:100%;margin:0;border-radius:0;padding:7px 12px;font-size:14px;text-align:center;z-index:2}
+.pf-offline #pf-room{opacity:.55;transition:opacity .3s .6s}
+.pf-guest .pf-h2 b{letter-spacing:.12em;color:var(--pf-ink)}
+.pf-guest .pf-field{margin-top:4px}
