@@ -184,3 +184,21 @@ button.pb-way{cursor:pointer} button.pb-way:hover{background:color-mix(in srgb,v
   .pb[data-ptab] .pb-way{min-height:46px;padding-block:3px}
   .pb[data-ptab] .pb-ways{gap:5px;margin-top:0}
 }
+
+/* == paper theatre: seven paper districts pinned to a violet town plan == */
+.pb{--road:#6A4A94; --dash:#C9B2E4; --edge:#FFFDF4; --door:#8C7F72; --l-town:#FFF0C9; --l-green:#DDEFC0; --l-pave:#FFDFC0; --l-sand:#D9EEF0; --hill0:#CFE6B0; --hill1:#8FC07A; --hill2:#B1D694; --sc-hill:#A9CF86}
+.pb.desi{--road:#8E1F4C; --dash:#EDB3C9; --l-town:#FFEBB4; --l-green:#EFEBAE; --l-pave:#FFD5AE; --l-sand:#CFEBE6; --hill0:#E4DE9C; --hill1:#C0B667; --hill2:#D6CC80} .pb.bangla{--road:#2C6E5A; --dash:#A9D9C5; --l-town:#FFEFC2; --l-green:#D6ECB4; --l-pave:#FBDAB8; --l-sand:#D2ECE4}
+.pb-mapbox{box-shadow:var(--pp-sh);background:var(--pp-grain),var(--road);padding:5px}
+.ds .cast{fill:#1E0F33;opacity:.42} .ds .gn{fill:url(#sc-grain);pointer-events:none} .ds .hill0{fill:var(--hill0)}
+.ds .ed{stroke-width:2} .ds .dr{stroke-width:1.6} .ds .vt{stroke:#fff;stroke-width:2}
+.ds .lamp{stroke:#fff}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .pb{--road:#33224C; --dash:#6E5792; --edge:#5B5468; --door:#A39A90; --l-town:#3A332A; --l-green:#2A3A2C; --l-pave:#45332A; --l-sand:#25383E; --hill0:#304330; --hill1:#446140; --hill2:#3A5338}
+:root:not([data-theme="light"]) .pb.desi{--road:#4E1230; --dash:#9A5273}
+:root:not([data-theme="light"]) .pb.bangla{--road:#173E33; --dash:#4F8672}
+:root:not([data-theme="light"]) .ds .vt{stroke:#17130F}
+}
+:root[data-theme="dark"] .pb{--road:#33224C; --dash:#6E5792; --edge:#5B5468; --door:#A39A90; --l-town:#3A332A; --l-green:#2A3A2C; --l-pave:#45332A; --l-sand:#25383E; --hill0:#304330; --hill1:#446140; --hill2:#3A5338}
+:root[data-theme="dark"] .pb.desi{--road:#4E1230; --dash:#9A5273}
+:root[data-theme="dark"] .pb.bangla{--road:#173E33; --dash:#4F8672}
+:root[data-theme="dark"] .ds .vt{stroke:#17130F}
