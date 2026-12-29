@@ -200,3 +200,22 @@
   .rs[data-ptab] .p-map>.rs-label{position:absolute;right:6px;top:6px;z-index:2;margin:0;padding:0;min-height:0;border:0;background:none}
   .rs[data-ptab] .rs-zoom{min-height:36px;padding:4px 10px;font-size:12px}
 }
+
+/* == paper theatre: a railway poster of cut card, warm high country in layers == */
+.rs{--land:#F3E2C2; --hi1:#EBCB9C; --hi2:#DEAC78; --wood:#DDD9A8; --wood2:#BFC98F; --sea:#3E8DA3; --deep:#2C7189; --river:#4B9BB0; --beach:#FBF0D6; --halo:#FFF6E3; --rim:rgb(255 250 235 / .75); --cast:rgb(74 34 12 / .26);
+  --p1:#A65A43; --p2:#FFF5E2; --p3:#477C6C; --p4:#7A5138; --p5:#E3B368; --p6:#8A3B2A}
+.rs-land .cast,.rs-city .cast{fill:var(--cast)} .rs-land .rim{fill:none;stroke:var(--rim);stroke-width:3} .rs-land .sh{transform:translate(2.5px,3px);opacity:.28} .rs-land .sh *{fill:#2A1206}
+.rs-land .hi1{fill:var(--hi1)} .rs-land .hi2{fill:var(--hi2)} .rs-land .wood{fill:var(--wood)} .rs-land .wood2{fill:var(--wood2)}
+.rs-land .bank{fill:none;stroke:var(--beach);stroke-width:14;stroke-linecap:round} .rs-land .river{stroke-width:8}
+.rs-land .beach{fill:var(--beach);stroke:var(--beach);stroke-width:16;stroke-linejoin:round} .rs-land .deep{fill:var(--deep)} .rs-land .sea{stroke:none;transform:translate(3px,6px)}
+.rs-tr .bed{fill:none;stroke:var(--cast);stroke-width:19;stroke-linecap:round;pointer-events:none}
+.rs.desi{--land:#F7E3B4; --hi1:#F1C98E; --hi2:#E49F6B; --p1:#B4513F; --p5:#EDBD62; --wood:#DDD793; --wood2:#BCC673; --sea:#2F8E92; --deep:#1F7179; --river:#45A0A3; --halo:#FFF6DD}
+.rs.bangla{--land:#E9E7B8; --hi1:#E2CF96; --hi2:#CFA772; --p1:#8C5C4E; --p3:#3F7F4C; --wood:#C6D88E; --wood2:#9FC06F; --sea:#3C8C9A; --deep:#28707F; --river:#4A9BA8; --halo:#FBF9DE}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .rs{--land:#3A2F29; --hi1:#4A3A2F; --hi2:#5E4636; --wood:#37392B; --wood2:#3F4A33; --sea:#17384A; --deep:#0F2836; --river:#2A6075; --beach:#6B563F; --halo:#1E1713; --rim:rgb(255 235 205 / .13); --cast:rgb(0 0 0 / .4); --p1:#8C5140; --p2:#C9B79E; --p3:#3F6B5C; --p4:#4C382A; --p5:#6E5633; --p6:#8D5A45}
+:root:not([data-theme="light"]) .rs.desi{--land:#3B2F22; --hi1:#4F3B28; --hi2:#69462F; --wood:#3B3B24; --wood2:#47502C; --sea:#143B42; --deep:#0D2A30; --river:#296570; --halo:#1F1810; --p1:#96503C; --p3:#4A6B45}
+:root:not([data-theme="light"]) .rs.bangla{--land:#2F3322; --hi1:#41402A; --hi2:#574A32; --wood:#2F4027; --wood2:#38522E; --sea:#153A47; --deep:#0E2933; --river:#2A6271; --halo:#171B10; --p1:#7C5546; --p3:#3F6E42}
+}
+:root[data-theme="dark"] .rs{--land:#3A2F29; --hi1:#4A3A2F; --hi2:#5E4636; --wood:#37392B; --wood2:#3F4A33; --sea:#17384A; --deep:#0F2836; --river:#2A6075; --beach:#6B563F; --halo:#1E1713; --rim:rgb(255 235 205 / .13); --cast:rgb(0 0 0 / .4); --p1:#8C5140; --p2:#C9B79E; --p3:#3F6B5C; --p4:#4C382A; --p5:#6E5633; --p6:#8D5A45}
+:root[data-theme="dark"] .rs.desi{--land:#3B2F22; --hi1:#4F3B28; --hi2:#69462F; --wood:#3B3B24; --wood2:#47502C; --sea:#143B42; --deep:#0D2A30; --river:#296570; --halo:#1F1810; --p1:#96503C; --p3:#4A6B45}
+:root[data-theme="dark"] .rs.bangla{--land:#2F3322; --hi1:#41402A; --hi2:#574A32; --wood:#2F4027; --wood2:#38522E; --sea:#153A47; --deep:#0E2933; --river:#2A6271; --halo:#171B10; --p1:#7C5546; --p3:#3F6E42}
