@@ -14,6 +14,7 @@ Read this first, then open only the file you need.
 | `platform.css` | Site styles (one file, sections by feature) | layout and look styles |
 | `tour.js`, `pagetour.js` | Site tour and how-to-play slides engine; game pages' slides | |
 | `demo.js` | "Watch a round": a game plays itself on its real board (finger, one line a step). Opens on the first game on a device, from How to play, and on the game page. Games that have one: `games/demos.js` | |
+| `web/review.js, reviewwords.js, reviewworker.js, analyse.js` | the game review: screen, words, worker, and the analysis (playouts by the game bots). games/redeal.js deals what a player could not see again; a new game needs a rule there |
 | `sfx.js`, `music.js` | Sound effects and live music (Web Audio, no files) | |
 | `homeart.js` | Home page art: `dailyArt` (sunrise), `weeklyArt` (night arena), `heroArt` (table with an open seat), `GROUP_ART`; ornaments change with the look | |
 | `art.js`, `qr.js` | Card art, QR codes | |
@@ -115,6 +116,7 @@ For games where the player on turn offers goods to the table and everyone answer
 | `src/turns.js` | Who is on move and when: `actorsOf` (one seat, or several in a game with `actors`), per-seat clocks (`nextClocks`) and deadlines (`seatDue`) |
 | `src/social.js` | The admin's social page (`web/admin/social/`): posts made by hand, each with its own link tag, and how many people it brought. Never posts anywhere |
 | `src/undo.js` | Taking back a move: `quiet` (the move showed its player nothing hidden), `watchChance`, `keep`. An engine can add `export const undo = { never: [move kinds], ignore: [hidden fields] }`: `never` for a move whose answer tells you something, `ignore` for hidden parts whose change tells nobody anything. Allowed until someone else moves; alone with bots also after their answer (not in the weekly or daily) |
+| `server/src/record.js` | the record of a game (first position, moves, seeds of any chance), sent to the table when it is over |
 | `src/guard.js` | Game-loop guards: moves tried on a copy (`tryMove`), bot turn with fallbacks (`botTurn`), `safely`, stall detection |
 | `src/lockout.js` | Admin key lockout: 5 wrong keys per address in 15 min, or 100 in total in an hour, lock for an hour (state in the Lobby) |
 | `src/weekly.js` | Weekly challenge and daily game ("Today's deal"): week and game (`weekOf`), day in India and its game, never the weekly one (`dayOf`, changes 18:30 UTC), board ids `w154` / `d2026-12-17` (`PERIOD_RE`), seeded deal (`seeded`), best scores kept in the Lobby under `wk:<id>` (`saveScore`, `topScores`; only today's and yesterday's daily boards are kept), reports and admin hide (`reportScore`, `boardFor`, `hideScore`) for both boards. In `src/index.js`: `/api/weekly` also carries `daily`; a room made with `daily: true` is a weekly-style room whose `weekly` is the day's id |

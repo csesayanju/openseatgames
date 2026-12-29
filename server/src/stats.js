@@ -19,7 +19,7 @@ export const DID_RE = /^[a-z0-9]{16,40}$/;
 /** Where a shared link was sent from: ?s= on links the site makes (WhatsApp, QR code, copy, share menu, result). */
 export const SRC_RE = /^[a-z]{2,8}$/;
 /** Funnel steps: the first three come from the website, the rest from the game server. */
-export const EVENTS = ['create', 'invite', 'resultshare', 'move', 'finish'];
+export const EVENTS = ['create', 'invite', 'resultshare', 'review', 'move', 'finish'];
 
 /** Saving mode: stats must never cost the games their daily allowance. When today's estimate (usage()) passes
  *  SAVE_AT % of the rows-written or requests limit, page visits stop being recorded; at a third more (80%) funnel
