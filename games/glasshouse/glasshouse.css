@@ -277,3 +277,25 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
   .gh[data-ptab] .tokbtn{min-height:46px;padding-block:2px}
   .gh[data-ptab] .tokbtn .tok{width:28px;height:28px}
 }
+
+/* == paper theatre: pots on wooden shelves behind panes of glass == */
+.gh{--air:#BFE0CF; --wood:#B07B4A; --wood2:#8A5B34; --glass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23fff' stroke-width='5' opacity='.75'%3E%3Cpath d='M0 90Q200-60 400 90M0 90H400M100 38V300M200 14V300M300 38V300M0 196H400'/%3E%3C/g%3E%3Cpath d='M20 300 130 0h40L60 300zM230 300 340 0h16L246 300z' fill='%23fff' opacity='.16'/%3E%3C/svg%3E"); --gv:transparent}
+.gh .pane:has(.tray){background:linear-gradient(var(--gv),var(--gv)),var(--glass) 0 0/100% 100% no-repeat,var(--air)}
+.gh .pane:has(.tray)>.label{width:fit-content;background:var(--panel);border-radius:6px;padding:3px 9px;box-shadow:0 2px 4px rgb(10 50 40 / .25);letter-spacing:.04em}
+.gh .tray{padding:0 6px 13px;background:linear-gradient(var(--wood) 0 60%,var(--wood2) 60%) bottom/100% 12px no-repeat;filter:none} .gh .tray+.tray{margin-top:14px}
+.gh .tray .card{border-radius:14px 14px 3px 3px;box-shadow:0 4px 7px rgb(10 50 40 / .28);border-color:color-mix(in srgb,var(--el) 45%,var(--panel));
+  background:radial-gradient(ellipse 62% 30% at 84% 100%,color-mix(in srgb,var(--el) 34%,var(--panel)) 99%,transparent),radial-gradient(circle at 78% 66%,color-mix(in srgb,var(--el) 15%,var(--panel)) 40%,transparent 40.500%),var(--panel)}
+.gh .tray .card.empty{background:rgb(255 255 255 / .2);border:1px dashed var(--frame);box-shadow:none}
+.gh .tray .deck{background:var(--panel);border:2px solid var(--frame);border-radius:6px 6px 3px 3px;box-shadow:0 4px 7px rgb(10 50 40 / .28),inset 0 0 0 3px var(--panel),inset 0 0 0 4px color-mix(in srgb,var(--frame) 40%,transparent)}
+.gh .tok{box-shadow:inset 0 0 0 2px rgb(255 255 255 / .35),0 3px 4px rgb(10 40 30 / .3)}
+@media (min-width:561px){.gh .tray .card{min-height:142px} .gh .card .c-pic{max-width:70px;width:52%}}
+@media (max-width:560px){.gh .tray{padding:0 0 11px} .gh .tray .deck .dl{letter-spacing:-.02em} .gh .tray .deck .dc{white-space:nowrap} .gh .tray .deck{gap:5px;padding-inline:8px;border-width:1px;box-shadow:0 2px 4px rgb(10 50 40 / .25)}}
+.gh.desi{--air:#F4D9A8; --wood:#B4543A; --wood2:#86382C} .gh.bangla{--air:#CBE3B4; --wood:#8E5A3A; --wood2:#673D28}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .gh{--air:#1C4038; --gv:rgb(10 30 26 / .72); --wood:#6B4629; --wood2:#4C301C}
+:root:not([data-theme="light"]) .gh.desi{--air:#4A3420; --gv:rgb(34 20 10 / .72); --wood:#7A3A2A; --wood2:#56271E}
+:root:not([data-theme="light"]) .gh.bangla{--air:#2A4025; --gv:rgb(16 28 14 / .72); --wood:#64402A; --wood2:#46291A}
+}
+:root[data-theme="dark"] .gh{--air:#1C4038; --gv:rgb(10 30 26 / .72); --wood:#6B4629; --wood2:#4C301C}
+:root[data-theme="dark"] .gh.desi{--air:#4A3420; --gv:rgb(34 20 10 / .72); --wood:#7A3A2A; --wood2:#56271E}
+:root[data-theme="dark"] .gh.bangla{--air:#2A4025; --gv:rgb(16 28 14 / .72); --wood:#64402A; --wood2:#46291A}
