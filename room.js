@@ -9,6 +9,7 @@ import { busyAt, busyRecheck } from './busy.js?v=my7sltfj';
 import { DEMOS } from './games/demos.js?v=my7sltfj';
 import { still } from './games/motion.js?v=my7sltfj';
 import { wantsEnglish } from './games/reword.js?v=my7sltfj';
+import { reviewWords } from './reviewwords.js?v=my7sltfj';
 
 /* ================= room ================= */
 const BAR_ICON = {
@@ -58,8 +59,10 @@ export function roomView(code, key = '') {
       else if (m.t === 'error' && m.code === 'name') toast(W.nameHidden);
       else if (m.t === 'error' && (m.code === 'undo' || m.code === 'report' || m.code === 'reportfail')) { play('error'); reportAnswer(m.code); toast(W[{ undo: 'undoNo', report: 'reportMax', reportfail: 'reportFail' }[m.code]]); }
       else if (m.t === 'reported') { reportAnswer('ok'); toast(W.reportOk); }
+      else if (m.t === 'error' && m.code === 'review') { record = false; if (mode === 'game') renderResults(); }
       else if (m.t === 'error' && m.code === 'turn') { play('error'); toast(W.notYourTurn); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
       else if (m.t === 'error') { play('error'); toast(say(m.msg)); if (gameView) gameView.error(); if (mode === 'game' && snap) renderHints(); }
+      else if (m.t === 'review') gotRecord(m);
       else if (m.t === 'react') showReaction(m);
       else if (m.t === 'preview') askConfirm(m);
       else if (m.t === 'private') { alive = false; showPrivate(); }
@@ -457,6 +460,41 @@ export function roomView(code, key = '') {
       <tbody>${s.rows.map(x => row(sheets.rowName(r.game, x.key, x.n, pageLook === 'bangla' && !bnOn() ? '' : pageLook), x.cells, cols.length > 1 ? Math.max(1, ...x.cells) : 0)).join('')}</tbody>
       <tfoot>${row(W.total, s.total)}</tfoot></table></div>`;
   }
+  /* ---- The game review (review.js): the finished game's record comes from the server once, for the numbers on the
+     results panel; the review itself opens from its button and does its thinking in this browser. ---- */
+  let record = null, stats = null, asked = ''; // record: null (not asked), 'wait', { game, rec } or false (none)
+  const rvLook = () => (wantsEnglish() && snap.room.skin === 'bangla' ? '' : snap.room.skin || '');
+  function askRecord(r) {
+    const id = `${r.game}:${r.last ? r.last.n : 0}`; if (asked === id) return;
+    asked = id; record = 'wait'; stats = null; send({ t: 'review' });
+  }
+  function gotRecord(m) {
+    if (!snap || snap.room.status !== 'over' || m.game !== snap.room.game) return;
+    record = { game: m.game, rec: { first: m.first, moves: m.moves } };
+    import('./review.js?v=my7sltfj').then(x => {
+      if (!alive || !record || !record.rec || !snap || !snap.room.seats.length) return;
+      const r = snap.room;
+      try { stats = x.quickStats(GAMES[r.game].engine, record.rec, { look: rvLook(), names: r.seats.map(s => s.name), you: r.you, word: gameView && gameView.word }); } catch { record = false; }
+      if (mode === 'game') renderResults();
+    }).catch(() => {});
+  }
+  const RV_ICON = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v24h24"/><path d="M8 21l6-7 5 4 8-11"/></svg>';
+  function reviewPart(r) {
+    const R = reviewWords(rvLook());
+    if (r.review === 'shared') return `<p class="pf-res-note">${R.shared}</p>`;
+    if (r.review !== 'yes' || record === false) return '';
+    return `${stats && stats.length ? `<dl class="pf-quickstats">${stats.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}${c ? `<small>${langHTML(c)}</small>` : ''}</dd></div>`).join('')}</dl>` : ''}
+      <button class="pf-rvbtn" type="button" data-act="review" ${stats ? '' : 'disabled'}>${RV_ICON}<span><b>${R.btn}</b><span>${stats ? R.btnSub : R.wait}</span></span></button>`;
+  }
+  function showReview() {
+    if (!record || !record.rec || !snap) return;
+    const r = snap.room, id = r.game, key = `review-${id}`; let past = []; try { past = JSON.parse(lsGet(key) || '[]'); } catch { /* start again */ }
+    const mine = asked; // each game counts once in "your last reviews"
+    track('review', id);
+    import('./review.js?v=my7sltfj').then(x => x.openReview({ id, skin: r.skin || '', english: wantsEnglish(), name: bare(lookName(id, r.skin) || GAMES[id].meta.name), seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot })), you: r.you, rec: record.rec, link: gameLink(id, 'review'), toast,
+      past: past.filter(p => p.at !== mine || p.code !== code).map(p => p.acc),
+      onScore: acc => { lsSet(key, JSON.stringify([...past.filter(p => p.at !== mine || p.code !== code), { acc, at: mine, code }].slice(-10))); } })).catch(() => toast(W.loadFail));
+  }
   /** The shared end-of-game panel: who won, a rematch anyone seated can call, another game with the same friends, and sharing. */
   function renderResults() {
     const el = $('pf-results'); if (!el) return;
@@ -467,7 +505,8 @@ export function roomView(code, key = '') {
         <div class="pf-row">${r.you >= 0 ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}<button class="pf-btn" type="button" data-act="home">${W.allGames}</button></div>`;
       return;
     }
-    if (!rk || !rk.length) { el.hidden = true; el.innerHTML = ''; shownResults = ''; pickOpen = false; return; }
+    if (!rk || !rk.length) { el.hidden = true; el.innerHTML = ''; shownResults = ''; pickOpen = false; record = stats = null; asked = ''; return; }
+    if (r.review === 'yes') askRecord(r);
     const name = i => (r.seats[i] ? r.seats[i].name : '?'), top = rk[0].points;
     // the engine's order already applies its tie-breaks; only games that mark winners (shared wins, teams) can have several
     const winners = rk.some(x => x.won !== undefined) ? rk.filter(x => x.won) : [rk[0]];
@@ -487,14 +526,14 @@ export function roomView(code, key = '') {
     const others = r.seats.filter((s, i) => !s.bot && i !== r.you).map(s => s.name);
     if (r.you >= 0 && others.length) rememberCrew(others, r.game, r.code);
     const sheet = roles ? '' : scoreTable(r, rk, name);
-    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen, chLine, wkLine, r.stopped, sheet]);
+    const key = JSON.stringify([head, rk.map(x => [x.seat, x.points]), dets, note, r.isHost, r.you, pickOpen, chLine, wkLine, r.stopped, sheet, r.review, stats, record === false]);
     resultHead = head;
     if (key === shownResults) return; shownResults = key;
     const seated = r.you >= 0, n = r.seats.length;
     const fits = Object.entries(GAMES).filter(([id, g]) => n <= g.meta.maxPlayers);
     el.hidden = false;
     el.innerHTML = `<div class="pf-res-head"><span class="pf-res-k">${W.gameOver}</span><h2>${esc(head)}</h2>${note ? `<p class="pf-res-note">${langHTML(note)}</p>` : ''}${r.stopped ? `<p class="pf-res-note">${W.stoppedText}</p>` : ''}${wkLine ? `<p class="pf-res-note pf-chline won">${daily ? '☀️' : '🗓'} ${esc(wkLine)}</p>${W.weeklyHow && W.weeklyHow[r.game] ? `<p class="pf-res-note">${esc(W.weeklyHow[r.game])}</p>` : ''}` : ''}${chLine ? `<p class="pf-res-note pf-chline${myPts > ch.score ? ' won' : ''}">🏆 ${esc(chLine)}</p>` : ''}</div>
-      <ol class="pf-podium">${isTeam(rk) ? teamRow(rk, name, r.you, dets[0]) : rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>${sheet}
+      <ol class="pf-podium">${isTeam(rk) ? teamRow(rk, name, r.you, dets[0]) : rk.map((x, i) => `<li class="${winners.includes(x) ? 'win' : ''}"><span class="pl">${i + 1}</span><span class="nm">${esc(name(x.seat))}${x.seat === r.you ? ` <span class="pf-tag you">${W.you}</span>` : ''}${dets[i] ? `<span class="dt">${langHTML(dets[i])}</span>` : ''}</span><b>${roles ? (x.won ? W.won : W.lost) : W.pts(x.points)}</b></li>`).join('')}</ol>${sheet}${reviewPart(r)}
       <div class="pf-row">${seated ? `<button class="pf-btn primary" type="button" data-act="rematch">${W.rematch}</button>` : ''}
         ${r.isHost ? `<button class="pf-btn" type="button" data-act="another" aria-expanded="${pickOpen}">${W.another}</button>` : ''}
         <button class="pf-btn" type="button" data-act="shareres">${canShare() ? W.shareResult : W.copyResult}</button>${waResult()}</div>
@@ -633,7 +672,7 @@ export function roomView(code, key = '') {
     clearTimeout(tasteTimer); startMusic(theme);
     tasteTimer = setTimeout(() => { if (mode === 'lobby') stopMusic(); }, 3000);
   }
-  function teardownGame() { closeReveal(); hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=my7sltfj').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { closeReveal(); if (document.querySelector('.pf-review')) import('./review.js?v=my7sltfj').then(x => x.closeReview()).catch(() => {}); record = stats = null; asked = ''; hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=my7sltfj').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function skinPicker(r, g) {
     const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
@@ -708,6 +747,7 @@ export function roomView(code, key = '') {
     if (t.dataset.tmr !== undefined) { send({ t: 'timer', sec: +t.dataset.tmr }); return; }
     if (t.dataset.blvl) { lsSet('level', t.dataset.blvl); send({ t: 'level', level: t.dataset.blvl }); return; }
     if (t.dataset.myside !== undefined) { lsSet('side-' + snap.room.game, t.dataset.myside); send({ t: 'side', side: t.dataset.myside }); return; }
+    if (a === 'review') { showReview(); return; }
     if (a === 'home') { location.hash = ''; return; }
     if (a === 'trycode') { tryCode(); return; }
     if (a === 'newtable') { location.hash = ''; setTimeout(() => { const h = $('pf-games-h'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); return; }
