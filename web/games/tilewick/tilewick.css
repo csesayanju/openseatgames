@@ -182,3 +182,5 @@
   .tw details.rules>summary{padding-block:12px;margin-block:-12px}
 }
 @media (prefers-reduced-motion:reduce){.tw *,.tw *::before,.tw *::after{animation:none!important;transition:none!important}}
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.tw.pf-mine [data-a="put"]{--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

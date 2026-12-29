@@ -247,3 +247,6 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
 @media (prefers-reduced-motion:reduce){
   .gh *,.gh *::before,.gh *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.gh.pf-mine .tokbtn:not(:disabled,.sel),.gh.pf-mine .card.can,.gh.pf-mine [data-a="collect"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
+.pf-bit svg.nat-pic,.pf-bit svg{width:34px;height:34px}

@@ -11,6 +11,7 @@ import { DESI } from './desi.js?v=my8ayq0v';
 import { BANGLA } from './bangla.js?v=my8ayq0v';
 import { swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 
 const s1 = n => (n === 1 ? '' : 's');
 const COLOR = { r: 'red', b: 'blue', g: 'green', y: 'yellow', v: 'violet', k: 'black', w: 'wild' };
@@ -256,6 +257,16 @@ export function mount(el, ctx) {
   function closeSheet() { sheet = null; renderSheet(); if (back && back.isConnected) back.focus(); back = null; }
   function openSheet(s, from) { if (from && !sheet) back = from; sheet = s; const root = $('overlay'); root.innerHTML = ''; renderSheet(); }
 
+  // what just happened: cards go to whoever took them, a claimed route pays its points
+  const moves = mover(el, { you, keep: ['.rs-card[data-open]'], show(e, k, a, b) {
+    const own = e.p === you(), me = own ? 'me' : '';
+    if (e.k === 'cards') {
+      const c = e.cs[e.cs.length - 1], fresh = own ? b.players[e.p].fresh : [], got = own ? fresh[fresh.length - 1] : c, home = own && got && got !== '?' ? k.one(`.rs-hand .k-${got}`) : k.seat(e.p);
+      k.fly(c === '?' ? k.one('.rs-card.deck') : k.was('.rs-card[data-open]', a.open.indexOf(c)), home, got && got !== '?' ? `<span class="rs-hc k-${got}">${markSVG(got)}</span>` : k.bit(ico('card')), { onLand: () => k.bump(home) });
+    } else if (e.k === 'claim') { const t = k.one('.rs-tr.fresh'); k.fly(own ? k.one('.rs-hand') : k.seat(e.p), t, k.bit(ico('train'))); k.float(t, `+${e.n}`, { delay: 600, cls: me }); k.float(k.seat(e.p), `+${e.n}`, { delay: 700, cls: me }); }
+    else if (e.k === 'tickets') k.fly(k.one('.rs-card.deck'), k.seat(e.p), k.bit(ico('ticket'), e.n));
+  } });
+
   const TAPS = 'button,[data-city],[data-link],[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap || !snap.view) return;
@@ -283,7 +294,8 @@ export function mount(el, ctx) {
   document.addEventListener('keydown', onKey);
 
   return {
-    update(s) { snap = s; busy = false; render(); },
+    update(s) { const was = snap && snap.view; moves.before(); snap = s; busy = false; render(); moves.after(was, s.view); },
+    turn: () => turnOf(snap && snap.view && (mine() || choosing()), V().logSeq - (V().took ? 1 : 0), choosing() ? S.pick : S.yourTurn, $(choosing() ? 'status' : 'cards')), // the turn moment (see room.js)
     error() { busy = false; render(); },
     detail: r => S.detail(r.done, r.missed, r.line), // one line under each name in the results panel
     note: () => S.note,

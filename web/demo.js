@@ -96,7 +96,9 @@ export async function playDemo({ id, skin = '', name = '', english = false, onCl
       await wait((st.taps ? 700 : 1200) + text.length * (st.taps ? 18 : 30), mine, !st.taps); if (dead()) return;
       for (const sel of st.taps || []) {
         const t = typeof sel === 'function' ? stage.querySelector(sel(s)) : find(sel); if (!t) throw new Error(`demo ${id}: nothing to tap (${sel})`);
-        bring(t); await wait(calm ? 60 : 380, mine); if (dead()) return;
+        bring(t); await wait(calm ? 60 : 380, mine);
+        for (let k = 0, y = null; k < 14 && !dead() && y !== (y = rect(t).top); k++) await new Promise(ok => setTimeout(ok, 70)); // the hand waits for the scrolling to stop
+        if (dead()) return;
         point(t); await wait(calm ? 60 : 620, mine); if (dead()) return;
         hand.classList.remove('tap'); void hand.offsetWidth; hand.classList.add('tap');
         await wait(180, mine); if (dead()) return;

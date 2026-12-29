@@ -186,3 +186,5 @@
 @media (prefers-reduced-motion:reduce){.rs *,.rs *::before,.rs *::after{animation:none!important;transition:none!important}}
 /* How to play pictures */
 .rs .rs-chip.big{width:32px;height:32px;color:#fff} .rs .rs-chip.big .rs-mk{width:24px;height:24px} .rs .ht-row>.ico{width:42px;height:42px;color:var(--accent)} .rs .ht-row .rs-slots{gap:3px}
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.rs.pf-mine .rs-card:not(:disabled),.rs.pf-mine [data-a="keep"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}

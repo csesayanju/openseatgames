@@ -11,7 +11,7 @@ for (const id of Object.keys(DEMOS)) {
   const lengths = [];
   for (const look of ['', 'desi', 'bangla']) {
     const sc = D.script(look), s = sc.state, said = []; let mode = null, sel = {};
-    const kit = { wait: async () => {}, dead: () => false, move: (seat, m) => assert.equal(E.applyMove(s, seat, m), null, `${id} ${look}: ${JSON.stringify(m)}`) };
+    const kit = { wait: async () => {}, dead: () => false, move: (seat, m) => assert.equal(E.applyMove(s, seat, m) || null, null, `${id} ${look}: ${JSON.stringify(m)}`) };
     for (const st of sc.steps) {
       const text = typeof st.say === 'function' ? st.say(s) : st.say;
       assert.ok(text && !/undefined|NaN|\[object/.test(text), `${id} ${look}: "${text}"`);

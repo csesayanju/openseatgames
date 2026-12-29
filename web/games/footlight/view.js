@@ -12,6 +12,7 @@ import { reword, swapper, wantsEnglish } from '../reword.js?v=my8ayq0v';
 import { keyboard } from '../keys.js?v=my8ayq0v';
 import { SCENE_DEFS, traveller, markOf } from '../scenery.js?v=my8ayq0v';
 import { SHAPES, drive, landSVG, wagonSVG } from './map.js?v=my8ayq0v';
+import { mover, turnOf } from '../moves.js?v=my8ayq0v';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -282,6 +283,14 @@ export function mount(el, ctx) {
   function closeSheet() { sheet = null; renderSheet(); if (back && back.isConnected) back.focus(); back = null; }
   function openSheet(s, from) { back = from || null; sheet = s; renderSheet(); }
 
+  // what just happened (the wagons drive by themselves, see roll): cards go on stage, a hired player joins, a play brings fame
+  const moves = mover(el, { you: () => R().you, keep: ['[data-where="hand"]', '[data-where="market"]'], show(e, k, a, b) {
+    const home = k.seat(e.p), me = e.p === R().you ? 'me' : '', chip = c => k.bit(ico(tone(CARDS[c]) === 'help' ? 'draw' : tone(CARDS[c])));
+    if (e.k === 'play') { const pool = k.one('.fl-pool'), hand = me ? a.players[e.p].hand.map(kindOf) : []; e.c.forEach((c, n) => { const i = hand.indexOf(c); if (i >= 0) hand[i] = ''; k.fly(i >= 0 ? k.was('[data-where="hand"]', i) : home, pool, chip(c), { delay: n * 90 }); }); }
+    else if (e.k === 'buy') k.fly(k.was('[data-where="market"]', a.market.findIndex(id => kindOf(id) === e.c && !b.market.includes(id))), k.seat(e.p, '[data-a="discard"]'), chip(e.c), { ms: 800 });
+    else if (e.k === 'stage') { const t = k.one(`[data-town="${e.town}"]`); k.fly(t, home, k.bit(ico('fame')), { ms: 800 }); k.float(t, `+${e.fame}`, { cls: me }); k.float(home, `+${e.fame}`, { delay: 700, cls: me }); }
+  } });
+
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
   function onClick(e) {
     const t = e.target.closest(TAPS); if (!t || !el.contains(t) || !snap) return;
@@ -318,10 +327,12 @@ export function mount(el, ctx) {
     update(s) {
       const k = x => (x && x.view ? JSON.stringify([x.view.turn, x.view.logSeq]) : '');
       const changed = k(s) !== k(snap);
+      const was = snap && snap.view; moves.before();
       snap = s; busy = false;
       if (changed && sheet && sheet.kind === 'retire' && !(s.view.t && s.view.t.retire)) sheet = null;
-      render();
+      render(); moves.after(was, s.view);
     },
+    turn: () => turnOf(snap && snap.view && mine(), V().round, 'Your turn', $('mine'), LOOK && swapper(LOOK)), // the turn moment (see room.js)
     error() { busy = false; render(); },
     destroy() { unkeys(); if (unword) unword(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('fl'); },
   };

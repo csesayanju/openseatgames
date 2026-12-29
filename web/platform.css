@@ -711,6 +711,7 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 @media (max-width:820px){.pf-chtext b{font-size:24px}.pf-chband.weekly .pf-chtext b{font-size:21px}}
 /* movement on the boards (games/motion.js) and the turn moment (room.js) */
 .pf-fly{position:fixed;left:0;top:0;z-index:40;pointer-events:none;font-size:30px;line-height:1;display:inline-flex;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .45));will-change:transform}
+.pf-bit{display:inline-flex;align-items:center;gap:3px;padding:5px 8px;border-radius:11px;background:var(--panel,#fff);color:var(--accent,#3B47B8);border:2px solid currentColor;font-size:20px;font-weight:700;line-height:1}
 .pf-rise{font:800 26px var(--display,var(--pf-display));color:#fff;-webkit-text-stroke:5px #1A1430;paint-order:stroke fill;filter:none}
 .pf-rise.me{font-size:34px;color:#FFE27A}
 .pf-moment{position:fixed;left:50%;top:76px;z-index:45;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 22px;border-radius:999px;background:var(--accent,var(--pf-accent));color:var(--accent-ink,#fff);
@@ -728,7 +729,7 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 .pf-demo-top h2{font:700 17px/1.25 var(--pf-display);margin:0}
 .pf-demo-bar{height:4px;background:var(--pf-line);flex:none}.pf-demo-bar i{display:block;height:100%;width:0;background:var(--pf-accent);transition:width .3s}
 .pf-demo-stage{flex:1;min-height:0;overflow:hidden;padding:8px;clip-path:inset(0);background:var(--pf-bg);transition:opacity .3s}
-.pf-demo-stage.done{opacity:.45}.pf-demo-stage [data-r="overlay"]>*{bottom:var(--say,0)!important}
+.pf-demo-stage :is(#supply-pane,.tw-act,.mm-act,.fh-act){position:static!important}.pf-demo-stage.done{opacity:.45}.pf-demo-stage [data-r="overlay"]>*{bottom:var(--say,0)!important}
 .pf-demo-say{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--pf-line);display:flex;flex-direction:column;gap:10px}
 .pf-demo-say p{margin:0;font-size:18px;line-height:1.4;font-weight:600;min-height:4.2em;text-wrap:pretty}
 .pf-demo-ctl{display:flex;align-items:center;gap:8px}.pf-demo-n{margin-right:auto;color:var(--pf-muted);font-size:14px}

@@ -229,3 +229,5 @@
 @media (prefers-reduced-motion:reduce){
   .fl *,.fl *::before,.fl *::after{animation:none!important;transition:none!important}
 }
+/* your turn: what you can tap glows (pf-mine comes from room.js, the glow from platform.css) */
+.fl.pf-mine .fl-card[data-where="hand"],.fl.pf-mine [data-a="stage"]:not(:disabled){--glow:var(--accent);animation:pf-glow 1.7s ease-in-out infinite}
