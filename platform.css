@@ -1289,3 +1289,18 @@ html,body{overflow-x:clip}
 .pf-btn:where(:not(.primary,.pf-wa)){background-color:color-mix(in srgb,var(--pf-surface) 84%,#DDB97C);border-color:color-mix(in srgb,var(--pf-ink) 13%,transparent)}
 .pf-main .pf-card:has(#pf-games-h),:root[data-look] .pf-main .pf-card:has(#pf-games-h){background:none;box-shadow:none}
 .pf-res-head{background:var(--pp-grain),var(--pf-band)}
+/* the board in the sheet: a photograph of a real game, propped on the paper; press it to see it large */
+.pf-board{margin:16px 22px 0;display:grid;gap:6px;justify-items:center}
+.pf-board button{display:block;max-width:100%;padding:7px;border:0;border-radius:6px;background:#FFFDF6;cursor:zoom-in;box-shadow:0 1px 2px rgb(40 16 8 / .3),0 9px 18px -6px rgb(40 16 8 / .5);transform:rotate(-.6deg);transition:transform .18s}
+.pf-board{--h:min(270px,32dvh)}.pf-board button{width:min(100%,calc(var(--h)*var(--r) + 14px));box-sizing:border-box}
+.pf-board img{display:block;width:100%;aspect-ratio:var(--r);border-radius:2px}
+.pf-board figcaption{font-size:13px;color:var(--pf-muted)}
+@media (hover:hover){.pf-board button:hover{transform:rotate(0) scale(1.015)}}
+.pf-boardbig{position:fixed;inset:0;z-index:2;display:grid;place-items:center;padding:14px;border:0;background:rgb(12 8 6 / .86);cursor:zoom-out}
+.pf-boardbig img{max-width:100%;max-height:calc(100dvh - 28px);border-radius:4px;background:#FFFDF6;box-shadow:0 20px 60px rgb(0 0 0 / .6)}
+.pf-gamesheet .pf-sheet-in{padding-top:14px}
+@media (min-width:900px){.pf-gamesheet:has(.pf-board){width:min(900px,100%)}.pf-gamesheet:has(.pf-board) .pf-sheet-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}
+  .pf-board{margin:22px 4px 20px 24px}.pf-board{--h:min(420px,52dvh)}}
+@media (max-width:640px){.pf-gamesheet .pf-sheet-art{min-height:0;padding-block:12px 14px}.pf-gamesheet .pf-sheet-art .pf-stand{width:88px}.pf-gamesheet .pf-sheet-art h2,:root[data-look] .pf-gamesheet .pf-sheet-art h2{padding:0 44px 0 0}
+  .pf-board{margin:14px 16px 0}.pf-board{--h:27dvh}
+  .pf-gamesheet .pf-sheet-in{padding:12px 16px 14px;gap:10px}.pf-gamesheet .pf-sheet-go{position:sticky;bottom:0;margin:0 -16px;padding:8px 16px 12px;background:var(--pp-grain),var(--pf-surface)}}

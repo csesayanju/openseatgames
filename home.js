@@ -183,6 +183,9 @@ const PAWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0
 /** A game's name in the page's look (own: the look has its own name for it). */
 const titleOf = id => { const own = lookName(id, pageLook); return { own, title: own ? own.replace(/ \(.*\)$/, '') : GAMES[id].meta.name }; };
 /** A box taken off the shelf: what the game is, and the three things to do with it. act(event) handles its buttons. */
+/** A picture of the game's real board partway through a game, in the look's own words (tools/boards.mjs). */
+const BOARD_SHAPE = { deedham: [1.03,1.03,1.03], pollbury: [1.08,1.08,1.08], farholm: [0.78,0.78,0.78], railspan: [0.85,0.88,0.85], tilewick: [1.19,1.19,1.19], marchmoor: [0.93,0.93,0.93], glasshouse: [1.63,1.69,1.69], tidemark: [1.56,1.55,1.56], fogbound: [1.5,1.5,1.5], emberdeep: [1.51,1.51,1.49], kitefall: [1.75,1.75,1.73], ironvale: [1.62,1.62,1.62], steamreach: [1.53,1.53,1.53], nightfeast: [1.9,1.89,1.87], loomhall: [1.91,1.9,1.89], footlight: [1.25,1.25,1.25], dawnchalk: [1.14,1.13,1.13], floodward: [1.79,1.79,1.79], glimpse: [1.03,1.03,1.01], hopnight: [1.74,1.74,1.74], shoalhold: [1.2,1.2,1.2], masterhall: [1.61,1.61,1.61] };
+const boardPic = id => new URL(`./boards/${id}${pageLook ? '-' + pageLook : ''}.webp${new URL(import.meta.url).search}`, import.meta.url).href;
 function gameSheet(id, act) {
   if ($('pf-sheetbox')) return;
   const g = GAMES[id], m = g.meta, { own, title } = titleOf(id), li = LEVELS.indexOf(FIND[id].level), back = document.activeElement;
@@ -190,20 +193,25 @@ function gameSheet(id, act) {
   const box = document.createElement('div'); box.id = 'pf-sheetbox'; box.className = 'pf-ask pf-sheetbox';
   box.innerHTML = `<div class="pf-ask-card pf-gamesheet" role="dialog" aria-modal="true" aria-labelledby="pf-sheet-h">
     <div class="pf-sheet-art" style="background:${g.art}"><span class="pf-stand">${cover(id, pageLook, 'play')}</span><h2 id="pf-sheet-h">${langHTML(title)}${own ? `<small>${esc(m.name)}</small>` : ''}</h2><button class="pf-sheet-x" type="button" data-close aria-label="${esc(W.cancel)}">✕</button></div>
+    <div class="pf-sheet-body">${BOARD_SHAPE[id] ? `<figure class="pf-board" style="--r:${BOARD_SHAPE[id][['', 'desi', 'bangla'].indexOf(pageLook || '')]}"><button type="button" data-zoom aria-label="${esc(W.boardBig)}"><img src="${boardPic(id)}" alt="${esc(`${title}: ${W.board}`)}" decoding="async"></button><figcaption>${W.board}</figcaption></figure>` : ''}
     <div class="pf-sheet-in"><p class="pf-facts"><span>${W.players(m.minPlayers, m.maxPlayers)}</span><span>${esc(timeFor(id, wantPlayers && !document.querySelector(`[data-game="${id}"]`).hidden ? +wantPlayers : 0))}</span><span class="pf-lvl l${li}" title="${esc(W.levelTips[li])}">${W.levels[li]}</span></p>
       <p class="pf-sheet-p">${esc(blurbFor(id))}</p>
       <div class="pf-sheet-go"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button></div>
-      <a class="pf-link" href="${pageOf(id)}/">${W.howto}</a></div></div>`;
+      <a class="pf-link" href="${pageOf(id)}/">${W.howto}</a></div></div></div>`;
   document.body.appendChild(box);
+  const pic = box.querySelector('.pf-board img'), noPic = () => box.querySelector('.pf-board')?.remove(); // offline, or a game without a picture yet
+  pic?.addEventListener('error', noPic);
+  const zoom = on => { const z = box.querySelector('.pf-boardbig'); if (z) { z.remove(); box.querySelector('[data-zoom]').focus(); } else if (on) { box.insertAdjacentHTML('beforeend', `<button type="button" class="pf-boardbig" aria-label="${esc(W.cancel)}"><img src="${pic.src}" alt="${esc(pic.alt)}"></button>`); box.lastElementChild.focus(); } return !!z; };
   const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus({ preventScroll: true }); };
   const onKey = e => {
-    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Escape') { if (!zoom()) close(); return; }
     if (e.key !== 'Tab') return;
+    if (box.querySelector('.pf-boardbig')) { e.preventDefault(); return; }
     const f = [...box.querySelectorAll('button,a[href]')], n = f.indexOf(document.activeElement); // keep focus inside the sheet
     if (e.shiftKey && n <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && n === f.length - 1) { e.preventDefault(); f[0].focus(); }
   };
   document.addEventListener('keydown', onKey); addEventListener('hashchange', close, { once: true });
-  box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-close]')) close(); else if (e.target.closest('[data-create],[data-quick]')) { close(); act(e); } });
+  box.addEventListener('click', e => { if (e.target.closest('.pf-boardbig,[data-zoom]')) zoom(true); else if (e.target === box || e.target.closest('[data-close]')) close(); else if (e.target.closest('[data-create],[data-quick]')) { close(); act(e); } });
   box.querySelector('[data-create]').focus({ preventScroll: true });
 }
 export function homeView() {
