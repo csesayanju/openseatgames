@@ -1,6 +1,7 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
 import { panes } from '../panes.js?v=my93iful';
+import { SCENE_DEFS, contours, stage, grain, puts, scatter, beside, blob, sheet, keep } from '../scenery.js?v=my93iful';
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
   START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=my93iful';
 import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=my93iful';
@@ -22,6 +23,15 @@ export const PCOL = ['#F76707', '#1098AD', '#74B816', '#D6336C'];
 export const GCOL = { r: '#C8432B', b: '#2F6FD0', y: '#E0A800', p: '#8E4FC2', k: '#2B2B2B' };
 const cubeOf = (c, cls = '', good = GOOD) => `<span class="sr-cube ${cls}" style="--g:${GCOL[c]}" title="${good[c]}"></span>`;
 const loco = (n, col = 'currentColor') => `<svg class="sr-loco" viewBox="0 0 32 20" aria-hidden="true" style="fill:${col}"><path d="M3 4h9v6h3V6h4v4h6l4 4v3H3z"/><path d="M5 1h4v3H5z"/><circle cx="8" cy="17.5" r="2.5" style="fill:var(--pane)"/><circle cx="17" cy="17.5" r="2.5" style="fill:var(--pane)"/><circle cx="25" cy="17.5" r="2.5" style="fill:var(--pane)"/></svg>${n !== undefined ? `<b>${n}</b>` : ''}`;
+/** The Reach in winter (dunes for Desi, wet green fields for Bangla): drifts, pines, peaks where a track costs 3 and lakes where it costs 4. */
+const reach = (look, tall, X, Y, W, H, P) => keep(`sr${look}${tall}`, () => {
+  const at = NODES.map((_, i) => P(i)), grow = { desi: ['palm', 'bush', 'cow', 'bush'], bangla: ['palm', 'tree', 'banana', 'hay', 'hut'] }[look] || ['pine', 'pine', 'pine', 'bush'];
+  const free = (x, y) => x > 30 && x < X + W - 26 && y > Y + 44 && y < Y + H - 16 && at.every(([a, b], i) => Math.abs(a - x) > (NODES[i].c ? 88 : 48) || y - b < -34 || y - b > 62) && EDGES.every(([a, b]) => beside(at[a], at[b], x, y - 8) > 19);
+  const mid = c => EDGES.filter(e => e[2] === c).map(([a, b]) => [(at[a][0] + at[b][0]) / 2, (at[a][1] + at[b][1]) / 2]);
+  const lakes = mid(4).map(([x, y], i) => sheet(blob(x, y, 46, 30, i + 2, 0.3), 'sc-beach', 1, 2) + `<path class="sc-deep" d="${blob(x, y, 39, 24, i + 2, 0.3)}"/><path class="sc-water" d="${blob(x + 1, y + 3, 37, 21, i + 2, 0.3)}"/>`).join('');
+  const peaks = mid(3).filter((_, i) => i < 9).flatMap(([x, y], i) => [[-34, 6, 0.62], [32, 12, 0.5]].map(([a, b, z]) => ['peak', x + a, y + b, z + (i % 3) * 0.08])).filter(([, x, y]) => at.every(([a, b]) => Math.hypot(a - x, b - y) > 54));
+  return `<svg x="${X}" y="${Y}" width="${W}" height="${H}"><rect class="sc-land" width="${W}" height="${H}"/>${contours([[0.2, 0.18, 0.15], [0.62, 0.12, 0.14], [0.86, 0.36, 0.13], [0.45, 0.5, 0.16], [0.14, 0.66, 0.14], [0.72, 0.72, 0.17], [0.36, 0.88, 0.14]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W, H) * 1.1]), 14)}${stage(W, H, tall ? 11 : 15, 21)}</svg>${lakes}${puts([...peaks, ...scatter(X + W, Y + H, 44, grow, free, 12)])}`;
+});
 const PHASE = { build: 'Building', move1: 'First haul', move2: 'Second haul' };
 /** Top-left corner of a city's i-th goods cube (14 map units square), beside the city. */
 const cubeAt = (x, y, i, portrait) => [x > (portrait ? 560 : 860) ? x - 40 - (i % 3) * 17 : x + 26 + (i % 3) * 17, y - 14 + Math.floor(i / 3) * 17];
@@ -63,7 +73,7 @@ export function mount(el, ctx) {
   const cube = (c, cls = '') => cubeOf(c, cls, GOOD);
   const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
   el.innerHTML = `<div class="sr-board">
-    <div class="sr-left"><section class="sr-pane sr-mapwrap"><div data-r="map"></div></section>${(LOOK && LOOK.rules) || rules(S)}</div>
+    <div class="sr-left"><section class="sr-pane sr-mapwrap">${SCENE_DEFS}<div data-r="map"></div></section>${(LOOK && LOOK.rules) || rules(S)}</div>
     <div class="sr-right">
       <section class="sr-pane" data-r="status"></section>
       <section class="sr-pane"><h2 class="sr-label">${S.companies}</h2><div data-r="players"></div></section>
@@ -111,6 +121,8 @@ export function mount(el, ctx) {
     if (sheet && sheet.kind === 'haul' && sheet.d) path.push(...sheet.d.path);
     const onPath = new Set(path.slice(1).map((n, i) => `${Math.min(n, path[i])}-${Math.max(n, path[i])}`));
     let s = `<svg viewBox="${portrait ? '0 -16 640 1016' : '0 -6 1000 646'}" class="sr-map" role="group" aria-label="Map of ${S.land}">`;
+    const [X, Y, W, H] = portrait ? [0, -16, 640, 1016] : [0, -6, 1000, 646];
+    s += `<g pointer-events="none" aria-hidden="true">${reach(ctx.skin || '', portrait, X, Y, W, H, P)}</g>`;
     EDGES.forEach(([a, b, cost], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       const hot = onPath.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
@@ -131,12 +143,12 @@ export function mount(el, ctx) {
     NODES.forEach((N, n) => {
       const [x, y] = P(n), dest = dests.has(n);
       if (!N.c) {
-        s += `<g class="sr-town" data-town="${n}" role="button" tabindex="0" aria-label="${esc(N.name)}, a town"><circle cx="${x}" cy="${y}" r="9"/><text class="sr-name small" x="${x}" y="${y + 25}">${esc(N.name)}</text></g>`;
+        s += `<g class="sr-town" data-town="${n}" role="button" tabindex="0" aria-label="${esc(N.name)}, a town"><circle class="sc-under" cx="${x + 1}" cy="${y + 3}" r="10"/><circle class="b" cx="${x}" cy="${y}" r="9"/><text class="sr-name small" x="${x}" y="${y + 25}">${esc(N.name)}</text></g>`;
         return;
       }
       const cubes = v.cubes[n] || [];
       s += `<g class="sr-city ${dest ? 'dest' : ''}" data-town="${n}" role="button" tabindex="0" aria-label="${esc(N.name)}, a ${CN[N.c].toLowerCase()} city that takes ${GOOD[N.c]}${cubes.length ? `, holding ${cubes.map(c => GOOD[c]).join(', ')}` : ''}">
-        ${dest ? `<circle class="sr-ring" cx="${x}" cy="${y}" r="27"/>` : ''}<rect x="${x - 18}" y="${y - 18}" width="36" height="36" rx="9" style="fill:${GCOL[N.c]}"/>
+        ${dest ? `<circle class="sr-ring" cx="${x}" cy="${y}" r="27"/>` : ''}<path class="sc-under" d="M${x - 18} ${y - 13}h38v36h-38z"/><rect x="${x - 18}" y="${y - 18}" width="36" height="36" rx="5" style="fill:${GCOL[N.c]}"/>
         <rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="3" class="sr-want"/>
         <text class="sr-name" x="${x}" y="${y - 26}">${esc(N.name)}</text></g>`;
       cubes.forEach((c, i) => {
@@ -145,7 +157,7 @@ export function mount(el, ctx) {
         s += `<rect class="sr-gcube ${sel ? 'sel' : ''} ${can ? 'can' : ''}" data-cube="${n}:${c}" role="button" tabindex="0" aria-label="${GOOD[c]} in ${esc(N.name)}" x="${cx}" y="${cy}" width="14" height="14" rx="2.5" style="fill:${GCOL[c]}"/>`;
       });
     });
-    return s + '</svg>';
+    return s + `<g transform="translate(${X} ${Y})">${grain(W, H)}</g></svg>`;
   }
 
   /* ---------- panels ---------- */

@@ -70,7 +70,7 @@
 .sr-ties{stroke:var(--town);stroke-width:3;stroke-dasharray:2 7;pointer-events:none;opacity:.8}
 .sr-hot{stroke:var(--ink);stroke-width:4;stroke-dasharray:8 6;stroke-linecap:round;fill:none;pointer-events:none;animation:sr-march .8s linear infinite}
 .sr-town{cursor:pointer}
-.sr-town circle{fill:var(--town);stroke:var(--muted);stroke-width:2.5}
+.sr-town .b{fill:var(--town);stroke:var(--muted);stroke-width:2.5}
 .sr-city{cursor:pointer}
 .sr-city rect:first-of-type{stroke:var(--ink);stroke-opacity:.55;stroke-width:2.5}
 .sr-want{fill:none;stroke:var(--town);stroke-width:2;stroke-dasharray:3 3}
@@ -199,3 +199,20 @@
   .sr[data-ptab] .sr-phases{gap:4px}
   .sr[data-ptab] .sr-phases span{padding-block:2px}
 }
+
+/* == paper theatre: a snow country crossed by rail: drifts, dark pines and frozen lakes == */
+.sr{--sc-grass:#E9F0F3; --sc-hill:#CFDFE8; --sc-hill2:#B7CDDB; --sc-water:#7FB2CC; --sc-shore:#FBFDFE; --sc-leaf:#5F8C80; --sc-leaf2:#2F6158; --sc-trunk:#5E4638; --sc-frame:#234A50; --sc-frame2:#7FA5AC; --sc-cast:#152B3A; --land:#F2F6F8; --route:#5E7C86; --hill:#9A6528; --river:#22689C}
+.sr-want{stroke:rgb(255 255 255 / .85)}
+.sr.desi{--sc-grass:#F6DFAF; --sc-hill:#EBC889; --sc-hill2:#DDB26C; --sc-shore:#FBEBC6; --sc-leaf:#9AA552; --sc-leaf2:#6F7E3E; --sc-frame:#7E2238; --sc-frame2:#C46A4E; --sc-cast:#3A1C0C; --land:#FBEBC8; --route:#8A6A45}
+.sr.bangla{--sc-grass:#DDEBB6; --sc-hill:#C2DB92; --sc-hill2:#A5C875; --sc-shore:#E9E0B4; --sc-leaf:#6BA254; --sc-leaf2:#3F7A42; --sc-roof2:#C79A4C; --sc-frame:#2F5E34; --sc-frame2:#7DA763; --sc-cast:#17290F; --land:#EAF2CC; --route:#6E7A58}
+.sr-mapwrap{padding:0;overflow:hidden;background:var(--sc-grass)} .sr-map{border-radius:11px}
+.sr-gcube{stroke:#FFF9EA;stroke-opacity:1;stroke-width:1.6} .sr-city rect:first-of-type{stroke:#FFF9EA;stroke-opacity:1;stroke-width:2.2}
+.sr-gcube.can{stroke:var(--ink)} .sr-gcube.sel{stroke:var(--accent)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .sr{--sc-grass:#22323B; --sc-hill:#2C404B; --sc-hill2:#38505D; --sc-water:#2D5F7C; --sc-shore:#4C6370; --sc-leaf:#3F6B5E; --sc-leaf2:#294D45; --sc-frame:#0C1A1E; --sc-frame2:#1C343A; --sc-cast:#050B0F; --land:#17232A; --route:#8FAAB4; --hill:#D79A5C; --river:#6FAEE0}
+:root:not([data-theme="light"]) .sr.desi{--sc-grass:#3A2C1D; --sc-hill:#4A3824; --sc-hill2:#5A452C; --sc-shore:#6B5535; --sc-leaf:#66692F; --sc-leaf2:#4D5226; --sc-frame:#2B0B13; --sc-frame2:#55271E; --land:#251B11; --route:#B59B78}
+:root:not([data-theme="light"]) .sr.bangla{--sc-grass:#26321F; --sc-hill:#314027; --sc-hill2:#3E5031; --sc-shore:#59603C; --sc-leaf:#4E7A3E; --sc-leaf2:#365A30; --sc-frame:#0D1C0F; --sc-frame2:#22391F; --land:#182014; --route:#97A583}
+}
+:root[data-theme="dark"] .sr{--sc-grass:#22323B; --sc-hill:#2C404B; --sc-hill2:#38505D; --sc-water:#2D5F7C; --sc-shore:#4C6370; --sc-leaf:#3F6B5E; --sc-leaf2:#294D45; --sc-frame:#0C1A1E; --sc-frame2:#1C343A; --sc-cast:#050B0F; --land:#17232A; --route:#8FAAB4; --hill:#D79A5C; --river:#6FAEE0}
+:root[data-theme="dark"] .sr.desi{--sc-grass:#3A2C1D; --sc-hill:#4A3824; --sc-hill2:#5A452C; --sc-shore:#6B5535; --sc-leaf:#66692F; --sc-leaf2:#4D5226; --sc-frame:#2B0B13; --sc-frame2:#55271E; --land:#251B11; --route:#B59B78}
+:root[data-theme="dark"] .sr.bangla{--sc-grass:#26321F; --sc-hill:#314027; --sc-hill2:#3E5031; --sc-shore:#59603C; --sc-leaf:#4E7A3E; --sc-leaf2:#365A30; --sc-frame:#0D1C0F; --sc-frame2:#22391F; --land:#182014; --route:#97A583}
