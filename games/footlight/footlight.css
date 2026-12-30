@@ -291,3 +291,6 @@
 .fl .fl-card{padding-top:9px} .fl .fl-card .fl-cost{top:5px;right:5px;background:var(--panel);border-radius:999px;padding:1px 7px 1px 5px;box-shadow:0 1px 3px rgb(30 8 8 / .4)} .fl .fl-cname{padding-right:0}
 .fl-who .fl-face{width:104px;height:80px;border-radius:10px}
 @media (max-width:560px){.fl[data-ptab] .fl-card>.fl-face{height:42px;flex:0 0 auto;width:calc(100% + 10px);margin:-9px -5px 1px} .fl[data-ptab] .fl-hand .fl-card>.fl-face{width:calc(100% + 6px);margin-inline:-3px} .fl .fl-card .fl-cost{position:absolute}}
+.fl-scene{--g:#B5832A;position:relative;display:flex;justify-content:center;gap:2px;height:104px;margin:0 0 10px;padding:14px 13% 10px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,#8E1B2C 0 9px,#A82438 9px 15px) left/12% 100% no-repeat,repeating-linear-gradient(90deg,#8E1B2C 0 9px,#A82438 9px 15px) right/12% 100% no-repeat,linear-gradient(#6E3C20,#6E3C20) bottom/100% 11px no-repeat,radial-gradient(ellipse at 50% 100%,#FFE9B8,#E7B765 70%)}
+.fl-scene::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:radial-gradient(circle at 50% 0,#A82438 0 12px,#E9B949 12px 13.5px,transparent 14px) 0 0/28px 14px}
+.fl-scene .fl-face{flex:0 1 92px;min-width:0;height:80px;background:none}

@@ -230,6 +230,12 @@ export function mount(el, ctx) {
       ${where === 'market' && canAct() && !can ? `<p class="fl-miss">You have ${plural(v.t.coin, 'coin')}.</p>` : ''}
       <div class="fl-actrow">${btn}<button type="button" class="fl-btn" data-s="close">Close</button></div>`;
   }
+  /** The play on its stage: the kinds of player it needs, two of a kind where it needs three or more. Picture only; the numbers are below it. */
+  const CAST = { drama: ['tragedian', 'leading'], music: ['fiddler', 'cornet'], dance: ['dancer', 'acrobat'] };
+  function sceneHTML(need) {
+    const cast = TALENTS.flatMap(t => CAST[t].slice(0, (need[t] || 0) > 2 ? 2 : need[t] ? 1 : 0)).slice(0, 4);
+    return `<div class="fl-scene" aria-hidden="true">${cast.map(k => faceArt(k, ctx.skin || '', 'xMidYMax meet')).join('')}</div>`;
+  }
   function townSheet(i) {
     const v = V(), sh = SHOWS[v.towns[i]], p = me(), you = R().you, cur = v.players[v.turn];
     const here = v.players.map((q, qi) => (q.town === i ? qi : -1)).filter(x => x >= 0);
@@ -247,7 +253,7 @@ export function mount(el, ctx) {
     }
     return `<div class="lore-head"><span class="fl-big">${ico('wagon')}</span><h2>${esc(TOWNS[i])}</h2></div>
       <div class="lore-box"><span class="lore-where">${PIN}<span>${esc(TOWN_LORE[TOWNS[i]] || '')}</span></span></div>
-      ${sh ? `<div class="fl-sheetplay"><h3>${esc(sh.name)}</h3><div class="fl-need big">${needHTML(sh.need)}${fame(sh.fame)}</div>
+      ${sh ? `<div class="fl-sheetplay">${sceneHTML(sh.need)}<h3>${esc(sh.name)}</h3><div class="fl-need big">${needHTML(sh.need)}${fame(sh.fame)}</div>
         <p class="lore-story">${esc(PLAY_LORE[sh.name] || '')}</p>
         <p class="lore-rule">${sh.fame} fame.${sh.reward ? ` Reward: ${esc(rewardText(sh.reward))}.` : ''}</p></div>` : '<p class="lore-rule">No play is on the bill here.</p>'}
       ${here.length ? `<p class="lore-rule">Wagons here: ${here.map(qi => esc(nameOf(qi))).join(', ')}.</p>` : ''}
