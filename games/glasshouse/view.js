@@ -45,6 +45,7 @@ export function mount(el, ctx) {
   // a look (Bangla or Desi): same board in that look's colours and words; Bangla shows English if this player chose it
   if (ctx.skin) el.classList.add(ctx.skin);
   const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null;
+  const grown = LOOK === BANGLA ? 'bangla' : LOOK ? 'desi' : ''; // which plants are drawn: the ones the names on the cards belong to
   el.innerHTML = `${ICONS}<div class="board">
     <div class="left">
       <section class="pane p-nats"><h2 class="label">Visiting naturalists · 3 bloom each<span class="lab-tip"> · tap one to meet them</span></h2><div class="nats" data-r="nats"></div></section>
@@ -75,7 +76,7 @@ export function mount(el, ctx) {
   function cardHTML(c, attrs, extra = '') {
     return `<button type="button" class="card el-${c.el} ${extra}" ${attrs} aria-label="${esc(c.name)}, ${TIER[c.tier]}, ${c.pts} bloom, gives ${EN[c.el]}">
       <div class="c-top"><span class="pts">${c.pts || ''}</span><span class="bonus t-${c.el}" title="Gives ${EN[c.el]}">${ico(c.el)}</span></div>
-      <div class="c-name">${esc(shy(c.name))}</div><div class="c-cost">${costHTML(c.cost)}</div>${plantSVG(c.name, 'plant c-pic')}</button>`;
+      <div class="c-name">${esc(shy(c.name))}</div><div class="c-cost">${costHTML(c.cost)}</div>${plantSVG(c.name, 'plant c-pic', grown)}</button>`;
   }
   function logText(e) {
     const n = `<b>${esc(nameOf(e.p))}</b>`;
@@ -146,7 +147,7 @@ export function mount(el, ctx) {
       const cuttings = q.reserved.map((r, i) => {
         if (r.hidden) return `<span class="mini"><b>?</b>Blind ${TIER[r.tier].toLowerCase()}</span>`;
         const c = CAT[r.id];
-        return `<button type="button" class="mini el-${c.el}" data-res="${i}" data-pl="${qi}">${plantSVG(c.name, 'plant mini-pic')}<span class="bonus t-${c.el}" style="width:18px;height:18px;font-size:11px">${ico(c.el)}</span><b>${c.pts || ''}</b>${esc(c.name)}${r.blind ? ' (blind)' : ''}</button>`;
+        return `<button type="button" class="mini el-${c.el}" data-res="${i}" data-pl="${qi}">${plantSVG(c.name, 'plant mini-pic', grown)}<span class="bonus t-${c.el}" style="width:18px;height:18px;font-size:11px">${ico(c.el)}</span><b>${c.pts || ''}</b>${esc(c.name)}${r.blind ? ' (blind)' : ''}</button>`;
       }).join('');
       return `<section class="pl ${isCur ? 'cur' : ''}" data-seat="${qi}">
         <div class="pl-head"><span class="pl-name">${esc(nameOf(qi))}</span>${qi === you ? '<span class="tag">You</span>' : ''}${seat.bot ? '<span class="tag">Bot</span>' : ''}${!seat.bot && seat.connected === false ? '<span class="tag">Offline</span>' : ''}<span class="pl-pts">${points(q)} <small>/ ${WIN}</small></span></div>
@@ -218,7 +219,7 @@ export function mount(el, ctx) {
   // what just happened: elements go to whoever took them, a grown plant to its grower, and a naturalist moves in
   const moves = mover(el, { you: () => R().you, keep: ['[data-mk]', '.nat'], show(e, k, a) {
     const home = k.seat(e.p), me = e.p === R().you ? 'me' : '', grid = [2, 1, 0].flatMap(t => a.market[t]).filter(Boolean);
-    const plant = c => `<span class="mini el-${c.el}">${plantSVG(c.name, 'plant mini-pic')}</span>`;
+    const plant = c => `<span class="mini el-${c.el}">${plantSVG(c.name, 'plant mini-pic', grown)}</span>`;
     if (e.k === 'take') e.els.forEach((x, n) => k.fly(k.one(`[data-tok="${x}"]`), home, `<span class="cost t-${x}">${ico(x)}</span>`, { delay: n * 110, onLand: () => n || k.bump(home) }));
     else if (e.k === 'buy' || e.k === 'res') {
       const c = CAT[e.c], n = grid.indexOf(e.c); if (n >= 0) k.fly(k.was('[data-mk]', n), home, plant(c), { onLand: () => k.bump(home) });
