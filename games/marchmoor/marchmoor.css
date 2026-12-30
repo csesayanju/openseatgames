@@ -204,4 +204,4 @@
 .mm .mm-zoom.mm-btn{position:static;display:block;margin:6px 6px 0 auto}
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
-.mm-flag .m{fill:rgb(255 255 255 / .12)} .mm .mm-sign text{fill:var(--ink)} .mm .mm-svg g.mm-flag.dim,.mm .mm-svg g.mm-name.dim,.mm .mm-svg g.dim{opacity:.9} .mm .mm-reg.dim .g{opacity:.6}
+.mm .mm-prov .who{padding:2px 2px 5px;margin:-2px -2px -5px} .mm-flag .m{fill:rgb(255 255 255 / .12)} .mm .mm-sign text{fill:var(--ink)} .mm .mm-svg g.mm-flag.dim,.mm .mm-svg g.mm-name.dim,.mm .mm-svg g.dim{opacity:1} .mm .mm-reg.dim .g{opacity:.6}
