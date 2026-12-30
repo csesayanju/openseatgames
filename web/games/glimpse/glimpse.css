@@ -2,7 +2,7 @@
    the block, your bid pad and your glimpses on the left; bidders, what's left and the log on the right. On phones the
    two columns melt into one list in play order. */
 .gl{
-  --bg:#EFE6D6; --pane:#F8F1E4; --panel:#FFFCF5; --ink:#2A2118; --muted:#76664F; --line:#DFCFB4; --accent:#9C4A1A; --accent-ink:#FFFFFF;
+  --bg:#EFE6D6; --pane:#F8F1E4; --panel:#FFFCF5; --ink:#2A2118; --muted:#655844; --line:#DFCFB4; --accent:#9C4A1A; --accent-ink:#FFFFFF;
   --brass:#B8862B; --wood:#5A3A22; --c:#3D6B8C; --l:#B8862B; --r:#7A3B6B; --s:#6E8B5A; --j:#8A8079; --x:#B42318; --g:#C0263F; --back:#6B4A2E;
   --gl-face:#FFFCF5; --gl-label:#C0263F;
   --display:"Fraunces", Georgia, serif; --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -172,7 +172,7 @@
 /* Desi Tadka look (Chor Bazaar): Bombay teal shutters, ochre walls and painted film-poster red; the name in
    Devanagari on top. Same board. */
 .gl.desi{
-  --bg:#F1EADB; --pane:#FAF4E8; --panel:#FFFDF7; --ink:#1F1A14; --muted:#6F624D; --line:#E0D0B2; --accent:#0F6E6E; --accent-ink:#FFFFFF;
+  --bg:#F1EADB; --pane:#FAF4E8; --panel:#FFFDF7; --ink:#1F1A14; --muted:#5F5442; --line:#E0D0B2; --accent:#0F6E6E; --accent-ink:#FFFFFF;
   --brass:#C08A12; --wood:#6B3F1F; --c:#1D5F8A; --l:#C08A12; --r:#B0263A; --s:#5E8C3A; --j:#857B70; --x:#A61B1B; --g:#C2185B; --back:#0F6E6E}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gl.desi{
   --bg:#0F1414; --pane:#161D1D; --panel:#1F2828; --ink:#EEF1E8; --muted:#A9B3A4; --line:#2E3B3A; --accent:#4FC6C0; --accent-ink:#04201F;
@@ -187,7 +187,7 @@
    name in Bengali type over an alpana-dot rule. Same board. */
 .gl.bangla{
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", serif;
-  --bg:#F7F1E8; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#22170F; --muted:#74604F; --line:#EAD8C4; --accent:#A61B1B; --accent-ink:#FFFFFF;
+  --bg:#F7F1E8; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#22170F; --muted:#645344; --line:#EAD8C4; --accent:#A61B1B; --accent-ink:#FFFFFF;
   --brass:#B8860B; --wood:#7A3A1E; --c:#2F5D50; --l:#B8860B; --r:#5B2A6E; --s:#B5532E; --j:#857B70; --x:#A61B1B; --g:#C2185B; --back:#7A3A1E}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gl.bangla{
   --bg:#140E0B; --pane:#1D1511; --panel:#271D17; --ink:#F6EADF; --muted:#BFA591; --line:#40302A; --accent:#F87171; --accent-ink:#200606;
@@ -282,3 +282,6 @@
 :root[data-theme="dark"] .gl{--desk:#5C3A22; --desk2:#3F2514; --coin:#D3AB52; --coin2:#8D6A22}
 :root[data-theme="dark"] .gl.desi{--desk:#5F2E20; --desk2:#421D14}
 :root[data-theme="dark"] .gl.bangla{--desk:#4F3520; --desk2:#362311}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.gl .gl-label .lore-btn{color:color-mix(in srgb,var(--accent) 78%,var(--ink))} .gl .gl-item:not(.back){border-color:color-mix(in srgb,var(--k) 65%,var(--ink))} .gl .gl-item.back{border-color:var(--ink)} .gl .gl-g.past{opacity:1} .gl .gl-g.past .gl-item{filter:none;opacity:.72} .gl .gl-g.past .gl-item .v{color:var(--ink)} .gl .gl-lv i.gone{opacity:.8} .gl .gl-coins{color:color-mix(in srgb,var(--brass) 40%,var(--ink))} .gl .gl-own{color:color-mix(in srgb,var(--k) 50%,var(--ink))} .gl .gl-item:not(.back)>.v{color:color-mix(in srgb,currentColor 60%,var(--ink))} .gl .gl-call1.in i{color:var(--ink)}
