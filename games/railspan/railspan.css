@@ -222,7 +222,7 @@
 :root[data-theme="dark"] .rs.bangla{--land:#2F3322; --hi1:#41402A; --hi2:#574A32; --wood:#2F4027; --wood2:#38522E; --sea:#153A47; --deep:#0E2933; --river:#2A6271; --halo:#171B10; --p1:#7C5546; --p3:#3F6E42}
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
-.rs .rs-card.k-k{border-color:#7C8790}
+.rs .rs-card.deck{border-color:var(--ink)} .rs .rs-card.k-k{border-color:#7C8790}
 @media (prefers-color-scheme:dark){
 :root:not([data-theme="light"]) .rs .rs-card{border-color:color-mix(in srgb,var(--k) 55%,#fff)}
 :root:not([data-theme="light"]) .rs{--kr:#C4453C;--kb:#3A78BE;--kg:#2C8050;--kv:#8455BC}
