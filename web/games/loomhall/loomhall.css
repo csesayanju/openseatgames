@@ -270,4 +270,4 @@
 }
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
-.lh .lh-mark.win{color:var(--ink)} .lh .lh-cloth:not(.lh-mini) .lh-cell{box-shadow:0 0 0 1.5px rgb(58 34 20 / .8)} .lh .lh-cloth .lh-cell{border-color:color-mix(in srgb,var(--wood) 70%,var(--ink))}
+.lh .lh-mini .lh-cell{box-shadow:0 0 0 1px rgb(58 34 20 / .8)} .lh .lh-mark.win{color:var(--ink)} .lh .lh-cloth:not(.lh-mini) .lh-cell{box-shadow:0 0 0 1.5px rgb(58 34 20 / .8)} .lh .lh-cloth .lh-cell{border-color:color-mix(in srgb,var(--wood) 70%,var(--ink))}
