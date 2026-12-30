@@ -272,3 +272,4 @@ button.ed-left1{color:var(--ink)}
 @media (min-width:561px){.ed .ed-tunnel.ed-tunnel{min-height:232px}}
 @media (max-width:560px){.ed.ed .ed-tunnel.ed-tunnel{height:auto;min-height:138px} .ed.ed .ed-tunnel .ed-card.deep>.ico{margin:9px 0 0 14px}}
 .ed .ed-glow{color:color-mix(in srgb,var(--gold) 45%,var(--ink))}
+.ed .ed-card .nm{opacity:1}
