@@ -6,7 +6,7 @@ import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, I
   checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=my93iful';
 import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=my93iful';
 import { BANGLA } from './bangla.js?v=my93iful';
-import { DESI } from './desi.js?v=my93iful';
+import { DESI, TOWN_DESI } from './desi.js?v=my93iful';
 import { reword, swapper, wantsEnglish } from '../reword.js?v=my93iful';
 import { keyboard } from '../keys.js?v=my93iful';
 import { mover, turnOf } from '../moves.js?v=my93iful';
@@ -33,7 +33,9 @@ export function tileHTML(type, lvl, { owner = null, flipped = false, size = '' }
   return `<span class="iv-tile ${size} ${flipped ? 'flip' : ''}" style="--pc:${col}" aria-label="${TN[type]} ${ROMAN[lvl]}${flipped ? ', scored' : ''}">${ico(type)}<b>${ROMAN[lvl]}</b></span>`;
 }
 const money = n => `£${n}`;
-const HIT = 42; // a port's tap circle radius in map units: the map is about 0.54 px a unit on a 360px phone, so 45px across
+/** Where the towns stand on a phone: spread by hand to fill a nearly square map, so no road runs under a town. */
+const TALL = [[132, 125], [117, 243], [194, 361], [192, 479], [94, 595], [281, 614], [448, 127], [315, 244], [385, 379], [356, 495], [455, 644], [611, 146], [520, 263], [575, 419], [609, 535], [296, 45], [54, 357], [607, 664]];
+const HIT = 45; // a port's tap circle radius in map units: the map is about 0.5 px a unit on a phone, so 45px across
 /** The tap target nearest to where a tap landed on a port's tap circle: the port, or a build spot, town, built tile
  *  or glowing link that is closer to the finger, so a port's big circle never steals a tap meant for its neighbour. */
 function nearest(svg, e) {
@@ -67,11 +69,13 @@ const RULES = `<details class="rules"><summary>How to play Sootwater</summary><u
 /** The Vale at dusk: ridge behind ridge, an ember sun, works smoking behind the towns. X, Y, W, H: this shape of map; P: where the towns are. */
 const vale = (look, tall, X, Y, W, H, P) => keep(`iv${look}${tall}`, () => {
   const at = NODES.map((_, i) => P(i)), free = (x, y) => at.every(([a, b]) => Math.abs(a - x) > 72 || Math.abs(b - y) > 62) && EDGES.every(([a, b]) => beside(at[a], at[b], x, y - 8) > 20) && y > 40;
-  const works = NODES.flatMap((N, i) => (N.port ? [] : [['works', at[i][0] + (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 1.12 + noise(i) * 0.3], [i % 2 ? 'house' : 'tall', at[i][0] - (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 0.9]]));
-  const sun = tall ? [470, 74, 60] : [690, 62, 58];
+  // laptops: a works behind every town. Phones: open land with a few landmarks between the towns, and nothing behind their names
+  const works = tall ? [['works', 384, 178, 1.15], ['tall', 420, 186, 0.8], ['works', 512, 484, 1.1], ['windmill', 40, 176, 1], ['works', 156, 706, 1.15], ['house', 196, 712, 0.9], ['house', 118, 440, 0.9], ['hill', 520, 66, 1.05], ['hill', 60, 500, 0.8]]
+    : NODES.flatMap((N, i) => (N.port ? [] : [['works', at[i][0] + (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 1.12 + noise(i) * 0.3], [i % 2 ? 'house' : 'tall', at[i][0] - (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 0.9]]));
+  const sun = tall ? [560, 40, 46] : [690, 62, 58];
   return `<svg x="${X}" y="${Y}" width="${W}" height="${H}"><rect class="iv-sky" width="${W}" height="${H}"/><circle class="iv-sun s2" cx="${sun[0]}" cy="${sun[1]}" r="${sun[2] * 1.5}"/><circle class="iv-sun" cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}"/>
-    ${tiers(W, H, tall ? 8 : 6, { amp: tall ? 15 : 20, len: tall ? 110 : 150, k: 23, from: tall ? 74 : 62, dy: -4 })}${stage(W, H, tall ? 11 : 15, 13)}</svg>${NODES.map((N, i) => (N.port ? `<path class="sc-under" d="${blob(at[i][0], at[i][1] + 5, 50, 40, i, 0.2, 9)}"/><path class="sc-beach" d="${blob(at[i][0], at[i][1], 50, 40, i, 0.2, 9)}"/><path class="sc-deep" d="${blob(at[i][0], at[i][1], 43, 33, i, 0.2, 9)}"/><path class="sc-water" d="${blob(at[i][0] + 1, at[i][1] + 3, 41, 31, i, 0.2, 9)}"/>` : '')).join('')}
-    <g transform="translate(${X} ${Y})">${puts(scatter(W, H, 52, ['tree', 'bush', 'pine', 'hay'], (x, y) => x > 24 && x < W - 24 && y < H - 14 && free(x + X, y + Y), 8))}</g>${puts(works)}`;
+    ${tiers(W, H, tall ? 5 : 6, { amp: tall ? 13 : 20, len: tall ? 170 : 150, k: 23, from: tall ? 66 : 62, dy: -4 })}${stage(W, H, tall ? 7 : 15, 13)}</svg>${NODES.map((N, i) => (N.port ? `<path class="sc-under" d="${blob(at[i][0], at[i][1] + 5, 50, 40, i, 0.2, 9)}"/><path class="sc-beach" d="${blob(at[i][0], at[i][1], 50, 40, i, 0.2, 9)}"/><path class="sc-deep" d="${blob(at[i][0], at[i][1], 43, 33, i, 0.2, 9)}"/><path class="sc-water" d="${blob(at[i][0] + 1, at[i][1] + 3, 41, 31, i, 0.2, 9)}"/>` : '')).join('')}
+    <g transform="translate(${X} ${Y})">${puts(scatter(W, H, tall ? 46 : 52, ['tree', 'bush', 'pine', 'hay'], (x, y) => x > 24 && x < W - 24 && y < H - 14 && (!tall || (noise(Math.floor(x / 95) * 7 + Math.floor(y / 95) * 31) > 0.45 && works.every(w => Math.hypot(w[1] - x, (w[2] - y) * 1.3) > 44))) && free(x + X, y + Y), 8))}</g>${puts(works)}`;
 });
 /** A works with its two chimneys: this game's own piece. */
 const WORKS = { works: '<path class="s" d="M-10-24h6V-52h-6zM2-20h5v-24H2z"/><path class="r" d="M-11-52h8v-4h-8zM1-44h7v-3H1z"/><path class="n a" d="M-7-58q-7-5 1-10t2-10 11-4q6 4 0 8t0 10-14 6z"/><path class="w" d="M-18 0v-24l12 7v-7l12 7v-7l12 7V0z"/><path class="g" d="M-13-11h5v5h-5zM-3-11h5v5h-5zM7-11h5v5H7z"/>' };
@@ -126,25 +130,28 @@ export function mount(el, ctx) {
   function mapSVG() {
     const v = V(), me = you(), act = canAct();
     const portrait = el.clientWidth > 0 && el.clientWidth < 620;
-    const P = i => (portrait ? [NODES[i].y + 10, NODES[i].x + 5] : [NODES[i].x + 5, NODES[i].y + 10]);
+    const P = i => (portrait ? TALL[i] : [NODES[i].x + 5, NODES[i].y + 10]);
     const spots = new Set(), edges = new Set();
     if (act && mode === 'build' && btype) buildOptions(v, me).filter(o => o.type === btype).forEach(o => spots.add(`${o.node}:${o.slot}`));
     if (act && mode === 'link') linkOptions(v, me).forEach(o => edges.add(o.e));
     const net = me >= 0 ? network(v, me) : new Set();
-    // portrait (phones): the map is drawn at about 0.54 px a unit, so its numbers are drawn at 22 units (12px) and the
+    // portrait (phones): the map is drawn at about 0.5 px a unit, so its numbers are drawn at 22 units (11px) and the
     // built tiles are laid out to fit them: small icon top left, level bottom right, cube count on the top right corner
     const sm = portrait;
-    let s = `<svg viewBox="${portrait ? '-6 12 640 1036' : '-10 -15 1030 630'}" class="iv-map${sm ? ' sm' : ''}" role="group" aria-label="Map of the Vale">`;
-    const [X, Y, W, H] = portrait ? [-6, 12, 640, 1036] : [-10, -15, 1030, 630];
+    let s = `<svg viewBox="${portrait ? '0 0 680 740' : '-10 -15 1030 630'}" class="iv-map${sm ? ' sm' : ''}" role="group" aria-label="Map of the Vale">`;
+    const [X, Y, W, H] = portrait ? [0, 0, 680, 740] : [-10, -15, 1030, 630];
     s += `<g pointer-events="none" aria-hidden="true">${vale(ctx.skin || '', portrait, X, Y, W, H, P)}</g>`;
     const names = R().seats.map((_, i) => nameOf(i)), rides = [];
     EDGES.forEach(([a, b], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e);
-      if (l) rides.push(engine(v.era === 2 ? 'train' : 'barge', markOf(names, l.owner), (x1 + x2) / 2 - (linkValue(v, e) ? (sm ? 38 : 27) : 0), (y1 + y2) / 2, pc(l.owner), sm ? 1.3 : 0.95));
+      if (l && !sm) rides.push(engine(v.era === 2 ? 'train' : 'barge', markOf(names, l.owner), (x1 + x2) / 2 - (linkValue(v, e) ? (sm ? 38 : 27) : 0), (y1 + y2) / 2, pc(l.owner), sm ? 1.3 : 0.95));
       if (l) s += `<line class="iv-case" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="iv-link ${v.era === 2 ? 'rail' : 'canal'}" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/>${v.era === 2 ? `<line class="iv-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : ''}`;
       else s += `<line class="iv-bed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="iv-route ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (t) s += `<line class="iv-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Link ${esc(NODES[a].name)} and ${esc(NODES[b].name)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-      if (l) { const lv = linkValue(v, e); if (lv) s += `<g class="iv-lv" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})"><circle r="${sm ? 15 : 11}" style="stroke:${pc(l.owner)}"/><text y="${sm ? 8 : 4.5}">${lv}</text></g>`; }
+      if (l && sm) { // on a phone a link wears one tag: its owner's letter, and what it is worth
+        const lv = linkValue(v, e), w = lv ? 27 : 14, t = NODES[a].port ? 0.57 : NODES[b].port ? 0.43 : 0.5, mx = x1 + (x2 - x1) * t, my = y1 + (y2 - y1) * t;
+        s += `<g class="iv-lv tag" transform="translate(${mx} ${my})"><rect class="u" x="${-w}" y="-11" width="${2 * w}" height="28" rx="7"/><rect x="${-w}" y="-14" width="${2 * w}" height="28" rx="7" style="fill:${pc(l.owner)}"/>${lv ? '<path d="M1-11.500H19a5 5 0 0 1 5 5V6.500a5 5 0 0 1-5 5H1z"/>' : ''}<text class="o" x="${lv ? -13 : 0}" y="7.500">${markOf(names, l.owner)}</text>${lv ? `<text x="13" y="8">${lv}</text>` : ''}</g>`;
+      } else if (l) { const lv = linkValue(v, e); if (lv) s += `<g class="iv-lv" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})"><circle r="${sm ? 15 : 11}" style="stroke:${pc(l.owner)}"/><text y="${sm ? 8 : 4.5}">${lv}</text></g>`; }
     });
     s += rides.join('');
     // touch screens: an invisible tap circle (44px across on a 360px phone) under each port; it repeats the port
@@ -161,9 +168,9 @@ export function mount(el, ctx) {
           <text class="iv-dem" x="${x + (sm ? 26 : 24)}" y="${y - (sm ? 12 : 16)}">${v.demand[pi]}</text></g>`;
         return;
       }
-      const k = N.slots.length, W = 34, G = 4, w0 = k * W + (k - 1) * G, x0 = x - w0 / 2;
-      s += `<g class="iv-town ${net.has(n) ? 'net' : ''}"><rect class="iv-cast" x="${x0 - 7}" y="${y - 26}" width="${w0 + 14}" height="${W + 38}" rx="6"/><rect class="iv-tbg" x="${x0 - 7}" y="${y - 30}" width="${w0 + 14}" height="${W + 38}" rx="6"/>
-        <text class="iv-name" data-town="${n}" x="${x}" y="${y - 12}">${esc(N.name)}</text>`;
+      const k = N.slots.length, W = 34, G = 4, w0 = k * W + (k - 1) * G, x0 = x - w0 / 2, bw = sm ? Math.max(w0 + 14, (ctx.skin === 'desi' ? TOWN_DESI[N.name].length * 11 : N.name.length * 11.8) + 12) : w0 + 14, up = sm ? 38 : 30, bh = sm ? 74 : W + 38;
+      s += `<g class="iv-town ${net.has(n) ? 'net' : ''}"><rect class="iv-cast" x="${x - bw / 2}" y="${y - up + 4}" width="${bw}" height="${bh}" rx="6"/><rect class="iv-tbg" x="${x - bw / 2}" y="${y - up}" width="${bw}" height="${bh}" rx="6"/>${sm ? `<path class="iv-sign" d="M${x - bw / 2} ${y - 9}v-23a6 6 0 0 1 6-6H${x + bw / 2 - 6}a6 6 0 0 1 6 6v23z"/>` : ''}
+        <text class="iv-name" data-town="${n}" x="${x}" y="${y - (sm ? 16 : 12)}">${esc(N.name)}</text>`;
       N.slots.forEach((types, i) => {
         const sx = x0 + i * (W + G), sy = y - 4, t = tileAt(v, n, i), key = `${n}:${i}`, tgt = spots.has(key);
         if (t) {
@@ -324,8 +331,8 @@ export function mount(el, ctx) {
   // what just happened: a new industry or link lands on the map, goods sail to their port, and money goes where it is earned
   const moves = mover(el, { you, keep: [], show(e, k, a, b) {
     const own = e.p === you(), me = own ? 'me' : '', home = e.p === undefined ? null : k.seat(e.p, '.iv-purse'), at = (v, n, ty) => { const t = v.tiles.find(x => x.node === n && x.type === ty); return t && k.one(`[data-at="${t.node}:${t.slot}"]`); };
-    if (e.k === 'build') { const to = at(b, e.node, e.type); k.fly(own ? k.one(`[data-tl="${e.type}"]`) : home, to, tileHTML(e.type, e.lvl, { owner: e.p })); if (e.earned) k.fly(to, home, k.bit(ico('coin'), `+${e.earned}`), { delay: 700 }); }
-    else if (e.k === 'link') k.fly(home, k.one(`[data-l="${e.e}"]`), k.bit(ico('port')));
+    if (e.k === 'build') { const to = at(b, e.node, e.type); k.fly(own ? k.one(`[data-tl="${e.type}"]`) : home, to, tileHTML(e.type, e.lvl, { owner: e.p })); k.scraps(to, ['#C9BFB4', '#8E3B2B', '#FFF6E8'], { n: 8, spread: 36, up: 26, delay: 560 }); if (e.earned) k.fly(to, home, k.bit(ico('coin'), `+${e.earned}`), { delay: 700 }); }
+    else if (e.k === 'link') { const t = k.one(`[data-l="${e.e}"]`); k.lay([t]); k.scraps(t, b.era === 1 ? ['#6FA3AE', '#CFEFF2', '#F6E2B8'] : ['#8A5A34', '#F6E2B8', '#5D5A70'], { n: 7, spread: 40, up: 18, delay: 260 }); k.fly(home, t, k.bit(ico('port'))); }
     else if (e.k === 'sell') e.sales.forEach((x, i) => { const from = at(b, x.node, x.type), port = k.one(`.iv-port[data-town="${x.port}"]`); k.fly(from, port, k.bit(ico(x.type)), { delay: i * 200 }); if (x.bonus) k.fly(port, home, k.bit(ico('coin'), `+${x.bonus}`), { delay: 700 + i * 200 }); });
     else if (e.k === 'flip') k.float(at(b, e.node, e.type), '✓', { delay: 600, cls: me });
     else if (e.k === 'loan') k.float(home, `+${LOAN}`, { cls: me });
