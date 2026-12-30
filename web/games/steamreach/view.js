@@ -128,7 +128,7 @@ export function mount(el, ctx) {
     EDGES.forEach(([a, b, cost], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       const hot = onPath.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
-      if (l) s += `<line class="sr-track" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/><line class="sr-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      if (l) s += `<line class="sr-case" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="sr-track" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/><line class="sr-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       else s += `<line class="sr-route c${cost} ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (l) rides.push(engine('train', markOf(names, l.owner), mx, my, pc(l.owner), portrait ? 1.35 : 1));
       if (hot) s += `<line class="sr-hot" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
