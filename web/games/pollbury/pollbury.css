@@ -202,3 +202,13 @@ button.pb-way{cursor:pointer} button.pb-way:hover{background:color-mix(in srgb,v
 :root[data-theme="dark"] .pb.desi{--road:#4E1230; --dash:#9A5273}
 :root[data-theme="dark"] .pb.bangla{--road:#173E33; --dash:#4F8672}
 :root[data-theme="dark"] .ds .vt{stroke:#17130F}
+.pb{--sc-far1:#D9CDB0; --sc-far2:#C2B391; --sun:#FFDF8E; --sc-farwin:#FFF3CF} .pb.desi{--sc-far1:#EBC59F; --sc-far2:#D9A67E; --sun:#FFD57A} .pb.bangla{--sc-far1:#C6D6B4; --sc-far2:#A6BF9A; --sun:#FFE08C}
+.ds .sun{fill:var(--sun)} .ds .reed{fill:none;stroke:var(--sc-leaf2);stroke-width:2.6;stroke-linecap:round}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .pb{--sc-far1:#4E5561; --sc-far2:#404650; --sun:#D9BE7E}
+:root:not([data-theme="light"]) .pb.desi{--sc-far1:#6A4650; --sc-far2:#523540; --sun:#D9BE7E}
+:root:not([data-theme="light"]) .pb.bangla{--sc-far1:#41594F; --sc-far2:#33483F; --sun:#D9BE7E}
+}
+:root[data-theme="dark"] .pb{--sc-far1:#4E5561; --sc-far2:#404650; --sun:#D9BE7E}
+:root[data-theme="dark"] .pb.desi{--sc-far1:#6A4650; --sc-far2:#523540; --sun:#D9BE7E}
+:root[data-theme="dark"] .pb.bangla{--sc-far1:#41594F; --sc-far2:#33483F; --sun:#D9BE7E}
