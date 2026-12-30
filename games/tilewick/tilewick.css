@@ -1,7 +1,7 @@
 /* Tilewick board styles, scoped to .tw. The map everyone builds with your tile and your choices round it on the left;
    the players, who holds what, the news and the stories on the right. Stacks on phones. */
 .tw{
-  --bg:#EEF0F2; --pane:#FAFBFB; --panel:#FFFFFF; --ink:#1E2730; --muted:#55616D; --line:#D6DCE1; --accent:#7A3E73; --accent-ink:#FFFFFF;
+  --bg:#EEF0F2; --pane:#FAFBFB; --panel:#FFFFFF; --ink:#1E2730; --muted:#49535E; --line:#D6DCE1; --accent:#7A3E73; --accent-ink:#FFFFFF;
   --c0:#B3261E; --c1:#1F5FA8; --c2:#1B6B4C; --c3:#7440A0; --c4:#8A5200; --hat:#1E2730;
   --land:#E7D9A8; --mark:#CDB97C; --town:#C9BFD6; --wall:#5B4F73; --post:#40365A; --lane:#FFF9EA; --lane-b:#8C5A3C; --lane-d:#C08A63; --edge:rgb(80 60 30 / .28);
   --hw:#FFFDF6; --hr:#8E4A6B; --hd:#40365A; --sb:#A9A08C; --sw:#F1ECDD; --sr:#3E6F73; --sl:#FFB531; --st:#6A4A2E; --sg:#4F7F53; --pond:#6FA7C7; --table:#DDE3E6;
@@ -150,7 +150,7 @@
 
 /* Bangla look (লালমাটি): red lanes, green paddy, thatch and old trees. Same board. */
 .tw.bangla{
-  --bg:#F3EFE6; --pane:#FFFCF5; --panel:#FFFFFF; --ink:#2B1C14; --muted:#6F5A4B; --line:#E6D8C5; --accent:#A3341F; --hat:#D9A441;
+  --bg:#F3EFE6; --pane:#FFFCF5; --panel:#FFFFFF; --ink:#2B1C14; --muted:#5F4D40; --line:#E6D8C5; --accent:#A3341F; --hat:#D9A441;
   --land:#A9C77A; --mark:#86A858; --tuft:#5E8A3C; --town:#F4CF72; --wall:#7B2F55; --post:#521B38; --lane:#D8694A; --lane-b:#8C3420; --lane-d:#F0A98C; --edge:rgb(40 60 10 / .3);
   --hw:#F4E3C4; --hr:#8A6A35; --hd:#5E2E1C; --sb:#C9B08A; --sl:#B5482B; --st:#6A4A2E; --sg:#2F6B3E; --pond:#4F9AA8; --table:#E9E3D3;}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tw.bangla{
@@ -165,7 +165,7 @@
 
 /* Desi look (Pagdandi): golden fields, pink kasbas and neem trees. Same board. */
 .tw.desi{
-  --bg:#F2EFEA; --pane:#FDFBF7; --panel:#FFFFFF; --ink:#23202B; --muted:#625B6B; --line:#E2DAD0; --accent:#1F5E73; --hat:#C2410C;
+  --bg:#F2EFEA; --pane:#FDFBF7; --panel:#FFFFFF; --ink:#23202B; --muted:#544E5C; --line:#E2DAD0; --accent:#1F5E73; --hat:#C2410C;
   --land:#E9C46A; --mark:#CDA445; --tuft:#8A9A1E; --town:#E9A89B; --wall:#A24A4A; --post:#6E2C34; --lane:#FBEFD8; --lane-b:#7A5638; --lane-d:#B88D60; --edge:rgb(90 60 10 / .3);
   --hw:#FFF1E3; --hr:#C4574F; --hd:#6E2C34; --sb:#D9CDB8; --sw:#A24A4A; --sl:#FF9F1C; --sg:#3D7A4A; --pond:#4F9AA8; --table:#E4DFD6;}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tw.desi{
@@ -220,3 +220,10 @@
 :root:not([data-theme="light"]) .tw .tw-map{background:var(--pp-grain),linear-gradient(rgb(20 12 18 / .62),rgb(20 12 18 / .62)),var(--cloth),var(--table);box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--table) 82%,#fff),inset 0 6px 18px 4px rgb(0 0 0 / .3)}
 }
 :root[data-theme="dark"] .tw .tw-map{background:var(--pp-grain),linear-gradient(rgb(20 12 18 / .62),rgb(20 12 18 / .62)),var(--cloth),var(--table);box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--table) 82%,#fff),inset 0 6px 18px 4px rgb(0 0 0 / .3)}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.tw-man circle,.tw-hat{stroke:#2A1608} .tw .tw-man.dim{opacity:.8} .tw .tw-hw .less{opacity:.8}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tw-man circle{stroke:#FFF8E6}
+}
+:root[data-theme="dark"] .tw-man circle{stroke:#FFF8E6}
