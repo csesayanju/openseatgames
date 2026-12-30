@@ -1,7 +1,7 @@
 // The Railspan map: one layout for each look (same cities by number, same routes; only the places on the paper differ),
 // the scenery behind it, and the drawing itself. No borders are drawn on any map: only hills, rivers and the sea.
 import { ROUTES, CITY } from './engine.js?v=my93iful';
-import { blob, keep } from '../scenery.js?v=my93iful';
+import { blob, keep, put, puts, beside, field, noise } from '../scenery.js?v=my93iful';
 
 /** pos: where each city stands; lab: where its name goes; art: small scenery as "kind x y"; sea and river: paths. */
 export const LAYOUT = {
@@ -28,13 +28,59 @@ export const LAYOUT = {
   },
 };
 
-const ART = {
-  peak: '<path class="p1" d="M-22 14-4-16 6-2l5-7 13 23z"/><path class="p2" d="M-10-6-4-16 3-6l-4 3-4-3-3 4z"/>',
-  pine: '<path class="p3" d="M-9 12h18L0-14zM3 14h16L11-6z"/><path class="p4" d="M-1 12h2v5h-2zM10 14h2v4h-2z"/>',
-  palm: '<path class="p4" d="M-1.5 16C0 6-1 0-2-6l3-1c1 8 1.5 14 1.5 23z"/><path class="p3" d="M0-8C-6-15-13-13-15-7c5-3 10-2 15-1C4-16 12-15 15-9 9-11 5-9 0-8C6-6 9-2 8 4 5-1 3-5 0-8C-6-6-8-2-7 3-5-2-3-5 0-8z"/>',
-  dune: '<path class="p5" d="M-24 10C-14-4-6-4 2 6 8-2 16-2 24 10z"/>',
-  boat: '<path class="p6" d="M-16 4h32l-6 8h-20z"/><path class="p2" d="M-1-16v18h-11zM2-12v14h10z"/>',
+const ART = { dune: '<path class="p5" d="M-24 10C-14-4-6-4 2 6 8-2 16-2 24 10z"/>' };
+/** This map's own pieces for its towns, beside the shared ones (view.js puts them all in the page once). The feet are at 0,0. */
+export const PIECES_RS = {
+  obs: '<path class="w" d="M-15 0v-13h30V0z"/><path class="w2" d="M4 0v-13h11V0z"/><path class="r2" d="M-14-13Q-13-30 0-30t14 17z"/><path class="g" d="M-3-29 9-37l4 6-9 8z"/><path class="d" d="M-9 0v-7h5v7z"/>',
+  stones: '<path class="s" d="M-20 0l2-18 7 1 1 17zM-6 0v-21l8-1 1 22zM9 0l2-16 8 2-1 14zM-20-20l24-5 1 5-24 5z"/>',
+  castle: '<path class="w" d="M-22 0v-22h3v4h4v-4h3v7h24v-7h3v4h4v-4h3V0z"/><path class="w2" d="M-8 0v-27h4v4h3v-4h4v4h3v-4h3V0z"/><path class="d" d="M-3 0v-7q3-5 6 0v7z"/><path class="r" d="M1-27v-13l11 4-11 4z"/>',
+  span: '<path class="s" d="M-27-9h54v5h-54zM-23-4h6V6h-6zM17-4h6V6h-6z"/><path class="n k" d="M-26-9q26-26 52 0M-14-9v-9M0-9v-13M14-9v-9" stroke-width="2.4"/><path class="r" d="M-26-13h52v3h-52z"/>',
+  crane: '<path class="s" d="M-20 0v-7h40v7z"/><path class="d" d="M-6-7v-28h5v28zM-15-34h36l-2 4h-34z"/><path class="n k" d="M-4-35 18-33M15-30v12"/><path class="r" d="M10-18h10v8H10zM-15-14h8v7h-8zM5-14h0"/>',
+  facade: '<path class="r" d="M-22 0v-18h6v-7h7v-6h18v6h7v7h6V0z"/><path class="g" d="M-19-14h4v5h-4zM-11-14h4v5h-4zM-2-14h4v5h-4zM7-14h4v5H7zM15-14h4v5h-4zM-10-22h4v5h-4zM-2-24h4v5h-4zM6-22h4v5H6z"/><path class="s" d="M-22-7h44v3h-44z"/><path class="d" d="M-3 0v-4h6v4z"/>',
+  stupa: '<path class="s" d="M-24 0v-5h48v5z"/><path class="w" d="M-19-5Q-18-25 0-25T19-5z"/><path class="w2" d="M5-5Q9-19 5-24.5 18-21 19-5z"/><path class="s" d="M-5-25h10v-6H-5z"/><path class="g" d="M-3-31h6l-3-9z"/>',
+  tea: '<path class="l2" d="M-25 0q3-8 10-8t9 8zM-6 0q3-9 10-9T14 0zM11-1q3-7 8-7t7 7zM-17-9q3-7 9-7t8 7zM2-10q3-7 8-7t8 7z"/><path class="r" d="M-2-16q0-9 6-9 5 1 5 9l-2 8H0z"/><path class="w" d="M-1-22q5-7 10 0z"/>',
+  minars: '<path class="w" d="M-18 0v-20h36V0z"/><path class="d" d="M-8 0v-9q8-9 16 0v9z"/><path class="w2" d="M-21 0v-37h6V0zM15 0v-37h6V0z"/><path class="r2" d="M-22-37q4-9 8 0zM14-37q4-9 8 0zM-9-20q9-11 18 0z"/><path class="g" d="M-15-18h30v3h-30z"/>',
+  nets: '<path class="t" d="M-18 2-3-30l3 1L-14 2zM0-30 25-14l-1 3L-2-27z"/><path class="n k" d="M22-13 5 0M22-13 26 1M22-13 15 2"/><path class="g" d="M3-1q12 9 24 1l-3 5H6z"/>',
+  orchard: '<path class="t" d="M-1.5 0v-10h3V0z"/><path class="l2" d="M-14-13q-1-13 11-14 13-2 17 9-1 9-13 9-11 2-15-4z"/><path class="y" d="M-8-17h.1M0-21h.1M7-16h.1M-1-13h.1" stroke="#F08C2E" stroke-width="5"/>',
+  shikara: '<path class="t" d="M-24-5Q0 7 24-5 17 6 0 6T-24-5z"/><path class="w" d="M-13-2v-10h24v10z"/><path class="r" d="M-17-12q15-8 32 0z"/><path class="g" d="M-9-9h4v4h-4zM-1-9h4v4h-4z"/>',
+  ghat: '<path class="s" d="M-26 0h52l-5-5h-42zM-20-5h40l-5-5h-30z"/><path class="w" d="M-12-10q0-15 6-21 6 6 6 21z"/><path class="r2" d="M2-10v-9h12v9z"/><path class="r" d="M0-19h16l-8-7z"/><path class="n k" d="M-6-31v-6"/>',
+  towers: '<path class="w2" d="M-19 0v-27h11V0z"/><path class="w" d="M-7 0v-38H4V0z"/><path class="w2" d="M6 0v-22h13V0z"/><path class="g" d="M-16-23h2v3h-2zM-13-23h2v3h-2zM-16-16h2v3h-2zM-13-16h2v3h-2zM-4-33h2v4h-2zM0-33h2v4H0zM-4-25h2v4h-2zM0-25h2v4H0zM-4-17h2v4h-2zM0-17h2v4H0zM9-18h2v3H9zM14-18h2v3h-2zM9-11h2v3H9zM14-11h2v3h-2z"/>',
 };
+const SIGHT = {
+  '': 'light boat windmill castle mill hall obs church stones gate mill dome crane house span windmill castle tall castle house span hut obs stall',
+  desi: 'shikara dome gate facade castle dome ghat stupa tea span orchard stupa hall towers orchard mill temple light minars church towers temple nets palm',
+  bangla: 'tea dome hall chala tea orchard chala hall hill temple chala stupa mill stupa gate palm span banana nouka crane boat palm boat tall',
+};
+const WILD = { '': ['house', 'cow', 'hay', 'tree', 'windmill'], desi: ['hut', 'cow', 'palm', 'flat', 'hay'], bangla: ['hut', 'cow', 'banana', 'palm', 'hay'] };
+/** A coast as corners: where each stretch of the path ends, with one point on each curve. */
+const coast = d => { const out = []; let x = 0, y = 0;
+  for (const [, c, n] of d.matchAll(/([MCLHV])([^MCLHVZ]*)/g)) { const v = (n.match(/-?\d+/g) || []).map(Number);
+    if (c === 'H') x = v[0]; else if (c === 'V') y = v[0]; else for (let i = 0; i < v.length; i += c === 'C' ? 6 : 2) { const q = c === 'C' ? v.slice(i, i + 6) : v.slice(i, i + 2); if (c === 'C') out.push([(x + 3 * q[0] + 3 * q[2] + q[4]) / 8, (y + 3 * q[1] + 3 * q[3] + q[5]) / 8]); [x, y] = q.slice(-2); if (i + 6 < v.length) out.push([x, y]); } out.push([x, y]); }
+  return out; };
+const within = (C, x, y) => { let on = false; for (let i = 0, j = C.length - 1; i < C.length; j = i++) if ((C[i][1] > y) !== (C[j][1] > y) && x < (C[j][0] - C[i][0]) * (y - C[i][1]) / (C[j][1] - C[i][1]) + C[i][0]) on = !on; return on; };
+const AFLOAT = ['boat', 'nouka', 'light', 'span', 'nets', 'crane'];
+/** What stands in the country: a sight beside every town, then farms wherever the lines leave a wide enough gap. All kept clear of tracks, towns and names. */
+function sights(look, M, names) {
+  const P = M.pos, out = [], C = M.sea.map(coast), wet = (x, y) => C.some(c => within(c, x, y)), dry = b => ![[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].some(q => wet(...q)), boxes = P.map(([x, y], i) => { const [dx, dy, an] = SIDE[M.lab[i]], w = Math.max(6, names[i].length) * 10 + 8, l = an === 'middle' ? -w / 2 : an === 'end' ? -w : 0; return [x + dx + l - 3, y + dy - 19, x + dx + l + w, y + dy + 6]; });
+  const [bx, by, bw, bh] = M.box.split(' ').map(Number);
+  const free = (x0, y0, x1, y1) => x0 > bx + 8 && x1 < bx + bw - 8 && y0 > by + 8 && y1 < by + bh - 8 && boxes.every(b => x1 < b[0] || x0 > b[2] || y1 < b[1] || y0 > b[3]) && out.every(o => x1 < o[4] || x0 > o[6] || y1 < o[5] || y0 > o[7])
+    && [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, (y0 + y1) / 2], [(x0 + x1) / 2, y1], [x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2]].every(([x, y]) => P.every(([a, b]) => Math.hypot(a - x, b - y) > 18) && ROUTES.every(R => beside(P[R.a], P[R.b], x, y) > (R.twin === null ? 13 : 22)));
+  P.forEach(([x, y], i) => {
+    const k = (SIGHT[look] || SIGHT['']).split(' ')[i];
+    for (const s of [1.15, 1, 0.85, 0.7]) for (const r of [40, 52, 66, 80]) for (let t = 0; t < 20; t++) {
+      const q = t * 0.314 + 3.4, cx = x + Math.cos(q) * r, cy = y + Math.sin(q) * r * 0.9 + 14, b = [cx - 23 * s, cy - 36 * s, cx + 23 * s, cy + 4];
+      if (free(...b) && (AFLOAT.includes(k) || dry(b))) { out.push([k, cx, cy, s, ...b]); return; }
+    }
+  });
+  let farms = '';
+  for (let i = 0; i < 260; i++) {
+    const x = bx + 40 + noise(i * 3 + 5) * (bw - 80), y = by + 50 + noise(i * 3 + 6) * (bh - 90), s = i < 130 ? 1 : 0.7, b = [x - 27 * s, y - 22 * s, x + 27 * s, y + 13 * s];
+    if (!free(...b) || !dry(b) || M.art.split(',').some(t => { const [, a, c] = t.split(' ').map(Number); return Math.hypot(a - x, c - y) < 44; })) continue;
+    farms += field(x, y, 48 * s, 24 * s, i, i % 2 ? 'sc-field' : 'sc-field2'); const W = WILD[look] || WILD[''];
+    out.push([W[i % 5], x - 10 * s, y + 4, 0.85 * s, ...b]); if (s === 1) out.push([W[(i + 2) % 5], x + 13, y + 7, 0.75, ...b]);
+  }
+  return farms + puts(out);
+}
 /** The mark of each colour, so nobody has to tell colours apart: drawn on tracks, cards and in lists. */
 export const MARK = {
   r: '<circle r="4.6"/>', b: '<path d="M0-6 6 0 0 6-6 0z"/>', g: '<path d="M0-5.5 5.8 4.500H-5.800z"/>', y: '<path d="m0-6.4 1.7 4.2 4.5.3-3.5 2.9 1.1 4.400L0 3 -3.8 5.400l1.1-4.4-3.5-2.9 4.5-.3z"/>',
@@ -45,7 +91,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 /** One piece of scenery, moved a little and sized a little differently each time so it doesn't stand in rows; some are left out. */
 const scenery = (t, i) => {
   const [k, x, y] = t.split(' '), wob = n => ((i * 7919 + n * 104729) % 97) / 97; if (k !== 'boat' && wob(3) < 0.26) return '';
-  return `<g transform="translate(${(+x + 30 * wob(1) - 15).toFixed(0)} ${(+y + 34 * wob(2) - 17).toFixed(0)}) scale(${(0.78 + 0.5 * wob(5)).toFixed(2)})"><g class="sh">${ART[k]}</g>${ART[k]}</g>`;
+  const at = [+x + 30 * wob(1) - 15, +y + 34 * wob(2) - 17], z = 0.78 + 0.5 * wob(5);
+  if (k === 'dune') return `<g transform="translate(${at[0].toFixed(0)} ${at[1].toFixed(0)}) scale(${z.toFixed(2)})"><g class="sh">${ART[k]}</g>${ART[k]}</g>`;
+  if (k === 'boat') return put('boat', at[0], at[1] + 10, 1.2);
+  return k === 'peak' ? put('peak', at[0] + 20, at[1] + 10, z * 0.75) + put('peak', at[0] - 6, at[1] + 16, z) : k === 'pine' ? put('pine', at[0] - 8, at[1] + 4, z * 0.9) + put('pine', at[0] + 9, at[1] + 7, z * 1.05) + put(wob(4) > 0.5 ? 'tree' : 'pine', at[0], at[1] + 17, z)
+    : put('palm', at[0] - 7, at[1] + 10, z * 0.95) + put('palm', at[0] + 9, at[1] + 15, z);
 };
 /** One sheet of cut paper made of many blobs: its shadow, its light edge, then the paper, so blobs that touch are one shape. */
 const cut = (d, c) => (d ? `<path class="cast" d="${d}" transform="translate(3 5)"/><path class="rim" d="${d}"/><path class="${c}" d="${d}"/>` : '');
@@ -83,6 +133,6 @@ export function mapSVG(v, o) {
     return `<g class="rs-city ${hot.has(i) ? 'hot' : ''}" transform="translate(${P[i][0]} ${P[i][1]})" ${o.still ? '' : `data-city="${i}" aria-label="${esc(o.label(i))}"`}><circle class="hit" r="34"/>${hot.has(i) ? '<circle class="ring" r="23"/>' : ''}<circle class="cast" cx="1.5" cy="3.5" r="13.500"/><circle class="dot" r="12"/><circle class="pip" r="4.5"/><text x="${x}" y="${y}" text-anchor="${anchor}">${esc(n)}</text></g>`;
   };
   return `<svg class="rs-map" viewBox="${o.box || M.box}" ${o.still ? 'aria-hidden="true"' : `role="group" aria-label="${esc(o.title || '')}"`}>
-    <g class="rs-land" aria-hidden="true">${keep(`rs-${o.skin || ''}`, () => ground(M) + M.river.map(d => `<path class="bank" d="${d}"/><path class="river" d="${d}"/>`).join('') + M.sea.map(d => `<path class="beach" d="${d}"/><path class="deep" d="${d}"/><path class="sea" d="${d}"/>`).join('') + M.art.split(',').map(scenery).join(''))}</g>
+    <g class="rs-land" aria-hidden="true">${keep(`rs-${o.skin || ''}`, () => ground(M) + M.river.map(d => `<path class="bank" d="${d}"/><path class="river" d="${d}"/>`).join('') + M.sea.map(d => `<path class="beach" d="${d}"/><path class="deep" d="${d}"/><path class="sea" d="${d}"/>`).join('') + M.art.split(',').map(scenery).join('') + sights(o.skin || '', M, o.city))}</g>
     <g>${ROUTES.map(track).join('')}</g><g>${CITY.map((_, i) => town(o.city[i], i)).join('')}</g></svg>`;
 }

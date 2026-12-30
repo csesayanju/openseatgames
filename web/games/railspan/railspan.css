@@ -229,3 +229,12 @@
 }
 :root[data-theme="dark"] .rs .rs-card{border-color:color-mix(in srgb,var(--k) 55%,#fff)}
 :root[data-theme="dark"] .rs{--kr:#C4453C;--kb:#3A78BE;--kg:#2C8050;--kv:#8455BC}
+
+/* == third pass: a sight beside every town, farms between the lines, real woods and peaks == */
+.rs{--sc-hill:var(--p1);--sc-hill2:color-mix(in srgb,var(--p1) 76%,#2A1206);--sc-snow:var(--p2);--sc-leaf:#6F9C6A;--sc-leaf2:var(--p3);--sc-trunk:var(--p4);--sc-wall:#FFF3DA;--sc-wall2:#E5CDA0;--sc-roof:#B5503A;--sc-roof2:#3E7588;--sc-stone:#C2B8A4;--sc-field:#EFD27C;--sc-field2:#CFD48A;--sc-hay:#E0AE48;--sc-cast:#4A220C}
+.rs.desi{--sc-field:#F4D04E;--sc-roof:#D0603F;--sc-roof2:#2F8A8A} .rs.bangla{--sc-field:#D7DC76;--sc-roof:#B5432E;--sc-roof2:#B07A3E}
+.rs-land .sc .sh{transform:none;opacity:var(--sc-dim,.3)} .rs-map .rs-city text{paint-order:stroke}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .rs{--sc-leaf:#4E7050;--sc-wall:#B3A287;--sc-wall2:#8D7B60;--sc-roof:#84402F;--sc-roof2:#335865;--sc-stone:#7F786B;--sc-field:#665630;--sc-field2:#4D5433;--sc-hay:#8E7034;--sc-cast:#000}
+}
+:root[data-theme="dark"] .rs{--sc-leaf:#4E7050;--sc-wall:#B3A287;--sc-wall2:#8D7B60;--sc-roof:#84402F;--sc-roof2:#335865;--sc-stone:#7F786B;--sc-field:#665630;--sc-field2:#4D5433;--sc-hay:#8E7034;--sc-cast:#000}

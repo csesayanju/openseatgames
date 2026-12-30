@@ -5,7 +5,8 @@ import {
   COLORS, OPEN, SWEEP, TRAINS, QUICK_TRAINS, LOW_TRAINS, LONGEST, DRAW, START_TICKETS, START_KEEP, QUICK_TICKETS, QUICK_KEEP, DOUBLES_FROM,
   CITY, ROUTES, ADJ, TICKETS, routePoints, closed, payments, ticketDone,
 } from './engine.js?v=my93iful';
-import { mapSVG, MARK } from './map.js?v=my93iful';
+import { sceneDefs } from '../scenery.js?v=my93iful';
+import { mapSVG, MARK, PIECES_RS } from './map.js?v=my93iful';
 import { PROLOGUE, CITY_LORE } from './lore.js?v=my93iful';
 import { DESI } from './desi.js?v=my93iful';
 import { BANGLA } from './bangla.js?v=my93iful';
@@ -89,7 +90,7 @@ export function mount(el, ctx) {
   // Bangla: the Bengali board, unless this player chose English (then the classic board in the Bangla colours)
   const LOOK = ctx.skin === 'bangla' ? (wantsEnglish() ? null : BANGLA) : ctx.skin === 'desi' ? DESI : null;
   const S = LOOK || CLASSIC, say = LOOK ? swapper(LOOK) : t => t, MAP = S === CLASSIC ? '' : ctx.skin;
-  el.innerHTML = `<div class="rs-board">
+  el.innerHTML = `${sceneDefs(PIECES_RS)}<div class="rs-board">
     <div class="rs-side">
       <section class="rs-pane p-status" data-r="status"></section>
       <section class="rs-pane p-cards" data-r="cards"></section>
@@ -263,7 +264,7 @@ export function mount(el, ctx) {
     if (e.k === 'cards') {
       const c = e.cs[e.cs.length - 1], fresh = own ? b.players[e.p].fresh : [], got = own ? fresh[fresh.length - 1] : c, home = own && got && got !== '?' ? k.one(`.rs-hand .k-${got}`) : k.seat(e.p);
       k.fly(c === '?' ? k.one('.rs-card.deck') : k.was('.rs-card[data-open]', a.open.indexOf(c)), home, got && got !== '?' ? `<span class="rs-hc k-${got}">${markSVG(got)}</span>` : k.bit(ico('card')), { onLand: () => k.bump(home) });
-    } else if (e.k === 'claim') { const t = k.one('.rs-tr.fresh'); k.fly(own ? k.one('.rs-hand') : k.seat(e.p), t, k.bit(ico('train'))); k.float(t, `+${e.n}`, { delay: 600, cls: me }); k.float(k.seat(e.p), `+${e.n}`, { delay: 700, cls: me }); }
+    } else if (e.k === 'claim') { const t = k.one('.rs-tr.fresh'); if (t) [...t.querySelectorAll('.car')].forEach((c, n) => c.animate && c.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 300 + n * 90, easing: 'ease-out', fill: 'backwards' })); k.scraps(t, ['#FFF6E3', '#8A5138', '#C9A24A'], { n: 8, spread: 46, up: 20, delay: 420 }); k.fly(own ? k.one('.rs-hand') : k.seat(e.p), t, k.bit(ico('train'))); k.float(t, `+${e.n}`, { delay: 600, cls: me }); k.float(k.seat(e.p), `+${e.n}`, { delay: 700, cls: me }); }
     else if (e.k === 'tickets') k.fly(k.one('.rs-card.deck'), k.seat(e.p), k.bit(ico('ticket'), e.n));
   } });
 
