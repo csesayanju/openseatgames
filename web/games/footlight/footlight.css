@@ -284,3 +284,10 @@
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
 .fl .fl-chip{color:color-mix(in srgb,var(--g) 55%,var(--ink))} .fl-cart text{fill:#fff;paint-order:stroke;stroke:#2A1020;stroke-width:3.4px;stroke-linejoin:round}
+
+/* == third pass: every player of the company drawn, dressed for the look == */
+.fl-face{display:block;stroke:#2A1712;stroke-width:.8;stroke-linejoin:round;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--accent)) 34%,#FFF3DC),color-mix(in srgb,var(--g,var(--accent)) 16%,#FFF3DC))} .fl-face .l{fill:none;stroke-linecap:round} .fl-face .n{stroke:none} .fl-face .ray{fill:#FFFBEF;opacity:.6;stroke:none}
+.fl-card>.fl-face{align-self:stretch;width:calc(100% + 18px);height:64px;margin:-9px -9px 2px;border-radius:8px 8px 0 0;border-bottom:1.5px solid color-mix(in srgb,var(--g) 60%,#2A1712)}
+.fl .fl-card{padding-top:9px} .fl .fl-card .fl-cost{top:5px;right:5px;background:var(--panel);border-radius:999px;padding:1px 7px 1px 5px;box-shadow:0 1px 3px rgb(30 8 8 / .4)} .fl .fl-cname{padding-right:0}
+.fl-who .fl-face{width:104px;height:80px;border-radius:10px}
+@media (max-width:560px){.fl[data-ptab] .fl-card>.fl-face{height:42px;flex:0 0 auto;width:calc(100% + 10px);margin:-9px -5px 1px} .fl[data-ptab] .fl-hand .fl-card>.fl-face{width:calc(100% + 6px);margin-inline:-3px} .fl .fl-card .fl-cost{position:absolute}}

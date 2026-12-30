@@ -1,5 +1,6 @@
 // Footlight board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { faceArt } from './faces.js?v=my93iful';
 import { panes } from '../panes.js?v=my93iful';
 import {
   TALENTS, TN, CARDS, SHOWS, TOWNS, NTOWNS, HAND, FAME_GOAL, QUICK_GOAL, MOVE_COST, COMPETE, MIN_DECK, FREE_CARD_MAX, REWARD_COIN, FADE,
@@ -97,7 +98,7 @@ export function mount(el, ctx) {
     const k = kindOf(id), c = CARDS[k];
     const tal = TALENTS.filter(t => c[t]).map(t => chip(t, c[t])).join('') + (c.coin ? `<span class="fl-chip t-coin" title="${plural(c.coin, 'coin')}">${ico('coin')}${c.coin}</span>` : '');
     const label = where === 'hand' ? `${c.name}: ${cardText(k)}. Tap to play` : where === 'market' ? `${c.name}, costs ${c.cost}: ${cardText(k)}` : `${c.name}: ${cardText(k)}`;
-    return `<button type="button" class="fl-card c-${tone(c)}" data-card="${esc(id)}" data-where="${where}" ${extra} aria-label="${esc(label)}">
+    return `<button type="button" class="fl-card c-${tone(c)}" data-card="${esc(id)}" data-where="${where}" ${extra} aria-label="${esc(label)}">${faceArt(k, ctx.skin || '', where === 'market' ? 'xMinYMax meet' : undefined)}
       <span class="fl-cname">${esc(c.name)}</span>${where === 'market' ? `<span class="fl-cost">${coin(c.cost)}</span>` : ''}
       <span class="fl-ctal">${tal}</span>${abil(c).map(a => `<span class="fl-cab">${a}</span>`).join('')}</button>`;
   }
@@ -223,7 +224,7 @@ export function mount(el, ctx) {
     let btn = '';
     if (where === 'market' && canAct()) btn = `<button type="button" class="fl-btn primary" data-s="buy" ${can ? '' : 'disabled'}>${free ? 'Hire free' : `Hire for ${c.cost} coins`}</button>`;
     if (where === 'hand' && canAct()) btn = '<button type="button" class="fl-btn primary" data-s="play">Play it</button>';
-    return `<div class="lore-head"><span class="fl-big c-${tone(c)}">${ico(tone(c) === 'help' ? (c.draw ? 'draw' : c.retire ? 'retire' : 'wagon') : tone(c))}</span><h2>${esc(c.name)}</h2></div>
+    return `<div class="lore-head"><span class="fl-who c-${tone(c)}">${faceArt(k, ctx.skin || '')}</span><span class="fl-big c-${tone(c)}">${ico(tone(c) === 'help' ? (c.draw ? 'draw' : c.retire ? 'retire' : 'wagon') : tone(c))}</span><h2>${esc(c.name)}</h2></div>
       <div class="lore-box"><p>${esc(who)}</p><p>${esc(fact)}</p></div>
       <p class="lore-rule">${esc(cardText(k))}.${c.cost ? ` Costs ${c.cost} coins in the market.` : ' One of the cards every company starts with.'}</p>
       ${where === 'market' && canAct() && !can ? `<p class="fl-miss">You have ${plural(v.t.coin, 'coin')}.</p>` : ''}
@@ -288,7 +289,7 @@ export function mount(el, ctx) {
     const home = k.seat(e.p), me = e.p === R().you ? 'me' : '', chip = c => k.bit(ico(tone(CARDS[c]) === 'help' ? 'draw' : tone(CARDS[c])));
     if (e.k === 'play') { const pool = k.one('.fl-pool'), hand = me ? a.players[e.p].hand.map(kindOf) : []; e.c.forEach((c, n) => { const i = hand.indexOf(c); if (i >= 0) hand[i] = ''; k.fly(i >= 0 ? k.was('[data-where="hand"]', i) : home, pool, chip(c), { delay: n * 90 }); }); }
     else if (e.k === 'buy') k.fly(k.was('[data-where="market"]', a.market.findIndex(id => kindOf(id) === e.c && !b.market.includes(id))), k.seat(e.p, '[data-a="discard"]'), chip(e.c), { ms: 800 });
-    else if (e.k === 'stage') { const t = k.one(`[data-town="${e.town}"]`); k.fly(t, home, k.bit(ico('fame')), { ms: 800 }); k.float(t, `+${e.fame}`, { cls: me }); k.float(home, `+${e.fame}`, { delay: 700, cls: me }); }
+    else if (e.k === 'stage') { const t = k.one(`[data-town="${e.town}"]`); k.scraps(t, ['#C8263A', '#F2C14E', '#FFF6E4', '#7B2E63'], { n: 16, spread: 80, up: 54, delay: 200 }); k.fly(t, home, k.bit(ico('fame')), { ms: 800 }); k.float(t, `+${e.fame}`, { cls: me }); k.float(home, `+${e.fame}`, { delay: 700, cls: me }); }
   } });
 
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
