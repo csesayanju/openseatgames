@@ -238,3 +238,4 @@
 :root:not([data-theme="light"]) .rs{--sc-leaf:#4E7050;--sc-wall:#B3A287;--sc-wall2:#8D7B60;--sc-roof:#84402F;--sc-roof2:#335865;--sc-stone:#7F786B;--sc-field:#665630;--sc-field2:#4D5433;--sc-hay:#8E7034;--sc-cast:#000}
 }
 :root[data-theme="dark"] .rs{--sc-leaf:#4E7050;--sc-wall:#B3A287;--sc-wall2:#8D7B60;--sc-roof:#84402F;--sc-roof2:#335865;--sc-stone:#7F786B;--sc-field:#665630;--sc-field2:#4D5433;--sc-hay:#8E7034;--sc-cast:#000}
+.rs .rs-card.deck{border-width:2.5px;border-style:solid}
