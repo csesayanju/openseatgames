@@ -1,7 +1,7 @@
 /* Deedham board styles, scoped to .dd. The lane (a ring of 28 buttons with the dice and choices in the middle), your purse
    and deeds on the left; players, news, stories and rules on the right. Stacks on phones. Brick, cream and slate. */
 .dd{
-  --bg:#EAE4D6; --pane:#FBF8F0; --panel:#FFFFFF; --ink:#2A211B; --muted:#625549; --line:#D3C7B2; --accent:#8A2F22; --accent-ink:#FFFFFF;
+  --bg:#EAE4D6; --pane:#FBF8F0; --panel:#FFFFFF; --ink:#2A211B; --muted:#54493F; --line:#D3C7B2; --accent:#8A2F22; --accent-ink:#FFFFFF;
   --good:#1E6B4A; --bad:#B3261E; --warn:#8A4B00; --lane:#C9B99C; --cell:#FFFDF7; --corner:#F1E4C6; --post:#F6ECE4; --green:#DCE4CC;
   --g0:#1F7A7D; --g1:#A9512B; --g2:#4B7A25; --g3:#8B3F78; --g4:#E3B53C; --g5:#35508F; --g6:#8F2338; --g7:#5B6068;
   --c0:#C2331F; --c1:#1F4FB8; --c2:#F2B705; --c3:#1D7A4C; --c4:#7A2E9B; --c5:#23323C; --t0:#fff; --t1:#fff; --t2:#241A00; --t3:#fff; --t4:#fff; --t5:#fff;
@@ -144,11 +144,11 @@
 .dd-rent tr{border-top:1px solid var(--line)} .dd-rent tr.now{background:color-mix(in srgb,var(--accent) 16%,transparent)} .dd-rent tr.now th{font-weight:800} .dd-rent tr.now th::before{content:"▸ "}
 
 /* Desi Tadka look (Nukkad): painted shutters of an old city, haldi walls and gulal pink */
-.dd.desi{--bg:#F3E3C8; --pane:#FFF9EC; --panel:#FFFFFF; --ink:#33180F; --muted:#6F4E3D; --line:#E3C99E; --accent:#A81C55; --lane:#E0B66A; --cell:#FFFDF5; --corner:#FFE9B0; --post:#FFE7DC; --green:#D9EBDD; color-scheme:light}
+.dd.desi{--bg:#F3E3C8; --pane:#FFF9EC; --panel:#FFFFFF; --ink:#33180F; --muted:#5F4334; --line:#E3C99E; --accent:#A81C55; --lane:#E0B66A; --cell:#FFFDF5; --corner:#FFE9B0; --post:#FFE7DC; --green:#D9EBDD; color-scheme:light}
 .dd.desi .dd-left::before{content:"नुक्कड़";font-family:"Tiro Devanagari Hindi",serif;font-size:32px;line-height:1.3;color:var(--accent);margin-bottom:-8px;padding:0 4px}
 /* Bangla look (পাড়া): lime-washed walls, green shutters and red floors of an old Kolkata neighbourhood */
 .dd.bangla{--body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", serif;
-  --bg:#E9E7D6; --pane:#FCFBF2; --panel:#FFFFFF; --ink:#23291F; --muted:#55604E; --line:#CFD0B8; --accent:#14573F; --lane:#B7654C; --cell:#FFFEF6; --corner:#F4E6BE; --post:#F7E9E2; --green:#DDE8D3; color-scheme:light}
+  --bg:#E9E7D6; --pane:#FCFBF2; --panel:#FFFFFF; --ink:#23291F; --muted:#495343; --line:#CFD0B8; --accent:#14573F; --lane:#B7654C; --cell:#FFFEF6; --corner:#F4E6BE; --post:#F7E9E2; --green:#DDE8D3; color-scheme:light}
 .dd.bangla .dd-left::before{content:"পাড়া";font-family:"Tiro Bangla",serif;font-size:32px;line-height:1.25;color:var(--accent);margin-bottom:-8px;padding:0 4px}
 .dd.bangla .dd-label{letter-spacing:0;font-size:13px}
 @media (prefers-color-scheme: dark){
@@ -259,3 +259,6 @@
 :root[data-theme="dark"] .dd .dd-square{--sc-wall:#A8937A;--sc-wall2:#836F5A;--sc-roof:#75352A;--sc-roof2:#46545C;--sc-leaf:#4F6B3C;--sc-leaf2:#38502E;--sc-trunk:#4A3528}
 :root[data-theme="dark"] .dd.desi{--lane:#5A3E18; --green:#2F1C22; --s0:#452A26; --s1:#573629; --s2:#5C2B3A; --s3:#4E3D1D; --s4:#6B5434; --s5:#1F5558; --note:#32221A}
 :root[data-theme="dark"] .dd.bangla{--lane:#5C2F22; --green:#1B2A22; --s0:#26382B; --s1:#31462F; --s2:#29452F; --s3:#25391F; --s4:#57482F; --s5:#1F4F58; --note:#232B22}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.dd .dd-man{border-color:#2A1608;box-shadow:inset 0 0 0 1px rgb(255 248 230 / .6),0 3px 3px rgb(0 0 0 / .4)}
