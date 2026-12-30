@@ -2,7 +2,7 @@
    strokes go by. Your doorstep and this step's stroke on the left, the street's doorsteps and the log on the right.
    One column on phones; every tap target is at least 44px, no print under 12px, and reduced motion stops animations. */
 .dc{
-  --bg:#F2EEE8; --pane:#FBF9F5; --panel:#FFFFFF; --ink:#1F232A; --muted:#646B76; --line:#DCD6CC; --accent:#C9502E; --accent-ink:#FFFFFF;
+  --bg:#F2EEE8; --pane:#FBF9F5; --panel:#FFFFFF; --ink:#1F232A; --muted:#565C65; --line:#DCD6CC; --accent:#C9502E; --accent-ink:#FFFFFF;
   --slate:#2C343D; --slate-cell:rgb(255 255 255 / .06); --slate-edge:rgb(255 255 255 / .09); --axis:#F6C25B;
   --white:#F4F0E6; --rose:#EE8FA7; --ochre:#E6AE45; --blue:#79B9E8; --bad:#FF5A4E;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
@@ -162,7 +162,7 @@ button.dc-cell:disabled{cursor:default}
 /* Bangla look (আলপনা): rice-paste white, alta red, turmeric and bean-leaf green on a terracotta floor. */
 .dc.bangla{
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", Georgia, serif;
-  --bg:#F8EFE6; --pane:#FFF8F0; --panel:#FFFFFF; --ink:#2B1410; --muted:#7D5A4E; --line:#EBD3C2; --accent:#A8281C; --accent-ink:#FFFFFF;
+  --bg:#F8EFE6; --pane:#FFF8F0; --panel:#FFFFFF; --ink:#2B1410; --muted:#6C4D43; --line:#EBD3C2; --accent:#A8281C; --accent-ink:#FFFFFF;
   --slate:#9A3D27; --slate-cell:rgb(255 240 225 / .08); --slate-edge:rgb(255 240 225 / .12); --axis:#FFE7A6;
   --white:#FFF9EF; --rose:#E8333A; --ochre:#F2C230; --blue:#5FA84A}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dc.bangla{
@@ -176,7 +176,7 @@ button.dc-cell:disabled{cursor:default}
 
 /* Desi look (Rangoli): Diwali colours on a red-oxide floor, with a marigold dawn. */
 .dc.desi{
-  --bg:#FAF0E2; --pane:#FFF9EE; --panel:#FFFFFF; --ink:#2A160E; --muted:#7C5C48; --line:#EED6BC; --accent:#D2561A; --accent-ink:#FFFFFF;
+  --bg:#FAF0E2; --pane:#FFF9EE; --panel:#FFFFFF; --ink:#2A160E; --muted:#6B4F3E; --line:#EED6BC; --accent:#D2561A; --accent-ink:#FFFFFF;
   --slate:#6E2A22; --slate-cell:rgb(255 235 215 / .07); --slate-edge:rgb(255 235 215 / .11); --axis:#FFD45E;
   --white:#FFF8EC; --rose:#EC3D7A; --ochre:#FFB81C; --blue:#3E7CE0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dc.desi{
@@ -236,3 +236,6 @@ button.dc-cell:disabled{cursor:default}
 :root[data-theme="dark"] .dc.bangla{--box:#523824; --box2:#382516}
 :root[data-theme="dark"] .dc .dc-strokerow .dc-mirror{background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .06) 22% 30%,transparent 30% 35%,rgb(255 255 255 / .05) 35% 38%,transparent 38%),color-mix(in srgb,#CFE6EA 7%,var(--panel))}
 :root[data-theme="dark"] .dc .dc-strokerow .dc-mirror.now{background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .08) 22% 30%,transparent 30%),color-mix(in srgb,var(--accent) 12%,var(--panel));box-shadow:0 0 0 2px var(--accent),0 5px 8px rgb(0 0 0 / .45)}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.dc .dc-mirror.now .dc-when,.dc .dc-pl.me .dc-pln{color:color-mix(in srgb,var(--accent) 62%,var(--ink))} .dc .dc-tag.done{color:var(--ink)} .dc .dc-grid:not(.mini) .dc-cell:not(.empty):not(.anchor):not(.pend):not(.copy){box-shadow:inset 0 0 0 1.5px rgb(255 250 240 / .85),0 2px 0 rgb(0 0 0 / .3)}
