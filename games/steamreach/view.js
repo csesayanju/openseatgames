@@ -1,7 +1,7 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
 import { panes } from '../panes.js?v=my93iful';
-import { SCENE_DEFS, contours, stage, grain, puts, scatter, beside, blob, sheet, keep } from '../scenery.js?v=my93iful';
+import { SCENE_DEFS, contours, stage, grain, puts, scatter, beside, blob, sheet, keep, engine, markOf } from '../scenery.js?v=my93iful';
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
   START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=my93iful';
 import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=my93iful';
@@ -30,7 +30,9 @@ const reach = (look, tall, X, Y, W, H, P) => keep(`sr${look}${tall}`, () => {
   const mid = c => EDGES.filter(e => e[2] === c).map(([a, b]) => [(at[a][0] + at[b][0]) / 2, (at[a][1] + at[b][1]) / 2]);
   const lakes = mid(4).map(([x, y], i) => sheet(blob(x, y, 46, 30, i + 2, 0.3), 'sc-beach', 1, 2) + `<path class="sc-deep" d="${blob(x, y, 39, 24, i + 2, 0.3)}"/><path class="sc-water" d="${blob(x + 1, y + 3, 37, 21, i + 2, 0.3)}"/>`).join('');
   const peaks = mid(3).filter((_, i) => i < 9).flatMap(([x, y], i) => [[-34, 6, 0.62], [32, 12, 0.5]].map(([a, b, z]) => ['peak', x + a, y + b, z + (i % 3) * 0.08])).filter(([, x, y]) => at.every(([a, b]) => Math.hypot(a - x, b - y) > 54));
-  return `<svg x="${X}" y="${Y}" width="${W}" height="${H}"><rect class="sc-land" width="${W}" height="${H}"/>${contours([[0.2, 0.18, 0.15], [0.62, 0.12, 0.14], [0.86, 0.36, 0.13], [0.45, 0.5, 0.16], [0.14, 0.66, 0.14], [0.72, 0.72, 0.17], [0.36, 0.88, 0.14]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W, H) * 1.1]), 14)}${stage(W, H, tall ? 11 : 15, 21)}</svg>${lakes}${puts([...peaks, ...scatter(X + W, Y + H, 44, grow, free, 12)])}`;
+  const [big, small] = { desi: ['dome', 'flat'], bangla: ['chala', 'hut'] }[look] || ['church', 'house'];
+  const homes = NODES.flatMap((N, i) => { const [x, y] = at[i], q = x > (tall ? 560 : 860) ? 1 : -1; return N.c ? [[big, x + q * 34, y + 15, 0.85], [small, x + q * 56, y + 19, 0.8]] : [[small, x + (i % 2 ? 19 : -19), y + 5, 0.8]]; });
+  return `<svg x="${X}" y="${Y}" width="${W}" height="${H}"><rect class="sc-land" width="${W}" height="${H}"/>${contours([[0.2, 0.18, 0.15], [0.62, 0.12, 0.14], [0.86, 0.36, 0.13], [0.45, 0.5, 0.16], [0.14, 0.66, 0.14], [0.72, 0.72, 0.17], [0.36, 0.88, 0.14]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W, H) * 1.1]), 14)}${stage(W, H, tall ? 11 : 15, 21)}</svg>${lakes}${puts([...homes, ...peaks, ...scatter(X + W, Y + H, 44, grow, free, 12)])}`;
 });
 const PHASE = { build: 'Building', move1: 'First haul', move2: 'Second haul' };
 /** Top-left corner of a city's i-th goods cube (14 map units square), beside the city. */
@@ -113,7 +115,7 @@ export function mount(el, ctx) {
   /* ---------- map ---------- */
   function mapSVG() {
     const v = V(), me = you(), act = canAct();
-    const portrait = el.clientWidth > 0 && el.clientWidth < 620;
+    const portrait = el.clientWidth > 0 && el.clientWidth < 620, names = R().seats.map((_, i) => nameOf(i)), rides = [];
     const P = i => (portrait ? [NODES[i].y + 20, NODES[i].x + 20] : [NODES[i].x + 20, NODES[i].y + 20]);
     const edges = new Set(), path = [], dests = new Set();
     if (act && !moving()) linkOptions(v, me).forEach(o => edges.add(o.e));
@@ -128,10 +130,12 @@ export function mount(el, ctx) {
       const hot = onPath.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
       if (l) s += `<line class="sr-track" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/><line class="sr-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       else s += `<line class="sr-route c${cost} ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      if (l) rides.push(engine('train', markOf(names, l.owner), mx, my, pc(l.owner), portrait ? 1.35 : 1));
       if (hot) s += `<line class="sr-hot" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (!l) s += `<g class="sr-cost c${cost}" transform="translate(${mx} ${my})"><circle r="10"/><text y="4">${cost}</text></g>`;
       if (t) s += `<line class="sr-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Lay track from ${esc(NODES[a].name)} to ${esc(NODES[b].name)} for ${S.cur}${cost}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
     });
+    s += rides.join('');
     // touch screens: an invisible tap circle (44px across on a 360px phone) under every town and cube; it repeats
     // the target over it (data-nokey: the town or cube itself is the keyboard stop), and where circles overlap,
     // the nearest one wins (see `nearest`)
