@@ -1315,3 +1315,4 @@ html,body{overflow-x:clip}
 :is(.sr-cube,.rs-chip):not(#_){box-shadow:inset 0 0 0 1px rgb(255 248 230 / .5),inset 0 -3px 0 rgb(0 0 0 / .2),0 0 0 1.5px #3A2114,0 2.5px 0 #3A2114,0 2px 3px rgb(30 14 6 / .3)}
 /* a new line in the log reads in full ink on its tint */
 [data-r="log"] li.pf-fresh:not(.fh *),[data-r="log"] li.pf-fresh:not(.fh *) :not(b){color:var(--ink)!important}
+.pf-scrap{position:fixed;left:0;top:0;z-index:41;pointer-events:none;clip-path:polygon(8% 20%,60% 0,100% 34%,84% 100%,22% 88%)}

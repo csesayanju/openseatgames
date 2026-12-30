@@ -1,11 +1,11 @@
 // What every board shares for movement and for "it is your turn". A board says where its things stand and what each new
 // line of its log looks like when it happens; this file notes where things stood before the redraw and works out which
 // lines are new. The moving itself is in motion.js; the banner and the glow for your turn are in room.js.
-import { still, fly, float, bump } from './motion.js?v=my93iful';
+import { still, fly, float, bump, scraps, jolt, lay } from './motion.js?v=my93iful';
 
 /** mover(el, { you: () => seat, keep: [selectors to remember], show(entry, kit, before, after) }) → { before, after }
  *  kit: one(sel, n) an element now · was(sel, n) where one stood before the redraw · seat(i, sel) a player's line, or for
- *  you the part of the board `sel` · fly / float / bump on this board · bit(html) something
+ *  you the part of the board `sel` · fly / float / bump / scraps / jolt / lay on this board · bit(html) something
  *  small to fly. */
 export function mover(el, { you, keep = [], show, most = 8 }) {
   let boxes = {};
@@ -16,6 +16,7 @@ export function mover(el, { you, keep = [], show, most = 8 }) {
     fly: (from, to, html, o) => fly(el, from, to, html, o),
     float: (from, text, o) => float(el, from, text, o),
     bit: (html, n = '') => `<span class="pf-bit">${html}${n}</span>`, // an icon on a small chip, so it shows on any board
+    scraps: (from, cols, o) => scraps(el, from, cols, o), jolt, lay,
     bump, you,
   };
   return {

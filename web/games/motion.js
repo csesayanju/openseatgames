@@ -46,6 +46,29 @@ export function bump(el) {
   if (el && el.animate && !still()) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
 }
 
+/** Scraps of cut paper jump out of a place and fall: dust, splinters, water or petals, by their colours. One short burst. */
+export function scraps(root, from, cols, { n = 10, spread = 46, up = 34, size = 8, delay = 0, ms = 760 } = {}) {
+  if (still()) return;
+  const a = box(from); if (!seen(a)) return;
+  const z = zoomOf(root), [x, y] = mid(a).map(v => v / z);
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'), t = (i + 0.5) / n * 2 - 1, r = Math.random(), w = size * (0.6 + r * 0.8), at = (dx, dy, q, k) => `translate(${(x + dx - w / 2).toFixed(1)}px,${(y + dy - w / 2).toFixed(1)}px) rotate(${q}deg) scale(${k})`;
+    s.className = 'pf-scrap'; s.setAttribute('aria-hidden', 'true'); s.style.cssText = `width:${w.toFixed(1)}px;height:${(w * (0.6 + Math.random() * 0.5)).toFixed(1)}px;background:${cols[i % cols.length]}`;
+    root.appendChild(s);
+    const run = s.animate([{ transform: at(0, 0, 0, 0.4), opacity: 0 }, { transform: at(t * spread * 0.7, -up * (0.5 + r), r * 160, 1), opacity: 1, offset: 0.35, easing: 'ease-in' }, { transform: at(t * spread, up * (0.5 + r * 0.6), r * 400, 0.8), opacity: 0 }], { duration: ms * (0.8 + r * 0.4), delay, easing: 'ease-out', fill: 'both' });
+    run.onfinish = run.oncancel = () => s.remove();
+  }
+}
+/** A board gives a jolt. */
+export function jolt(el, by = 5) {
+  if (el && el.animate && !still()) el.animate([0, -by, by, -by * 0.6, by * 0.4, 0].map(x => ({ transform: `translate(${x}px,${Math.abs(x) * 0.4}px)` })), { duration: 420, easing: 'ease-out' });
+}
+/** A line on a map (a track, a canal, a road) is laid from one end to the other. */
+export function lay(ls, ms = 700) {
+  if (still()) return;
+  [...ls].forEach(l => { if (!l || !l.getTotalLength || !l.animate) return; const n = l.getTotalLength(); l.animate([{ strokeDasharray: `0 ${n}` }, { strokeDasharray: `${n} 0` }], { duration: ms, easing: 'ease-in-out' }); });
+}
+
 /** Dice tumble, then show what was rolled. `face(n)` draws a die; the elements already show the result. */
 export function tumble(dice, face, ms = 620) {
   if (still()) return;
