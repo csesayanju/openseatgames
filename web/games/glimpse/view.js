@@ -1,6 +1,7 @@
 // Glimpse board for the Open Seat Games website. Draws the server's view (your own glimpses only) and sends bids;
 // the server decides what is legal. Every visible word comes from a look's word table: EN here, DESI in desi.js,
 // BANGLA in bangla.js (same keys). The server's error messages and suggested bids are English and go through `word`.
+import { lotArt } from './lots.js?v=my93iful';
 import { panes } from '../panes.js?v=my93iful';
 import { SLOTS, COINS, FEE, COLLECTIONS, SET, setBonus, FULL, kindOf, valueOf, scoreOf } from './engine.js?v=my93iful';
 import { EN } from './words.js?v=my93iful';
@@ -36,7 +37,7 @@ export function itemHTML(id, { size = '', T = EN, seen = false, extra = '' } = {
   if (!id) return `<span class="gl-item back ${size}" role="img" aria-label="${esc(T.unseen)}">${ico('trunk')}<span class="nm">?</span></span>`;
   const k = id[0], v = valueOf(id);
   return `<span class="gl-item k-${k} ${size} ${seen ? 'seen' : ''}" role="img" aria-label="${esc(T.worth(T.item[k], v))}">
-    <b class="v">${v < 0 ? '−' + -v : v}</b>${ico(ICON[k])}<span class="nm">${esc(T.item[k])}</span>${seen ? `<i class="gl-eye">${ico('eye')}</i>` : ''}${extra}</span>`;
+    <b class="v">${v < 0 ? '−' + -v : v}</b><i class="gl-kind">${ico(ICON[k])}</i>${lotArt(id, T === DESI ? 'desi' : T === BANGLA ? 'bangla' : '')}<span class="nm">${esc(T.item[k])}</span>${seen ? `<i class="gl-eye">${ico('eye')}</i>` : ''}${extra}</span>`;
 }
 
 export function mount(el, ctx) {
@@ -201,7 +202,7 @@ export function mount(el, ctx) {
 
   // what just happened: the trunk opens and its four things go to whoever bought it
   const moves = mover(el, { you: youOf, keep: ['[data-r="trunk"]'], show(e, k, a, b) {
-    if (e.k === 'sold') { const tr = b.trunks[e.t], to = k.seat(e.p); tr.items.forEach((id, n) => k.fly(k.was('[data-r="trunk"]'), to, itemHTML(id, { size: 'sm', T }), { delay: n * 120, onLand: () => k.bump(to) })); k.float(to, `−${e.price}`, { delay: 200, cls: e.p === youOf() ? 'me' : '' }); }
+    if (e.k === 'sold') { const tr = b.trunks[e.t], to = k.seat(e.p); k.jolt(k.one('[data-r="trunk"]'), 3); k.scraps(k.one('[data-r="trunk"]'), ['#D8A25E', '#FFF6E2', '#B23A2E', '#E9B949'], { n: 14, spread: 110, up: 50, delay: 80 }); tr.items.forEach((id, n) => k.fly(k.was('[data-r="trunk"]'), to, itemHTML(id, { size: 'sm', T }), { delay: n * 120, onLand: () => k.bump(to) })); k.float(to, `−${e.price}`, { delay: 200, cls: e.p === youOf() ? 'me' : '' }); }
     else if (e.k === 'fee') k.float(k.seat(e.p), `+${FEE}`, { delay: 700, cls: e.p === youOf() ? 'me' : '' });
     else if (e.k === 'first') k.bump(k.one('.gl-call1.top'));
   } });
