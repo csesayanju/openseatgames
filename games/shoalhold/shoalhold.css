@@ -1,7 +1,7 @@
 /* Shoalhold board styles, scoped to .sh. The river (one SVG of 37 hexes) with your steps, cards and the forecast on
    the left; the last tide, the families, the islands, stories and the log on the right. Stacks on phones. */
 .sh{
-  --bg:#DDE6E8; --pane:#F7FAF9; --panel:#FFFFFF; --ink:#13272E; --muted:#4C636B; --line:#BCCCD0; --accent:#1B5E72; --accent-ink:#FFFFFF;
+  --bg:#DDE6E8; --pane:#F7FAF9; --panel:#FFFFFF; --ink:#13272E; --muted:#41555C; --line:#BCCCD0; --accent:#1B5E72; --accent-ink:#FFFFFF;
   --water:#5F8E9C; --water2:#547F8D; --foam:#EAF6F7; --sand:#E9D7A5; --grain:#B99A5B; --firm:#9DB36B; --tuft:#4E6A2C; --hexink:#2B2410;
   --bad:#B3261E; --warn:#8A5A00; --good:#1E6B4A; --sh-door:#FFFFFF;
   --c0:#C8372D; --c1:#2356C5; --c2:#F0B400; --c3:#7B2F9B; --t0:#fff; --t1:#fff; --t2:#241A00; --t3:#fff;
@@ -147,13 +147,13 @@
 .sh-sheet h2{font-family:var(--display);margin:0 0 8px}
 
 /* Desi Tadka look (Majuli): monsoon green water, turmeric sand, a gamosa's red border */
-.sh.desi{--bg:#F1E9D6; --pane:#FFFBF1; --panel:#FFFFFF; --ink:#2A1C12; --muted:#6B5644; --line:#DEC9A6; --accent:#A61F2B; --accent-ink:#FFFFFF;
+.sh.desi{--bg:#F1E9D6; --pane:#FFFBF1; --panel:#FFFFFF; --ink:#2A1C12; --muted:#5C4A3A; --line:#DEC9A6; --accent:#A61F2B; --accent-ink:#FFFFFF;
   --water:#6F9A86; --water2:#618C78; --foam:#F3FBF2; --sand:#F0D08A; --grain:#BD8A34; --firm:#93B455; --tuft:#3F641D; --bad:#A3170F; --warn:#7A4E00; --good:#256B35; color-scheme:light}
 .sh.desi .sh-pane{border-top:4px solid var(--accent)}
 .sh.desi .sh-left::before{content:"माजुली";font-family:"Tiro Devanagari Hindi",serif;font-size:32px;line-height:1.3;color:var(--accent);margin-bottom:-8px;padding:0 4px}
 /* Bangla look (চর দখল): the Padma in autumn, silt-brown water, pale sand and white kash */
 .sh.bangla{--body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", serif;
-  --bg:#E9EDE4; --pane:#FCFCF7; --panel:#FFFFFF; --ink:#1E2A22; --muted:#54645A; --line:#C9D3C4; --accent:#1F6B4F; --accent-ink:#FFFFFF;
+  --bg:#E9EDE4; --pane:#FCFCF7; --panel:#FFFFFF; --ink:#1E2A22; --muted:#48564D; --line:#C9D3C4; --accent:#1F6B4F; --accent-ink:#FFFFFF;
   --water:#A08E72; --water2:#907F64; --foam:#FBF6EA; --sand:#F1E3BE; --grain:#C0A263; --firm:#A9BE77; --tuft:#FFFFFF; --bad:#A3231A; --warn:#7A5200; --good:#1F6B4F; color-scheme:light}
 .sh.bangla .sh-left::before{content:"চর দখল";font-family:"Tiro Bangla",serif;font-size:32px;line-height:1.25;color:var(--accent);margin-bottom:-8px;padding:0 4px}
 .sh.bangla .sh-label{letter-spacing:0;font-size:13px}
@@ -234,3 +234,6 @@
 :root[data-theme="dark"] .sh{--water:#1F4957; --water2:#16343F; --wet:#3F6E78; --shore:#9C8656; --sand:#CDB67E; --firm:#7F9753; --grain:#8F7439}
 :root[data-theme="dark"] .sh.desi{--water:#2E5A4B; --water2:#1F4338; --wet:#4D7F69; --sand:#D9B765}
 :root[data-theme="dark"] .sh.bangla{--water:#5E4E37; --water2:#463A28; --wet:#84704F; --shore:#A8926A; --sand:#D8C592; --firm:#8AA05A; --tuft:#2C431B}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.sh-man circle:not(.cast){stroke:#2A1608;stroke-width:2} .sh .sh-card:not(.on):not(.mine){border-color:var(--muted)} .sh .sh-river .sh-label{color:var(--ink)}
