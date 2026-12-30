@@ -41,9 +41,9 @@ export function float(root, from, text, { delay = 0, cls = '' } = {}) {
   run.onfinish = run.oncancel = () => n.remove();
 }
 
-/** A small jump: this is what just changed. */
+/** A small jump: this is what just changed. It is added to the piece's own place (composite), so a piece set by a transform stays put. */
 export function bump(el) {
-  if (el && el.animate && !still()) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+  if (el && el.animate && !still()) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out', composite: 'add' });
 }
 
 /** Scraps of cut paper jump out of a place and fall: dust, splinters, water or petals, by their colours. One short burst. */
@@ -61,7 +61,7 @@ export function scraps(root, from, cols, { n = 10, spread = 46, up = 34, size = 
 }
 /** A board gives a jolt. */
 export function jolt(el, by = 5) {
-  if (el && el.animate && !still()) el.animate([0, -by, by, -by * 0.6, by * 0.4, 0].map(x => ({ transform: `translate(${x}px,${Math.abs(x) * 0.4}px)` })), { duration: 420, easing: 'ease-out' });
+  if (el && el.animate && !still()) el.animate([0, -by, by, -by * 0.6, by * 0.4, 0].map(x => ({ transform: `translate(${x}px,${Math.abs(x) * 0.4}px)` })), { duration: 420, easing: 'ease-out', composite: 'add' });
 }
 /** A line on a map (a track, a canal, a road) is laid from one end to the other. */
 export function lay(ls, ms = 700) {

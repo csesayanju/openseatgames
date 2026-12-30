@@ -293,5 +293,5 @@
 .gl-kind{position:absolute;right:4px;top:4px;display:flex;color:color-mix(in srgb,var(--k) 62%,#2B1810)} .gl .gl-item .gl-kind .ico{font-size:13px;margin:0} .gl .gl-item.seen .gl-kind{display:none}
 .gl-item.sm{--sh:100%} .gl-item.sm .gl-art{width:33px;margin-top:8px} .gl .gl-item.sm .gl-kind .ico{font-size:10px} .gl .gl-item.sm .gl-kind{right:2px;top:2px} .gl-tab .gl-item.sm .gl-art{width:25px;margin-top:6px} .gl-tab .gl-item.sm .gl-kind{display:none}
 @media (min-width:561px){.gl .gl-trunk .gl-item .gl-art{width:64px}}
-@media (max-width:560px){.gl[data-ptab] .gl-trunk .gl-item:not(.back){--sh:36px;padding:0;justify-content:flex-start;gap:3px} .gl[data-ptab] .gl-trunk .gl-item .gl-art{width:34px;margin:0} .gl[data-ptab] .gl-trunk .gl-item .nm{letter-spacing:-.045em} .gl[data-ptab] .gl-strip .gl-item .gl-art{width:28px;margin-top:8px}}
+@media (max-width:560px){.gl[data-ptab] .gl-trunk .gl-item:not(.back){--sh:24px;padding:0;justify-content:flex-start;gap:2px} .gl[data-ptab] .gl-trunk .gl-item .gl-art{width:22px;margin:0} .gl[data-ptab] .gl-trunk .gl-item .nm{letter-spacing:-.045em} .gl[data-ptab] .gl-strip .gl-item .gl-art{width:28px;margin-top:8px}}
 .gl .gl-item:not(.back) .v,.gl .gl-g.past .gl-item:not(.back) .v{color:color-mix(in srgb,var(--k) 38%,#2B1810)} .gl .gl-trunk .gl-item{border-color:#FFF0D2}
