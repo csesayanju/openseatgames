@@ -197,7 +197,8 @@
   .rs[data-ptab] .rs-hc{min-height:34px}
   .rs[data-ptab] .p-cards .rs-actrow{margin-top:6px}
   .rs[data-ptab] .p-map{position:relative;padding:2px}
-  .rs[data-ptab] .p-map>.rs-label{position:absolute;right:6px;top:6px;z-index:2;margin:0;padding:0;min-height:0;border:0;background:none}
+  .rs[data-ptab] .p-map>.rs-label{position:absolute;left:6px;top:6px;z-index:2;margin:0;padding:0;min-height:0;border:0;background:none}
+  .rs.desi[data-ptab] .p-map>.rs-label{left:auto;right:6px}
   .rs[data-ptab] .rs-zoom{min-height:36px;padding:4px 10px;font-size:12px}
 }
 
