@@ -216,3 +216,23 @@ button.dc-cell:disabled{cursor:default}
 }
 :root[data-theme="dark"] .dc{--veil:rgb(20 10 26 / .55)}
 :root[data-theme="dark"] .dc .dc-grid:not(.mini){box-shadow:0 0 0 5px #7C6C5E,0 11px 14px 4px rgb(0 0 0 / .5)}
+
+/* == second pass: the tools are a chalk box and three hand mirrors == */
+.dc{--box:#A9683E; --box2:#7D4627; --brass:#C99A3B} .dc.desi{--box:#A2503A; --box2:#76342A} .dc.bangla{--box:#8B5B3A; --box2:#633D26}
+.dc .dc-strokerow{padding:12px 12px 20px;border-radius:8px;background:linear-gradient(0deg,var(--box2) 0 10px,transparent 10px),linear-gradient(var(--box2) 0 4px,transparent 4px),repeating-linear-gradient(90deg,transparent 0 118px,rgb(40 16 4 / .22) 118px 120px),var(--box);box-shadow:0 4px 8px rgb(60 24 10 / .32),inset 0 5px 9px rgb(40 14 4 / .3)}
+@media (max-width:560px){.dc .dc-strokerow{padding:7px 8px 13px;gap:8px}}
+.dc .dc-stroke{box-shadow:inset 0 3px 6px rgb(0 0 0 / .5),0 1px 0 rgb(255 255 255 / .3)} .dc .dc-stroke .dc-chalk{box-shadow:inset 0 -5px 0 rgb(0 0 0 / .13),inset 0 3px 0 rgb(255 255 255 / .35),0 3px 4px rgb(0 0 0 / .45)}
+.dc .dc-strokerow .dc-mirror{border:3px solid var(--brass);border-radius:24px 24px 10px 10px;background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .5) 22% 30%,transparent 30% 35%,rgb(255 255 255 / .4) 35% 38%,transparent 38%),color-mix(in srgb,#CFE6EA 34%,var(--panel));box-shadow:0 3px 5px rgb(40 14 4 / .4)}
+.dc .dc-strokerow .dc-mirror.now{border-color:var(--accent);background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .6) 22% 30%,transparent 30%),color-mix(in srgb,var(--accent) 10%,var(--panel));box-shadow:0 0 0 3px #FFE3A6,0 5px 8px rgb(40 14 4 / .45)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .dc{--box:#5F3D28; --box2:#422818; --brass:#8F7033}
+:root:not([data-theme="light"]) .dc.desi{--box:#5E3026; --box2:#401E19}
+:root:not([data-theme="light"]) .dc.bangla{--box:#523824; --box2:#382516}
+:root:not([data-theme="light"]) .dc .dc-strokerow .dc-mirror{background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .06) 22% 30%,transparent 30% 35%,rgb(255 255 255 / .05) 35% 38%,transparent 38%),color-mix(in srgb,#CFE6EA 7%,var(--panel))}
+:root:not([data-theme="light"]) .dc .dc-strokerow .dc-mirror.now{background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .08) 22% 30%,transparent 30%),color-mix(in srgb,var(--accent) 12%,var(--panel));box-shadow:0 0 0 2px var(--accent),0 5px 8px rgb(0 0 0 / .45)}
+}
+:root[data-theme="dark"] .dc{--box:#5F3D28; --box2:#422818; --brass:#8F7033}
+:root[data-theme="dark"] .dc.desi{--box:#5E3026; --box2:#401E19}
+:root[data-theme="dark"] .dc.bangla{--box:#523824; --box2:#382516}
+:root[data-theme="dark"] .dc .dc-strokerow .dc-mirror{background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .06) 22% 30%,transparent 30% 35%,rgb(255 255 255 / .05) 35% 38%,transparent 38%),color-mix(in srgb,#CFE6EA 7%,var(--panel))}
+:root[data-theme="dark"] .dc .dc-strokerow .dc-mirror.now{background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .08) 22% 30%,transparent 30%),color-mix(in srgb,var(--accent) 12%,var(--panel));box-shadow:0 0 0 2px var(--accent),0 5px 8px rgb(0 0 0 / .45)}
