@@ -181,6 +181,7 @@ export function mount(el, ctx) {
         ? `<li style="${at(i)}"><button type="button" class="${cls}" data-to="${i}" aria-pressed="${selTo === i}" aria-label="${esc(label)}">${body}</button></li>`
         : `<li style="${at(i)}"><div class="${cls}" role="group" aria-label="${esc(label)}">${body}</div></li>`;
     }).join('')}</ol>`;
+    apart();
 
     // your hand and the pick
     if (you < 0) { $('hand').innerHTML = ''; $('act').innerHTML = ''; }
@@ -242,6 +243,22 @@ export function mount(el, ctx) {
     }
     root.innerHTML = '';
   }
+
+  // on the tall (phone) map a full sign can reach the next village: the signs of one bank move apart, so that every name stays in view
+  function apart() {
+    const box = el.querySelector('.fw-map'), all = [...box.querySelectorAll('.fw-villages > li')];
+    all.forEach(li => { li.style.marginTop = li.style.zIndex = ''; });
+    if (!all.length || getComputedStyle(box.querySelector('.fw-land.tall')).display === 'none') return;
+    const H = box.clientHeight, one = all.map(li => ({ li, y: li.offsetTop, h: li.offsetHeight, x: li.offsetLeft }));
+    for (const left of [true, false]) {
+      const bank = one.filter(o => (o.x < box.clientWidth / 2) === left).sort((a, b) => a.y - b.y); let from = 3;
+      const gap = Math.min(5, (H - 6 - bank.reduce((n, o) => n + o.h, 0)) / Math.max(1, bank.length - 1)); // no room: each sign lies over the foot of the one above
+      bank.forEach((o, i) => { if (gap < 0) o.li.style.zIndex = i + 1; o.to = Math.max(o.y, from); from = o.to + o.h + gap; });
+      let end = H - 3; bank.reverse().forEach(o => { o.to = Math.min(o.to, end - o.h); end = o.to - gap; });
+      bank.forEach(o => { if (Math.abs(o.to - o.y) > 1) o.li.style.marginTop = `${Math.round(o.to - o.y)}px`; });
+    }
+  }
+  if (window.ResizeObserver) new ResizeObserver(apart).observe(el.querySelector('.fw-map'));
 
   // what just happened: lamps go out to their villages; then every card sent arrives at once, and a village holds or floods
   const moves = mover(el, { you: () => R().you, show(e, k, a, b) {

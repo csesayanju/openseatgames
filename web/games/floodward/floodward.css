@@ -95,6 +95,7 @@ button.fw-v::before{content:"";position:absolute;left:0;right:0;top:100%;height:
   .fw-villages li{left:var(--tallx);top:var(--tally);width:44%} .fw-villages li:has(.risk){z-index:1}
   .fw-v .fw-lamps{gap:3px;order:2} .fw-v .fw-res{order:3} .fw-v .fw-lamp{padding:1px 4px 1px 1px;gap:2px} .fw-v .fw-lamp .ico{font-size:13px}
   .fw-v .fw-add{position:static;order:1;align-self:flex-end;margin-top:-23px} /* beside the need, clear of the names */
+  .fw-v .fw-lamps:has(>:nth-child(2)){width:100%;flex-wrap:nowrap} .fw-v .fw-lamps:has(>:nth-child(3)){flex-wrap:wrap} .fw-v .fw-lamps:has(>:nth-child(2)) .fw-lamp{flex:1 1 calc(50% - 2px);min-width:0;box-sizing:border-box;padding-left:6px} .fw-v .fw-lamps:has(>:nth-child(2)) .fw-lamp .ico{display:none} .fw-v .fw-lamps:has(>:nth-child(2)) .who{flex:1} /* two side by side */
   .fw-v{padding:0 6px 4px;gap:2px}
   .fw-vn{margin:0 -6px 1px;padding:1px 6px}
   .fw-villages li button.fw-v::before{top:auto;bottom:100%;height:34px}
