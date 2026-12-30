@@ -1,7 +1,7 @@
 /* Kitefall board styles, scoped to .kf. A kite festival on a windy hill: the gust and the trick
    in the sky on the left with your hand below; status, flyers and scores on the right. */
 .kf{
-  --bg:#EAF1F7; --pane:#F6F9FC; --panel:#FFFFFF; --ink:#1B2433; --muted:#64748B; --line:#D5DFEA; --accent:#4655D4; --accent-ink:#FFFFFF;
+  --bg:#EAF1F7; --pane:#F6F9FC; --panel:#FFFFFF; --ink:#1B2433; --muted:#566478; --line:#D5DFEA; --accent:#4655D4; --accent-ink:#FFFFFF;
   --r:#D23A4A; --b:#2D7FD3; --y:#D39713; --g:#1E9673; --gold:#D39713; --sky1:#CFE6F7; --sky2:#F3F8FC; --kf-spar:#FFFFFF;
   --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -132,7 +132,7 @@
 
 /* Desi Tadka look (Patangbaazi): a January sky over old-city rooftops, marigold and indigo. Same board. */
 .kf.desi{
-  --bg:#FBF0DD; --pane:#FFF7EA; --panel:#FFFDF8; --ink:#2A1A10; --muted:#7A5E48; --line:#EBD5B5; --accent:#C2410C; --accent-ink:#FFFFFF;
+  --bg:#FBF0DD; --pane:#FFF7EA; --panel:#FFFDF8; --ink:#2A1A10; --muted:#69513E; --line:#EBD5B5; --accent:#C2410C; --accent-ink:#FFFFFF;
   --r:#C81E4A; --b:#2B4FB8; --y:#E8770E; --g:#178A4C; --gold:#E0A100; --sky1:#FFD8A0; --sky2:#FFF4E2;
   --display:"Georgia", "Bricolage Grotesque", serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kf.desi{
@@ -155,7 +155,7 @@
 /* Bangla look (ভোকাট্টা): a clear September sky over north Kolkata's flat roofs on Vishwakarma Puja, in the
    white and red of a laal-paar sari, with alta red, turmeric and Ganga green kites. Same board. */
 .kf.bangla{
-  --bg:#FAF5EC; --pane:#FFFCF6; --panel:#FFFFFF; --ink:#2A1512; --muted:#7A5D52; --line:#ECD9C8; --accent:#B91C1C; --accent-ink:#FFFFFF;
+  --bg:#FAF5EC; --pane:#FFFCF6; --panel:#FFFFFF; --ink:#2A1512; --muted:#695047; --line:#ECD9C8; --accent:#B91C1C; --accent-ink:#FFFFFF;
   --r:#C62828; --b:#1F5FAF; --y:#D99A06; --g:#2E7D4F; --gold:#D99A06; --sky1:#BFE0F4; --sky2:#FFFCF6;
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
   --display:"Bricolage Grotesque", "Tiro Bangla", Georgia, serif}
@@ -224,3 +224,6 @@
 :root[data-theme="dark"] .kf{--sky1:#0E1E3A; --sky2:#27466C; --veil:rgb(8 16 36 / .58)}
 :root[data-theme="dark"] .kf.desi{--sky1:#3B1A22; --sky2:#7A3F33; --veil:rgb(30 10 14 / .55)}
 :root[data-theme="dark"] .kf.bangla{--sky1:#0E2A38; --sky2:#28545A; --veil:rgb(6 20 26 / .55)}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.kf .kf-card .v,.kf .kf-card .v2{background:#FFF8E6;color:#1D1626;text-shadow:none;border-radius:5px 7px 4px 6px;padding:1px 4px 2px;box-shadow:0 1px 0 rgb(20 10 30 / .45)} .kf .kf-card .v{left:3px;top:3px} .kf .kf-card .v2{right:3px;bottom:3px} .kf .kf-card:not(.empty):not(.back){border:2px solid color-mix(in srgb,var(--c) 40%,#1D1626)} .kf .kf-pn{color:var(--ink)} .kf .kf-play.old{opacity:1} .kf .kf-play.old .kf-card{opacity:.88} .kf .kf-gn{color:color-mix(in srgb,var(--c) 45%,var(--ink))}
