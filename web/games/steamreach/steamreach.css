@@ -226,3 +226,15 @@
 :root:not([data-theme="light"]) .sr{--sc-edge:#FFF8E6}
 }
 :root[data-theme="dark"] .sr{--sc-edge:#FFF8E6}
+
+/* == third pass: towns, woods, farms and a river through both lakes == */
+.sr{--sc-field:#DCE7E4;--sc-field2:#CBDCE0;--sc-wall:#F7EBD4;--sc-wall2:#DDC9A6;--sc-roof:#A84A38;--sc-roof2:#46657A;--sc-hay:#CDA35A}
+.sr.desi{--sc-field:#EFCB62;--sc-field2:#D9B35A;--sc-hay:#C08A4A;--sc-roof:#C4532F;--sc-roof2:#2F7F88;--sc-snow:#F9E9C8} .sr.bangla{--sc-field:#CFDD7A;--sc-field2:#A9CB6C;--sc-hay:#D9AE55;--sc-roof:#B5452E;--sc-snow:#F0F4DC}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .sr{--sc-field:#2F4249;--sc-field2:#283A43;--sc-wall:#A99C84;--sc-wall2:#83765E;--sc-roof:#7E3B2C;--sc-roof2:#3A5263;--sc-hay:#8A6E3C}
+:root:not([data-theme="light"]) .sr.desi{--sc-field:#65501F;--sc-field2:#5A4826;--sc-snow:#A08C66}
+:root:not([data-theme="light"]) .sr.bangla{--sc-field:#4C5A2A;--sc-field2:#41552B;--sc-snow:#8E9C78}
+}
+:root[data-theme="dark"] .sr{--sc-field:#2F4249;--sc-field2:#283A43;--sc-wall:#A99C84;--sc-wall2:#83765E;--sc-roof:#7E3B2C;--sc-roof2:#3A5263;--sc-hay:#8A6E3C}
+:root[data-theme="dark"] .sr.desi{--sc-field:#65501F;--sc-field2:#5A4826;--sc-snow:#A08C66}
+:root[data-theme="dark"] .sr.bangla{--sc-field:#4C5A2A;--sc-field2:#41552B;--sc-snow:#8E9C78}
