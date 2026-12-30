@@ -94,7 +94,7 @@ export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hi
   <symbol id="mh-i-deliver" viewBox="0 0 24 24"><path d="M2 5h12v10H2z"/><path d="M15 8h4l3 4v3h-7z" opacity=".75"/><circle cx="6.5" cy="17.5" r="2.7"/><circle cx="17.5" cy="17.5" r="2.7"/></symbol>
   <symbol id="mh-i-market" viewBox="0 0 24 24"><path d="M3 3h18l1.5 6h-21z"/><path d="M4 10.5h16V13H4zM5 13h2v8H5zM17 13h2v8h-2z" opacity=".7"/><path d="M4 19h16v2H4z"/></symbol>
   <symbol id="mh-i-hire" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M1.5 21c0-5 3-8 7.5-8s7.5 3 7.5 8z"/><path d="M19 8v8M15 12h8" stroke="currentColor" stroke-width="2.2"/></symbol>
-  <symbol id="mh-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2" fill="none" style="stroke:var(--mh-cut,#fff)" stroke-width="1.5"/></symbol>
+  <symbol id="mh-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="13.6" r="9.2" opacity=".5"/><circle cx="12" cy="11" r="9.2"/><circle cx="12" cy="11" r="6.4" fill="none" style="stroke:var(--mh-cut,#fff)" stroke-width="1.3" stroke-dasharray="1.6 1.2"/><path d="M12 7.2 13.3 9.8 16 11 13.3 12.2 12 14.8 10.7 12.2 8 11 10.7 9.800z" style="fill:var(--mh-cut,#fff)"/></symbol>
   <symbol id="mh-i-star" viewBox="0 0 24 24"><path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9l-6.1 3.5 1.5-6.8L2.2 9l6.9-.7z"/></symbol>
   <symbol id="mh-i-stores" viewBox="0 0 24 24"><path d="M12 2 2 8v14h20V8z" opacity=".45"/><path d="M6 11h12v3H6zM6 15.5h12v3H6zM6 20h12v2H6z"/></symbol>
   <symbol id="mh-i-school" viewBox="0 0 24 24"><path d="M12 3 1 8l11 5 11-5z"/><path d="M5 11.5V17c2 2.7 12 2.7 14 0v-5.5l-7 3.2z" opacity=".7"/><path d="M21 9v7h1.5V9z"/></symbol>
