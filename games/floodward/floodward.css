@@ -249,3 +249,4 @@ button.fw-card{cursor:pointer}
 :root[data-theme="dark"] .fw{--sc-grass:#22343A; --sc-hill:#2C434A; --sc-hill2:#37525A; --sc-water:#23607F; --sc-shore:#4F4B38; --sc-frame:#12232C; --map-edge:#0C181E; --c1:#2E4350; --c2:#405866}
 :root[data-theme="dark"] .fw.desi{--sc-grass:#38321F; --sc-hill:#474027; --sc-hill2:#574F32; --sc-frame:#251B12}
 :root[data-theme="dark"] .fw.bangla{--sc-grass:#22382C; --sc-hill:#2D4838; --sc-hill2:#395945; --sc-frame:#0F2620}
+@media (max-width:640px){.fw .fw-hand .fw-card>.ico{margin-left:10px}}

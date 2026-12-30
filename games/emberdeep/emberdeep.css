@@ -236,3 +236,5 @@ button.ed-left1{color:var(--ink)}
 :root[data-theme="dark"] .ed .ed-card.crack{background:linear-gradient(160deg,transparent 62%,rgb(0 0 0 / .25) 62.5%),#4A413A}
 :root[data-theme="dark"] .ed .ed-card.crack .v{color:#E4D9CC}
 :root[data-theme="dark"] .ed .ed-card.crack .ed-cr .ico{color:#FF8F7C}
+/* phones: whole cards inside the mine, the name inside its card, the number clear of the icon */
+@media (max-width:560px){.ed .ed-tunnel.ed-tunnel{padding:7px 8px} .ed .ed-tunnel .ed-card{width:58px} .ed .ed-tunnel .ed-card .nm{font-size:11.5px;letter-spacing:-.02em;white-space:nowrap} .ed .ed-tunnel .ed-card>.ico{margin-left:10px}}
