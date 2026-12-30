@@ -63,8 +63,8 @@ export const sceneDefs = (extra = {}) => `<svg style="position:absolute;width:0;
 .sc-road{fill:none;stroke:var(--sc-road,#f1e2bd);stroke-linejoin:round;stroke-linecap:round}.sc-kerb{fill:none;stroke:var(--sc-kerb,#b99d6b);stroke-linejoin:round;stroke-linecap:round}
 .sc-wave{fill:none;stroke:var(--sc-wave,#fff);stroke-width:1.6;stroke-linecap:round;opacity:.65}
 .sc-field{fill:var(--sc-field,#dfd48f)}.sc-field2{fill:var(--sc-field2,#bccf87)}.sc-field,.sc-field2{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}.sc-rows{fill:none;stroke:var(--sc-ink,#4a3b2a);stroke-width:1;opacity:.16}
-.sc-man .b{fill:var(--w);stroke:#fff8e6;stroke-width:1.4}.sc-man .z{fill:#000;opacity:.25}.sc-man text{font:800 12.5px var(--body);text-anchor:middle;fill:var(--man-ink,#fff)}
-.sc-ride .b{fill:var(--w);stroke:#fff8e6;stroke-width:1.5;stroke-linejoin:round}.sc-ride .u{fill:var(--sc-cast,#2a1608);opacity:.4}.sc-ride .o{fill:#2a2230;stroke:#fff8e6;stroke-width:1.4}.sc-ride .p{fill:#fff8e6;stroke:#2a2230;stroke-width:.8}.sc-ride text{font:800 13px var(--body);text-anchor:middle;fill:#1d1626}
+.sc-man .b{fill:var(--w);stroke:var(--sc-edge,#2a1608);stroke-width:1.8}.sc-man .z{fill:#000;opacity:.25}.sc-man text{font:800 12.5px var(--body);text-anchor:middle;fill:var(--man-ink,#fff)}
+.sc-ride .b{fill:var(--w);stroke:var(--sc-edge,#2a1608);stroke-width:1.8;stroke-linejoin:round}.sc-ride .u{fill:var(--sc-cast,#2a1608);opacity:.4}.sc-ride .o{fill:#2a2230;stroke:#fff8e6;stroke-width:1.4}.sc-ride .p{fill:#fff8e6;stroke:#2a2230;stroke-width:.8}.sc-ride text{font:800 13px var(--body);text-anchor:middle;fill:#1d1626}
 .sc-plank{fill:var(--sc-stone,#ddd3c0);stroke:var(--sc-ink,#4a3b2a);stroke-width:1}
 </style>`;
 export const SCENE_DEFS = sceneDefs();
