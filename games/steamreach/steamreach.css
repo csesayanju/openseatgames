@@ -1,7 +1,7 @@
 /* Steamreach board styles, scoped to .sr. Hill country map on the left; turn, companies, goods and
    the Railway Times on the right. Stacks on phones. */
 .sr{
-  --bg:#E9EEE8; --pane:#F6F8F4; --panel:#FFFFFF; --ink:#1E2620; --muted:#5F6E63; --line:#CFD9D0; --accent:#2F6F5E; --accent-ink:#FFFFFF;
+  --bg:#E9EEE8; --pane:#F6F8F4; --panel:#FFFFFF; --ink:#1E2620; --muted:#525F55; --line:#CFD9D0; --accent:#2F6F5E; --accent-ink:#FFFFFF;
   --land:#E4EBDD; --land2:#D3DEC8; --route:#8FA28F; --hill:#B08D57; --river:#4D8FC4; --town:#FFFFFF; --gold:#B8860B; --danger:#C2412D;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
   --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -132,7 +132,7 @@
 
 /* Desi Tadka look (Rail Gaadi): sun-baked plains, railway maroon and brass. Same map and board. */
 .sr.desi{
-  --bg:#F5ECDD; --pane:#FCF6EC; --panel:#FFFDF8; --ink:#2A1C14; --muted:#7A6450; --line:#E6D3B8; --accent:#8B1E2D; --accent-ink:#FFFFFF;
+  --bg:#F5ECDD; --pane:#FCF6EC; --panel:#FFFDF8; --ink:#2A1C14; --muted:#695645; --line:#E6D3B8; --accent:#8B1E2D; --accent-ink:#FFFFFF;
   --land:#F2E2C4; --land2:#E8D3AE; --route:#B79D7A; --hill:#A0662E; --river:#3D8DB8; --town:#FFFFFF; --gold:#B7791F; --danger:#B42318;
   --display:"Georgia", "Fraunces", serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sr.desi{
@@ -149,7 +149,7 @@
    hills and the green of the paddy and tea. Same map and board. */
 .sr.bangla{
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
-  --bg:#FAF4EA; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#2B1610; --muted:#7D5F50; --line:#EBD7C4; --accent:#B91C1C; --accent-ink:#FFFFFF;
+  --bg:#FAF4EA; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#2B1610; --muted:#6C5245; --line:#EBD7C4; --accent:#B91C1C; --accent-ink:#FFFFFF;
   --land:#EEF0DC; --land2:#E2E6C6; --route:#A89880; --hill:#B4532A; --river:#2F6B7A; --town:#FFFFFF; --gold:#B8860B; --danger:#B42318;
   --display:"Fraunces", "Tiro Bangla", Georgia, serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sr.bangla{
@@ -219,3 +219,10 @@
 
 /* == second pass: bolder rails == */
 .sr-track{stroke-width:11} .sr-ties{stroke-width:5;stroke-dasharray:2.5 6.5;opacity:.9}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.sr-case{stroke:var(--sc-edge,#2A1608);stroke-width:14;stroke-linecap:round} .sr .sr-name.small{fill:var(--ink)} .sr .sr-cost text{fill:var(--ink)} .sr-cube{border:0}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .sr{--sc-edge:#FFF8E6}
+}
+:root[data-theme="dark"] .sr{--sc-edge:#FFF8E6}
