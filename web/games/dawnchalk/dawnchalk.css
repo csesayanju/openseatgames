@@ -238,4 +238,4 @@ button.dc-cell:disabled{cursor:default}
 :root[data-theme="dark"] .dc .dc-strokerow .dc-mirror.now{background:linear-gradient(118deg,transparent 0 22%,rgb(255 255 255 / .08) 22% 30%,transparent 30%),color-mix(in srgb,var(--accent) 12%,var(--panel));box-shadow:0 0 0 2px var(--accent),0 5px 8px rgb(0 0 0 / .45)}
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
-.dc .dc-mirror.now .dc-when,.dc .dc-pl.me .dc-pln{color:color-mix(in srgb,var(--accent) 62%,var(--ink))} .dc .dc-tag.done{color:var(--ink)} .dc .dc-grid:not(.mini) .dc-cell:not(.empty):not(.anchor):not(.pend):not(.copy){box-shadow:inset 0 0 0 1.5px rgb(255 250 240 / .85),0 2px 0 rgb(0 0 0 / .3)}
+.dc .dc-grid.mini:not(.ht) .dc-cell:not(.empty){box-shadow:0 0 0 1px rgb(255 250 240 / .7)} .dc .dc-mirror.now .dc-when,.dc .dc-pl.me .dc-pln{color:color-mix(in srgb,var(--accent) 62%,var(--ink))} .dc .dc-tag.done{color:var(--ink)} .dc .dc-grid:not(.mini) .dc-cell:not(.empty):not(.anchor):not(.pend):not(.copy){box-shadow:inset 0 0 0 1.5px rgb(255 250 240 / .85),0 2px 0 rgb(0 0 0 / .3)}
