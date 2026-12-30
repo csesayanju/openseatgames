@@ -223,3 +223,7 @@
 @media (min-width:561px){.nf .nf-card{--shelf:76px;padding-top:22px} .nf .nf-market .nf-card{--shelf:102px;padding-top:36px} .nf .nf-market .nf-dish{width:92px}}
 @media (max-width:560px){.nf .nf-dish{width:54px} .nf .nf-ck{font-size:12px;right:4px} .nf[data-ptab] .nf-hand .nf-card{--shelf:58px;padding-top:16px} .nf[data-ptab] .nf-market .nf-card{--shelf:78px;padding-top:36px} .nf .nf-big .nf-dish{width:96px}}
 .nf .nf-cv,.nf .nf-ck{color:color-mix(in srgb,var(--c) 42%,#2A140C)}
+
+/* == the big screen: its board is narrow and enlarged, so whole dish names fit their stalls == */
+.pf-tv .nf .nf-market .nf-dish{width:70px} .pf-tv .nf .nf-market .nf-cd{font-size:10.5px;letter-spacing:-.2px;overflow-wrap:normal;hyphens:auto} .pf-tv .nf .nf-market .nf-card{--shelf:88px;padding-inline:3px}
+@media (max-width:560px){.nf .nf-market .nf-cd{font-size:12px;letter-spacing:-.4px} .nf .nf-market .nf-card{padding-inline:2px}}
