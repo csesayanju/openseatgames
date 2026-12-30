@@ -1,7 +1,7 @@
 /* Marchmoor board styles, scoped to .mm. The moor (one SVG) and your cards on the left; players, provinces, news, stories
    and rules on the right. Stacks on phones. Heather purple, bracken and peat water. */
 .mm{
-  --bg:#E9E4EA; --pane:#FCFAFB; --panel:#FFFFFF; --ink:#251B2B; --muted:#5F5167; --line:#CFC4D3; --accent:#6B2E78; --accent-ink:#FFFFFF;
+  --bg:#E9E4EA; --pane:#FCFAFB; --panel:#FFFFFF; --ink:#251B2B; --muted:#524659; --line:#CFC4D3; --accent:#6B2E78; --accent-ink:#FFFFFF;
   --sea:#A9C2C9; --sea2:#7E9FA9; --sign:#16323A; --mapink:#1E1524; --folk:#D9D0B4; --coast:#4B3A2E; --crag:#3A3038;
   --c0:#B9271B; --c1:#1F4FB8; --c2:#F2B705; --c3:#176B43; --c4:#5E2A86; --t0:#fff; --t1:#fff; --t2:#241A00; --t3:#fff; --t4:#fff;
   --l0:#EE9C8C; --l1:#97B7EE; --l2:#F8DF85; --l3:#8FCBA5; --l4:#CDA8E3;
@@ -128,11 +128,11 @@
 .mm-sheet h2{font-family:var(--display);margin:0 0 8px}
 
 /* Desi Tadka look (Nagada): turmeric, brick and evening indigo */
-.mm.desi{--bg:#F1E6D6; --pane:#FFFBF3; --panel:#FFFFFF; --ink:#2C190F; --muted:#6B5240; --line:#DEC8AB; --accent:#A0341A; --accent-ink:#FFFFFF; --sea:#9CC7C9; --sea2:#5F9DA3; --sign:#123A40; --folk:#E6D5AF; --coast:#6A4322}
+.mm.desi{--bg:#F1E6D6; --pane:#FFFBF3; --panel:#FFFFFF; --ink:#2C190F; --muted:#5C4737; --line:#DEC8AB; --accent:#A0341A; --accent-ink:#FFFFFF; --sea:#9CC7C9; --sea2:#5F9DA3; --sign:#123A40; --folk:#E6D5AF; --coast:#6A4322}
 .mm.desi .mm-left::before{content:"नगाड़ा";font-family:"Tiro Devanagari Hindi",serif;font-size:32px;line-height:1.3;color:var(--accent);margin-bottom:-8px;padding:0 4px}
 /* Bangla look (তেপান্তর): fairy-tale dusk, grass and alta red */
 .mm.bangla{--body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", serif;
-  --bg:#E6EAE0; --pane:#FCFCF6; --panel:#FFFFFF; --ink:#1F2A20; --muted:#526152; --line:#C9D3C2; --accent:#A11D33; --accent-ink:#FFFFFF; --sea:#A6C6C4; --sea2:#6F9E9E; --sign:#14383A; --folk:#DCDDB6; --coast:#3F4A2C}
+  --bg:#E6EAE0; --pane:#FCFCF6; --panel:#FFFFFF; --ink:#1F2A20; --muted:#475347; --line:#C9D3C2; --accent:#A11D33; --accent-ink:#FFFFFF; --sea:#A6C6C4; --sea2:#6F9E9E; --sign:#14383A; --folk:#DCDDB6; --coast:#3F4A2C}
 .mm.bangla .mm-left::before{content:"তেপান্তর";font-family:"Tiro Bangla",serif;font-size:32px;line-height:1.25;color:var(--accent);margin-bottom:-8px;padding:0 4px}
 .mm.bangla .mm-label{letter-spacing:0;font-size:13px}
 @media (prefers-color-scheme: dark){
@@ -202,3 +202,6 @@
 
 /* == second pass: the button stands under the map, clear of the land == */
 .mm .mm-zoom.mm-btn{position:static;display:block;margin:6px 6px 0 auto}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.mm-flag .m{fill:rgb(255 255 255 / .12)} .mm .mm-sign text{fill:var(--ink)} .mm .mm-svg g.mm-flag.dim,.mm .mm-svg g.mm-name.dim,.mm .mm-svg g.dim{opacity:.9} .mm .mm-reg.dim .g{opacity:.6}
