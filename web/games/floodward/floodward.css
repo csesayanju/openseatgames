@@ -253,3 +253,8 @@ button.fw-card{cursor:pointer}
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
 .fw .fw-res.bad{color:color-mix(in srgb,var(--danger) 75%,var(--ink))} .fw .fw-calm{color:var(--ink)} .fw .fw-res.ok{color:color-mix(in srgb,var(--ok) 60%,var(--ink))} .fw .fw-threat b,.fw .fw-card:not(.back)>.v{color:color-mix(in srgb,var(--c,var(--k,var(--water))) 50%,var(--ink))} .fw .fw-card:not(.back):not(.ghost):not(.sel){border-color:color-mix(in srgb,var(--c) 65%,var(--ink))}
+
+/* == third pass: villages with their own houses and banks, and a river that swells tide by tide == */
+.fw-swell{fill:none;stroke:var(--sc-water);stroke-linecap:round;stroke-linejoin:round} .fw-swell.e{stroke:var(--sc-shore);opacity:.9} .fw-swell.in{stroke:color-mix(in srgb,var(--sc-water) 80%,#0B2A3A);opacity:.55}
+.fw-pool .e{fill:var(--sc-shore);opacity:.85} .fw-pool.full .w{opacity:.9} .fw-pool .w{opacity:.88} .fw-pool .b{fill:#7A4A2B;stroke:#FFF6E0;stroke-width:1} .fw-pool .p{fill:#E9A53C;stroke:#4A2A16;stroke-width:.8}
+.fw-land .sc-c1{opacity:.8}
