@@ -179,3 +179,21 @@
 }
 :root[data-theme="dark"] .fb-boat path{stroke:#FFF8E6}
 :root[data-theme="dark"] .fb-boat.sel path{stroke:#FFF8E6}
+
+/* == third pass: a landmark on every island, fog of torn paper, life in the water == */
+.fb{--deep:color-mix(in srgb,var(--t3) 72%,#0A2333);--sc-stone:#A9A79B;--sc-wall:#F6EAD2;--sc-wall2:#DCCBA8;--sc-roof:#B5533C;--sc-roof2:#46657A}
+.fb.desi{--sc-stone:#B59C86;--sc-roof:#D1663C;--sc-roof2:#2F7F88} .fb.bangla{--sc-stone:#C2B08A;--sc-roof:#B5452E;--sc-roof2:#A8763F}
+.sc .ds{fill:#55636B} .sc .d2{fill:#F2E8D3} .sc .wt{fill:var(--t1);stroke:none} .sc .k2{stroke:#6E6C62;stroke-width:1.2} .sc .tg{fill:#E08A2E} .sc .b1{fill:var(--deep);stroke:none} .sc .b2{fill:var(--t0);stroke:none} .sc .k3{stroke:var(--t0);stroke-width:2.2}
+.fb-swim .sh{display:none} .fb-swim{opacity:.8}
+.fb-foam{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:14 7;opacity:.55}
+.fb-fog{opacity:1} .fb-fog .f1{fill:color-mix(in srgb,var(--mist) 84%,var(--t2))} .fb-fog .f2{fill:var(--mist);stroke:color-mix(in srgb,var(--mist) 60%,var(--t3));stroke-width:1} .fb-fog .fb-curl{fill:none;stroke:color-mix(in srgb,var(--mist) 45%,var(--t3));stroke-width:1.8;stroke-linecap:round}
+.fb .fb-boat .fb-halo{fill:#FFF8E6;stroke:#FFF8E6;stroke-width:7;stroke-linejoin:round} .fb .fb-boat.sel .fb-halo{stroke-width:10}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .fb{--deep:color-mix(in srgb,var(--t0) 72%,#9DB6C6);--sc-stone:#77766F;--sc-wall:#B5A98F;--sc-wall2:#93876D;--sc-roof:#8E4331;--sc-roof2:#3E5767}
+:root:not([data-theme="light"]) .fb .fb-foam{opacity:.25}
+:root:not([data-theme="light"]) .fb .fb-boat .fb-halo{fill:#0A141B;stroke:#0A141B}
+}
+:root[data-theme="dark"] .fb{--deep:color-mix(in srgb,var(--t0) 72%,#9DB6C6);--sc-stone:#77766F;--sc-wall:#B5A98F;--sc-wall2:#93876D;--sc-roof:#8E4331;--sc-roof2:#3E5767}
+:root[data-theme="dark"] .fb .fb-foam{opacity:.25}
+:root[data-theme="dark"] .fb .fb-boat .fb-halo{fill:#0A141B;stroke:#0A141B}
+.fb .fb-smug path{stroke:#FFF8E6;stroke-width:5;paint-order:stroke} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb .fb-smug path{stroke:#0A141B}} :root[data-theme="dark"] .fb .fb-smug path{stroke:#0A141B}
