@@ -64,6 +64,7 @@ export const sceneDefs = (extra = {}) => `<svg style="position:absolute;width:0;
 .sc-wave{fill:none;stroke:var(--sc-wave,#fff);stroke-width:1.6;stroke-linecap:round;opacity:.65}
 .sc-field{fill:var(--sc-field,#dfd48f)}.sc-field2{fill:var(--sc-field2,#bccf87)}.sc-field,.sc-field2{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}.sc-rows{fill:none;stroke:var(--sc-ink,#4a3b2a);stroke-width:1;opacity:.16}
 .sc-man .b{fill:var(--w);stroke:#fff8e6;stroke-width:1.4}.sc-man .z{fill:#000;opacity:.25}.sc-man text{font:800 12.5px var(--body);text-anchor:middle;fill:var(--man-ink,#fff)}
+.sc-ride .b{fill:var(--w);stroke:#fff8e6;stroke-width:1.5;stroke-linejoin:round}.sc-ride .u{fill:var(--sc-cast,#2a1608);opacity:.4}.sc-ride .o{fill:#2a2230;stroke:#fff8e6;stroke-width:1.4}.sc-ride .p{fill:#fff8e6;stroke:#2a2230;stroke-width:.8}.sc-ride text{font:800 13px var(--body);text-anchor:middle;fill:#1d1626}
 .sc-plank{fill:var(--sc-stone,#ddd3c0);stroke:var(--sc-ink,#4a3b2a);stroke-width:1}
 </style>`;
 export const SCENE_DEFS = sceneDefs();
@@ -183,3 +184,9 @@ export function traveller({ find, route, time = () => 900 }) {
 export const markOf = (names, i) => { const L = names.map(n => ([...String(n).trim()][0] || '?').toUpperCase()); return L.filter(x => x === L[i]).length > 1 ? String(i + 1) : L[i]; };
 /** A person on the map: a little figure in the seat's colour (--w on the class c0, c1…) with their mark. */
 export const person = (seat, mark, cls = '') => `<g class="sc-man c${seat} ${cls}"><ellipse class="z" cy="0" rx="9" ry="3"/><path class="b" d="M-9.500 0Q-10-17-4-18.500h8Q10-17 9.500 0z"/><circle class="b" cy="-23" r="6"/><text y="-4">${mark}</text></g>`;
+/** An owner's train or barge on their line, with the owner's mark on a cream plate, so a line is never told by colour alone. col: the owner's colour. */
+const RIDE = {
+  train: ['M-17-8h12v5H4v-6h7v6h3l5 6v6h-36z', '<path class="b" d="M-19-12h16v5h-16zM3-14h9v5H3z"/><circle class="o" cx="-11" cy="10" r="4"/><circle class="o" cx="1" cy="10" r="4"/><circle class="o" cx="12" cy="10" r="4"/>'],
+  barge: ['M-24 0h48q-3 11-10 11h-28q-7 0-10-11z', '<path class="b" d="M10 0v-9h8v9zM-20 0v-5h9v5z"/>'],
+};
+export const engine = (kind, mark, x, y, col, s = 1) => `<g class="sc-ride" transform="translate(${f1(x)} ${f1(y)}) scale(${s})" style="--w:${col}" pointer-events="none" aria-hidden="true"><path class="u" d="${RIDE[kind][0]}" transform="translate(1.5 4)"/><path class="b" d="${RIDE[kind][0]}"/>${RIDE[kind][1]}<rect class="p" x="-9" y="-10" width="16" height="17" rx="3"/><text x="-1" y="3.5">${mark}</text></g>`;
