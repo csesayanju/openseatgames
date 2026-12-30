@@ -1,7 +1,7 @@
 // The fairground of Hopnight as a drawn map at night: six stalls along a lit promenade, for each look (an English fair, a Dussehra
 // mela, and Kolkata's pandals during Durga Puja). Two shapes of the same map: wide, and tall for phones. The signs with the points
 // are HTML on top (view.js); the visitors walk about on the map.
-import { put, puts, road, curve, field, scatter, near, person, markOf, contours, stage, grain } from '../scenery.js?v=my93iful';
+import { put, puts, road, curve, field, scatter, near, person, markOf, contours, stage, grain, sheet, far, line as way } from '../scenery.js?v=my93iful';
 
 /** at: the foot of each stall; its sign hangs just below. gate: where everyone comes in. */
 export const SHAPES = {
@@ -34,16 +34,24 @@ export const FAIR = {
 const ART = { classic: ['wheel', 'carousel', 'show', 'food', 'fortune', 'sparks'], desi: ['garba', 'ravan', 'wheel', 'food', 'show', 'bangles'], bangla: ['pandal', 'idols', 'lake', 'palace', 'drums', 'tower'] };
 const GROW = { classic: ['tree', 'bush', 'pine', 'bush'], desi: ['bush', 'palm', 'tree', 'bush'], bangla: ['palm', 'tall', 'tree', 'flat', 'house'] };
 
+/** Behind the fair: the town at night under a big paper moon. */
+const FAR = { classic: ['tall', 'church', 'house', 'tall', 'pine'], desi: ['flat', 'dome', 'flat', 'tall', 'palm'], bangla: ['flat', 'temple', 'tall', 'flat', 'palm'] };
+const night = (W, H, wide, look) => { const y = wide ? 74 : 50, mx = wide ? 530 : 168, r = wide ? 27 : 17;
+  const ridge = (up, k, c) => sheet(`${way(curve(Array.from({ length: 8 }, (_, i) => [W * (i - 0.5) / 6, y + up + (i % 2 ? 7 : -7) + (i * k) % 5])))}V${H}H-99z`, c, 0, -2);
+  return `<rect class="hn-sky" width="${W}" height="${y + 40}"/><circle class="hn-halo" cx="${mx}" cy="${y - 34}" r="${r * 2.3}"/><circle class="hn-halo" cx="${mx}" cy="${y - 34}" r="${r * 1.6}"/><circle class="hn-moon" cx="${mx}" cy="${y - 34}" r="${r}"/><path class="hn-stars" d="${Array.from({ length: wide ? 34 : 16 }, (_, i) => `M${((i * 97.3) % W).toFixed(0)} ${(i * 23.7 % (y - 14) + 9).toFixed(0)}h.01`).join('')}"/>${far(W, y + 4, FAR[look], { gap: wide ? 42 : 30, s: wide ? 1.3 : 0.9, k: 3 })}${ridge(4, 3, 'hn-ridge')}${ridge(17, 2, 'sc-land')}`; };
+/** The pool of light an open stall throws on the grass. */
+const pool = (x, y, k) => `<ellipse class="hn-pool" cx="${x}" cy="${y - 14 * k}" rx="${112 * k}" ry="${70 * k}"/>`;
+
 export function landSVG(name, look) {
   const { W, H, k, at, side, sw, sh } = SHAPES[name], wide = name === 'wide', walk = curve(SHAPES[name].walk);
   const lawns = at.map(([x, y], i) => field(x, y - 6 * k, 190 * k, 60 * k, i + 5, i % 2 ? 'sc-field' : 'sc-field2')).join('');
   const steps = (wide ? side.flatMap(x => [[[x, 238], [x + (x < W / 2 ? -40 : 40), 130], [x < W / 2 ? 140 : 660, 130]], [[x, 238], [x + (x < W / 2 ? 34 : -34), 130], [400, 130]], [[x, 238], [x, 340], [x < W / 2 ? 140 : 660, 352]], [[x, 238], [x, 340], [400, 352]]])
     : at.map(([x, y]) => [[168, y + 8], [x, y + 2]])).map(p => curve(p)); // the side paths
-  const free = (x, y) => y > 30 && y < H - 4 && x > 14 && x < W - 14 && near(walk, x, y - 4) > (wide ? 24 : 26) && steps.every(p => near(p, x, y - 4) > (wide ? 17 : 12))
+  const free = (x, y) => y > (wide ? 112 : 78) && y < H - 4 && x > 14 && x < W - 14 && near(walk, x, y - 4) > (wide ? 24 : 26) && steps.every(p => near(p, x, y - 4) > (wide ? 17 : 12))
     && !at.some(([a, b]) => Math.abs(x - a) < sw / 2 && y > b - 84 * k && y < b + sh + 16);
   const lamps = (wide ? [60, 200, 340, 460, 600, 740].map(x => [x, 224]) : [24, 114, 204, 294, 384, 474].map((y, i) => [i % 2 ? 188 : 148, y])).map(([x, y]) => `<g class="sc" transform="translate(${x} ${y})"><path class="k n" d="M0 0v-20" stroke-width="2"/><circle class="hn-glow" cy="-22" r="14"/><circle class="g" cy="-22" r="4"/></g>`).join('');
   const line = (a, b, c) => `<path class="hn-wire" d="M${a} ${c}Q${(a + b) / 2} ${c + 26} ${b} ${c}"/>${bulbs(9, t => [a + (b - a) * t, c + 52 * t * (1 - t)])}`;
-  return `<svg class="hn-ground ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect class="sc-land" width="${W}" height="${H}"/>${contours([[0.5, 0.1, 0.16], [0.12, 0.72, 0.16], [0.88, 0.3, 0.14], [0.6, 0.86, 0.16]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W, H)]), 4)}${stage(W, H, wide ? 17 : 9, 5)}${lawns}${steps.map(p => road(p, 8)).join('')}${road(walk, wide ? 22 : 18)}
+  return `<svg class="hn-ground ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><radialGradient id="hn-light"><stop offset="0" stop-color="#FFE09A" stop-opacity=".62"/><stop offset=".55" stop-color="#FFC65E" stop-opacity=".22"/><stop offset="1" stop-color="#FFC65E" stop-opacity="0"/></radialGradient><rect class="sc-land" width="${W}" height="${H}"/>${night(W, H, wide, look)}${contours([[0.12, 0.72, 0.16], [0.88, 0.3, 0.14], [0.6, 0.86, 0.16]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W, H)]), 4)}${stage(W, H, wide ? 17 : 9, 5)}${lawns}${steps.map(p => road(p, 8)).join('')}${road(walk, wide ? 22 : 18)}
     ${puts(scatter(W, H, wide ? 40 : 26, GROW[look], free, 9).map(p => [p[0], p[1], p[2], p[3] * (wide ? 1 : 0.75)]))}${lamps}${wide ? line(60, 340, 202) + line(340, 460, 202) + line(460, 740, 202) : line(148, 188, 90) + line(148, 188, 270) + line(148, 188, 450)}${grain(W, H)}</svg>`;
 }
 /** Where a visitor stands: by a stall (n), or at the gate (-1). `here`: everyone in the same place. */
@@ -54,6 +62,6 @@ export function spot(name, n, i, here) {
 /** What changes: the stalls (closed ones dark) and the visitors. where: the place of each seat. */
 export function fairSVG(name, look, open, where, names) {
   const { W, H, k, at } = SHAPES[name];
-  return `<svg class="hn-ground top ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${at.map(([x, y], n) => `<g class="hn-art ${open.includes(n) ? '' : 'shut'}">${put(ART[look][n], x, y, k)}</g>`).join('')}
+  return `<svg class="hn-ground top ${name}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${at.map(([x, y], n) => (open.includes(n) ? pool(x, y, k) : '')).join('')}${at.map(([x, y], n) => `<g class="hn-art ${open.includes(n) ? '' : 'shut'}">${put(ART[look][n], x, y, k * (['wheel', 'sparks', 'tower'].includes(ART[look][n]) ? 1.15 : 1.3))}</g>`).join('')}
     ${where.map((n, i) => { const [x, y] = spot(name, n, i, where.flatMap((m, j) => (m === n ? [j] : []))); return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g data-man="${i}">${person(i, markOf(names, i))}</g></g>`; }).join('')}</svg>`;
 }

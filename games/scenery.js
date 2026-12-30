@@ -54,6 +54,7 @@ export const sceneDefs = (extra = {}) => `<svg style="position:absolute;width:0;
 .sc-t0,.sc-t1,.sc-t2,.sc-t3{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}.sc-t0{fill:var(--t0)}.sc-t1{fill:var(--t1)}.sc-t2{fill:var(--t2)}.sc-t3{fill:var(--t3)}
 .sc .sh{opacity:var(--sc-dim,.3)}.sc .sh *{fill:var(--sc-cast,#2a1608)!important;stroke:var(--sc-cast,#2a1608)!important}.sc .sh .k{fill:none!important}
 .sc-under{fill:var(--sc-cast,#2a1608);opacity:var(--sc-dim,.3)}.sc-under.ln{fill:none;stroke:var(--sc-cast,#2a1608);stroke-linecap:round;stroke-linejoin:round}
+.sc-far{--sc-wall:var(--sc-far1);--sc-wall2:var(--sc-far2);--sc-roof:var(--sc-far2);--sc-roof2:var(--sc-far2);--sc-stone:var(--sc-far1);--sc-leaf:var(--sc-far1);--sc-leaf2:var(--sc-far2);--sc-trunk:var(--sc-far2);--sc-door:var(--sc-far2);--sc-hay:var(--sc-far1);--sc-ink:var(--sc-far2);--sc-win:var(--sc-farwin,var(--sc-far1));--sc-dim:0;--sc-edge:rgb(255 248 228 / .16)}
 .sc-c1,.sc-c2,.sc-c3{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}.sc-c1{fill:color-mix(in srgb,var(--sc-grass,#cfdcaa) 66%,var(--sc-hill,#a9bd7c))}.sc-c2{fill:color-mix(in srgb,var(--sc-grass,#cfdcaa) 30%,var(--sc-hill,#a9bd7c))}.sc-c3{fill:color-mix(in srgb,var(--sc-hill,#a9bd7c) 82%,var(--sc-hill2,#93aa69))}
 .sc-f1,.sc-f2{stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:1}.sc-f1{fill:var(--sc-frame,color-mix(in srgb,var(--sc-grass,#cfdcaa) 38%,var(--sc-leaf2,#5c8253)))}.sc-f2{fill:var(--sc-frame2,color-mix(in srgb,var(--sc-frame,var(--sc-leaf2,#5c8253)) 55%,var(--sc-grass,#cfdcaa)))}
 .sc-deep{fill:color-mix(in srgb,var(--sc-water,#9cc7d8) 72%,var(--sc-cast,#1b3f55))}.sc-deep.ln{fill:none;stroke:color-mix(in srgb,var(--sc-water,#9cc7d8) 72%,var(--sc-cast,#1b3f55));stroke-linecap:round;stroke-linejoin:round}.sc-glint{fill:color-mix(in srgb,var(--sc-water,#9cc7d8) 82%,#fff)}.sc-beach{fill:var(--sc-shore,#e9dcb4);stroke:var(--sc-edge,rgb(255 248 228 / .6));stroke-width:.8}
@@ -114,6 +115,8 @@ export function tiers(W, H, n, { amp = 8, len = 60, k = 1, cls = ['sc-t0', 'sc-t
 }
 /** Distance from a place to a straight piece of way. */
 export const beside = ([a, b], [c, d], x, y) => { const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); return Math.hypot(x - a - u * t, y - b - v * t); };
+/** The skyline: a row of pieces far away, cut from two papers (--sc-far1, --sc-far2) with their windows lit, standing on y. dy: how much they go up and down. */
+export const far = (W, y, kinds, { gap = 46, s = 1.2, k = 1, dy = 8 } = {}) => `<g class="sc-far">${Array.from({ length: Math.ceil(W / gap) + 1 }, (_, i) => put(kinds[Math.floor(noise(k * 7 + i) * kinds.length)], i * gap + noise(k * 11 + i) * gap * 0.3 - gap * 0.2, y + noise(k * 13 + i) * dy, s * (0.85 + noise(k * 17 + i) * 0.4))).join('')}</g>`;
 /** Keeps a drawing that never changes, so that a board drawn again at every tap does not work it out again. */
 const kept = new Map();
 export const keep = (key, make) => { if (!kept.has(key)) kept.set(key, make()); return kept.get(key); };
