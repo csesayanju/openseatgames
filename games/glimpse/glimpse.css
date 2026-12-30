@@ -285,3 +285,12 @@
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
 .gl .gl-g.now .gl-gn,.gl .gl-g.now .gl-gt,.gl .gl-label .lore-btn{color:color-mix(in srgb,var(--accent) 78%,var(--ink))} .gl .gl-item:not(.back){border-color:color-mix(in srgb,var(--k) 65%,var(--ink))} .gl .gl-item.back{border:2px solid var(--ink)} .gl .gl-g.past{opacity:1} .gl .gl-g.past .gl-item{filter:none;opacity:.72} .gl .gl-g.past .gl-item .v{color:var(--ink)} .gl .gl-lv i.gone{opacity:.8} .gl .gl-coins{color:color-mix(in srgb,var(--brass) 40%,var(--ink))} .gl .gl-own{color:color-mix(in srgb,var(--k) 50%,var(--ink))} .gl .gl-item:not(.back)>.v{color:color-mix(in srgb,currentColor 60%,var(--ink))} .gl .gl-call1.in i{color:var(--ink)}
+
+/* == third pass: twenty two lots drawn, each collection richer with its worth == */
+.gl-art{display:block;width:46px;height:auto;stroke:#2B1810;stroke-width:.9;stroke-linejoin:round;flex:none} .gl-art .l{fill:none;stroke-linecap:round}
+.gl-item:not(.back):not(.gav){--card:#FFF9EC;background:linear-gradient(180deg,color-mix(in srgb,var(--k) 20%,var(--card)) 0 var(--sh,68%),color-mix(in srgb,var(--k) 55%,#2B1810) var(--sh,68%) calc(var(--sh,68%) + 2px),var(--panel) 0)}
+.gl .gl-item:not(.back) .v{color:color-mix(in srgb,var(--k) 55%,#2B1810);z-index:1;background:#FFF9EC;border-radius:0 0 6px 0;left:0;top:0;padding:1px 5px 2px 4px}
+.gl-kind{position:absolute;right:4px;top:4px;display:flex;color:color-mix(in srgb,var(--k) 62%,#2B1810)} .gl .gl-item .gl-kind .ico{font-size:13px;margin:0} .gl .gl-item.seen .gl-kind{display:none}
+.gl-item.sm{--sh:100%} .gl-item.sm .gl-art{width:33px;margin-top:8px} .gl .gl-item.sm .gl-kind .ico{font-size:10px} .gl .gl-item.sm .gl-kind{right:2px;top:2px} .gl-tab .gl-item.sm .gl-art{width:25px;margin-top:6px} .gl-tab .gl-item.sm .gl-kind{display:none}
+@media (min-width:561px){.gl .gl-trunk .gl-item .gl-art{width:64px}}
+@media (max-width:560px){.gl[data-ptab] .gl-trunk .gl-item:not(.back){--sh:36px;padding:0;justify-content:flex-start;gap:3px} .gl[data-ptab] .gl-trunk .gl-item .gl-art{width:34px;margin:0} .gl[data-ptab] .gl-trunk .gl-item .nm{letter-spacing:-.045em} .gl[data-ptab] .gl-strip .gl-item .gl-art{width:28px;margin-top:8px}}
