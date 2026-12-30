@@ -1,7 +1,7 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
 import { panes } from '../panes.js?v=my93iful';
-import { SCENE_DEFS, contours, stage, grain, puts, scatter, beside, blob, sheet, keep, engine, markOf } from '../scenery.js?v=my93iful';
+import { sceneDefs, contours, stage, grain, puts, scatter, field, river, curve, noise, beside, blob, sheet, keep, engine, markOf } from '../scenery.js?v=my93iful';
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
   START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=my93iful';
 import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=my93iful';
@@ -26,18 +26,38 @@ const loco = (n, col = 'currentColor') => `<svg class="sr-loco" viewBox="0 0 32 
 /** The Reach in winter (dunes for Desi, wet green fields for Bangla): drifts, pines, peaks where a track costs 3 and lakes where it costs 4. */
 const reach = (look, tall, X, Y, W, H, P) => keep(`sr${look}${tall}`, () => {
   const at = NODES.map((_, i) => P(i)), grow = { desi: ['palm', 'bush', 'cow', 'bush'], bangla: ['palm', 'tree', 'banana', 'hay', 'hut'] }[look] || ['pine', 'pine', 'pine', 'bush'];
-  const free = (x, y) => x > 30 && x < X + W - 26 && y > Y + 44 && y < Y + H - 16 && at.every(([a, b], i) => Math.abs(a - x) > (NODES[i].c ? 88 : 48) || y - b < -34 || y - b > 62) && EDGES.every(([a, b]) => beside(at[a], at[b], x, y - 8) > 19);
+  const own = { desi: ['camel', 'chhatri', 'cow'], bangla: ['nouka', 'cow', 'stack2'] }[look] || ['deer', 'snowman', 'deer'];
+  const edge = (x, y) => x > X + 26 && x < X + W - 26 && y > Y + 40 && y < Y + H - 16, clear = (x, y, d) => edge(x, y) && EDGES.every(([a, b]) => beside(at[a], at[b], x, y - 8) > d);
   const mid = c => EDGES.filter(e => e[2] === c).map(([a, b]) => [(at[a][0] + at[b][0]) / 2, (at[a][1] + at[b][1]) / 2]);
-  const lakes = mid(4).map(([x, y], i) => sheet(blob(x, y, 46, 30, i + 2, 0.3), 'sc-beach', 1, 2) + `<path class="sc-deep" d="${blob(x, y, 39, 24, i + 2, 0.3)}"/><path class="sc-water" d="${blob(x + 1, y + 3, 37, 21, i + 2, 0.3)}"/>`).join('');
-  const peaks = mid(3).filter((_, i) => i < 9).flatMap(([x, y], i) => [[-34, 6, 0.62], [32, 12, 0.5]].map(([a, b, z]) => ['peak', x + a, y + b, z + (i % 3) * 0.08])).filter(([, x, y]) => at.every(([a, b]) => Math.hypot(a - x, b - y) > 54));
-  const [big, small] = { desi: ['dome', 'flat'], bangla: ['chala', 'hut'] }[look] || ['church', 'house'];
-  const homes = NODES.flatMap((N, i) => { const [x, y] = at[i], q = x > (tall ? 560 : 860) ? 1 : -1; return N.c ? [[big, x + q * 34, y + 15, 0.85], [small, x + q * 56, y + 19, 0.8]] : [[small, x + (i % 2 ? 19 : -19), y + 5, 0.8]]; });
-  return `<svg x="${X}" y="${Y}" width="${W}" height="${H}"><rect class="sc-land" width="${W}" height="${H}"/>${contours([[0.2, 0.18, 0.15], [0.62, 0.12, 0.14], [0.86, 0.36, 0.13], [0.45, 0.5, 0.16], [0.14, 0.66, 0.14], [0.72, 0.72, 0.17], [0.36, 0.88, 0.14]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W, H) * 1.1]), 14)}${stage(W, H, tall ? 11 : 15, 21)}</svg>${lakes}${puts([...homes, ...peaks, ...scatter(X + W, Y + H, 44, grow, free, 12)])}`;
+  // a frozen river runs down from the hills through both lakes to the edge of the map
+  const [l1, l2] = mid(4), bed = tall ? [[W * 0.52, Y - 20], [W * 0.62, H * 0.24], [W * 0.5, H * 0.5], l1, l2, [W * 0.6, Y + H + 20]] : [[W * 0.52, Y - 20], [W * 0.66, H * 0.36], [W * 0.75, H * 0.2], l1, l2, [W * 0.83, Y + H + 20]];
+  const lakes = river(curve(bed), 11) + [l1, l2].map(([x, y], i) => sheet(blob(x, y, 50, 33, i + 2, 0.3), 'sc-beach', 1, 2) + `<path class="sc-deep" d="${blob(x, y, 43, 27, i + 2, 0.3)}"/><path class="sc-water" d="${blob(x + 1, y + 3, 41, 24, i + 2, 0.3)}"/><path class="sc-wave" d="M${x - 26} ${y + 12}l14-5M${x + 6} ${y - 12}l16 5M${x + 10} ${y + 14}l10-6"/>`).join('');
+  // a ridge of peaks wherever a track costs 3
+  const peaks = mid(3).flatMap(([x, y], i) => [[-44, 4, 0.72], [-14, -13, 0.5], [30, 4, 0.8], [56, 14, 0.5]].map(([a, b, z]) => ['peak', x + a, y + b, z + (i % 3) * 0.07])).filter(([, x, y, z]) => edge(x, y) && at.every(([a, b], i) => Math.hypot(a - x, (b - y + 14) * 1.2) > (NODES[i].c ? 62 : 46)) && EDGES.every(([a, b, k]) => k === 3 || beside(at[a], at[b], x, y - 12 * z) > 22 * z + 6));
+  // each city a small town of its own: its great building, houses round it, and a yard by the line
+  const [big, small, tallOne] = { desi: ['dome', 'flat', 'gate'], bangla: ['chala', 'hut', 'temple'] }[look] || ['church', 'house', 'mill'];
+  const homes = NODES.flatMap((N, i) => { const [x, y] = at[i], q = x > (tall ? 560 : 860) ? 1 : -1, set = i % 2 ? tallOne : big;
+    return N.c ? [[set, x + q * 38, y + 6, 0.8], [small, x + q * 62, y + 12, 0.8], [small, x + q * 50, y + 26, 0.85], [small, x + q * 28, y + 33, 0.75], [small, x - q * 6, y + 38, 0.7], [small, x + q * 74, y + 28, 0.65]].filter(([, a]) => a > X + 14 && a < X + W - 14)
+      : [[small, x + (i % 2 ? 20 : -20), y + 4, 0.8], [small, x + (i % 2 ? 36 : -36), y + 10, 0.65], [small, x + (i % 2 ? -21 : 21), y + 6, 0.6]]; });
+  const off = (x, y, r) => at.every(([a, b], i) => Math.abs(a - x) > (NODES[i].c ? 92 : 50) + r || y - b < -34 - r || y - b > 56 + r) && peaks.every(q => Math.hypot(q[1] - x, q[2] - y) > 34 * q[3] + r) && [l1, l2].every(q => Math.hypot(q[0] - x, q[1] - y) > 54 + r) && curve(bed).every(q => Math.hypot(q[0] - x, q[1] - y) > 14 + r);
+  // farms where there is room for them, then woods in stands, not one by one, and who lives there
+  const farms = scatter(X + W, Y + H, 78, [0], (x, y) => clear(x, y, 34) && off(x, y, 20), 5), plots = farms.map(([, x, y], i) => field(x, y, 44, 26, i + 3, i % 2 ? 'sc-field' : 'sc-field2')).join('');
+  const wild = farms.map(([, x, y], i) => [i % 3 ? own[i % own.length] : small, x + 4, y + 3, i % 3 ? 0.8 : 0.7]);
+  const woods = scatter(X + W, Y + H, 25, grow, (x, y) => noise(Math.floor(x / 86) * 5 + Math.floor(y / 86) * 37 + 2) > 0.36 && clear(x, y, 17) && off(x, y, 2) && farms.every(q => Math.abs(q[1] - x) > 32 || Math.abs(q[2] - y) > 24), 12);
+  return `<svg x="${X}" y="${Y}" width="${W}" height="${H}"><rect class="sc-land" width="${W}" height="${H}"/>${contours([[0.2, 0.18, 0.15], [0.62, 0.12, 0.14], [0.86, 0.36, 0.13], [0.45, 0.5, 0.16], [0.14, 0.66, 0.14], [0.72, 0.72, 0.17], [0.36, 0.88, 0.14]].map(([x, y, r]) => [x * W, y * H, r * Math.min(W, H) * 1.1]), 14)}${stage(W, H, tall ? 11 : 15, 21)}</svg>${lakes}${plots}${puts([...homes, ...peaks, ...wild, ...woods])}`;
 });
+/** This game's own pieces. */
+const OWN = {
+  deer: '<path class="t" d="M-9-8q4-4 13-3l3-7 6 1 1 3-5 2-2 7-2 1v4H3v-4h-8v4h-2v-5z"/><path class="n k" d="M7-18l-3-6M7-18l4-6M5-21l-4-1M10-21l4-1"/>',
+  snowman: '<circle class="w" cy="-6" r="7"/><circle class="w" cy="-16" r="5"/><path class="d" d="M-5-19H5v2H-5zM-3-25h6v6h-6z"/><path class="r" d="M-5-13H5l3 6-3 1-2-5h-8zM1-16l6 1-6 1z"/>',
+  camel: '<path class="y" d="M-13 0v-13q1-7 7-6l3-5 4 5 5 1 2-10 7 1 1 3-5 1-2 11-3 3V0H4v-8h-10v8z"/><path class="r" d="M-7-17q5-6 9 0l1 5h-10z"/>',
+  chhatri: '<path class="s" d="M-12 0v-3h24v3zM-10-3v-12h2.500v12zM7.500-3v-12H10v12zM-1.200-3v-12h2.500v12z"/><path class="r2" d="M-13-15q2-11 13-12 11 1 13 12z"/><path class="n k" d="M0-27v-5"/>',
+  stack2: '<path class="y" d="M-10 0v-9Q-9-19 0-21 9-19 10-9V0z"/><path class="n k" d="M-6-1-3-15M0-1v-17M6-1 3-15M0-21v-5"/>',
+};
 const PHASE = { build: 'Building', move1: 'First haul', move2: 'Second haul' };
 /** Top-left corner of a city's i-th goods cube (14 map units square), beside the city. */
 const cubeAt = (x, y, i, portrait) => [x > (portrait ? 560 : 860) ? x - 40 - (i % 3) * 17 : x + 26 + (i % 3) * 17, y - 14 + Math.floor(i / 3) * 17];
-const HIT = 42; // tap circle radius in map units: the map is about 0.54 px a unit on a 360px phone, so 45px across
+const HIT = 42; // tap circle radius in map units: the map is about 0.52 px a unit on a phone, so 44px across
 /** The tap target nearest to where a tap landed on overlapping tap circles (or glowing routes): the one whose
  *  town, cube or line is closest, so a cube beside its city, or a town at the end of a route, isn't stolen. */
 function nearest(svg, e) {
@@ -75,7 +95,7 @@ export function mount(el, ctx) {
   const cube = (c, cls = '') => cubeOf(c, cls, GOOD);
   const fold = window.matchMedia && matchMedia('(max-width: 620px)').matches ? '' : 'open'; // phones start with the long panels folded
   el.innerHTML = `<div class="sr-board">
-    <div class="sr-left"><section class="sr-pane sr-mapwrap">${SCENE_DEFS}<div data-r="map"></div></section>${(LOOK && LOOK.rules) || rules(S)}</div>
+    <div class="sr-left"><section class="sr-pane sr-mapwrap">${sceneDefs(OWN)}<div data-r="map"></div></section>${(LOOK && LOOK.rules) || rules(S)}</div>
     <div class="sr-right">
       <section class="sr-pane" data-r="status"></section>
       <section class="sr-pane"><h2 class="sr-label">${S.companies}</h2><div data-r="players"></div></section>
@@ -116,17 +136,20 @@ export function mount(el, ctx) {
   function mapSVG() {
     const v = V(), me = you(), act = canAct();
     const portrait = el.clientWidth > 0 && el.clientWidth < 620, names = R().seats.map((_, i) => nameOf(i)), rides = [];
-    const P = i => (portrait ? [NODES[i].y + 20, NODES[i].x + 20] : [NODES[i].x + 20, NODES[i].y + 20]);
+    const P = i => (portrait ? [NODES[i].y + 20, 26 + NODES[i].x * 0.64] : [NODES[i].x + 20, NODES[i].y + 20]);
     const edges = new Set(), path = [], dests = new Set();
     if (act && !moving()) linkOptions(v, me).forEach(o => edges.add(o.e));
     if (act && moving() && pick) myDeliveries().filter(d => d.node === pick.node && d.color === pick.color).forEach(d => dests.add(d.path[d.path.length - 1]));
     if (sheet && sheet.kind === 'haul' && sheet.d) path.push(...sheet.d.path);
     const onPath = new Set(path.slice(1).map((n, i) => `${Math.min(n, path[i])}-${Math.max(n, path[i])}`));
-    let s = `<svg viewBox="${portrait ? '0 -16 640 1016' : '0 -6 1000 646'}" class="sr-map" role="group" aria-label="Map of ${S.land}">`;
-    const [X, Y, W, H] = portrait ? [0, -16, 640, 1016] : [0, -6, 1000, 646];
+    let s = `<svg viewBox="${portrait ? '0 0 640 690' : '0 -6 1000 646'}" class="sr-map" role="group" aria-label="Map of ${S.land}">`;
+    const [X, Y, W, H] = portrait ? [0, 0, 640, 690] : [0, -6, 1000, 646];
     s += `<g pointer-events="none" aria-hidden="true">${reach(ctx.skin || '', portrait, X, Y, W, H, P)}</g>`;
+    // a route's number (or its train) stands at the middle, or as near to it as keeps clear of every town's name, square and goods
+    const w = portrait ? 56 : 42, clear = (x, y) => NODES.every((N, i) => { const [a, b] = P(i); return !N.c || ((Math.abs(x - a) > w || y < b - 56 || y > b - 12) && (Math.abs(x - a) > 32 || Math.abs(y - b) > 32) && (!(portrait ? x - a > 0 === a <= 560 : x - a > 0 === a <= 860) || Math.abs(x - a) > 72 || y < b - 24 || y > b + 14)); });
+    const spot = (x1, y1, x2, y2) => { const at = q => [x1 + (x2 - x1) * q, y1 + (y2 - y1) * q], q = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65, 0.3, 0.7].find(q => clear(...at(q))); return at(q || 0.5); };
     EDGES.forEach(([a, b, cost], e) => {
-      const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e), [mx, my] = spot(x1, y1, x2, y2);
       const hot = onPath.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
       if (l) s += `<line class="sr-case" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="sr-track" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/><line class="sr-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       else s += `<line class="sr-route c${cost} ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
@@ -267,7 +290,7 @@ export function mount(el, ctx) {
   // what just happened: new track is laid, a cube travels to its city, and everyone whose track it used earns
   const moves = mover(el, { you, show(e, k) {
     const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.sr-purse');
-    if (e.k === 'link') k.fly(home(e.p), k.one(`[data-l="${e.e}"]`), k.bit(loco(1).replace(/<\/svg>.*/, '</svg>')));
+    if (e.k === 'link') { const t = k.one(`[data-l="${e.e}"]`); k.lay([t]); k.scraps(t, ['#8A5A34', '#FFFDF6', '#9DB6C6'], { n: 7, spread: 40, up: 18, delay: 260 }); k.fly(home(e.p), t, k.bit(loco(1).replace(/<\/svg>.*/, '</svg>'))); }
     else if (e.k === 'deliver') { k.fly(k.one(`.sr-city[data-town="${e.from}"]`), k.one(`.sr-city[data-town="${e.to}"]`), cube(e.color)); Object.entries(e.pay).forEach(([i, n]) => k.float(home(+i), `+${n}`, { delay: 700, cls: cls(+i) })); }
     else if (e.k === 'share') k.float(home(e.p), `+${SHARE_CASH}`, { cls: cls(e.p) });
     else if (e.k === 'upgrade') k.bump(e.p === you() ? k.one('.sr-purse .sr-lo') : k.one(`[data-seat="${e.p}"] .sr-lo`));
