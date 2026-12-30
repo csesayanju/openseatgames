@@ -212,3 +212,13 @@
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
 .nf .nf-plus{color:color-mix(in srgb,var(--accent) 70%,var(--ink))} .nf .nf-cold{background:color-mix(in srgb,var(--drink) 60%,#0C0A14);color:#fff} .nf .nf-crave.won{opacity:1;background:none} .nf .nf-cv{color:color-mix(in srgb,var(--c) 60%,var(--ink))} .nf .nf-free{color:color-mix(in srgb,var(--sour) 60%,var(--ink))} .nf .nf-card:not(.sel){border-color:color-mix(in srgb,var(--c) 65%,var(--ink))}
+
+/* == third pass: every dish drawn, three kitchens of twenty == */
+.nf-dish{display:block;width:64px;height:auto;stroke:#3A1D12;stroke-width:.9;stroke-linejoin:round;overflow:visible} .nf-dish .l{fill:none;stroke-linecap:round}
+.nf-ck{position:absolute;right:6px;top:4px;font-size:15px;line-height:1;color:color-mix(in srgb,var(--c) 72%,var(--ink));display:flex} .nf-market .nf-ck{top:21px}
+.nf .nf-cico{font-size:inherit;margin:0} .nf .nf-card{padding-top:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#FFF9EC) 0 var(--shelf,62px),color-mix(in srgb,var(--c) 45%,#3A1D12) var(--shelf,62px) calc(var(--shelf,62px) + 2px),var(--panel) 0)}
+.nf .nf-market .nf-card{--shelf:98px;padding-top:36px}
+.nf .nf-cv,.nf .nf-ck{color:color-mix(in srgb,var(--c) 60%,#2A140C)}
+.nf-big .nf-dish{width:112px} .nf-big{flex:none;padding:6px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,#FFF9EC)} .pf-fly .nf-dish{width:58px}
+@media (min-width:561px){.nf .nf-card{--shelf:76px;padding-top:22px} .nf .nf-market .nf-card{--shelf:102px;padding-top:36px} .nf .nf-market .nf-dish{width:92px}}
+@media (max-width:560px){.nf .nf-dish{width:54px} .nf .nf-ck{font-size:12px;right:4px} .nf[data-ptab] .nf-hand .nf-card{--shelf:58px;padding-top:16px} .nf[data-ptab] .nf-market .nf-card{--shelf:78px;padding-top:36px} .nf .nf-big .nf-dish{width:96px}}

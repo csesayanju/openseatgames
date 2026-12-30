@@ -2,6 +2,7 @@
 // the server decides what is legal.
 import { panes } from '../panes.js?v=my93iful';
 import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=my93iful';
+import { dishArt } from './dishes.js?v=my93iful';
 import { DISH_LORE, CRAVING_LORE } from './lore.js?v=my93iful';
 import { BANGLA } from './bangla.js?v=my93iful';
 import { DESI } from './desi.js?v=my93iful';
@@ -70,7 +71,7 @@ export function mount(el, ctx) {
   /** A dish card. attrs: extra attributes for the button. */
   const card = (c, attrs = '', label = cardLabel(c), cls = '') => { const x = CARDS[c];
     return `<button type="button" class="nf-card cu-${x.cu} v${x.v} ${cls}" ${attrs} aria-label="${esc(label)}">
-      <span class="nf-cv" aria-hidden="true">${x.v}</span><span class="nf-cico">${ico(x.cu)}</span><span class="nf-cd">${esc(x.d)}</span><span class="nf-cc">${CN[x.cu]}</span></button>`; };
+      <span class="nf-cv" aria-hidden="true">${x.v}</span><span class="nf-ck" aria-hidden="true">${ico(x.cu)}</span><span class="nf-cico">${dishArt(x.d, ctx.skin || '')}</span><span class="nf-cd">${esc(x.d)}</span><span class="nf-cc">${CN[x.cu]}</span></button>`; };
   const mini = c => { const x = CARDS[c]; return `<button type="button" class="nf-mini cu-${x.cu}" data-lore="${c}" aria-label="${esc(cardLabel(c))}">${ico(x.cu)}${x.v}</button>`; };
 
   function logText(e) {
@@ -166,7 +167,7 @@ export function mount(el, ctx) {
         take = `${full ? `<p class="nf-miss">Your hands are full. Serve a platter first.</p>` : broke ? `<p class="nf-miss">You need ${pl(cost, 'lantern', 'lanterns')} and you have ${p.coins}.</p>` : ''}
           <button type="button" class="nf-btn primary" data-s="take" ${full || broke ? 'disabled' : ''}>${cost ? `Take it for ${pl(cost, 'lantern', 'lanterns')}` : 'Take it for free'}</button>`;
       }
-      body = `<div class="lore-head"><span class="nf-sico cu-${x.cu}">${ico(x.cu)}</span><h2>${esc(x.d)}</h2></div>
+      body = `<div class="lore-head"><span class="nf-big cu-${x.cu}">${dishArt(x.d, ctx.skin || '')}</span><span class="nf-sico cu-${x.cu}">${ico(x.cu)}</span><h2>${esc(x.d)}</h2></div>
         <p class="lore-rule">${CN[x.cu]} · worth ${x.v}</p>
         <div class="lore-box"><span class="lore-where">${PIN}<span>${esc(from)}</span></span><p>${esc(fact)}</p></div>
         <div class="nf-actrow">${take}<button type="button" class="nf-btn" data-s="close">Close</button></div>`;
@@ -185,12 +186,12 @@ export function mount(el, ctx) {
   }
 
   // what just happened: a dish goes from its stall to whoever took it; a platter's points rise above it
-  const token = c => `<span class="cu-${CARDS[c].cu}" style="color:var(--c)">${ico(CARDS[c].cu)}</span>`;
+  const token = c => `<span class="cu-${CARDS[c].cu}" style="color:var(--c)">${dishArt(CARDS[c].d, ctx.skin || '')}</span>`;
   const moves = mover(el, { you: () => R().you, keep: ['[data-m]', '[data-h]'], show(e, k, a) {
     const me = e.p === R().you, home = k.seat(e.p, '.nf-hand');
     if (e.k === 'take') { const to = (me && k.one(`[data-h="${e.c}"]`)) || home; k.fly(k.was('[data-m]', e.slot), to, token(e.c), { onLand: () => k.bump(to) }); }
     else if (e.k === 'serve') { const s = k.seat(e.p); e.cards.forEach((c, n) => { const h = me && a.players[e.p].hand ? a.players[e.p].hand.indexOf(c) : -1; if (h >= 0) k.fly(k.was('[data-h]', h), s, token(c), { delay: n * 80 }); });
-      e.cr.forEach(id => k.bump(k.one(`[data-crave="${id}"]`))); k.float(me ? home : s, `+${e.pts + e.cr.length * CRAVING_PTS}`, { delay: 500, cls: me ? 'me' : '' }); }
+      e.cr.forEach(id => k.bump(k.one(`[data-crave="${id}"]`))); k.scraps(me ? k.one('.nf-hand') : s, ['#FFD27A', '#FF9A7A', '#9FE0C4', '#E77FA5'], { n: 14, spread: 80, up: 50, delay: 420 }); k.float(me ? home : s, `+${e.pts + e.cr.length * CRAVING_PTS}`, { delay: 500, cls: me ? 'me' : '' }); }
   } });
 
   const TAPS = 'button,[data-s]'; // what a tap (or Enter/Space, see keys.js) acts on
