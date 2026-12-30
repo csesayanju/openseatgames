@@ -260,3 +260,5 @@
 :root:not([data-theme="light"]) .gl{--veil:rgb(16 7 2 / .45); --kraft:#B98F5C}
 }
 :root[data-theme="dark"] .gl{--veil:rgb(16 7 2 / .45); --kraft:#B98F5C}
+/* phones: number, item and name each have their own place; the eye sits on the card's corner, not on the item */
+@media (max-width:560px){.gl[data-ptab] .gl-trunk .gl-item:not(.back)>.ico{font-size:20px;margin-left:12px} .gl[data-ptab] .gl-trunk .gl-item .nm{line-height:1} .gl .gl-trunk .gl-eye{right:-5px;top:-5px;padding:2px;border-radius:50%;background:#2A1812} .gl .gl-trunk .gl-eye .ico{font-size:12px}}
