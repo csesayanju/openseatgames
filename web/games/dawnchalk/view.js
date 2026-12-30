@@ -234,6 +234,7 @@ export function mount(el, ctx) {
     if (e.k !== 'step' || !b.shown) return;
     const mineNow = b.shown.picks[you()];
     if (mineNow) (mineNow.copies || []).forEach(c => k.bump(k.one(`[data-r="mine"] .dc-cell`, c)));
+    if (mineNow && (mineNow.copies || []).length) k.scraps(k.one(`[data-r="mine"] .dc-cell`, mineNow.copies[0]), ['#FFFDF6', '#F29BB2', '#E9B04A', '#7DB2E8'], { n: 8, spread: 44, up: 26, size: 6, delay: 120 });
     e.res.forEach(([g], i) => { const at = i === you() ? k.one('[data-r="mine"]') : k.one(`[data-seat="${i}"]`); if (g) k.float(at, `${g > 0 ? '+' : '−'}${Math.abs(g)}`, { delay: 250, cls: i === you() ? 'me' : '' }); });
   } });
 
