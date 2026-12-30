@@ -1,7 +1,7 @@
 /* Tidemark board styles, scoped to .tm. A floating market at dawn: price board and river on the left,
    your goods, traders and the log on the right. Stacks on phones. */
 .tm{
-  --bg:#F4EDE2; --pane:#FBF6EE; --panel:#FFFFFF; --ink:#2A1E14; --muted:#7A6654; --line:#E2D4C0; --accent:#C2502A; --accent-ink:#FFFFFF;
+  --bg:#F4EDE2; --pane:#FBF6EE; --panel:#FFFFFF; --ink:#2A1E14; --muted:#695848; --line:#E2D4C0; --accent:#C2502A; --accent-ink:#FFFFFF;
   --rice:#A97A14; --mango:#D9661A; --fish:#2C74A6; --tea:#3F7F33; --silk:#A93370; --gold:#C99312; --water:#2E5E86;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
   --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -151,7 +151,7 @@
 /* Bangla look (Nodir Haat): a laal paar sada sari, white with a red border, and river-mud gold. Same board. */
 .tm.bangla{
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
-  --bg:#FAF4EA; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#2B1610; --muted:#7D5F50; --line:#EBD7C4; --accent:#B91C1C; --accent-ink:#FFFFFF;
+  --bg:#FAF4EA; --pane:#FFFBF4; --panel:#FFFFFF; --ink:#2B1610; --muted:#6C5245; --line:#EBD7C4; --accent:#B91C1C; --accent-ink:#FFFFFF;
   --gold:#B8860B; --water:#2F6B7A; --tm-leafvein:#FFFBF4; --tm-coinline:#FFFBF4; --display:"Fraunces", "Tiro Bangla", Georgia, serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tm.bangla{
   --bg:#170F0D; --pane:#201614; --panel:#2A1D1A; --ink:#F6E9DF; --muted:#BFA394; --line:#43302A; --accent:#F87171; --accent-ink:#1F0707;
@@ -167,7 +167,7 @@
 
 /* Desi look: a backwater market in coconut green and kasavu gold, with the name in Devanagari. Same board. */
 .tm.desi{
-  --bg:#F1F0E2; --pane:#FAF9EE; --panel:#FFFFFF; --ink:#1E2414; --muted:#626A50; --line:#DCDBC2; --accent:#2F6B2A; --accent-ink:#FFFFFF;
+  --bg:#F1F0E2; --pane:#FAF9EE; --panel:#FFFFFF; --ink:#1E2414; --muted:#545B45; --line:#DCDBC2; --accent:#2F6B2A; --accent-ink:#FFFFFF;
   --gold:#B8860B; --water:#2B6A6E; --tm-leafvein:#FAF9EE; --tm-coinline:#FAF9EE}
 .tm.desi .tm-pane{border-top:3px solid var(--gold)}
 .tm.desi .tm-left::before{content:"कोच्चि बाज़ार";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
@@ -246,3 +246,10 @@
 :root[data-theme="dark"] .tm{--awn:#7E3226; --awn2:#B7A68B}
 :root[data-theme="dark"] .tm.desi{--awn:#7F2D5C}
 :root[data-theme="dark"] .tm.bangla{--awn:#1F5239}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.tm .tm-chip,.tm .tm-price,.tm .tm-nk{color:color-mix(in srgb,var(--g,var(--muted)) 52%,var(--ink))}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tm .tm-boat{border-color:color-mix(in srgb,var(--g) 60%,#fff)}
+}
+:root[data-theme="dark"] .tm .tm-boat{border-color:color-mix(in srgb,var(--g) 60%,#fff)}
