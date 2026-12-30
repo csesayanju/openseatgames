@@ -2,7 +2,7 @@
 // The town is a small English one, a mohalla or a para by the river, depending on the look.
 // Voters have a shape as well as a colour for each seat, so nobody has to tell colours apart.
 import { DISTRICTS, VOTES, free } from './engine.js?v=my93iful';
-import { put, waves, sheet } from '../scenery.js?v=my93iful';
+import { put, waves, sheet, far } from '../scenery.js?v=my93iful';
 
 /** A seat's voter, drawn around 0,0: circle, square, triangle, diamond, star. */
 export const SHAPE = [
@@ -43,8 +43,6 @@ const STREETS = 'M235 0 242 150 240 222 230 330 242 452 240 500 235 668M485 0 47
 const BOARD = { station: [118, 226], lantern: [360, 188], clock: [602, 304], harbour: [118, 556], market: [360, 418], duck: [360, 630], orchard: [602, 552] };
 
 /** This game's own drawings: a train, a clock tower, a cinema, a fruit tree and a duck. */
-const train = c => `<g class="sc" transform="translate(140 296)"><path style="fill:${c}" d="M-52-6v-34q0-6 6-6h78q18 0 20 24v16z"/><path class="n" style="fill:#FFF3D6;opacity:.85" d="M-46-22h92v5h-92z"/><path class="a" d="M-44-40h16v13h-16zM-22-40h16v13h-16zM0-40h16v13H0zM24-40h8q9 1 11 13H24z"/><circle class="d" cx="-34" cy="-4" r="7"/><circle class="d" cx="-14" cy="-4" r="7"/><circle class="d" cx="12" cy="-4" r="7"/><circle class="d" cx="34" cy="-4" r="7"/></g>`;
-const tower = (x, y) => `<g class="sc" transform="translate(${x} ${y})"><path class="w" d="M-17 0v-76h34V0z"/><path class="w2" d="M6 0v-76h11V0z"/><path class="r" d="M-22-76 0-102l22 26z"/><circle class="s" cy="-58" r="11"/><path class="k n" d="M0-66v8l6 3" stroke-width="2"/><path class="d" d="M-5 0v-14a5 5 0 0 1 10 0V0z"/><path class="a" d="M-4-38h8v11h-8z"/></g>`;
 const cinema = (x, y) => `<g class="sc" transform="translate(${x} ${y})"><path class="w" d="M-46 0v-30h92V0z"/><path class="r2" d="M-34-30v-14h68v14z"/><path class="s" d="M-28-41h56v8h-56z"/><path class="d" d="M-10 0v-15h20V0z"/><path class="r" d="M-40-22h20v15h-20zM20-22h20v15H20z"/><path class="g" d="m-30-19 2 3h3l-2 3 1 3-4-2-4 2 1-3-2-3h3zM30-19l2 3h3l-2 3 1 3-4-2-4 2 1-3-2-3h3z"/></g>`;
 const fruit = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><use href="#sc-tree"/><g fill="${c}"><circle cx="-5" cy="-14" r="1.600"/><circle cx="1" cy="-19" r="1.600"/><circle cx="6" cy="-13" r="1.600"/><circle cx="0" cy="-11" r="1.600"/></g></g>`;
 const duck = (x, y, k) => `<g class="sc" transform="translate(${x} ${y}) scale(${k} ${Math.abs(k)})"><path class="s" d="M-11-5q-3 0-4-4 6 1 10 0 1-7 6-7t6 6q-1 10-10 10-7 0-8-5z"/><path class="g" d="M6-12l6 2-6 1.500z"/></g>`;
@@ -53,35 +51,61 @@ const sea = (y, H, x0, x1) => `<path class="sc-land shore" d="M0 ${y - 9}Q70 ${y
 const pond = '<ellipse class="shore" cx="350" cy="638" rx="86" ry="21"/><ellipse class="sc-deep" cx="350" cy="637" rx="78" ry="17"/><ellipse class="sc-water" cx="351" cy="640" rx="76" ry="14"/>', hill = sheet('M480 330V246q56-48 118-26t132 0v110z', 'hill0', 0, -2) + sheet('M480 330V270q50-46 110-30t140 4v94z', 'hill2', 0, -2) + sheet('M480 330v-30q60-50 130-28t120-4v62z', 'hill1', 0, -2);
 const rails = '<path class="tie" d="M0 306h240" stroke-dasharray="4 9"/><path class="rail" d="M0 302h240M0 309h240"/>';
 const row = list => list.map(a => put(...a)).join('');
+const at = (x, y, k, d) => `<g class="sc" transform="translate(${x} ${y}) scale(${k})">${d}</g>`;
+/** Behind a district: a paper sun, the far roofs and a low rise, from x0 to x1, standing on y. */
+const back = (x0, x1, y, kinds, sun, gap = 34) => `${sun ? `<circle class="sun" cx="${sun}" cy="${y - 34}" r="30" opacity=".3"/><circle class="sun" cx="${sun}" cy="${y - 34}" r="19"/>` : ''}<g transform="translate(${x0} 0)">${far(x1 - x0, y + 2, kinds, { gap, s: 1.15, k: x0 + 3, dy: 4 })}</g>${sheet(`M${x0 - 9} ${y}q${(x1 - x0) / 4}-13 ${(x1 - x0) / 2 + 9}-3t${(x1 - x0) / 2 + 9}-2v300H${x0 - 9}z`, 'hill2', 0, -2)}`;
+/** A town clock of its own for each look. */
+const CLOCK = {
+  classic: '<path class="s" d="M-24 0v-7h48v7z"/><path class="w" d="M-19-7v-82h38v82z"/><path class="w2" d="M7-7v-82h12v82z"/><path class="s" d="M-23-89v-6h46v6zM-21-50v-4h42v4z"/><path class="r" d="M-20-95 0-128l20 33z"/><path class="n k" d="M0-128v-11"/><path class="g" d="M0-139l10 3-10 4z"/><circle class="s" cy="-71" r="13"/><path class="k n" d="M0-80v9l7 4" stroke-width="2.200"/><path class="d" d="M-7-7v-18a7 7 0 0 1 14 0v18z"/><path class="a" d="M-4-46h8v12h-8z"/>',
+  desi: '<path class="s" d="M-30 0v-7h60v7z"/><path class="w" d="M-24-7v-30h48v30zM-16-37v-48h32v48z"/><path class="w2" d="M8-7v-30h16v30zM6-37v-48H16v48z"/><path class="s" d="M-27-37v-5h54v5zM-20-85v-5h40v5z"/><path class="r2" d="M-14-90q-2-18 14-26 16 8 14 26zM-26-42q0-8 5-10 5 2 5 10zM16-42q0-8 5-10 5 2 5 10z"/><path class="n k" d="M0-116v-10M-21-52v-5M21-52v-5"/><circle class="s" cy="-66" r="13"/><path class="k n" d="M0-75v9l7 4" stroke-width="2.200"/><path class="d" d="M-9-7v-13q9-12 18 0v13z"/><path class="g" d="M-20-10v-10q4-5 8 0v10zM12-10v-10q4-5 8 0v10z"/>',
+  bangla: '<path class="s" d="M-22 0v-7h44v7z"/><path class="r" d="M-16-7v-88h32v88z"/><path class="n" style="fill:#000;opacity:.16" d="M6-7v-88h10v88z"/><path class="w" d="M-20-95v-6h40v6zM-18-44v-5h36v5zM-18-26v-4h36v4z"/><path class="w" d="M-13-101v-15h26v15z"/><path class="d" d="M-8-101v-8q8-8 16 0v8z"/><path class="r2" d="M-16-116Q0-124 16-116 6-124 0-136-6-124-16-116z"/><path class="n k" d="M0-136v-9"/><circle class="s" cy="-70" r="13"/><path class="k n" d="M0-79v9l7 4" stroke-width="2.200"/><path class="d" d="M-6-7v-13a6 6 0 0 1 12 0v13z"/>',
+};
+/** What runs on the rails: a steam engine, an electric one and a tram. */
+const loco = `<g transform="translate(-22 0)">${at(146, 297, 1.1, '<path class="a" d="M44-70q-10-8 0-15t-2-15 14-9q10 5 2 13t1 14-9 12z" style="fill:#fff;opacity:.8"/><path style="fill:#A8483A" d="M-66-6v-32h36v32z"/><path class="a" d="M-60-33h11v12h-11zM-46-33h11v12h-11z"/><path style="fill:#2F5D50" d="M-24-6v-44h26v14h42q14 2 14 18v12z"/><path class="s" d="M-28-54h34v6h-34z"/><path class="a" d="M-19-44h16v13h-16z"/><path class="k" style="fill:#33302E" d="M38-36l-3-22h15l-3 22z"/><path class="g" d="M14-36q7-13 14 0zM8-24h48v4H8z"/><path class="d" d="M56-10l14 10H52z"/>' + [-56, -40, -16, 4, 22, 40].map((x, i) => `<circle class="r" cx="${x}" cy="-4" r="${i > 2 ? 8 : 6.5}"/><circle class="s" cx="${x}" cy="-4" r="2.500"/>`).join(''))}</g>`;
+const electric = at(136, 297, 1.1, '<path class="n k" d="M-120-66H120" stroke-width="1.200"/><path class="n k" d="M-14-50 0-65 14-50" stroke-width="2"/><path style="fill:#2F5FA3" d="M-62-6v-38q0-6 6-6H44q14 0 18 26v18z"/><path class="n" style="fill:#F2B233" d="M-62-22H61l1 6H-62z"/><path class="a" d="M-54-43h15v14h-15zM-33-43h15v14h-15zM-12-43H3v14h-15zM9-43h15v14H9zM32-43h12q9 1 12 14H32z"/>' + [-48, -30, 10, 28, 46].map(x => `<circle class="d" cx="${x}" cy="-4" r="7"/><circle class="s" cx="${x}" cy="-4" r="2.500"/>`).join(''));
+const tram = at(120, 297, 1.15, '<path class="n k" d="M-120-78H120" stroke-width="1.200"/><path class="n k" d="M0-58 26-77" stroke-width="2"/><path class="s" d="M-58-58q0-6 8-6H50q8 0 8 6z"/><path style="fill:#F0E2BE" d="M-60-58H60v26H-60z"/><path style="fill:#2E7A55" d="M-60-32H60v26H-60z"/><path class="n" style="fill:#C9302C" d="M-60-34H60v4H-60z"/><path class="a" d="M-54-54h13v18h-13zM-37-54h13v18h-13zM-20-54H-7v18h-13zM8-54h13v18H8zM25-54h13v18H25zM42-54h13v18H42z"/><path class="d" d="M-5-54H6v44H-5z"/><circle class="g" cx="55" cy="-20" r="4"/>' + [-40, -24, 24, 40].map(x => `<circle class="d" cx="${x}" cy="-3" r="6.500"/><circle class="s" cx="${x}" cy="-3" r="2.300"/>`).join(''));
+const HERO = {
+  cross: '<path class="s" d="M-20 0v-6h40v6zM-14-6v-6h28v6z"/><path class="w" d="M-5-12v-26H5v26z"/><path class="r" d="M-13-38 0-54l13 16z"/><circle class="g" cy="-56" r="3.500"/>',
+  bandstand: '<path class="s" d="M-28 0v-7h56v7z"/><path class="n k" d="M-23-7v-24M-8-7v-24M8-7v-24M23-7v-24" stroke-width="2"/><path class="r" d="M-31-29 0-50l31 21z"/><path class="w" d="M-10-29 0-50l10 21z"/><path class="n k" d="M0-50v-7"/><circle class="g" cy="-58" r="2.500"/>',
+  chhatri: '<path class="s" d="M-28 0v-7h56v7z"/><path class="w" d="M-22-7v-20h6v20zM-7-7v-20h5v20zM2-7v-20h5v20zM16-7v-20h6v20z"/><path class="s" d="M-28-27h56v-5h-56z"/><path class="r2" d="M-20-32q-1-17 20-22 21 5 20 22z"/><path class="n k" d="M0-54v-8"/>',
+  bazaar: '<path class="w" d="M-30 0v-36h16V0zM14 0v-36h16V0z"/><path class="w2" d="M-14-20v-20h28v20z"/><path class="s" d="M-33-36h66v-6h-66z"/><path class="r2" d="M-10-42q0-11 10-15 10 4 10 15zM-30-42q0-7 6-9 6 2 6 9zM18-42q0-7 6-9 6 2 6 9z"/><path class="r" d="M-14-20q14-18 28 0z"/>',
+  banyan: '<path class="t" d="M-5 0v-22H5V0zM-24 0v-20h3V0zM-14 0v-18h2V0zM13 0v-18h2V0zM22 0v-20h3V0z"/><path class="l2" d="M-36-22q-6-14 8-18 4-14 20-12 8-7 18 0 16-1 18 12 14 5 7 18-34 7-71 0z"/><path class="l" d="M-30-26q-3-9 7-12 5-10 16-8 8-5 15 1 12 0 14 9 6 5 2 10-28 4-54 0z"/>',
+  ghat: '<path class="s" d="M-58 0h92v-7h-92zM-50-7h76v-7h-76zM-42-14h60v-7h-60z"/><use href="#sc-temple" transform="translate(-14 -20) scale(1.250)"/><path class="r" d="M20-14v-14h16l-8-7-8 0z"/><path class="n k" d="M28-14v-22"/>',
+  span: '<path class="n k" d="M-120-12H120M-78-12-50-56-18-24H18L50-56 78-12M-50-56v44M50-56v44M-34-40v28M34-40v28M-64-34v22M64-34v22M-18-24v12M18-24v12M0-24v12" stroke-width="3" style="stroke:var(--sc-far2)"/>',
+  sanko: '<path class="n k" d="M-60-6Q0-30 60-6M-60-16Q0-40 60-16M-44 6-36-24M-20 6-16-30M16 6 20-30M36 6 44-22" stroke-width="2.600" style="stroke:var(--sc-trunk)"/>',
+};
+const hero = (k, x, y, s = 1) => at(x, y, s, HERO[k]);
+const reeds = '<path class="reed" d="M262 656q-2-14-8-20M266 656q0-16 2-24M270 656q3-12 9-17M440 656q-2-12-7-17M444 656q1-13 5-19"/>';
+const grove = (c, k = 1.7) => [[528, 556], [576, 550], [624, 556], [672, 550], [544, 600], [596, 606], [648, 600], [698, 604], [522, 650], [572, 652], [676, 650]].map(([x, y]) => fruit(x, y, k, c)).join('');
 
 /** What stands in each district, drawn over its land and cut to its edges. The middle of a district stays clear for the voters. */
 const LAND = {
   classic: {
-    station: `${row([['pine', 20, 246, 1.4], ['hall', 58, 250, 1.6], ['house', 128, 246, 1.5], ['tree', 172, 248, 1.6], ['house', 208, 242, 1.3]])}${rails}${train('#A8483A')}`,
-    lantern: `${row([['house', 284, 212, 1.3], ['tall', 330, 212, 1.2], ['house', 378, 212, 1.3], ['tree', 416, 211, 1.3], ['house', 448, 212, 1.2]])}${lamps(250, 160, 222)}`,
-    clock: `${hill}${tower(600, 272)}${row([['house', 544, 288, 1.4], ['tree', 654, 280, 1.7], ['house', 690, 300, 1.4], ['pine', 512, 306, 1.4], ['bush', 636, 312, 1.4]])}`,
-    harbour: `${sea(606, 668, 24, 150)}${row([['light', 200, 602, 1.7], ['hut', 38, 580, 1.5], ['house', 88, 580, 1.4], ['boat', 78, 642, 1.9], ['boat', 164, 644, 1.4]])}`,
-    market: row([['stall', 288, 440, 1.3], ['stall', 336, 440, 1.3], ['stall', 384, 440, 1.3], ['stall', 432, 440, 1.3]]),
-    duck: `${pond}${duck(330, 640, 1.2)}${duck(372, 634, -1.1)}${duck(300, 644, 0.8)}${row([['tree', 268, 650, 1.6], ['tree', 454, 648, 1.7], ['bush', 430, 656, 1.2]])}`,
-    orchard: `${[[528, 556], [576, 550], [624, 556], [672, 550], [544, 600], [596, 606], [648, 600], [698, 604], [522, 650], [572, 652], [676, 650]].map(([x, y]) => fruit(x, y, 1.7, '#C8402E')).join('')}${put('hut', 624, 650, 1.6)}`,
+    station: `${back(0, 244, 246, ['tall', 'church', 'house', 'house', 'tall'], 196)}${row([['pine', 18, 262, 1.5], ['hall', 62, 262, 1.7], ['house', 136, 258, 1.5], ['tree', 214, 262, 1.7]])}${rails}${loco}`,
+    lantern: `${back(240, 482, 196, ['tall', 'house', 'tall', 'church'], 0)}${row([['tall', 272, 214, 1.5], ['house', 312, 214, 1.5], ['stage', 364, 214, 1.35], ['tall', 414, 214, 1.5], ['house', 454, 214, 1.4]])}${lamps(250, 160, 222)}`,
+    clock: `${hill}${at(600, 286, 0.9, CLOCK.classic)}${row([['house', 544, 292, 1.5], ['tree', 654, 284, 1.9], ['house', 690, 304, 1.5], ['pine', 512, 310, 1.6], ['bush', 636, 316, 1.5]])}`,
+    harbour: `${back(0, 240, 578, ['house', 'tall', 'house', 'pine'], 130)}${sea(606, 668, 24, 150)}${row([['light', 202, 604, 2], ['hut', 34, 590, 1.6], ['house', 92, 588, 1.6], ['boat', 82, 648, 2.3], ['boat', 166, 646, 1.5]])}`,
+    market: `${back(246, 482, 424, ['tall', 'house', 'church', 'house'], 0)}${row([['stall', 280, 442, 1.6], ['stall', 322, 444, 1.4], ['stall', 398, 444, 1.4], ['stall', 440, 442, 1.6]])}${hero('cross', 360, 444, 1.05)}`,
+    duck: `${pond}${reeds}${row([['tree', 268, 646, 1.7]])}${hero('bandstand', 432, 636, 0.95)}${duck(330, 642, 1.4)}${duck(372, 636, -1.3)}${duck(300, 645, 0.9)}`,
+    orchard: `${grove('#C8402E')}${put('house', 624, 652, 1.7)}`,
   },
   desi: {
-    station: `${row([['palm', 20, 248, 1.5], ['hall', 62, 250, 1.6], ['flat', 132, 246, 1.5], ['tree', 176, 248, 1.6], ['flat', 208, 242, 1.2]])}${rails}${train('#2F5FA3')}`,
-    lantern: `${row([['flat', 272, 212, 1.2], ['flat', 446, 212, 1.3]])}${cinema(360, 212)}${lamps(250, 158, 222)}`,
-    clock: `${hill}${tower(600, 272)}${row([['flat', 544, 288, 1.4], ['tree', 654, 280, 1.7], ['temple', 690, 304, 1.1], ['palm', 512, 308, 1.4], ['bush', 636, 312, 1.4]])}`,
-    harbour: `${sea(606, 668, 24, 150)}${row([['palm', 204, 598, 1.8], ['flat', 38, 580, 1.4], ['flat', 92, 580, 1.3], ['nouka', 78, 642, 1.9], ['nouka', 170, 646, 1.4]])}`,
-    market: row([['stall', 288, 440, 1.3], ['stall', 336, 440, 1.3], ['stall', 384, 440, 1.3], ['stall', 432, 440, 1.3]]),
-    duck: `${pond}${duck(330, 640, 1.2)}${duck(372, 634, -1.1)}${duck(300, 644, 0.8)}${row([['palm', 268, 652, 1.4], ['tree', 454, 648, 1.7], ['bush', 430, 656, 1.2]])}`,
-    orchard: `${[[528, 556], [576, 550], [624, 556], [672, 550], [544, 600], [596, 606], [648, 600], [698, 604], [522, 650], [572, 652], [676, 650]].map(([x, y]) => fruit(x, y, 1.7, '#F0A81E')).join('')}${put('cow', 624, 650, 1.6)}`,
+    station: `${back(0, 244, 246, ['flat', 'dome', 'flat', 'temple'], 196)}${row([['palm', 18, 262, 1.7], ['dome', 66, 262, 1.5], ['flat', 136, 258, 1.5], ['palm', 216, 262, 1.6]])}${rails}${electric}`,
+    lantern: `${back(240, 482, 196, ['flat', 'dome', 'flat', 'tall'], 0)}${row([['flat', 266, 214, 1.4], ['flat', 452, 214, 1.4]])}${cinema(360, 214)}${lamps(250, 158, 222)}`,
+    clock: `${hill}${at(600, 286, 0.9, CLOCK.desi)}${row([['flat', 540, 292, 1.5], ['tree', 654, 284, 1.8], ['temple', 692, 308, 1.2], ['palm', 512, 312, 1.6], ['bush', 640, 316, 1.5]])}`,
+    harbour: `${back(0, 240, 578, ['flat', 'temple', 'flat', 'palm'], 140)}${sea(606, 668, 24, 150)}${hero('ghat', 64, 612, 1.05)}${row([['palm', 206, 604, 2], ['flat', 160, 588, 1.3], ['nouka', 92, 650, 2.1], ['nouka', 176, 648, 1.5]])}`,
+    market: `${back(246, 482, 424, ['flat', 'dome', 'flat'], 0)}${row([['stall', 278, 442, 1.6], ['stall', 442, 442, 1.6]])}${hero('bazaar', 360, 444, 1)}`,
+    duck: `${pond}${reeds}${row([['palm', 268, 652, 1.5]])}${hero('chhatri', 432, 636, 0.95)}${duck(330, 642, 1.4)}${duck(372, 636, -1.3)}${duck(300, 645, 0.9)}`,
+    orchard: `${grove('#F0A81E')}${put('hut', 622, 652, 1.6)}${put('cow', 648, 654, 1.5)}`,
   },
   bangla: {
-    station: `${row([['banana', 20, 248, 1.5], ['hall', 62, 250, 1.6], ['house', 132, 246, 1.5], ['palm', 176, 250, 1.6], ['flat', 208, 242, 1.2]])}${rails}${train('#2E7A55')}`,
-    lantern: `${row([['flat', 272, 212, 1.2], ['house', 446, 212, 1.3]])}${cinema(360, 212)}${lamps(250, 158, 222)}`,
-    clock: `${hill}${tower(600, 272)}${row([['flat', 544, 288, 1.4], ['tree', 654, 280, 1.7], ['chala', 690, 304, 1.3], ['palm', 512, 308, 1.4], ['banana', 636, 314, 1.3]])}`,
-    harbour: `${sea(606, 668, 24, 150)}${row([['palm', 204, 598, 1.8], ['hut', 40, 580, 1.6], ['hut', 96, 580, 1.4], ['nouka', 78, 642, 1.9], ['nouka', 170, 646, 1.4]])}`,
-    market: row([['stall', 288, 440, 1.3], ['stall', 336, 440, 1.3], ['stall', 384, 440, 1.3], ['stall', 432, 440, 1.3]]),
-    duck: `${pond}${duck(330, 640, 1.2)}${duck(372, 634, -1.1)}${duck(300, 644, 0.8)}${row([['banana', 268, 650, 1.5], ['hut', 446, 646, 1.4], ['bush', 418, 656, 1.2]])}`,
-    orchard: `${[[528, 556], [576, 550], [624, 556], [672, 550], [544, 600], [596, 606], [648, 600], [698, 604], [522, 650], [572, 652], [676, 650]].map(([x, y]) => fruit(x, y, 1.7, '#F0B429')).join('')}${put('hut', 624, 650, 1.6)}`,
+    station: `${back(0, 244, 246, ['flat', 'chala', 'flat', 'palm'], 196)}${hero('span', 96, 250, 1)}${row([['banana', 16, 262, 1.5], ['palm', 214, 264, 1.8]])}${rails}${tram}`,
+    lantern: `${back(240, 482, 196, ['flat', 'house', 'flat', 'palm'], 0)}${row([['house', 268, 214, 1.4], ['flat', 452, 214, 1.4]])}${cinema(360, 214)}${lamps(250, 158, 222)}`,
+    clock: `${hill}${at(600, 286, 0.9, CLOCK.bangla)}${row([['flat', 540, 292, 1.5], ['tree', 654, 284, 1.8], ['chala', 690, 308, 1.4], ['palm', 512, 312, 1.6], ['banana', 638, 318, 1.4]])}`,
+    harbour: `${back(0, 240, 578, ['palm', 'hut', 'palm', 'banana'], 140)}${sea(606, 668, 24, 150)}${row([['palm', 206, 604, 2], ['hut', 36, 592, 1.7], ['hut', 98, 590, 1.5], ['hay', 134, 592, 1.4], ['nouka', 84, 650, 2.3], ['nouka', 176, 648, 1.5]])}`,
+    market: `${back(246, 482, 424, ['palm', 'hut', 'palm', 'chala'], 0)}${hero('banyan', 360, 444, 1)}${row([['stall', 278, 442, 1.6], ['stall', 442, 442, 1.6]])}`,
+    duck: `${pond}${hero('sanko', 372, 636, 0.8)}${reeds}${row([['banana', 266, 652, 1.5], ['hut', 446, 648, 1.5]])}${duck(322, 645, 1.4)}${duck(372, 648, -1.2)}`,
+    orchard: `${grove('#D9433B')}${put('hut', 616, 652, 1.6)}${put('hay', 646, 654, 1.2)}`,
   },
 };
 
