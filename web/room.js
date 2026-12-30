@@ -206,6 +206,7 @@ export function roomView(code, key = '', big = false) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeReveal(); } else if (e.key === 'Tab') { e.preventDefault(); $('pf-reveal').querySelector('button').focus(); }
   }
   function checkReveal() {
+    if (big && snap.room.status === 'over') { closeReveal(); return; } // the results show every round, and the host's buttons must not be covered
     const r = gameView && gameView.reveal ? gameView.reveal() : null, id = r ? r.id : -1, before = revealed;
     if (!r && snap.ranking) return; // a board that leaves its last round to the results
     revealed = id;

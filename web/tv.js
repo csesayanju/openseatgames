@@ -77,7 +77,7 @@ export function tvPanel(main, code) {
     snap = m; const r = m.room, L = nightWords(), over = r.status === 'over';
     const html = `<p class="tv-game">${langHTML(name(r))}${r.night ? `<small>${gameNo(r.night, over)}</small>` : ''}</p>
       ${turnLine(r) ? `<p class="tv-turn">${esc(turnLine(r))}</p>` : ''}<p class="tv-clock" id="tv-clock"></p>
-      ${over && r.night && !r.night.plan.length ? `<p class="tv-champ">🏆 ${esc(champLine(r.night))}</p>` : ''}${over && r.night && r.night.plan.length ? `<p class="tv-turn">${langHTML(L.next(nextName(r.night, r.skin)))}</p>` : ''}
+      ${over && r.night && !r.night.plan.length ? `<p class="tv-champ">🏆 ${esc(champLine(r.night))}</p>` : ''}${over && !host && r.night && r.night.plan.length ? `<p class="tv-turn">${langHTML(L.next(nextName(r.night, r.skin)))}</p>` : ''}
       ${host}
       ${news.length && !over && !/data-tmr/.test(host) ? `<div class="tv-news"><h2>${L.news}</h2>${news.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
       ${r.night && r.night.rows.length ? scoreHTML(r.night, -1, r.skin) : ''}
