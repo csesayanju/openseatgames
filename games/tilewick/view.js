@@ -299,10 +299,12 @@ export function mount(el, ctx) {
 
   // what just happened: the tile drops onto the map with its helper; helpers of a finished place come home with the points
   const moves = mover(el, { you, show(e, k, a, b) {
+    const dust = { '': ['#F6E8C4', '#8FA653', '#C98F35'], desi: ['#F2D23C', '#E9C46A', '#6E9A4A'], bangla: ['#C9D86A', '#D8694A', '#5FA046'] }[art] || ['#F6E8C4', '#8FA653'], mine = e.p === you();
+    if (e.k === 'put') { const t = k.one('.tw-svg .tw-tile', -1); if (mine && t && t.animate) t.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(.97)', offset: 0.55 }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out', composite: 'add' }); k.scraps(t, dust, { delay: mine ? 120 : 430, n: 8, spread: 60, up: 14, size: 7 }); }
     if (e.k === 'put' && e.p !== you()) {
       const drop = x => x && [[{ opacity: 0 }, { opacity: 1 }], [{ transform: 'translateY(-70px)' }, { transform: 'translateY(0)' }]].forEach((f, n) => x.animate(f, { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)', composite: n ? 'add' : 'replace' }));
       drop(k.one('.tw-svg .tw-tile', -1)); if (e.on && b.men.some(m => m.i === b.last.i)) drop([...el.querySelectorAll('.tw-svg .tw-big')][b.men.length - 1]);
-    } else if (e.k === 'done') e.who.forEach(p => { const home = k.seat(p, '.tw-mine'), from = k.one('.tw-pop') || k.one('[data-r="map"]'); k.fly(from, home, token(p), { delay: 700, ms: 900, onLand: () => k.bump(home) }); k.float(home, `+${e.n}`, { delay: 1500, cls: p === you() ? 'me' : '' }); });
+    } else if (e.k === 'done') e.who.forEach(p => { const home = k.seat(p, '.tw-mine'), from = k.one('.tw-pop') || k.one('[data-r="map"]'); k.scraps(from, ['#FFC24A', '#FFF8E6', '#D1495B'], { n: 12, spread: 70, up: 44, delay: 300 }); k.fly(from, home, token(p), { delay: 700, ms: 900, onLand: () => k.bump(home) }); k.float(home, `+${e.n}`, { delay: 1500, cls: p === you() ? 'me' : '' }); });
   } });
 
   const TAPS = 'button,[data-s],[data-spot],[data-part]'; // what a tap (or Enter/Space, see keys.js) acts on
