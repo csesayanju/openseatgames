@@ -1,5 +1,6 @@
 // Kitefall board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { kiteArt } from './kites.js?v=my93iful';
 import { panes } from '../panes.js?v=my93iful';
 import { COLORS, CN, HANDS, EXACT_BASE, PER_TRICK, MISS, colorOf, valueOf, cardName, trumpOf, legal, trickWinner } from './engine.js?v=my93iful';
 import { PROLOGUE, CLUB_LORE, KITE_LORE } from './lore.js?v=my93iful';
@@ -45,7 +46,7 @@ export function cardHTML(id, { size = '', gust = false, win = false, cls = '', S
   if (!id) return `<span class="kf-card back ${size}">${ico(S.icon)}</span>`;
   const c = colorOf(id), v = valueOf(id);
   return `<span class="kf-card c-${c} ${size} ${gust ? 'gust' : ''} ${win ? 'win' : ''} ${cls}" aria-label="${S.cn[c]} ${v}${gust ? `, ${S.riding}` : ''}">
-    <b class="v">${v}</b>${ico(KITES[S === DESI ? 'desi' : S === BANGLA ? 'bangla' : 'classic'][c])}<b class="v2">${v}</b></span>`;
+    <b class="v">${v}</b>${kiteArt(KITES[S === DESI ? 'desi' : S === BANGLA ? 'bangla' : 'classic'][c], v)}<b class="v2">${v}</b></span>`;
 }
 
 const rules = S => `<details class="rules"><summary>How to play ${S.title}</summary><ul>
@@ -198,7 +199,7 @@ export function mount(el, ctx) {
     if (e.k === 'play') {
       const to = [...el.querySelectorAll('[data-r="trick"] [data-kite]')].find(x => x.dataset.kite === e.c), h = e.p === R().you && a.players[e.p].hand ? a.players[e.p].hand.indexOf(e.c) : -1;
       if (to) k.fly(h >= 0 ? k.was('.kf-hcard', h) : k.seat(e.p), to, card(e.c, { size: 'sm' }), { onLand: () => k.bump(to) });
-    } else if (e.k === 'trick') { const all = [...el.querySelectorAll('[data-r="trick"] [data-kite]')]; if (b.lastTrick) all.forEach((x, n) => k.fly(x, k.seat(e.p), card(x.dataset.kite, { size: 'sm' }), { delay: 900 + n * 80 })); }
+    } else if (e.k === 'trick') { k.scraps(el.querySelector('[data-r="trick"] .kf-card.win'), ['#FFF8E6', '#FFD27A', '#E4572E', '#3D7DD8', '#3F9E6B'], { n: 12, spread: 64, up: 46, delay: 200 }); const all = [...el.querySelectorAll('[data-r="trick"] [data-kite]')]; if (b.lastTrick) all.forEach((x, n) => k.fly(x, k.seat(e.p), card(x.dataset.kite, { size: 'sm' }), { delay: 900 + n * 80 })); }
     else if (e.k === 'score') e.pts.forEach((p, i) => k.float(k.seat(i), `${p > 0 ? '+' : '−'}${Math.abs(p)}`, { delay: 300, cls: i === R().you ? 'me' : '' }));
   } });
 
