@@ -248,7 +248,7 @@
 :root[data-theme="dark"] .tm.bangla{--awn:#1F5239}
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
-.tm .tm-chip,.tm .tm-price,.tm .tm-nk{color:color-mix(in srgb,var(--g,var(--muted)) 52%,var(--ink))}
+.tm .tm-boat{border-color:color-mix(in srgb,var(--g) 62%,var(--ink))} .tm .tm-chip,.tm .tm-price,.tm .tm-nk{color:color-mix(in srgb,var(--g,var(--muted)) 52%,var(--ink))}
 @media (prefers-color-scheme:dark){
 :root:not([data-theme="light"]) .tm .tm-boat{border-color:color-mix(in srgb,var(--g) 60%,#fff)}
 }
