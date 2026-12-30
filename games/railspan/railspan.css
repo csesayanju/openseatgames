@@ -1,7 +1,7 @@
 /* Railspan board styles, scoped to .rs. A folded travel map on the left; turn, cards, tickets and the railways on the
    right. On phones: turn, cards, map, routes you can pay for, tickets, railways. */
 .rs{
-  --pane:#FBFAF5; --panel:#FFFFFF; --ink:#1D2A33; --muted:#586873; --line:#D9DDD8; --accent:#0B6E69; --accent-ink:#FFFFFF; --good:#2B7043; --bad:#B0382A;
+  --pane:#FBFAF5; --panel:#FFFFFF; --ink:#1D2A33; --muted:#4C5963; --line:#D9DDD8; --accent:#0B6E69; --accent-ink:#FFFFFF; --good:#2B7043; --bad:#B0382A;
   --land:#EAF0DD; --sea:#BFDDE8; --river:#9CCBDC; --halo:#F6F9EE; --p1:#C2CBB4; --p2:#FFFFFF; --p3:#B5CDA3; --p4:#C7B08F; --p5:#E3D3A5; --p6:#8C6F56; --slotline:#3A464D;
   --kr:#C6382F; --kb:#2D6FB5; --kg:#2C8250; --ky:#EDB924; --kv:#7D4AB0; --kk:#343B42; --kw:#FFFFFF;
   --c0:#0A7F8C; --c1:#C8541A; --c2:#A3257F; --c3:#3B47B8; --c4:#66720F;
@@ -167,13 +167,13 @@
 
 /* Bangla look (দূরপাল্লা): delta green, river blue and the red of a station signboard. Same board. */
 .rs.bangla{--body:"Instrument Sans","Hind Siliguri","Segoe UI",system-ui,sans-serif; --display:"Bricolage Grotesque","Tiro Bangla","Hind Siliguri",serif;
-  --pane:#FCFBF4; --line:#DCDCCB; --accent:#A3261E; --land:#E3EFD2; --sea:#B9DCE3; --river:#8FC6D3; --halo:#F1F8E6; --p3:#A6C98F; --ink:#22261C; --muted:#5F6652}
+  --pane:#FCFBF4; --line:#DCDCCB; --accent:#A3261E; --land:#E3EFD2; --sea:#B9DCE3; --river:#8FC6D3; --halo:#F1F8E6; --p3:#A6C98F; --ink:#22261C; --muted:#525847}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rs.bangla{--pane:#171B14; --line:#3A4232; --accent:#FF9385; --accent-ink:#2B0703; --land:#26331F; --sea:#17313A; --river:#2B5C69; --halo:#1B2416; --p3:#3C5A3080; --ink:#EEF2E6; --muted:#B0B9A1}}
 :root[data-theme="dark"] .rs.bangla{--pane:#171B14; --line:#3A4232; --accent:#FF9385; --accent-ink:#2B0703; --land:#26331F; --sea:#17313A; --river:#2B5C69; --halo:#1B2416; --p3:#3C5A3080; --ink:#EEF2E6; --muted:#B0B9A1}
 .rs.bangla .p-status::before{content:"দূরপাল্লা";display:block;font-family:"Tiro Bangla",serif;font-size:31px;line-height:1.35;color:var(--accent);margin-bottom:8px;padding-bottom:6px;background:repeating-linear-gradient(90deg,var(--accent) 0 14px,transparent 14px 20px) left bottom/100% 3px no-repeat}
 
 /* Desi look (Musafir): marigold paper, indigo ink, a yellow station board. Same board. */
-.rs.desi{--pane:#FFFBF0; --line:#EADFC4; --accent:#3A3F99; --land:#F5E9C8; --sea:#BFE0DF; --river:#93CBD0; --halo:#FCF4DC; --p1:#D8C39A; --p3:#BFCB92; --ink:#262238; --muted:#6A6078}
+.rs.desi{--pane:#FFFBF0; --line:#EADFC4; --accent:#3A3F99; --land:#F5E9C8; --sea:#BFE0DF; --river:#93CBD0; --halo:#FCF4DC; --p1:#D8C39A; --p3:#BFCB92; --ink:#262238; --muted:#5B5367}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rs.desi{--pane:#1C1922; --line:#40394C; --accent:#B4B8FF; --accent-ink:#13153F; --land:#332C22; --sea:#16323A; --river:#2A5963; --halo:#241F18; --p1:#4E4434; --p3:#46502E80; --ink:#F3EEF8; --muted:#B9AFC6}}
 :root[data-theme="dark"] .rs.desi{--pane:#1C1922; --line:#40394C; --accent:#B4B8FF; --accent-ink:#13153F; --land:#332C22; --sea:#16323A; --river:#2A5963; --halo:#241F18; --p1:#4E4434; --p3:#46502E80; --ink:#F3EEF8; --muted:#B9AFC6}
 .rs.desi .p-status::before{content:"मुसाफ़िर";display:block;width:max-content;font-family:"Tiro Devanagari Hindi",serif;font-size:27px;line-height:1.3;color:#1D1A12;background:#F6C945;border:3px solid #1D1A12;border-radius:6px;padding:3px 16px 1px;margin-bottom:10px}
@@ -220,3 +220,12 @@
 :root[data-theme="dark"] .rs{--land:#3A2F29; --hi1:#4A3A2F; --hi2:#5E4636; --wood:#37392B; --wood2:#3F4A33; --sea:#17384A; --deep:#0F2836; --river:#2A6075; --beach:#6B563F; --halo:#1E1713; --rim:rgb(255 235 205 / .13); --cast:rgb(0 0 0 / .4); --p1:#8C5140; --p2:#C9B79E; --p3:#3F6B5C; --p4:#4C382A; --p5:#6E5633; --p6:#8D5A45}
 :root[data-theme="dark"] .rs.desi{--land:#3B2F22; --hi1:#4F3B28; --hi2:#69462F; --wood:#3B3B24; --wood2:#47502C; --sea:#143B42; --deep:#0D2A30; --river:#296570; --halo:#1F1810; --p1:#96503C; --p3:#4A6B45}
 :root[data-theme="dark"] .rs.bangla{--land:#2F3322; --hi1:#41402A; --hi2:#574A32; --wood:#2F4027; --wood2:#38522E; --sea:#153A47; --deep:#0E2933; --river:#2A6271; --halo:#171B10; --p1:#7C5546; --p3:#3F6E42}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.rs .rs-card.k-k{border-color:#7C8790}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .rs .rs-card{border-color:color-mix(in srgb,var(--k) 55%,#fff)}
+:root:not([data-theme="light"]) .rs{--kr:#C4453C;--kb:#3A78BE;--kg:#2C8050;--kv:#8455BC}
+}
+:root[data-theme="dark"] .rs .rs-card{border-color:color-mix(in srgb,var(--k) 55%,#fff)}
+:root[data-theme="dark"] .rs{--kr:#C4453C;--kb:#3A78BE;--kg:#2C8050;--kv:#8455BC}
