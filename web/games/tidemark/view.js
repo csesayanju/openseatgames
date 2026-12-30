@@ -20,7 +20,7 @@ export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hi
   <symbol id="tm-i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3-4.6 8.4-6.4 13-4.2 1.6.8 2.8 2 3.6 3.2l3-2.4v6.8l-3-2.4c-.8 1.2-2 2.4-3.6 3.2-4.6 2.2-10-.4-13-4.2zm5.3-1.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" fill-rule="evenodd"/></symbol>
   <symbol id="tm-i-tea" viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z"/><path d="M4 20 15 9" style="stroke:var(--tm-leafvein,#fff)" stroke-width="1.4" fill="none"/></symbol>
   <symbol id="tm-i-silk" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="3" rx="1"/><rect x="6" y="18" width="12" height="3" rx="1"/><path d="M8 6h8v12H8z" opacity=".85"/><path d="M16 9c3 0 4 2 4 5s-1 6-3 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-  <symbol id="tm-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2" fill="none" style="stroke:var(--tm-coinline,#fff)" stroke-width="1.4"/></symbol>
+  <symbol id="tm-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="13.6" r="9.2" opacity=".5"/><circle cx="12" cy="11" r="9.2"/><circle cx="12" cy="11" r="6.4" fill="none" style="stroke:var(--tm-coinline,#fff)" stroke-width="1.3" stroke-dasharray="1.6 1.2"/><path d="M12 7.2 13.3 9.8 16 11 13.3 12.2 12 14.8 10.7 12.2 8 11 10.7 9.800z" style="fill:var(--tm-coinline,#fff)"/></symbol>
 </svg>`;
 
 const RULES = `<details class="rules"><summary>How to play Tidemark</summary><ul>
