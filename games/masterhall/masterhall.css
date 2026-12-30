@@ -1,7 +1,7 @@
 /* Masterhall board styles, scoped to .mh. An old guild town: your house, the workshops, the commission board and the
    five halls on the left; the craft houses and the town news on the right. Stacks on phones. */
 .mh{
-  --bg:#F3EEE6; --pane:#FBF8F2; --panel:#FFFFFF; --ink:#2A2118; --muted:#6E6051; --line:#E1D6C6; --accent:#8A4B14; --accent-ink:#FFFFFF;
+  --bg:#F3EEE6; --pane:#FBF8F2; --panel:#FFFFFF; --ink:#2A2118; --muted:#5F5346; --line:#E1D6C6; --accent:#8A4B14; --accent-ink:#FFFFFF;
   --clay:#A8502E; --wood:#7A5A2B; --pig:#2F6F8F; --piece:#8A5A00; --coin:#8F6A0A; --gold:#9A6E00; --good:#2E6B48;
   --c0:#B23A2E; --c1:#24679A; --c2:#237A48; --c3:#8450A0;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
@@ -192,7 +192,7 @@
 /* Bangla look (কুমারটুলি): river clay, sindoor and shola white. Same board. */
 .mh.bangla{
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", Georgia, serif;
-  --bg:#F4EFE7; --pane:#FFFCF6; --panel:#FFFFFF; --ink:#2C1A12; --muted:#755B4B; --line:#E8D8C6; --accent:#B1221B; --accent-ink:#FFFFFF;
+  --bg:#F4EFE7; --pane:#FFFCF6; --panel:#FFFFFF; --ink:#2C1A12; --muted:#654E40; --line:#E8D8C6; --accent:#B1221B; --accent-ink:#FFFFFF;
   --clay:#8C6A4F; --pig:#C2386B; --mh-cut:#FFFCF6}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mh.bangla{
   --bg:#170F0B; --pane:#211712; --panel:#2B1F18; --ink:#F7EBDF; --muted:#C4AB98; --line:#463428; --accent:#FF8272; --accent-ink:#2A0805;
@@ -207,7 +207,7 @@
 
 /* Desi look (Ustad): an old craft bazaar in indigo and brass. Same board. */
 .mh.desi{
-  --bg:#EFF0EE; --pane:#FAFBF8; --panel:#FFFFFF; --ink:#1B2030; --muted:#5C6377; --line:#D8DCD6; --accent:#2E3F8F; --accent-ink:#FFFFFF;
+  --bg:#EFF0EE; --pane:#FAFBF8; --panel:#FFFFFF; --ink:#1B2030; --muted:#4F5566; --line:#D8DCD6; --accent:#2E3F8F; --accent-ink:#FFFFFF;
   --pig:#B0275E; --mh-cut:#FAFBF8}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mh.desi{
   --bg:#0E1119; --pane:#151A26; --panel:#1D2433; --ink:#EDF0F7; --muted:#A5AEC4; --line:#313A4F; --accent:#9DB0FF; --accent-ink:#0B1130;
@@ -271,3 +271,10 @@
 :root[data-theme="dark"] .mh{--mh-sky:#3B4A66; --sc-far1:#5B6480; --sc-far2:#465069; --sc-farwin:#E9B95A; --mh-sun:#F0D9A0; --mh-ridge:#4F4334}
 :root[data-theme="dark"] .mh.desi{--mh-sky:#46305A; --sc-far1:#7A4A5E; --sc-far2:#5F3950; --mh-ridge:#5A4430}
 :root[data-theme="dark"] .mh.bangla{--mh-sky:#2C4654; --sc-far1:#3F6168; --sc-far2:#304E56; --mh-ridge:#3B4634}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.mh{--sc-edge:#2A1608}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .mh{--sc-edge:#FFF8E6}
+}
+:root[data-theme="dark"] .mh{--sc-edge:#FFF8E6}
