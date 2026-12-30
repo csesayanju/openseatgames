@@ -222,8 +222,4 @@
 :root[data-theme="dark"] .tw .tw-map{background:var(--pp-grain),linear-gradient(rgb(20 12 18 / .62),rgb(20 12 18 / .62)),var(--cloth),var(--table);box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--table) 82%,#fff),inset 0 6px 18px 4px rgb(0 0 0 / .3)}
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
-.tw-man circle,.tw-hat{stroke:#2A1608} .tw .tw-man.dim{opacity:.8} .tw .tw-hw .less{opacity:.8}
-@media (prefers-color-scheme:dark){
-:root:not([data-theme="light"]) .tw-man circle{stroke:#FFF8E6}
-}
-:root[data-theme="dark"] .tw-man circle{stroke:#FFF8E6}
+.tw-man circle,.tw-hat{stroke:#2A1608} .tw .tw-man.dim{opacity:.94} .tw .tw-hw .less{opacity:.8}
