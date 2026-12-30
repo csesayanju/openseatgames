@@ -1,5 +1,6 @@
 // Emberdeep board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { mineSVG, down } from './mine.js?v=my93iful';
 import { panes } from '../panes.js?v=my93iful';
 import { GOAL, CAVE_IN, DEEP, DEEP_BONUS, LANTERNS, TIMBER, CAVE, GEM_NAME, cardOf, cartValue, cracksOf, digOdds } from './engine.js?v=my93iful';
 import { PROLOGUE, CARD_LORE } from './lore.js?v=my93iful';
@@ -115,7 +116,7 @@ export function mount(el, ctx) {
     drawn = v.cart.map((_, i) => key(i)).join(',');
     const next = !v.over ? `<div class="ed-slot next ${v.cart.length + 1 >= DEEP ? 'deepzone' : ''}">${v.peek ? card(v.peek, { ghost: true }) : `<span class="ed-card back">${v.peeked ? ico('lantern') : '?'}</span>`}
       <span class="ed-depth">${v.peek ? 'next' : v.peeked ? 'peeked' : 'next'}</span></div>` : '';
-    $('tunnel').innerHTML = `<div class="ed-tunnel">${cards}${next}</div>
+    $('tunnel').innerHTML = `<div class="ed-tunnel">${mineSVG(v.cart.length, v.cart.filter(id => cardOf(id).kind === 'gem').length, LOOK ? ctx.skin : ctx.skin === 'bangla' ? 'bangla' : '')}${cards}${next}</div>
       <div class="ed-cartrow"><span class="ed-cart">${ico(S === CLASSIC ? 'cart' : 'tokri')}<b>${value}</b><span>${S.inCart}</span></span>
         <span class="ed-crk">${meterHTML(cracks, cracks >= CAVE_IN - 2)}<span>${cracks} of ${CAVE_IN} cracks</span></span></div>
       ${!v.over && v.cart.length < DEEP ? `<p class="ed-hint">${S.deep}: from card ${DEEP} on, gems are worth +${DEEP_BONUS}.</p>` : !v.over ? `<p class="ed-hint ed-glow">You're in the ${S.deep.toLowerCase()}: every gem is worth +${DEEP_BONUS}.</p>` : ''}`;
@@ -180,11 +181,14 @@ export function mount(el, ctx) {
   }
 
   // what just happened: the card comes up out of the cave, a full cart goes to its miner, a cave-in takes it all
-  const moves = mover(el, { you: () => R().you, keep: ['.ed-slot:not(.next)'], show(e, k, a) {
+  const moves = mover(el, { you: () => R().you, keep: ['.ed-slot:not(.next)'], show(e, k, a, b) {
     const home = k.seat(e.p, '.ed-purse b');
+    const sink = from => { const g = k.one('.em-view'), to = b.cart ? down(b.cart.length) : 0; if (g && g.animate && from !== to) g.animate([{ transform: `translate(0,${-from}px)` }, { transform: `translate(0,${-to}px)` }], { duration: 650, easing: 'cubic-bezier(.4,0,.3,1)' }); };
+    if (e.k === 'dig' && b.cart && b.cart.length) { sink(down(b.cart.length - 1)); k.scraps(k.one('.ed-slot:not(.next)', -1), cardOf(e.id).kind === 'gem' ? ['#FFC857', '#8FD0E8', '#D1495B'] : ['#8A5A34', '#5A3323', '#D9CDBF'], { n: 8, spread: 44, delay: 420 }); }
+    else if ((e.k === 'haul' || e.k === 'cavein') && a.cart) sink(down(a.cart.length));
     if (e.k === 'dig') { const s = k.one('.ed-slot:not(.next)', -1); k.fly(k.one('[data-r="cave"]'), s, card(e.id, { size: 'sm' }), { onLand: () => k.bump(s) }); }
     else if (e.k === 'haul') { a.cart.forEach((id, n) => { if (cardOf(id).kind === 'gem') k.fly(k.was('.ed-slot:not(.next)', n), home, card(id, { size: 'sm' }), { delay: n * 70 }); }); k.float(home, `+${e.v}`, { delay: 600, cls: e.p === R().you ? 'me' : '' }); }
-    else if (e.k === 'cavein') { const t = k.one('[data-r="tunnel"]'); if (t && t.animate) t.animate([{ transform: 'none' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(7px,-3px)' }, { transform: 'translate(-5px,2px)' }, { transform: 'none' }], { duration: 480 }); if (e.lost) k.float(t, `−${e.lost}`, { delay: 200 }); }
+    else if (e.k === 'cavein') { const t = k.one('[data-r="tunnel"]'); if (t && t.animate) t.animate([{ transform: 'none' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(7px,-3px)' }, { transform: 'translate(-5px,2px)' }, { transform: 'none' }], { duration: 480 }); for (const n of [0, 160]) k.scraps(t, ['#4A2A1F', '#8A4A28', '#D9CDBF', '#201008'], { n: 14, spread: 170, up: 26, size: 15, delay: n, ms: 900 }); if (e.lost) k.float(t, `−${e.lost}`, { delay: 200 }); }
   } });
 
   const TAPS = 'button,[data-s],[data-card]'; // what a tap (or Enter/Space, see keys.js) acts on
