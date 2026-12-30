@@ -1305,3 +1305,11 @@ html,body{overflow-x:clip}
 @media (max-width:640px){.pf-gamesheet .pf-sheet-art{min-height:0;padding-block:12px 14px}.pf-gamesheet .pf-sheet-art .pf-stand{width:88px}.pf-gamesheet .pf-sheet-art h2,:root[data-look] .pf-gamesheet .pf-sheet-art h2{padding:0 44px 0 0}
   .pf-board{margin:14px 16px 0}.pf-board{--h:27dvh}
   .pf-gamesheet .pf-sheet-in{padding:12px 16px 14px;gap:10px}.pf-gamesheet .pf-sheet-go{position:sticky;bottom:0;margin:0 -16px;padding:8px 16px 12px;background:var(--pp-grain),var(--pf-surface)}}
+
+/* == pieces: one family of cut card for every game but Farholm: a lit cut edge, a thick side and a short shadow.
+   Letters and shapes stay the game's own. == */
+:is(.dd-tok,.mm-tok,.sh-tok,.hn-av,.mh-av,.rs-av,.iv-dot,.sr-dot,.fb-dot,.mh-tok:not(.free):not(.done)):not(#_){box-shadow:inset 0 0 0 1.5px rgb(255 248 230 / .55),inset 0 -2.5px 0 rgb(20 8 4 / .2),0 1.5px 0 rgb(52 30 16 / .7),0 3px 4px rgb(30 14 6 / .3)}
+:is(.dd-die,.mm-die):not(#_){background:var(--die,var(--panel));border-radius:26%;box-shadow:0 .08em 0 rgb(255 248 230 / .6) inset,0 3px 0 color-mix(in srgb,var(--ink) 45%,var(--panel)),0 6px 7px rgb(30 14 6 / .3)}
+.mm-die:not(#_){--die:#fff} .mm-die.att:not(#_){--die:var(--accent)}
+:is(.kf-card,.fw-card,.ed-card).back:not(.sm):not(#_){box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5.5px color-mix(in srgb,currentColor 40%,var(--panel)),0 2px 0 rgb(52 30 16 / .4),0 5px 7px rgb(30 14 6 / .28)}
+:is(.sr-cube,.rs-chip):not(#_){box-shadow:inset 0 0 0 1px rgb(255 248 230 / .5),inset 0 -3px 0 rgb(0 0 0 / .2),0 1.5px 0 rgb(52 30 16 / .6),0 2px 3px rgb(30 14 6 / .3)}
