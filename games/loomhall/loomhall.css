@@ -271,3 +271,7 @@
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
 .lh .lh-mini .lh-cell{box-shadow:0 0 0 1px rgb(58 34 20 / .8)} .lh .lh-mark.win{color:var(--ink)} .lh .lh-cloth:not(.lh-mini) .lh-cell{box-shadow:0 0 0 1.5px rgb(58 34 20 / .8)} .lh .lh-cloth .lh-cell{border-color:color-mix(in srgb,var(--wood) 70%,var(--ink))}
+
+/* == wheel labels: dark figures on the gold cost; on phones the numbers of spaces 3, 4, 6 and 7 step aside for the word above them == */
+.lh .lh-cost.pay{color:#2A1608}
+@media (max-width:900px){.lh .lh-space:is(:nth-of-type(3),:nth-of-type(6)) .lh-sn{left:calc(50% + 15px)} .lh .lh-space:is(:nth-of-type(4),:nth-of-type(7)) .lh-sn{left:calc(50% - 15px)}}
