@@ -1,7 +1,7 @@
 /* Nightfeast board styles, scoped to .nf. A lantern-lit night market: the market row and the cravings on
    the left, your dishes, the diners and the log on the right. Stacks on phones. */
 .nf{
-  --bg:#F6EFE4; --pane:#FCF7EF; --panel:#FFFFFF; --ink:#26180F; --muted:#79604E; --line:#E6D6C2; --accent:#C9531F; --accent-ink:#FFFFFF;
+  --bg:#F6EFE4; --pane:#FCF7EF; --panel:#FFFFFF; --ink:#26180F; --muted:#685343; --line:#E6D6C2; --accent:#C9531F; --accent-ink:#FFFFFF;
   --sweet:#C23A78; --spicy:#C7301C; --savoury:#A3640C; --sour:#5B8A12; --drink:#1F7896; --gold:#C98A0E; --night:#2B2350;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
   --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -140,7 +140,7 @@
 /* Bangla look (Khai Khai): Kolkata street food under a tram-wire sky, in shalpata green and sindoor red. Same board. */
 .nf.bangla{
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", Georgia, serif;
-  --bg:#F8F3E6; --pane:#FFFBF2; --panel:#FFFFFF; --ink:#22170F; --muted:#6E5A45; --line:#E6D9BF; --accent:#B4231B; --accent-ink:#FFFFFF;
+  --bg:#F8F3E6; --pane:#FFFBF2; --panel:#FFFFFF; --ink:#22170F; --muted:#5F4D3B; --line:#E6D9BF; --accent:#B4231B; --accent-ink:#FFFFFF;
   --gold:#B47B0A; --night:#3F6B2E; --nf-line:#FFFFFF}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nf.bangla{
   --bg:#10140D; --pane:#181E14; --panel:#20281B; --ink:#F2ECDD; --muted:#B3AA92; --line:#334029; --accent:#FF7A6B; --accent-ink:#200604;
@@ -155,7 +155,7 @@
 
 /* Desi look (Khau Galli): an Old Delhi and Mumbai food lane in marigold and kesari, with the name in Devanagari. Same board. */
 .nf.desi{
-  --bg:#FBF1E0; --pane:#FFF8EC; --panel:#FFFFFF; --ink:#2A1508; --muted:#7A5A3E; --line:#F0D9B5; --accent:#C2410C; --accent-ink:#FFFFFF;
+  --bg:#FBF1E0; --pane:#FFF8EC; --panel:#FFFFFF; --ink:#2A1508; --muted:#694D35; --line:#F0D9B5; --accent:#C2410C; --accent-ink:#FFFFFF;
   --gold:#D18A00; --night:#8A2E5B; --nf-line:#FFFFFF}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nf.desi{
   --bg:#170C07; --pane:#21130B; --panel:#2B1A10; --ink:#FBEBD9; --muted:#C2A287; --line:#46301F; --accent:#FF9A3C; --accent-ink:#231000;
@@ -209,3 +209,6 @@
 :root:not([data-theme="light"]) .nf{--veil:rgb(8 4 22 / .4)}
 }
 :root[data-theme="dark"] .nf{--veil:rgb(8 4 22 / .4)}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.nf .nf-plus{color:color-mix(in srgb,var(--accent) 70%,var(--ink))} .nf .nf-cold{background:color-mix(in srgb,var(--drink) 60%,#0C0A14);color:#fff} .nf .nf-crave.won{opacity:1;background:none} .nf .nf-cv{color:color-mix(in srgb,var(--c) 60%,var(--ink))} .nf .nf-free{color:color-mix(in srgb,var(--sour) 60%,var(--ink))} .nf .nf-card:not(.sel){border-color:color-mix(in srgb,var(--c) 65%,var(--ink))}
