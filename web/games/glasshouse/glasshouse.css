@@ -1,6 +1,6 @@
 /* Glasshouse board styles, scoped to .gh. Layout: a greenhouse bench. Nursery trays (market) on the left under the visiting naturalists; supply, growers and journal in a side column. Stacks on phones. */
 .gh{
-  --bg:#E6EEE5; --pane:#F5F9F3; --panel:#FFFFFF; --ink:#18261D; --muted:#5B6E61; --line:#C6D4C5; --frame:#2D4A39; --accent:#2E6B48; --accent-ink:#FFFFFF;
+  --bg:#E6EEE5; --pane:#F5F9F3; --panel:#FFFFFF; --ink:#18261D; --muted:#4E5F53; --line:#C6D4C5; --frame:#2D4A39; --accent:#2E6B48; --accent-ink:#FFFFFF;
   --sun:#D9572B; --rain:#2A73B8; --soil:#86532F; --wind:#22897F; --moon:#6E4FC0; --honey:#C99312; --leaf:#3F8A55; --trunk:#7A5232;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
   --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -203,7 +203,7 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
 
 /* Bangla look (বাগানবাড়ি): a Shantiniketan garden in red earth, sal green and shiuli orange, with alpana dots. Same board. */
 .gh.bangla{
-  --bg:#F3E9DA; --pane:#FBF4E8; --panel:#FFFDF8; --ink:#2A1A12; --muted:#7A5E4C; --line:#E0CDB6; --frame:#9A3B1F; --accent:#B4441F; --accent-ink:#FFFFFF;
+  --bg:#F3E9DA; --pane:#FBF4E8; --panel:#FFFDF8; --ink:#2A1A12; --muted:#695141; --line:#E0CDB6; --frame:#9A3B1F; --accent:#B4441F; --accent-ink:#FFFFFF;
   --leaf:#3D7A3A; --trunk:#7A4A2A;
   --display:"Tiro Bangla", "Fraunces", Georgia, serif;
   --body:"Hind Siliguri", "Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -221,7 +221,7 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
 
 /* Desi look: a garden glass house in leaf green and marigold, with the name in Devanagari. Same board. */
 .gh.desi{
-  --bg:#EDF1E4; --pane:#F8FAF2; --panel:#FFFFFF; --ink:#18240F; --muted:#5C6B50; --line:#D3DCC4; --frame:#2F5E1E; --accent:#C2650E; --accent-ink:#FFFFFF}
+  --bg:#EDF1E4; --pane:#F8FAF2; --panel:#FFFFFF; --ink:#18240F; --muted:#4F5C45; --line:#D3DCC4; --frame:#2F5E1E; --accent:#C2650E; --accent-ink:#FFFFFF}
 .gh.desi .pane{border-top:3px solid var(--accent)}
 .gh.desi .left::before{content:"लालबाग";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--frame);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
@@ -300,3 +300,21 @@ details.rules ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:c
 :root[data-theme="dark"] .gh{--air:#1C4038; --gv:rgb(10 30 26 / .72); --wood:#6B4629; --wood2:#4C301C}
 :root[data-theme="dark"] .gh.desi{--air:#4A3420; --gv:rgb(34 20 10 / .72); --wood:#7A3A2A; --wood2:#56271E}
 :root[data-theme="dark"] .gh.bangla{--air:#2A4025; --gv:rgb(16 28 14 / .72); --wood:#64402A; --wood2:#46291A}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.gh .t-sun:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--sun) 84%,#0C0A14)} .gh .t-rain:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--rain) 94%,#0C0A14)} .gh .t-soil:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--soil) 100%,#0C0A14)} .gh .t-wind:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--wind) 88%,#0C0A14)} .gh .t-moon:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--moon) 100%,#0C0A14)} 
+.gh .t-honey:is(.cost,.req,.cell):not(.zero){color:#221700} .gh .nat-pts{color:color-mix(in srgb,var(--honey) 45%,var(--ink))}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .gh .t-sun:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--sun) 70%,#0C0A14)}
+:root:not([data-theme="light"]) .gh .t-rain:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--rain) 76%,#0C0A14)}
+:root:not([data-theme="light"]) .gh .t-soil:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--soil) 82%,#0C0A14)}
+:root:not([data-theme="light"]) .gh .t-wind:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--wind) 66%,#0C0A14)}
+:root:not([data-theme="light"]) .gh .t-moon:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--moon) 78%,#0C0A14)}
+:root:not([data-theme="light"]) .gh .nat-pts{color:var(--honey)}
+}
+:root[data-theme="dark"] .gh .t-sun:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--sun) 70%,#0C0A14)}
+:root[data-theme="dark"] .gh .t-rain:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--rain) 76%,#0C0A14)}
+:root[data-theme="dark"] .gh .t-soil:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--soil) 82%,#0C0A14)}
+:root[data-theme="dark"] .gh .t-wind:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--wind) 66%,#0C0A14)}
+:root[data-theme="dark"] .gh .t-moon:is(.cost,.req,.cell):not(.zero){background:color-mix(in srgb,var(--moon) 78%,#0C0A14)}
+:root[data-theme="dark"] .gh .nat-pts{color:var(--honey)}
