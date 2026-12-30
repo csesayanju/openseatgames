@@ -238,3 +238,5 @@
 :root[data-theme="dark"] .sr{--sc-field:#2F4249;--sc-field2:#283A43;--sc-wall:#A99C84;--sc-wall2:#83765E;--sc-roof:#7E3B2C;--sc-roof2:#3A5263;--sc-hay:#8A6E3C}
 :root[data-theme="dark"] .sr.desi{--sc-field:#65501F;--sc-field2:#5A4826;--sc-snow:#A08C66}
 :root[data-theme="dark"] .sr.bangla{--sc-field:#4C5A2A;--sc-field2:#41552B;--sc-snow:#8E9C78}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sr{--sc-edge:#FFF3DC}}
+:root[data-theme="dark"] .sr{--sc-edge:#FFF3DC}
