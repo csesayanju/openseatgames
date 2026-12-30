@@ -172,7 +172,7 @@
 :root[data-theme="dark"] .fb.desi{--t0:#1F4A4A; --t1:#1A3F40; --t2:#153435; --t3:#102A2B; --sea:#0C2122; --lane:#7FB8B2; --sand:#7A6240; --turf:#3F6B45; --sc-frame:#2A0F08; --sc-frame2:#4C2415}
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
-.fb-boat path{stroke:#14202A;stroke-width:1.8} .fb-boat.sel path{stroke:#14202A;stroke-width:3.4} .fb-bn{paint-order:stroke;stroke:#14202A;stroke-width:3.5px;stroke-linejoin:round}
+.fb-boat path{stroke:#14202A;stroke-width:1.8} .fb-boat.sel path{stroke:#14202A;stroke-width:3.4} .fb-bn{paint-order:stroke;stroke:#14202A;stroke-width:3.5px;stroke-linejoin:round} @media (max-width:560px){.fb-boat:not(.sel) path{stroke-width:2.8}}
 @media (prefers-color-scheme:dark){
 :root:not([data-theme="light"]) .fb-boat path{stroke:#FFF8E6}
 :root:not([data-theme="light"]) .fb-boat.sel path{stroke:#FFF8E6}
