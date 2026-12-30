@@ -223,3 +223,25 @@
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
 .tw-man circle,.tw-hat{stroke:#2A1608} .tw .tw-man.dim{opacity:.94} .tw .tw-hw .less{opacity:.8}
+
+/* == third pass: planted fields, crowded towns, walled shrines == */
+.tw{--crop:#DDB44E;--row:#9A6B22;--lf:#8FA653;--lf2:#66803B;--tk:#6A4A2E;--hr2:#4F7480;--hw2:#E4DCC8;--wool:#FFFBF0;--hay:#C98F35;--bloom:#C4514A;--lampc:#FFC24A}
+.tw.bangla{--crop:#C9D86A;--row:#5E8A3C;--lf:#5FA046;--lf2:#35733A;--hr2:#A5623A;--hr3:#B5402C;--hw2:#DDC597;--hay:#D9A94A;--bloom:#E8689A}
+.tw.desi{--crop:#F2D23C;--row:#A67A1C;--lf:#6E9A4A;--lf2:#417242;--hr2:#2F8290;--hw2:#F2D3C2;--hay:#C98A3A;--bloom:#FFF3B0}
+.tw-hw2{fill:var(--hw2)} .tw-hr2{fill:var(--hr2)} .tw-hr3{fill:var(--hr3)} .tw-lamp{fill:var(--lampc)} .tw-ma2{fill:#D1495B}
+.tw-crop{fill:var(--crop)} .tw-row,.tw-shoot{fill:none;stroke:var(--row);stroke-width:1.3;stroke-linecap:round;opacity:.7} .tw-shoot{stroke-width:1.8;opacity:1}
+.tw-lf{fill:var(--lf)} .tw-lf2{fill:var(--lf2)} .tw-tk{fill:var(--tk)} .tw-tkl{fill:none;stroke:var(--tk);stroke-width:2.2;stroke-linecap:round} .tw-hay{fill:var(--hay)} .tw-wool{fill:var(--wool);stroke:var(--tk);stroke-width:.8}
+.tw-ink{fill:#4A3A30;stroke:#4A3A30;stroke-width:1.2;stroke-linecap:round} .tw-wt{fill:none;stroke:#4A3A30;stroke-width:1.3} .tw-bl{fill:none;stroke:var(--bloom);stroke-width:2.8;stroke-linecap:round}
+.tw-sail{fill:#FFFBF0;stroke:var(--post);stroke-width:.7} .tw-wall{stroke-width:7} .tw-bat{fill:none;stroke:color-mix(in srgb,var(--wall) 55%,#fff);stroke-width:4.4;stroke-dasharray:1.6 3.4;opacity:.8}
+.tw-post2{fill:color-mix(in srgb,var(--wall) 45%,#fff)} .tw-arch{fill:var(--lane)}
+.tw-close{fill:color-mix(in srgb,var(--land) 45%,var(--lf));stroke:var(--sb);stroke-width:4} .tw-close2{fill:none;stroke:var(--post);stroke-width:1.6;stroke-dasharray:2 5}
+.tw-r{stroke-width:10} .tw-rb{stroke-width:14}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tw{--crop:#BC983F;--lf:#788C46;--lf2:#526A31;--hw:#E9E3D4;--hw2:#C9C1AE;--wool:#E9E3D4}
+:root:not([data-theme="light"]) .tw.bangla{--crop:#A9B856;--lf:#4F8A3B;--lf2:#2C6031;--hw:#DCCBA8;--hw2:#BBA67A;--hay:#B98F3C}
+:root:not([data-theme="light"]) .tw.desi{--crop:#CFB32F;--lf:#5C833E;--lf2:#355F37;--hw:#E8D6C6;--hw2:#C9A796}
+}
+:root[data-theme="dark"] .tw{--crop:#BC983F;--lf:#788C46;--lf2:#526A31;--hw:#E9E3D4;--hw2:#C9C1AE;--wool:#E9E3D4}
+:root[data-theme="dark"] .tw.bangla{--crop:#A9B856;--lf:#4F8A3B;--lf2:#2C6031;--hw:#DCCBA8;--hw2:#BBA67A;--hay:#B98F3C}
+:root[data-theme="dark"] .tw.desi{--crop:#CFB32F;--lf:#5C833E;--lf2:#355F37;--hw:#E8D6C6;--hw2:#C9A796}
+.tw-man circle{stroke-width:2.4} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.tw-man circle,.tw-hat){stroke:#FFF3DC}} :root[data-theme="dark"] :is(.tw-man circle,.tw-hat){stroke:#FFF3DC}
