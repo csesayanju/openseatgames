@@ -62,10 +62,28 @@ const SAIL = FERRIES.map(([a, b], k) => { // a dotted way over the water, with a
 /** Where each province's sign stands: on the water beside it. */
 const spot = (row, col, dx = 0, dy = 0) => [50 + col * 92 + (row & 1 ? 46 : 0) + dx, 50 + row * 92 + dy];
 const SIGN = [spot(1, 2, -6, 8), spot(2, 5, -14, -8), spot(2, 0, 2, 0), spot(4, 2, 0, 0), spot(3, 5, -3, 16), spot(5, 0, 5, 4)];
+/* What stands on the moor. Every province has a country of its own, so its regions belong together before a word is read:
+   yellow broom on dry hills, pools and willows, dark peat with trees, grey tors, white salt flats, and heather with beehives. */
+const P = (c, d) => `<path class="${c}" d="${d}"/>`;
+const HILL = `${P('h1', 'M-21 0Q-14-15-3-15T21 0z')}${P('h2', 'M-13 0Q-8-9-2-9T10 0z')}`;
+const TERRAIN = [
+  [`${HILL}${P('go', 'M-9-4q-2-6 3-6 2-4 6-1 5-1 4 4z')}<path class="gb" d="M-5-8h.1M0-9h.1M4-7h.1M-1-6h.1"/>`, `${P('go', 'M-11 0q-3-8 4-9 2-6 8-2 8-1 7 6 3 4-1 5z')}<path class="gb" d="M-6-6h.1M0-9h.1M5-5h.1M-2-3h.1M8-3h.1"/>`, `<path class="ka" d="M-7 0q0-9-4-15M-2 0q0-11-1-18M3 0q0-10 3-16M8 0q0-7 5-11"/>`],
+  [`${P('wa', 'M-19-4Q-16-11 0-11T19-4Q14 2 0 2T-19-4z')}<path class="wl" d="M-11-5q4-3 8 0M1-2q4-3 8 0"/><path class="ka" d="M13-3q0-9 3-13M9-3q0-7-1-11"/>`, `${P('tr', 'M-1.5 0v-10h3V0z')}${P('l1', 'M-12-4q-3-15 12-17 15 2 12 17-3-6-5-1-3-6-7-1-4-5-6 1-3-5-6 1z')}`, `<path class="ka" d="M-7 0q0-10-3-15M-1 0v-17M5 0q0-9 4-14"/>${P('tr', 'M-2.5-19h3v7h-3zM7-16h3v6H7z')}`],
+  [`${P('tr', 'M-1.5 0v-8h3V0zM10 0v-6h2.5V0z')}${P('l1', 'M-12-6q-2-10 7-11 4-6 10-1 7 2 5 9-3 5-10 4-8 3-12-1z')}${P('l2', 'M5-5q0-7 6-8 6 1 5 7-5 4-11 1z')}`, `${P('pe', 'M-12 0h24l-3-6H-9zM-9-6H9L6-11H-6zM-5-11H5l-2-4h-6z')}`, `${P('l2', 'M-13 0q-3-7 3-8 2-5 8-3 6-2 8 3 7 1 5 8z')}`],
+  [`${P('st', 'M-17 0l3-15 6-3 4 5 2 13zM-4 0l3-22 7-3 5 7 2 18zM12 0l1-9 6 2 1 7z')}${P('sl', 'M-1-22l7-3 1 25H4z')}`, `${P('st', 'M-12 0l1-16 5-1 1 17zM0 0v-13l6-1v14zM-13-17l20-3 1 4-20 4z')}`, `${P('st', 'M-11 0h22l-2-6H-9zM-8-6H8L6-12H-5zM-4-12h8l-1-6h-5z')}`],
+  [`${P('sa', 'M-19 0l8-11 8 11zM-3 0L7-15 18 0z')}${P('sl', 'M7-15 18 0H9z')}`, `${P('tr', 'M-1.5 0-1-20h2L1.5 0z')}<path class="mi" d="M-9-26 9-12M9-26-9-12"/>${P('sa', 'M4 0l6-7 6 7z')}`, `<path class="wl k" d="M-14 0q5-4 10 0t10 0 8 0M-8-5q5-4 10 0t8 0"/><path class="ka" d="M-9 0q0-7-3-10M7-3q0-7 3-10"/>`],
+  [`<path class="he" d="M-14 0q0-7-3-10M-9 0q0-9-1-13M-4 0q0-8 1-13M2 0q0-8 2-12M7 0q0-7 4-10M13 0q0-6 3-8"/>`, `${P('hv', 'M-10 0q-1-15 10-16 11 1 10 16z')}<path class="hl" d="M-9-5H9M-8-10H8"/>${P('dk', 'M-2 0v-4h4v4z')}`, `<path class="he" d="M-7 0q0-7-3-9M-2 0q0-8 0-12M3 0q0-7 3-10M8 0q0-5 3-8"/><path class="fl" d="M-10-10h.1M-2-13h.1M6-11h.1M11-8h.1"/>`],
+];
+const HOMES = { '': `${P('wa2', 'M-11 0v-8l5-6 5 6V0z')}${P('wa3', 'M-1 0v-8h12V0z')}${P('rf', 'M-6-15-1-7h14L8-15z')}${P('dk', 'M-8 0v-5h3v5zM3-5h3v3H3z')}`, desi: `${P('wa2', 'M-11 0v-12H3V0z')}${P('wa3', 'M3 0v-8h9V0z')}${P('rf', 'M-13-12H5v-3h-18zM3-8h10v-2H3z')}${P('dk', 'M-7 0v-5a2.5 2.5 0 0 1 5 0v5z')}`, bangla: `${P('wa2', 'M-10 0v-8h20V0z')}${P('rf', 'M-14-6Q0-11 14-6 8-17 0-18-8-17-14-6z')}${P('dk', 'M-2.5 0v-5h5v5z')}` };
+/** Round a banner: four things of its province, at the back, both sides and before it; here and there a house. */
+const PLACE = [[-27, -27, 0.95], [6, -30, 0.8], [33, -22, 0.8], [-41, 12, 0.6], [42, 14, 0.6]];
+const moorOf = look => MID.map(([x, y], r) => { const T = TERRAIN[REGIONS[r].p], home = r % 5 === 2;
+  return PLACE.map(([dx, dy, s], i) => { const art = home && i === 2 ? HOMES[look] || HOMES[''] : T[(r + i * (i > 2 ? 2 : 1)) % 3], n = noise(r * 13 + i) * 5;
+    return `<g transform="translate(${(x + dx * (r % 2 ? -1 : 1) + n).toFixed(1)} ${(y + dy).toFixed(1)}) scale(${s})"><ellipse class="mm-sh" cx="2" cy="1" rx="17" ry="3.5"/>${art}</g>`; }).join(''); }).join('');
+const MOOR = {};
+/** On the water: birds and little waves. */
+const LIFE = '<g class="mm-life"><path d="M238 70q5-4 10 0t10 0M190 250q5-4 10 0t10 0M150 505q5-4 10 0t10 0M556 250q5-4 10 0t10 0"/><path class="sw" d="M0 0q1 6 9 6t9-7q-4 2-7-1-1-7 4-7 0-4-4-4-6 0-5 6 1 5-6 7z" transform="translate(222 40)"/><path class="sw" d="M0 0q1 6 9 6t9-7q-4 2-7-1-1-7 4-7 0-4-4-4-6 0-5 6 1 5-6 7z" transform="translate(30 268) scale(-1 1)"/></g>';
 /** A mark of its own for each seat's land, besides the colour. */
-/* What stands on the moor, a small thing above each banner: standing stones, gorse, heather, a cairn. */
-const THINGS = ['<path class="mm-st" d="M-9 0-8-13l4-2 2 15zM1 0l1-9 5 1v8z"/>', '<path class="mm-go" d="M-10 0q-3-7 4-8 2-6 7-2 7-2 7 4 4 4 0 6z"/><path class="mm-gb" d="M-4-6h.1M2-8h.1M5-4h.1M-6-2h.1M0-3h.1"/>', '<path class="mm-he" d="M-9 0q0-7-3-10M-5 0q0-9-1-12M0 0q0-8 1-12M5 0q0-7 4-10"/>', '<path class="mm-st" d="M-9 0h18l-2-5H-7zM-6-5H6l-2-5H-4zM-3-10h6l-1-5h-4z"/>'];
-const MOOR = MID.map(([x, y], r) => `<g transform="translate(${(x + (r % 2 ? 19 : -17)).toFixed(1)} ${(y - 28).toFixed(1)})"><ellipse class="mm-sh" cx="1" cy="1" rx="13" ry="3"/>${THINGS[r * 7 % 4]}</g>`).join('');
 const PATTERNS = ['<path d="M-4 4 4-4M0 16 16 0M12 20 20 12"/>', '<circle cx="4" cy="4" r="2.1"/><circle cx="12" cy="12" r="2.1"/>', '<path d="M0 8h16M8 0v16"/>', '<path d="M0 5q4-5 8 0t8 0M0 13q4-5 8 0t8 0"/>', '<path d="M4 1v6M1 4h6M12 9v6M9 12h6"/>'];
 export const DEFS = `<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${PATTERNS.map((p, i) => `<pattern id="mm-p${i}" width="16" height="16" patternUnits="userSpaceOnUse"><g class="mm-pt">${p}</g></pattern>`).join('')}</defs></svg>`;
 
@@ -90,7 +108,7 @@ export function moorSVG(v, o = {}) {
   const whole = !o.only;
   return `<svg class="mm-svg" viewBox="${o.box || `-9 -9 ${W + 18} ${H + 18}`}" ${o.still ? 'aria-hidden="true"' : `role="group" aria-label="${esc(S.mapH)}"`}>
     ${whole ? `<path class="mm-cast" d="${COAST}" transform="translate(1 9)"/><path class="mm-surf" d="${COAST}"/><path class="mm-cast t" d="${COAST}" transform="translate(1 5)"/><path class="mm-sand" d="${COAST}"/>${SAIL.map(f => `<path class="mm-sail" d="${f.d}"/>`).join('')}` : ''}${land}
-    ${whole ? `<g class="mm-lines"><path class="lift" d="${COAST}${PROV}" transform="translate(1.500 3)"/><path class="in" d="${INNER}" transform="translate(1 1.500)"/><path class="in lit" d="${INNER}"/><path class="coast" d="${COAST}"/><path class="prov" d="${PROV}"/><path class="crag" d="${CRAG}"/><g class="rock">${ROCKS}</g></g><g class="mm-moorland">${MOOR}</g>${SAIL.map(f => `<path class="mm-boat" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})" d="M-13 3h26l-5 8H-8zM-1-14v15H10zM-3-9v10h-7z"/>`).join('')}
+    ${whole ? `<g class="mm-lines"><path class="lift" d="${COAST}${PROV}" transform="translate(1.500 3)"/><path class="in" d="${INNER}" transform="translate(1 1.500)"/><path class="in lit" d="${INNER}"/><path class="coast" d="${COAST}"/><path class="prov" d="${PROV}"/><path class="crag" d="${CRAG}"/><g class="rock">${ROCKS}</g></g>${LIFE}<g class="mm-moorland">${MOOR[o.look || ''] || (MOOR[o.look || ''] = moorOf(o.look || ''))}</g>${SAIL.map(f => `<path class="mm-boat" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})" d="M-13 3h26l-5 8H-8zM-1-14v15H10zM-3-9v10h-7z"/>`).join('')}
     ${PROVINCES.map((p, k) => `<g class="mm-sign" transform="translate(${SIGN[k][0]} ${SIGN[k][1]})"><text class="n" y="-9">${esc(S.prov[k])}</text><text class="x" y="15">+${p.bonus}</text></g>`).join('')}` : ''}
     ${ring(only.filter(r => can.has(r) && o.sel !== r && o.to !== r))}${whole ? `<g class="mm-lines"><path class="prov" d="${PROV}"/></g>` : ''}${ring(only.filter(r => o.sel === r || o.to === r))}${men}${way}</svg>`;
 }

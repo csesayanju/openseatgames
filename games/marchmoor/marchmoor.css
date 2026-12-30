@@ -205,3 +205,25 @@
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
 .mm .mm-prov .who{padding:2px 2px 5px;margin:-2px -2px -5px} .mm-flag .m{fill:rgb(255 255 255 / .12)} .mm .mm-sign text{fill:var(--ink)} .mm .mm-svg g.mm-flag.dim,.mm .mm-svg g.mm-name.dim,.mm .mm-svg g.dim{opacity:1} .mm .mm-reg.dim .g{opacity:.6}
+
+/* == third pass: each province a country of its own == */
+.mm-moorland path{stroke:#FFF6E0;stroke-width:.9;stroke-linejoin:round;stroke-linecap:round}
+.mm{--t-h1:#D9BE6A;--t-h2:#C2A04A;--t-l1:#5E8F52;--t-l2:#426F45;--t-st:#8D8798;--t-sl:#6B6478;--t-wall:#FBF0D8;--t-wall2:#E3CDA2;--t-roof:#8E4A36}
+.mm.desi{--t-roof:#C4532F;--t-h1:#E8A94A;--t-h2:#CB8433} .mm.bangla{--t-roof:#A8743A;--t-l1:#5FA04B;--t-l2:#3C7A3E}
+.mm-moorland .h1{fill:var(--t-h1)} .mm-moorland .h2{fill:var(--t-h2)} .mm-moorland .go{fill:#5C7B3C} .mm-moorland .gb,.mm-moorland .fl{fill:none;stroke:#FFD23F;stroke-width:3.4} .mm-moorland .fl{stroke:#E45B8C}
+.mm-moorland .ka{fill:none;stroke:#6B7D3A;stroke-width:2.4} .mm-moorland .wa{fill:#4F97AE} .mm-moorland .wl{fill:none;stroke:#E8F6F8;stroke-width:1.6} .mm-moorland .wl.k{stroke:#4F97AE;stroke-width:2.4} .mm-moorland .tr{fill:#6B4A33} .mm-moorland .l1{fill:var(--t-l1)} .mm-moorland .l2{fill:var(--t-l2)}
+.mm-moorland .pe{fill:#6A4632} .mm-moorland .st{fill:var(--t-st)} .mm-moorland .sl{fill:var(--t-sl);stroke:none;opacity:.55} .mm-moorland .sa{fill:#FFFDF6;stroke:#8FA6AE} .mm-moorland .mi{fill:none;stroke:#6B4A33;stroke-width:3} .mm-moorland .he{fill:none;stroke:#8A4A9C;stroke-width:3.2} .mm-moorland .hv{fill:#E0AE48} .mm-moorland .hl{fill:none;stroke:#9A6B22;stroke-width:1.6} .mm-moorland .dk{fill:#3A241A}
+.mm-moorland .wa2{fill:var(--t-wall)} .mm-moorland .wa3{fill:var(--t-wall2)} .mm-moorland .rf{fill:var(--t-roof)}
+.mm-life{pointer-events:none} .mm-life path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.6} .mm-life .sw{fill:#FFFDF6;stroke:none;opacity:.9}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .mm{--t-h1:#A38B47;--t-h2:#8A7032;--t-l1:#47703F;--t-l2:#335636;--t-st:#77718A;--t-sl:#565069;--t-wall:#C9BC9F;--t-wall2:#A6967A;--t-roof:#743A2A}
+:root:not([data-theme="light"]) .mm .mm-moorland path{stroke-opacity:.45}
+:root:not([data-theme="light"]) .mm .mm-moorland :is(.gb,.fl,.ka,.he,.wl,.mi){stroke-opacity:1}
+:root:not([data-theme="light"]) .mm .mm-moorland .sa{fill:#D9D6CC}
+:root:not([data-theme="light"]) .mm .mm-life{opacity:.5}
+}
+:root[data-theme="dark"] .mm{--t-h1:#A38B47;--t-h2:#8A7032;--t-l1:#47703F;--t-l2:#335636;--t-st:#77718A;--t-sl:#565069;--t-wall:#C9BC9F;--t-wall2:#A6967A;--t-roof:#743A2A}
+:root[data-theme="dark"] .mm .mm-moorland path{stroke-opacity:.45}
+:root[data-theme="dark"] .mm .mm-moorland :is(.gb,.fl,.ka,.he,.wl,.mi){stroke-opacity:1}
+:root[data-theme="dark"] .mm .mm-moorland .sa{fill:#D9D6CC}
+:root[data-theme="dark"] .mm .mm-life{opacity:.5}
