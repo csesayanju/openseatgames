@@ -1,7 +1,7 @@
 /* Fogbound board styles, scoped to .fb. A night-time archipelago: the map on the left,
    role, controls, the night's tally and the log on the right. Stacks on phones. */
 .fb{
-  --bg:#E8EEF2; --pane:#F6F9FB; --panel:#FFFFFF; --ink:#16212B; --muted:#5D6D7A; --line:#CCD8E1; --accent:#1F6F8B; --accent-ink:#FFFFFF;
+  --bg:#E8EEF2; --pane:#F6F9FB; --panel:#FFFFFF; --ink:#16212B; --muted:#505E69; --line:#CCD8E1; --accent:#1F6F8B; --accent-ink:#FFFFFF;
   --sea:#D5E4EC; --sea2:#BCD2DE; --lane:#86A6B8; --isle:#F2E8D2; --isle-line:#9B8A66; --mist:#FFFFFF; --smug:#1B1B1F; --gold:#C99312; --danger:#C2412D;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
   --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -109,7 +109,7 @@
 /* Bangla look (Sundarban): mangrove green islands in brown tidal water, tiger-orange accents. Same map. */
 .fb.bangla{
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
-  --bg:#EEF0E6; --pane:#F8F9F2; --panel:#FFFFFF; --ink:#18221A; --muted:#5E6B5C; --line:#D3DACB; --accent:#C2410C; --accent-ink:#FFFFFF;
+  --bg:#EEF0E6; --pane:#F8F9F2; --panel:#FFFFFF; --ink:#18221A; --muted:#515C4F; --line:#D3DACB; --accent:#C2410C; --accent-ink:#FFFFFF;
   --sea:#D9D2BC; --sea2:#C8BF9F; --lane:#9C8F6A; --isle:#9CC48A; --isle-line:#4F7A3F; --mist:#FFFFFF; --display:"Fraunces", "Tiro Bangla", Georgia, serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fb.bangla{
   --bg:#0C120D; --pane:#121A13; --panel:#18231A; --ink:#E3ECE0; --muted:#98A896; --line:#26352A; --accent:#FB923C; --accent-ink:#1A0B03;
@@ -124,7 +124,7 @@
 
 /* Desi look: a coast of laterite cliffs and monsoon sea, with the name in Devanagari. Same board. */
 .fb.desi{
-  --bg:#F2EAE2; --pane:#FBF6F1; --panel:#FFFFFF; --ink:#24170F; --muted:#6E5A4C; --line:#E2D2C4; --accent:#A33A1C; --accent-ink:#FFFFFF;
+  --bg:#F2EAE2; --pane:#FBF6F1; --panel:#FFFFFF; --ink:#24170F; --muted:#5F4D41; --line:#E2D2C4; --accent:#A33A1C; --accent-ink:#FFFFFF;
   --sea:#CFE3E0; --sea2:#B3D3CF; --lane:#7FA8A2; --isle:#E3B48F; --isle-line:#9C5A33; --mist:#FFFFFF}
 .fb.desi .fb-left::before{content:"अंडमान";font-family:"Tiro Devanagari Hindi",serif;font-size:34px;line-height:1.3;color:var(--accent);order:-3;
   padding:0 4px 6px;margin-bottom:-6px;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px) left bottom/12px 6px repeat-x}
@@ -170,3 +170,12 @@
 :root[data-theme="dark"] .fb{--t0:#1D3C50; --t1:#18334666; --t1:#183346; --t2:#132B3C; --t3:#0F2433; --sea:#0D1F2C; --lane:#7FA9BE; --isle:#E9D9B0; --isle-line:#4B3A1E; --sand:#6E6248; --turf:#3F5B48; --mist:#9DB6C6; --sc-frame:#070F17; --sc-frame2:#142735; --sc-leaf:#4C7450; --sc-leaf2:#335643; --sc-cast:#02080D}
 :root[data-theme="dark"] .fb.bangla{--t0:#2B4433; --t1:#243A2C; --t2:#1D3125; --t3:#17281E; --sea:#121F17; --lane:#93B08A; --sand:#5B5236; --turf:#3E6338; --sc-frame:#08130D; --sc-frame2:#16291E}
 :root[data-theme="dark"] .fb.desi{--t0:#1F4A4A; --t1:#1A3F40; --t2:#153435; --t3:#102A2B; --sea:#0C2122; --lane:#7FB8B2; --sand:#7A6240; --turf:#3F6B45; --sc-frame:#2A0F08; --sc-frame2:#4C2415}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.fb-boat path{stroke:#14202A;stroke-width:1.8} .fb-boat.sel path{stroke:#14202A;stroke-width:3.4} .fb-bn{paint-order:stroke;stroke:#14202A;stroke-width:3.5px;stroke-linejoin:round}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .fb-boat path{stroke:#FFF8E6}
+:root:not([data-theme="light"]) .fb-boat.sel path{stroke:#FFF8E6}
+}
+:root[data-theme="dark"] .fb-boat path{stroke:#FFF8E6}
+:root[data-theme="dark"] .fb-boat.sel path{stroke:#FFF8E6}
