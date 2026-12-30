@@ -1,7 +1,7 @@
 /* Pollbury board styles, scoped to .pb. The town map on the left; the question, your goods, the candidates and the town
    paper on the right. On phones: question, map, goods and actions, candidates, paper. */
 .pb{
-  --pane:#FBFAF6; --panel:#FFFFFF; --ink:#23262F; --muted:#5C6270; --line:#DEDCD3; --accent:#7A3E8E; --accent-ink:#FFFFFF; --good:#2B7043;
+  --pane:#FBFAF6; --panel:#FFFFFF; --ink:#23262F; --muted:#4F5460; --line:#DEDCD3; --accent:#7A3E8E; --accent-ink:#FFFFFF; --good:#2B7043;
   --road:#E7DFCD; --ground:#F6F1E2; --edge:#BDB195; --door:#A99C7E; --cut:#FFFFFF;
   --gpie:#A8551B; --gposter:#2D62A8; --gtea:#33714A; --gtune:#A32B58;
   --c0:#0A7F8C; --c1:#C8541A; --c2:#A3257F; --c3:#3B47B8; --c4:#66720F;
@@ -212,3 +212,6 @@ button.pb-way{cursor:pointer} button.pb-way:hover{background:color-mix(in srgb,v
 :root[data-theme="dark"] .pb{--sc-far1:#4E5561; --sc-far2:#404650; --sun:#D9BE7E}
 :root[data-theme="dark"] .pb.desi{--sc-far1:#6A4650; --sc-far2:#523540; --sun:#D9BE7E}
 :root[data-theme="dark"] .pb.bangla{--sc-far1:#41594F; --sc-far2:#33483F; --sun:#D9BE7E}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.pb-pg.zero{opacity:.9;background:none} .pb-pg.zero small{color:var(--muted)}
