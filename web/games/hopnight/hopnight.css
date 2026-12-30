@@ -142,7 +142,7 @@
 
 /* Bangla look (ঠাকুর দেখা): a white laal-paar sari ground with its red border, alpana dots, pandal lights */
 .hn.bangla{--body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Bricolage Grotesque", "Tiro Bangla", serif;
-  --bg:#F8F2E9; --pane:#FFFCF6; --panel:#FFFFFF; --ink:#22140F; --muted:#76574C; --line:#E9D6C4; --accent:#B91C1C; --accent-ink:#FFFFFF;
+  --bg:#F8F2E9; --pane:#FFFCF6; --panel:#FFFFFF; --ink:#22140F; --muted:#654B41; --line:#E9D6C4; --accent:#B91C1C; --accent-ink:#FFFFFF;
   --neon:#F59E0B; --gold:#B7791F; --good:#15803D; --hn-on:#FFFFFF; color-scheme:light}
 .hn.bangla .hn-pane,.hn.bangla details.rules{border-top:3px solid var(--accent)}
 .hn.bangla .hn-label{letter-spacing:0;font-size:12.5px;text-transform:none}
@@ -196,3 +196,6 @@
 .hn{--sc-far1:#3B3470; --sc-far2:#2A2456; --sc-farwin:#F2B950; --hn-sky:#1D1746; --hn-ridge:#2B4454} .hn.desi{--sc-far1:#6B2F52; --sc-far2:#4B1D3E; --hn-sky:#35102F; --hn-ridge:#54352F} .hn.bangla{--sc-far1:#33506B; --sc-far2:#223A52; --hn-sky:#132338; --hn-ridge:#27433F}
 .hn-sky{fill:var(--hn-sky)} .hn-ridge{fill:var(--hn-ridge);stroke:var(--sc-edge);stroke-width:.8} .hn-moon{fill:#FFF1C9} .hn-halo{fill:#FFF1C9;opacity:.1} .hn-stars{stroke:#FFF1C9;stroke-width:2.2;stroke-linecap:round;opacity:.75} .hn-pool{fill:url(#hn-light)}
 .hn-art.shut{opacity:.5;filter:none;--sc-wall:#5D6675;--sc-wall2:#4A5262;--sc-roof:#535A72;--sc-roof2:#434A60;--sc-stone:#5D6675;--sc-win:#2B3040;--sc-hay:#5D6675;--b:#565E70}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.hn .hn-purse b,.hn .hn-plb,.hn .hn-why{color:color-mix(in srgb,var(--gold) 48%,var(--ink))} .hn{--sc-edge:#FFF8E6}
