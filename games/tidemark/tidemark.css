@@ -230,3 +230,19 @@
 :root[data-theme="dark"] .tm{--stream:#173E52; --bank:#5A4A34; --hull:#6E3D26; --hull2:#4E2A1A}
 :root[data-theme="dark"] .tm.desi{--stream:#14444A; --bank:#6B5130; --hull:#7C3530; --hull2:#582428}
 :root[data-theme="dark"] .tm.bangla{--stream:#1D4745; --bank:#544A30; --hull:#5A4632; --hull2:#3C2E22}
+
+/* == second pass: the price board is a market stall == */
+.tm{--awn:#B8442F; --awn2:#FFF3DA} .tm.desi{--awn:#C2408A} .tm.bangla{--awn:#2E7A55}
+.tm-prices{position:relative;gap:7px;padding:34px 12px 13px;border-radius:9px 9px 6px 6px;background:repeating-linear-gradient(0deg,transparent 0 38px,rgb(40 16 4 / .3) 38px 40px),linear-gradient(90deg,var(--hull2) 0 10px,transparent 10px calc(100% - 10px),var(--hull2) 0),var(--hull);box-shadow:0 4px 8px rgb(60 30 10 / .3)}
+.tm-prices::before{content:"";position:absolute;left:-4px;right:-4px;top:-2px;height:26px;border-radius:7px 7px 0 0;background:repeating-linear-gradient(90deg,var(--awn) 0 22px,var(--awn2) 22px 44px);-webkit-mask:linear-gradient(#000 0 0) top/100% 15px no-repeat,radial-gradient(circle at 50% 0,#000 10.5px,transparent 11px) 0 15px/22px 12px repeat-x;mask:linear-gradient(#000 0 0) top/100% 15px no-repeat,radial-gradient(circle at 50% 0,#000 10.5px,transparent 11px) 0 15px/22px 12px repeat-x}
+.tm-prow{background:var(--panel);border-radius:4px 15px 15px 4px;padding:3px 10px 3px 8px;box-shadow:inset 5px 0 0 var(--g),0 2px 3px rgb(30 10 0 / .4)} .tm-prow .tm-pg{padding-left:5px}
+.tm-track i{border-radius:3px} .tm-track i.on{background:linear-gradient(rgb(255 255 255 / .22) 0 38%,transparent 38%),var(--g)}
+.tm-newsitem{border-radius:3px;box-shadow:0 2px 4px rgb(60 30 10 / .22)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tm{--awn:#7E3226; --awn2:#B7A68B}
+:root:not([data-theme="light"]) .tm.desi{--awn:#7F2D5C}
+:root:not([data-theme="light"]) .tm.bangla{--awn:#1F5239}
+}
+:root[data-theme="dark"] .tm{--awn:#7E3226; --awn2:#B7A68B}
+:root[data-theme="dark"] .tm.desi{--awn:#7F2D5C}
+:root[data-theme="dark"] .tm.bangla{--awn:#1F5239}
