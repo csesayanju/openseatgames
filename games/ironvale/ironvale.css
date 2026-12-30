@@ -232,7 +232,7 @@
 @media (max-width:560px){
   .iv[data-ptab] .iv-mapwrap{padding:2px}
   .iv[data-ptab] .iv-acts{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:5px}
-  .iv[data-ptab] .iv-acts>.iv-btn{grid-column:auto;width:auto;min-width:0;padding-inline:3px;font-size:13px;white-space:nowrap}
+  .iv[data-ptab] .iv-acts>.iv-btn{grid-column:auto;width:auto;min-width:0;padding-inline:3px;font-size:13px;line-height:1.15;gap:3px}
 }
 
 /* == paper theatre: ridge behind ridge at dusk, with smoking works behind the towns == */
@@ -251,3 +251,6 @@
 :root[data-theme="dark"] .iv{--sky:#4A2A2C; --sun:#C9502E; --t0:#4B3029; --t1:#402A25; --t2:#352320; --t3:#2B1D1B; --map:#2A1B18; --route:#D3A988; --town:#2B211C; --town-line:#7A5C48; --sc-frame:#150A0E; --sc-frame2:#36201F; --sc-roof:#7E3626; --sc-wall:#8A7056; --sc-wall2:#6C5542; --sc-stone:#7A4533; --sc-smoke:#A08E86; --sc-leaf:#5F5A35; --sc-leaf2:#48452B; --sc-water:#2C5662; --sc-shore:#6B563E; --sc-cast:#0A0403}
 :root[data-theme="dark"] .iv.desi{--sky:#3A3350; --t0:#3F3A4A; --t1:#35313F; --t2:#2B2833; --t3:#222029; --map:#211F28; --sc-frame:#0D1022; --sc-frame2:#252A45}
 :root[data-theme="dark"] .iv.bangla{--t0:#4A3B28; --t1:#3B3A28; --t2:#2F3325; --t3:#262B20; --map:#23271D; --sc-frame:#240A07; --sc-frame2:#45201A}
+
+/* == second pass: bolder canals and rails, works in the owner's card == */
+.iv-link{stroke-width:11} .iv-ties{stroke-width:5;stroke-dasharray:2.5 6} .iv-slot.built rect:first-of-type{stroke-width:2.2}

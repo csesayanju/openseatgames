@@ -1,7 +1,7 @@
 // Sootwater board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
 import { panes } from '../panes.js?v=my93iful';
-import { sceneDefs, tiers, stage, grain, put, puts, scatter, beside, blob, keep, noise } from '../scenery.js?v=my93iful';
+import { sceneDefs, tiers, stage, grain, put, puts, scatter, beside, blob, keep, noise, engine, markOf } from '../scenery.js?v=my93iful';
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
   checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=my93iful';
 import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=my93iful';
@@ -24,7 +24,7 @@ export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hi
   <symbol id="iv-i-pottery" viewBox="0 0 24 24"><path d="M9 2h6v2l-1 1c3 2 5 5 5 9 0 4-3 8-7 8s-7-4-7-8c0-4 2-7 5-9L9 4z"/></symbol>
   <symbol id="iv-i-cube" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7" fill="none" style="stroke:var(--iv-facet,#fff)" stroke-width="1.2" opacity=".5"/></symbol>
   <symbol id="iv-i-port" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 1 5.8V10h3v2h-3v7.9c2.6-.4 4.7-2.3 5.4-4.9H16l3.5-4 3.5 4h-2.1C20 19.6 16.4 23 12 23S4 19.6 3.1 15H1l3.5-4L8 15H5.6c.7 2.6 2.8 4.5 5.4 4.9V12H8v-2h3V7.8A3 3 0 0 1 12 2zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></symbol>
-  <symbol id="iv-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2" fill="none" style="stroke:var(--iv-facet,#fff)" stroke-width="1.4"/></symbol>
+  <symbol id="iv-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="13.6" r="9.2" opacity=".5"/><circle cx="12" cy="11" r="9.2"/><circle cx="12" cy="11" r="6.4" fill="none" style="stroke:var(--iv-facet,#fff)" stroke-width="1.3" stroke-dasharray="1.6 1.2"/><path d="M12 7.2 13.3 9.8 16 11 13.3 12.2 12 14.8 10.7 12.2 8 11 10.7 9.800z" style="fill:var(--iv-facet,#fff)"/></symbol>
 </svg>`;
 
 /** A tile badge for HTML panels. */
@@ -67,7 +67,7 @@ const RULES = `<details class="rules"><summary>How to play Sootwater</summary><u
 /** The Vale at dusk: ridge behind ridge, an ember sun, works smoking behind the towns. X, Y, W, H: this shape of map; P: where the towns are. */
 const vale = (look, tall, X, Y, W, H, P) => keep(`iv${look}${tall}`, () => {
   const at = NODES.map((_, i) => P(i)), free = (x, y) => at.every(([a, b]) => Math.abs(a - x) > 72 || Math.abs(b - y) > 62) && EDGES.every(([a, b]) => beside(at[a], at[b], x, y - 8) > 20) && y > 40;
-  const works = NODES.flatMap((N, i) => (N.port ? [] : [['works', at[i][0] + (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 0.9 + noise(i) * 0.3], [i % 2 ? 'house' : 'tall', at[i][0] - (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 0.9]]));
+  const works = NODES.flatMap((N, i) => (N.port ? [] : [['works', at[i][0] + (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 1.12 + noise(i) * 0.3], [i % 2 ? 'house' : 'tall', at[i][0] - (N.slots.length * 19 - 14) * (i % 2 ? -1 : 1), at[i][1] - 27, 0.9]]));
   const sun = tall ? [470, 74, 60] : [690, 62, 58];
   return `<svg x="${X}" y="${Y}" width="${W}" height="${H}"><rect class="iv-sky" width="${W}" height="${H}"/><circle class="iv-sun s2" cx="${sun[0]}" cy="${sun[1]}" r="${sun[2] * 1.5}"/><circle class="iv-sun" cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}"/>
     ${tiers(W, H, tall ? 8 : 6, { amp: tall ? 15 : 20, len: tall ? 110 : 150, k: 23, from: tall ? 74 : 62, dy: -4 })}${stage(W, H, tall ? 11 : 15, 13)}</svg>${NODES.map((N, i) => (N.port ? `<path class="sc-under" d="${blob(at[i][0], at[i][1] + 5, 50, 40, i, 0.2, 9)}"/><path class="sc-beach" d="${blob(at[i][0], at[i][1], 50, 40, i, 0.2, 9)}"/><path class="sc-deep" d="${blob(at[i][0], at[i][1], 43, 33, i, 0.2, 9)}"/><path class="sc-water" d="${blob(at[i][0] + 1, at[i][1] + 3, 41, 31, i, 0.2, 9)}"/>` : '')).join('')}
@@ -137,13 +137,16 @@ export function mount(el, ctx) {
     let s = `<svg viewBox="${portrait ? '-6 12 640 1036' : '-10 -15 1030 630'}" class="iv-map${sm ? ' sm' : ''}" role="group" aria-label="Map of the Vale">`;
     const [X, Y, W, H] = portrait ? [-6, 12, 640, 1036] : [-10, -15, 1030, 630];
     s += `<g pointer-events="none" aria-hidden="true">${vale(ctx.skin || '', portrait, X, Y, W, H, P)}</g>`;
+    const names = R().seats.map((_, i) => nameOf(i)), rides = [];
     EDGES.forEach(([a, b], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e);
+      if (l) rides.push(engine(v.era === 2 ? 'train' : 'barge', markOf(names, l.owner), (x1 + x2) / 2 - (linkValue(v, e) ? (sm ? 38 : 27) : 0), (y1 + y2) / 2, pc(l.owner), sm ? 1.3 : 0.95));
       if (l) s += `<line class="iv-link ${v.era === 2 ? 'rail' : 'canal'}" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/>${v.era === 2 ? `<line class="iv-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : ''}`;
       else s += `<line class="iv-bed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="iv-route ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (t) s += `<line class="iv-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Link ${esc(NODES[a].name)} and ${esc(NODES[b].name)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (l) { const lv = linkValue(v, e); if (lv) s += `<g class="iv-lv" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})"><circle r="${sm ? 15 : 11}" style="stroke:${pc(l.owner)}"/><text y="${sm ? 8 : 4.5}">${lv}</text></g>`; }
     });
+    s += rides.join('');
     // touch screens: an invisible tap circle (44px across on a 360px phone) under each port; it repeats the port
     // (data-nokey: the port itself is the keyboard stop), and a tap on it goes to the nearest target (see `nearest`)
     PORTS.forEach(n => { const [x, y] = P(n); s += `<circle class="iv-hit" data-town="${n}" data-core="24" data-nokey aria-hidden="true" cx="${x}" cy="${y}" r="${HIT}"/>`; });
