@@ -245,3 +245,6 @@
 :root[data-theme="dark"] .tw.bangla{--crop:#A9B856;--lf:#4F8A3B;--lf2:#2C6031;--hw:#DCCBA8;--hw2:#BBA67A;--hay:#B98F3C}
 :root[data-theme="dark"] .tw.desi{--crop:#CFB32F;--lf:#5C833E;--lf2:#355F37;--hw:#E8D6C6;--hw2:#C9A796}
 .tw-man circle{stroke-width:2.4} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.tw-man circle,.tw-hat){stroke:#FFF3DC}} :root[data-theme="dark"] :is(.tw-man circle,.tw-hat){stroke:#FFF3DC}
+.tw .tw-man .tw-mh{fill:#FFF8E6;stroke:#2A1608;stroke-width:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tw-man .tw-mb{stroke:#2A1608}:root:not([data-theme="light"]) .tw-man .tw-hat{stroke:#2A1608}}
+:root[data-theme="dark"] .tw-man .tw-mb{stroke:#2A1608}:root[data-theme="dark"] .tw-man .tw-hat{stroke:#2A1608}
