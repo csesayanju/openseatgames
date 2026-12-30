@@ -96,10 +96,28 @@ const FULL = poly(1), INNER = poly(0.9);
 /** The edges of a hex, by the direction they face: the points before and after. */
 const EDGE = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 1]];
 /** Where pieces stand on a hex: 1 to 4 of them. */
-const SPOT = [[], [[0, 12]], [[-17, 12], [17, 12]], [[-27, 13], [0, 13], [27, 13]], [[-15, -5], [15, -5], [-15, 24], [15, 24]]];
-/** Ground marks: grains on sand, tufts on firm ground. */
+const SPOT = [[], [[0, 12]], [[-17, 12], [17, 12]], [[-27, 13], [0, 13], [27, 13]], [[-16, -7], [16, -7], [-16, 26], [16, 26]]];
+/** Ground marks: grains on sand with what the river left there, tufts on firm ground with what grows there. */
 const GRAINS = '<path class="sh-grain" d="M-24-6h.1M20-12h.1M-8 30h.1M27 14h.1M-30 16h.1M6-2h.1M12 34h.1M-14 14h.1"/>';
-const TUFTS = '<path class="sh-tuft" d="M-30 20q-1-8-5-11M-28 20q0-9 1-13M-26 20q1-8 5-10M26 22q-1-8-5-11M28 22q0-9 1-13M30 22q1-8 5-10M-3 42q-1-7-4-9M0 42V31M3 42q1-7 4-9"/>';
+const LEFT = ['<path class="sh-ripple" d="M-32 24q8-5 16 0t16 0M-24 32q8-5 16 0t16 0"/><path class="k1" d="M22 24q0-8 7-9 7 1 7 9-7 4-14 0z"/><path class="kl" d="M26 24l1-7M29 25v-9M32 24l-1-7"/>', '<path class="k2" d="M-34 22l26 6-1 4-26-6zM-22 24l4-8 3 1-3 8z"/><path class="sh-ripple" d="M10 34q7-5 14 0"/>',
+  '<path class="k3" d="M20 26q0-6 7-6t7 6-7 5-7-5z"/><path class="kl3" d="M20 24l-5-5M34 24l5-5M21 30l-4 3M33 30l4 3M24 20v-3M30 20v-3"/><path class="sh-ripple" d="M-30 28q7-5 14 0t14 0"/>', '<path class="k4" d="M-30 26q0-6 6-6t7 6zM-19 28q0-4 5-4t5 4z"/><path class="sh-ripple" d="M12 30q7-5 14 0"/>'];
+const TUFTS = '<path class="sh-tuft" d="M-37 14q-1-8-4-11M-35 14q0-9 1-13M-33 14q1-8 5-10M33 18q-1-8-5-11M35 18q0-9 1-13M37 18q1-8 5-10M-3 42q-1-7-4-9M0 42V31M3 42q1-7 4-9"/><path class="sh-head" d="M-34 1v-6M36 5v-6M0 31v-5"/>';
+const BUSH = '<path class="k5" d="M-37-14q-3-10 6-12 6-6 12 1 7 2 4 11-10 5-22 0z"/><path class="k6" d="M-33-16q-1-6 5-6 5-3 7 2 2 3-2 5z"/>';
+const TREE = { '': `<path class="k2" d="M26-12h3.5v-9H26z"/>${BUSH.replaceAll('M-37-14', 'M16-20').replaceAll('M-33-16', 'M20-22')}`, desi: '<path class="kt" d="M28-10q3-14-1-24"/><path class="k5" d="M27-34q-9-7-15 1 8-3 15-1zm0 0q-5-10-13-7 9 1 13 7zm0 0q4-10 12-7-8 1-12 7zm0 0q9-5 13 3-7-4-13-3zm0 0q-8 3-7 10 3-6 7-10zm0 0q7 3 6 11-3-6-6-11z"/>', bangla: '<path class="k5" d="M28-12q-3-10-13-12-3-4 9 0-1-10-5-14 8 2 8 13 3-9 12-9-9 4-8 22z"/>' };
+const BLOOM = '<path class="k7" d="M-22 32h.1M-14 36h.1M20 32h.1M28 28h.1"/>';
+/** The river between the banks: one thing here and there, always the same one on the same hex. Classic is a cold river, Desi a warm backwater, Bangla a silted delta. */
+const LIFE = {
+  lily: '<path class="v1" d="M-22 4a10 6 0 1 1 6 5l4-6zM2 14a9 5.5 0 1 1 6 4l3-5zM4-14a8 5 0 1 1 5 4l3-4z"/><path class="v2" d="M-15-2q2-6 4 0 5 0 1 4h-7q-4-3 2-4z"/>',
+  fish: '<path class="v3" d="M-24 4q9-9 20 0l6-5v10l-6-5q-11 9-20 0zM6-14q7-7 16 0l5-4v8l-5-4q-9 7-16 0z"/>',
+  duck: '<path class="v2" d="M-16 4q2 7 12 7 11 0 12-9-5 2-9-1-2-9 4-9 0-6-6-6-6 1-5 8 1 7-8 10z"/><path class="v4" d="M4-9l7 2-7 2z"/><path class="sh-ripple" d="M-22 14q7-5 14 0t14 0"/>',
+  rush: '<path class="v5" d="M-12 16q0-14-5-22M-6 16V-12M0 16q0-16 5-24M6 16q1-10 7-15"/><path class="v6" d="M-6-12v-7M5-8v-7M-17-6v-6"/>',
+  boat: '<path class="v6" d="M-26 2Q0 16 28-2 22 14 2 15-20 14-26 2z"/><path class="v4" d="M-8 6v-7q8-9 17 0v6z"/><path class="kl" d="M16 7 27-14"/>',
+  swirl: '<path class="sh-ripple" d="M-24 6q0-14 16-14 13 1 12 11-2 7-10 6-6-2-4-7M6 16q8-5 16 0t10 0"/>',
+  ray: '<path class="v3" d="M-25 0Q-9-8 0-18 9-8 25 0 12 2 4 3q0 9 6 14Q-2 12-3 3-11 3-25 0z"/>',
+  croc: '<path class="v3" d="M-28 6q8-8 18-7l3-3 3 3 3-3 3 3q18-2 28 3-2 5-10 5L-8 8z"/>',
+};
+const SWIM = { '': 'fish - rush duck - swirl boat - lily fish - rush -', desi: 'lily - boat fish - lily ray - duck lily - rush -', bangla: 'boat - fish rush - croc swirl - boat rush - fish -' };
+const lifeOn = (h, look) => { const k = (SWIM[look] || SWIM['']).split(' ')[(h * 7 + (h >> 2)) % 13]; return LIFE[k] ? `<g class="sh-life">${LIFE[k]}</g>` : ''; };
 
 /** What lies under the land: a shelf of pale water and wet sand round every bank, with its shadow. */
 const shelf = v => [[1.24, 'c2', 5], [1.1, 'c1', 6]].map(([k, c, d]) => ['cast', c].map(q => `<g class="sh-shelf ${q}" ${q === c ? '' : `transform="translate(1 ${d})"`}>${HEXES.map((_, h) => (v.land[h] ? `<polygon points="${poly(k)}" transform="translate(${HX[h].toFixed(1)} ${HY[h]})"/>` : '')).join('')}</g>`).join('')).join('');
@@ -110,6 +128,7 @@ const HEAP = ['', '<path class="sh-up" d="M-33 2Q-28-19-6-17T31-9 27 21 0 33-27 
 export function riverSVG(v, o = {}) {
   const S = o.S || CLASSIC, names = o.names || v.players.map((_, i) => `${i + 1}`), marks = names.map((_, i) => markOf(names, i)), fc = o.fc, tg = o.targets || new Set();
   const has = (list, h) => !!(fc && fc[list].includes(h));
+  const look = o.look || (S === CLASSIC ? '' : S === DESI ? 'desi' : 'bangla');
   const cell = h => {
     const land = v.land[h], ghost = has('grown', h);
     const men = v.men[h].flatMap((k, p) => Array(k).fill(p)), hut = v.huts[h];
@@ -119,11 +138,11 @@ export function riverSVG(v, o = {}) {
     const who = [...v.players.map((_, p) => (v.men[h][p] ? S.whoMen(names[p], v.men[h][p]) : '')), hut !== null ? S.whoHut(names[hut]) : ''].filter(Boolean).join(', ');
     const label = land ? S.hexLabel(HEX_NAME[h], S.landName[land], who, tg.has(h) ? S.doHere[o.verb] : o.from === h ? S.doHere.from : '') : '';
     return `<g class="${cls}" transform="translate(${HX[h].toFixed(1)} ${HY[h]})" ${land && !o.still ? `data-h="${h}" aria-label="${esc(label)}"` : ''}>
-      <polygon class="sh-ground" points="${FULL}"/>${HEAP[land]}${land === 1 ? GRAINS : land === 2 ? TUFTS : ''}${shoreline ? `<path class="sh-foam" d="${shoreline}"/>` : ''}
-      ${land ? `<text class="sh-name" y="-24">${HEX_NAME[h]}</text>` : ''}
+      <polygon class="sh-ground" points="${FULL}"/>${land || ghost ? '' : lifeOn(h, look)}${HEAP[land] ? `<g transform="rotate(${h * 60})">${HEAP[land]}</g>` : ''}${land ? `<g class="sh-things">${land === 1 ? GRAINS + LEFT[h % 4] : TUFTS + (h % 2 ? BUSH : TREE[look]) + BLOOM}</g>` : ''}${shoreline ? `<path class="sh-foam" d="${shoreline}"/>` : ''}
+      ${land ? `<text class="sh-name" y="${items.length > 3 ? -29 : -23}">${HEX_NAME[h]}</text>` : ''}
       ${items.slice(0, 4).map((p, i) => { const [x, y] = spots[i]; return p === 'h'
-        ? `<g class="sh-hutp c${hut}" transform="translate(${x} ${y})"><path class="cast" d="M2-16-16 1h4V17h28V1h4z"/><path d="M0-20-18-3h4V13h28V-3h4z"/><text y="9">${esc(marks[hut])}</text></g>`
-        : `<g class="sh-man c${p}" transform="translate(${x} ${y})"><circle class="cast" cx="1.500" cy="4" r="14.500"/><circle r="14"/><text y="6.5">${esc(marks[p])}</text></g>`; }).join('')}
+        ? `<g class="sh-hutp c${hut}" transform="translate(${x} ${y})"><path class="cast" d="M2-16-18 2h5V19h30V2h5z"/><path class="leg" d="M-13 10v7M13 10v7M0 12v5"/><path class="b" d="M-14 14V-4h28v18z"/><path class="rf" d="M0-25-21-3h42z"/><path class="th" d="M-12-5l8-13M12-5 4-18M0-5v-15"/><text y="12">${esc(marks[hut])}</text></g>`
+        : `<g class="sh-man c${p}" transform="translate(${x} ${y})"><path class="cast" d="M-13 18Q-13-6 3-6T18 18z"/><circle cy="-14" r="7.5"/><path class="b" d="M-15 15Q-15-8 0-8T15 15z"/><text y="11">${esc(marks[p])}</text></g>`; }).join('')}
       ${tg.has(h) || o.from === h || o.info === h ? `<polygon class="sh-ring" points="${INNER}"/>` : ''}
       ${has('washed', h) ? '<g class="sh-mark"><path d="M-36-34 36 34M36-34-36 34"/></g>' : has('worn', h) ? '<g class="sh-mark dn"><path d="M-34-25l7 8 7-8M20-25l7 8 7-8"/></g>' : ghost ? '<g class="sh-mark up"><path d="M-14 0h28M0-14v28"/></g>' : ''}</g>`;
   };
@@ -323,10 +342,10 @@ export function mount(el, ctx) {
   // what just happened: settlers, reeds and huts go where they were put; the tide says who lost settlers; islands pay points
   const moves = mover(el, { you, show(e, k) {
     const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.sh-purse'), hex = h => k.one(`.sh-hex[data-h="${h}"]`);
-    if (e.k === 'land') k.fly(home(e.p), hex(e.h), token(e.p), { onLand: () => k.bump(k.one(`.sh-hex[data-h="${e.h}"] .sh-ground`)) });
+    if (e.k === 'land') k.fly(home(e.p), hex(e.h), token(e.p), { onLand: () => { k.bump(k.one(`.sh-hex[data-h="${e.h}"] .sh-things`)); k.scraps(hex(e.h), ['#EAF6F7', '#EFD493', '#8CC3CB'], { n: 7, spread: 34, up: 18 }); } });
     else if (e.k === 'move') k.fly(hex(e.from), hex(e.to), token(e.p));
     else if (e.k === 'reeds' || e.k === 'hut') k.fly(home(e.p), hex(e.h), k.bit(ico(e.k)));
-    else if (e.k === 'tide') e.lost.forEach((n, i) => { if (n) k.float(home(i), `−${n}`, { cls: cls(i) }); });
+    else if (e.k === 'tide') { if (e.s) { const g = el.querySelector('.sh-svg'), [x, y] = [Math.cos(e.d * Math.PI / 3) * 9, Math.sin(e.d * Math.PI / 3) * 9]; if (g && g.animate) g.animate([{ transform: 'none' }, { transform: `translate(${x}px,${y}px)`, offset: 0.35 }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' }); if (e.washed) k.scraps(g, ['#EFD493', '#EAF6F7', '#8CC3CB'], { n: 14, spread: 150, up: 30, size: 11 }); } e.lost.forEach((n, i) => { if (n) k.float(home(i), `−${n}`, { cls: cls(i) }); }); }
     else if (e.k === 'score') e.sum.forEach((n, i) => { if (n) k.float(home(i), `+${n}`, { delay: 700, cls: cls(i) }); });
   } });
   const TAPS = 'button,[data-s],[data-h],[data-lore]'; // what a tap (or Enter/Space, see keys.js) acts on
