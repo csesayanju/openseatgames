@@ -146,6 +146,6 @@ function drawn(t, r, look) {
   return `<rect class="tw-land" x="-50" y="-50" width="100" height="100"/>${LAND[L]}${grow}${r ? `<g transform="rotate(${r * 90})">${land}</g>` : land}${stand.sort((a, b) => a[0] - b[0]).map(a => a[1]).join('')}<rect class="tw-edge" x="-50" y="-50" width="100" height="100"/>`;
 }
 /** A helper: a round peg under a wide hat, in the player's colour with their mark. */
-export const helperArt = (seat, mark, cls = '') => `<g class="tw-man c${seat} ${cls}"><circle class="tw-mb" r="12.5" cy="1"/><path class="tw-hat" d="M-14-7.5Q0-12.5 14-7.5 9-11 7.5-12 6-19 0-19T-7.5-12Q-9-11-14-7.5Z"/><text y="6.5">${mark}</text></g>`;
+export const helperArt = (seat, mark, cls = '') => `<g class="tw-man c${seat} ${cls}"><circle class="tw-mh" r="15.6" cy="1"/><circle class="tw-mb" r="12.5" cy="1"/><path class="tw-hat" d="M-14-7.5Q0-12.5 14-7.5 9-11 7.5-12 6-19 0-19T-7.5-12Q-9-11-14-7.5Z"/><text y="6.5">${mark}</text></g>`;
 /** A tile on its own, for the tile in hand and the How to play pictures. */
 export const tileSVG = (t, r, look = '', over = '', cls = '') => `<svg class="tw-svg tw-one ${cls}" viewBox="-52 -52 104 104" aria-hidden="true">${tileArt(t, r, look)}${over}</svg>`;
