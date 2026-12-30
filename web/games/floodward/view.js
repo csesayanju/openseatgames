@@ -246,7 +246,8 @@ export function mount(el, ctx) {
 
   // on the tall (phone) map a full sign can reach the next village: the signs of one bank move apart, so that every name stays in view
   function apart() {
-    const box = el.querySelector('.fw-map'), all = [...box.querySelectorAll('.fw-villages > li')];
+    const box = el.querySelector('.fw-map'); if (!box) return; // the board has just been cleared
+    const all = [...box.querySelectorAll('.fw-villages > li')];
     all.forEach(li => { li.style.marginTop = li.style.zIndex = ''; });
     if (!all.length || getComputedStyle(box.querySelector('.fw-land.tall')).display === 'none') return;
     const H = box.clientHeight, one = all.map(li => ({ li, y: li.offsetTop, h: li.offsetHeight, x: li.offsetLeft }));
