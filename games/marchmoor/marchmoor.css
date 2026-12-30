@@ -199,3 +199,6 @@
 :root[data-theme="dark"] .mm{--sea:#23424F; --sea2:#152B35; --sandy:#77684C; --surf:#335A68; --sign:#E3F1F4; --coast:#E4D5B6}
 :root[data-theme="dark"] .mm.desi{--sea:#1E4A4B; --sea2:#123233; --sandy:#83673F; --surf:#2F6A67}
 :root[data-theme="dark"] .mm.bangla{--sea:#24443C; --sea2:#172E28; --sandy:#746B47; --surf:#38655A}
+
+/* == second pass: the button stands under the map, clear of the land == */
+.mm .mm-zoom.mm-btn{position:static;display:block;margin:6px 6px 0 auto}
