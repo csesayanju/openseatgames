@@ -263,3 +263,16 @@
 }
 :root[data-theme="dark"] .iv{--sc-edge:#FFF8E6}
 :root[data-theme="dark"] .iv .iv-slots i.on.iron{background:color-mix(in srgb,var(--iron) 50%,#0C0A14)}
+
+/* == third pass: phones get an open map, clear name boards and one tag on each link == */
+.iv-sign{fill:var(--accent);pointer-events:none} .iv-map.sm .iv-name:not(.port){fill:#FFF8E6;font-size:21px} .iv-map.sm .iv-tbg{stroke:var(--town-line);stroke-width:2} .iv-map.sm .iv-cast{opacity:.3}
+.iv-map.sm .iv-town.net .iv-tbg{stroke:var(--ink);stroke-width:3.5} .iv-map.sm .iv-slot:not(.built):not(.tgt) rect{stroke-width:1.2} .iv-map.sm .iv-slot .iv-allow{opacity:.8}
+.iv-lv.tag rect{stroke:var(--sc-edge,#2A1608);stroke-width:2} .iv-lv.tag .u{fill:var(--sc-cast);stroke:none;opacity:.35} .iv-lv.tag path{fill:#FFF8E6} .iv .iv-map.sm .iv-lv.tag text{font-size:21px;fill:#2A1608} .iv .iv-map.sm .iv-lv.tag .o{fill:#fff}
+.iv-map.sm .iv-route:not(.tgt){stroke-width:3.5;stroke-dasharray:1 9} .iv-map.sm .iv-bed{stroke-width:9}
+@media (max-width:560px){.iv .iv-mapwrap .iv-map{border-radius:9px}}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .iv .iv-sign{fill:#8E3B24}
+}
+:root[data-theme="dark"] .iv .iv-sign{fill:#8E3B24}
+.iv-map.sm .iv-name.port{font-size:20px} .iv.desi .iv-map.sm .iv-name:not(.port){font-size:19px}
+.iv{--sc-hill:#A9A866;--sc-hill2:#8F8F54} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .iv{--sc-hill:#4A4A2C;--sc-hill2:#3C3D25}} :root[data-theme="dark"] .iv{--sc-hill:#4A4A2C;--sc-hill2:#3C3D25}
