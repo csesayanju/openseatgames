@@ -197,3 +197,4 @@
 :root[data-theme="dark"] .fb .fb-foam{opacity:.25}
 :root[data-theme="dark"] .fb .fb-boat .fb-halo{fill:#0A141B;stroke:#0A141B}
 .fb .fb-smug path{stroke:#FFF8E6;stroke-width:5;paint-order:stroke} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb .fb-smug path{stroke:#0A141B}} :root[data-theme="dark"] .fb .fb-smug path{stroke:#0A141B}
+@media (min-width:561px){.fb .fb-boat:not(.sel) path:not(.fb-halo){stroke-width:2.6}}
