@@ -253,3 +253,17 @@
 :root:not([data-theme="light"]) .tm .tm-boat{border-color:color-mix(in srgb,var(--g) 60%,#fff)}
 }
 :root[data-theme="dark"] .tm .tm-boat{border-color:color-mix(in srgb,var(--g) 60%,#fff)}
+
+/* == third pass: cargo you can see, on boats with a rim of light against the river == */
+.tm{--rim:#FFF6E2} .tm-art{display:block;width:64px;height:auto;stroke:#3A2114;stroke-width:.9;stroke-linejoin:round;overflow:visible} .tm-art .l{fill:none;stroke-linecap:round}
+.tm .tm-boat{padding-top:10px;gap:2px;background:linear-gradient(180deg,color-mix(in srgb,var(--g) 26%,#FFF6E4) 0 var(--sail,56px),color-mix(in srgb,var(--g) 60%,#3A2114) var(--sail,56px) calc(var(--sail,56px) + 2px),var(--panel) 0);box-shadow:0 0 0 2px var(--rim),0 4px 8px rgb(8 30 46 / .4)}
+.tm .tm-boat.sel{box-shadow:0 0 0 2px var(--rim),0 0 0 5px #FFC94A,0 6px 10px rgb(8 30 46 / .4)}
+.tm-boat::before{content:"";position:absolute;left:-11px;right:-11px;top:calc(100% - 1px);height:20px;background:var(--rim);clip-path:polygon(0 0,100% 0,88% 100%,10% 100%)} .tm-boat::after{left:-8px;right:-8px;height:16px;top:calc(100% + 1px);background:linear-gradient(var(--hull) 0 34%,color-mix(in srgb,var(--rim) 70%,var(--hull)) 34% 42%,var(--hull2) 42%)}
+.tm-boat-ico{font-size:inherit} .tm .tm-drift{z-index:2} .tm-river{padding-bottom:34px}
+.tm-hico .tm-art{width:46px;margin-inline:auto} .tm-hgood:disabled .tm-art{opacity:.55} .pf-fly .tm-art{width:52px}
+@media (min-width:561px){.tm .tm-boat{--sail:63px;padding-top:14px} .tm-river .tm-art{width:88px}}
+@media (max-width:560px){.tm .tm-river .tm-art{width:50px} .tm[data-ptab] .tm-boat{--sail:40px;padding-top:9px;border-radius:18px 6px 3px 3px} .tm[data-ptab] .tm-boat-ico{height:30px} .tm .tm-boat-n{letter-spacing:-.045em} .tm[data-ptab] .tm-hico{height:24px} .tm[data-ptab] .tm-hico .tm-art{width:40px}}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tm{--rim:#EADBBC}
+}
+:root[data-theme="dark"] .tm{--rim:#EADBBC}

@@ -1,5 +1,6 @@
 // Tidemark board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
+import { goodArt } from './goods.js?v=my93iful';
 import { panes } from '../panes.js?v=my93iful';
 import { GOODS, GN, GN1, HAND, MAX_PRICE, ORDERS, NEWS, DISCOUNT, DOCK_PAY, LEFTOVER, START_COINS, handCount, canFill, saleValue, setBonus, pricesAfterSale, boatCost } from './engine.js?v=my93iful';
 import { GOOD_LORE, ORDER_LORE } from './lore.js?v=my93iful';
@@ -108,7 +109,7 @@ export function mount(el, ctx) {
       const c = boatCost(v, i), disc = c < v.prices[g];
       return `<button type="button" class="tm-boat g-${g} ${on ? 'sel' : ''}" data-boat="${i}" ${ok ? '' : 'disabled'} aria-pressed="${on}" aria-label="Boat with ${GN1[g]}, costs ${c}${on ? ', selected' : ''}">
         ${i === 0 ? '<span class="tm-drift">drifts next</span>' : ''}
-        <span class="tm-boat-ico">${ico(g)}</span><span class="tm-boat-n">${GN[g]}</span><span class="tm-boat-p">${disc ? `<s>${v.prices[g]}</s>` : ''}${coin(c)}</span></button>`;
+        <span class="tm-boat-ico">${goodArt(g, ctx.skin || '')}</span><span class="tm-boat-n">${GN[g]}</span><span class="tm-boat-p">${disc ? `<s>${v.prices[g]}</s>` : ''}${coin(c)}</span></button>`;
     }).join('') || '<p class="tm-hint">The river is empty.</p>';
     const room2 = p ? HAND - handCount(p) : 0;
     const cost = sel.reduce((a, i) => a + boatCost(v, i), 0), broke = p && cost > p.coins;
@@ -134,7 +135,7 @@ export function mount(el, ctx) {
     const hand = p && !v.over ? `<div class="tm-purse"><span>Your purse</span>${coin(p.coins)}${mine() ? `<button type="button" class="tm-btn" data-a="work" ${act ? '' : 'disabled'}>Work the docks +${DOCK_PAY}</button>` : ''}</div>
       <h2 class="tm-label" style="margin-top:12px">Your goods · ${handCount(p)}/${HAND}</h2><div class="tm-hand">${GOODS.map(g => {
         const n = p.hand[g];
-        return `<button type="button" class="tm-hgood g-${g}" data-sell="${g}" ${act && n ? '' : 'disabled'} aria-label="${n} ${GN1[g]}${act && n ? ', tap to sell' : ''}"><span class="tm-hico">${ico(g)}</span><span class="tm-hn">${n}</span><span class="tm-hl">${GN[g]}</span></button>`;
+        return `<button type="button" class="tm-hgood g-${g}" data-sell="${g}" ${act && n ? '' : 'disabled'} aria-label="${n} ${GN1[g]}${act && n ? ', tap to sell' : ''}"><span class="tm-hico">${goodArt(g, ctx.skin || '')}</span><span class="tm-hn">${n}</span><span class="tm-hl">${GN[g]}</span></button>`;
       }).join('')}</div>` : '';
     $('status').innerHTML = `<h2 class="tm-label">${v.lastRound && !v.over ? 'Last round' : v.over ? 'Market closed' : `Round ${v.round}`}</h2>
       <p class="tm-status">${esc(status)}</p><p class="tm-hint">${esc(hint)}</p>${hand}
@@ -198,12 +199,12 @@ export function mount(el, ctx) {
   }
 
   // what just happened: goods come off the boat, go up to the pier or to a buyer, and the coins come back
-  const token = g => `<span class="tm-boat-ico g-${g}">${ico(g)}</span>`;
+  const token = g => `<span class="tm-boat-ico g-${g}">${goodArt(g, ctx.skin || '')}</span>`;
   const moves = mover(el, { you: () => R().you, keep: ['.tm-boat', '.tm-order'], show(e, k, a) {
     const me = e.p === R().you, purse = k.seat(e.p, '.tm-purse'), good = g => (me ? k.one(`.tm-hgood.g-${g}`) : k.seat(e.p)), won = c => k.float(purse, `+${c}`, { delay: 500, cls: me ? 'me' : '' });
     if (e.k === 'take') { let n = e.n; a.river.forEach((g, i) => { if (n && g === e.g) { n--; k.fly(k.was('.tm-boat', i), good(g), token(g), { delay: n * 110, onLand: () => k.bump(good(g)) }); } }); }
     else if (e.k === 'sell') { for (let i = 0; i < e.n; i++) k.fly(good(e.g), k.one(`[data-r="prices"] [data-lore="${e.g}"]`), token(e.g), { delay: i * 90 }); won(e.c); }
-    else if (e.k === 'fill') { let n = 0; for (const [g, c] of Object.entries(ORDERS[e.o].need)) for (let i = 0; i < c; i++) k.fly(good(g), k.was('.tm-order', a.orders.indexOf(e.o)), token(g), { delay: n++ * 90 }); won(e.c); }
+    else if (e.k === 'fill') { k.scraps(purse, ['#F2C14E', '#FFF3DA', '#C8263A', '#4E8A3C'], { n: 14, spread: 80, up: 50, delay: 480 }); let n = 0; for (const [g, c] of Object.entries(ORDERS[e.o].need)) for (let i = 0; i < c; i++) k.fly(good(g), k.was('.tm-order', a.orders.indexOf(e.o)), token(g), { delay: n++ * 90 }); won(e.c); }
     else if (e.k === 'work') won(e.c);
   } });
 
