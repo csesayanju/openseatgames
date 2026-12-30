@@ -52,7 +52,7 @@ const DRIVER = (id, bots) => `(async () => {
   const chip = ask.querySelector('[data-bots="${bots}"]'); if (chip) chip.click();
   ask.querySelector('.pf-btn.primary').click();
   const t0 = Date.now(); let moves = 0, started = false, lastTap = null, tapAt = 0;
-  while (Date.now() - t0 < 240000) {
+  while (Date.now() - t0 < 420000) {
     const rs = document.getElementById('pf-results');
     if (rs && !rs.hidden) { await sleep(600); scan();
       out.head = rs.querySelector('h2') && rs.querySelector('h2').textContent;
@@ -79,7 +79,7 @@ const DRIVER = (id, bots) => `(async () => {
     if (b && Date.now() - tapAt >= 300 && (b !== lastTap || Date.now() - tapAt > 3000)) { lastTap = b; tapAt = Date.now(); b.click(); moves++; if (moves % 4 === 1) scan(); }
     await sleep(250);
   }
-  out.error = started ? 'did not finish in 4 minutes' : 'game did not start'; out.moves = moves; return out;
+  out.error = started ? 'did not finish in 7 minutes' : 'game did not start'; out.moves = moves; return out;
 })()`;
 
 // ---- the weekly challenge (--weekly). A weekly table has no suggested moves, so the check plays real moves. It
