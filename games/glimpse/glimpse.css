@@ -262,3 +262,23 @@
 :root[data-theme="dark"] .gl{--veil:rgb(16 7 2 / .45); --kraft:#B98F5C}
 /* phones: number, item and name each have their own place; the eye sits on the card's corner, not on the item */
 @media (max-width:560px){.gl[data-ptab] .gl-trunk .gl-item:not(.back)>.ico{font-size:20px;margin-left:12px} .gl[data-ptab] .gl-trunk .gl-item .nm{line-height:1} .gl .gl-trunk .gl-eye{right:-5px;top:-5px;padding:2px;border-radius:50%;background:#2A1812} .gl .gl-trunk .gl-eye .ico{font-size:12px}}
+
+/* == second pass: bidding at the auctioneer's desk: a paddle and brass coins == */
+.gl{--desk:#8A5430; --desk2:#5F3519; --coin:#E9C267; --coin2:#B98A2C; --coinink:#3A200E; --gavel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 70' preserveAspectRatio='xMaxYMid meet'%3E%3Cg transform='rotate(-24 60 34)'%3E%3Cpath d='M56 26h58v9H56z' fill='%23201008' opacity='.22' transform='translate(2 3)'/%3E%3Cpath d='M56 26h58v9H56z' fill='%23A8703C' stroke='%23fff' stroke-opacity='.4'/%3E%3Cpath d='M26 6h30v50H26z' fill='%23201008' opacity='.22' transform='translate(2 3)'/%3E%3Cpath d='M26 6h30v50H26z' fill='%237C4526' stroke='%23fff' stroke-opacity='.4'/%3E%3Cpath d='M22 4h38v9H22zM22 48h38v9H22z' fill='%23201008' opacity='.22' transform='translate(2 3)'/%3E%3Cpath d='M22 4h38v9H22zM22 48h38v9H22z' fill='%23D9A441' stroke='%23fff' stroke-opacity='.4'/%3E%3C/g%3E%3Cpath d='M8 58h52v8H8z' fill='%23201008' opacity='.22' transform='translate(2 3)'/%3E%3Cpath d='M8 58h52v8H8z' fill='%235B3018' stroke='%23fff' stroke-opacity='.4'/%3E%3C/svg%3E")} .gl.desi{--desk:#97482F; --desk2:#6A2C1E} .gl.bangla{--desk:#77502F; --desk2:#50331B}
+.gl .gl-pad{position:relative;border:0;border-radius:6px;padding:18px 18px 16px;background:linear-gradient(var(--panel),var(--panel)) 10px 10px/calc(100% - 20px) calc(100% - 24px) no-repeat,linear-gradient(0deg,var(--desk2) 0 9px,transparent 9px),var(--desk);box-shadow:0 5px 10px rgb(50 22 4 / .35)}
+.gl .gl-pad::before{content:"";position:absolute;right:20px;top:16px;width:104px;height:62px;background:var(--gavel) right top/contain no-repeat;pointer-events:none}
+.gl .gl-num{position:relative;justify-content:center;width:112px;height:112px;min-width:0;border-radius:50%;background:var(--panel);border:7px solid var(--desk);box-shadow:0 4px 7px rgb(50 22 4 / .35),inset 0 0 0 2px var(--coin)} .gl .gl-dial{padding-bottom:16px}
+.gl .gl-num::after{content:"";position:absolute;left:50%;top:calc(100% + 4px);width:18px;height:20px;margin-left:-9px;background:var(--desk);border-radius:0 0 7px 7px;box-shadow:0 3px 4px rgb(50 22 4 / .35)}
+.gl .gl-step{box-shadow:0 3px 5px rgb(50 22 4 / .25)}
+.gl .gl-chip{min-width:48px;min-height:48px;border:2px solid var(--coin2);background:var(--coin);color:var(--coinink);box-shadow:inset 0 0 0 3px var(--coin),inset 0 0 0 4.5px color-mix(in srgb,var(--coin2) 65%,var(--coin)),0 3px 0 var(--coin2),0 5px 6px rgb(50 22 4 / .3)}
+.gl .gl-chip.on{background:#FFE6A3;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),inset 0 0 0 3px #FFE6A3,inset 0 0 0 4.5px var(--coin2),0 3px 6px rgb(50 22 4 / .4)}
+.gl .gl-strip{padding:10px 10px 21px;border-radius:6px;background:linear-gradient(0deg,var(--desk2) 0 7px,var(--desk) 7px 14px,transparent 14px)}
+@media (max-width:560px){.gl .gl-pad{padding:14px 14px 20px;background-position:6px 6px,0 0,0 0;background-size:calc(100% - 12px) calc(100% - 18px),auto,auto} .gl .gl-pad::before{display:none} .gl[data-ptab] .gl-pad{padding:12px 14px 20px} .gl .gl-strip{padding:8px 4px 20px} .gl .gl-num{width:80px;height:80px;border-width:5px} .gl .gl-num b{font-size:30px} .gl .gl-num span{font-size:11px} .gl .gl-dial{padding-bottom:10px} .gl .gl-num::after{height:12px} .gl .gl-chip{min-width:44px;min-height:44px;padding-inline:7px} .gl .gl-chips{margin:8px 0}}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .gl{--desk:#5C3A22; --desk2:#3F2514; --coin:#D3AB52; --coin2:#8D6A22}
+:root:not([data-theme="light"]) .gl.desi{--desk:#5F2E20; --desk2:#421D14}
+:root:not([data-theme="light"]) .gl.bangla{--desk:#4F3520; --desk2:#362311}
+}
+:root[data-theme="dark"] .gl{--desk:#5C3A22; --desk2:#3F2514; --coin:#D3AB52; --coin2:#8D6A22}
+:root[data-theme="dark"] .gl.desi{--desk:#5F2E20; --desk2:#421D14}
+:root[data-theme="dark"] .gl.bangla{--desk:#4F3520; --desk2:#362311}
