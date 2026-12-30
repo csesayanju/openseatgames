@@ -141,7 +141,7 @@ export function mount(el, ctx) {
     EDGES.forEach(([a, b], e) => {
       const [x1, y1] = P(a), [x2, y2] = P(b), l = linkOn(v, e), t = edges.has(e);
       if (l) rides.push(engine(v.era === 2 ? 'train' : 'barge', markOf(names, l.owner), (x1 + x2) / 2 - (linkValue(v, e) ? (sm ? 38 : 27) : 0), (y1 + y2) / 2, pc(l.owner), sm ? 1.3 : 0.95));
-      if (l) s += `<line class="iv-link ${v.era === 2 ? 'rail' : 'canal'}" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/>${v.era === 2 ? `<line class="iv-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : ''}`;
+      if (l) s += `<line class="iv-case" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="iv-link ${v.era === 2 ? 'rail' : 'canal'}" data-l="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${pc(l.owner)}"/>${v.era === 2 ? `<line class="iv-ties" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` : ''}`;
       else s += `<line class="iv-bed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="iv-route ${t ? 'tgt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (t) s += `<line class="iv-hitline" data-edge="${e}" role="button" tabindex="0" aria-label="Link ${esc(NODES[a].name)} and ${esc(NODES[b].name)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       if (l) { const lv = linkValue(v, e); if (lv) s += `<g class="iv-lv" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})"><circle r="${sm ? 15 : 11}" style="stroke:${pc(l.owner)}"/><text y="${sm ? 8 : 4.5}">${lv}</text></g>`; }
