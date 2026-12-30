@@ -237,3 +237,31 @@
 
 /* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
 .sh-man circle:not(.cast){stroke:#2A1608;stroke-width:2} .sh .sh-card:not(.on):not(.mine){border-color:var(--muted)} .sh .sh-river .sh-label{color:var(--ink)}
+
+/* == third pass: banks with trees and what the river left, huts on stilts, people, and life in the water == */
+.sh-things,.sh-life{pointer-events:none;stroke-linejoin:round} .sh-things path:not([class^="sh"]),.sh-life path:not([class^="sh"]){stroke:rgb(255 248 228 / .6);stroke-width:.8}
+.sh-ripple{fill:none;stroke:var(--grain);stroke-width:1.6;stroke-linecap:round;opacity:.65} .sh-life .sh-ripple{stroke:#fff;stroke-width:2;opacity:.6}
+.k1{fill:#F6B8A2} .k2{fill:#8A5E3C} .k3{fill:#D9583B} .k4{fill:#A7A294} .k5{fill:#54823F} .k6{fill:#7BA653} .sh-things .kl,.sh-life .kl{fill:none;stroke:#6B4A33;stroke-width:1.4;stroke-linecap:round} .sh-things .kl3{fill:none;stroke:#B23F27;stroke-width:2;stroke-linecap:round} .sh-things .kt{fill:none;stroke:#8A5E3C;stroke-width:3;stroke-linecap:round} .sh-things .k7{fill:none;stroke:#FFF6D8;stroke-width:4;stroke-linecap:round}
+.sh-head{fill:none;stroke:#7A4A28;stroke-width:4;stroke-linecap:round}
+.v1{fill:#5F9A5A} .v2{fill:#FBF3E2} .v3{fill:color-mix(in srgb,var(--water2) 74%,#06222E)} .v4{fill:#E3A33B} .sh-life .v5{fill:none;stroke:#3E6E4A;stroke-width:3;stroke-linecap:round} .v6{fill:#7A5236} .sh-life path.v6[d*="v-"]{stroke:#7A5236;stroke-width:4;stroke-linecap:round;fill:none} .sh-life{opacity:.85} .sh.desi .v2{fill:#F2A7B8}
+.sh .l0 .sh-ground{stroke-opacity:.16}
+.sh-man :is(circle,.b){fill:var(--c);stroke:#2A1608;stroke-width:2;stroke-linejoin:round} .sh-man .cast{stroke:none} .sh-man text{transform:none!important}
+.sh-hutp .b{fill:var(--c);stroke:#2A1608;stroke-width:2} .sh-hutp .rf{fill:#E3B75E;stroke:#2A1608;stroke-width:2} .sh-hutp .th{fill:none;stroke:#8A5E24;stroke-width:1.6;stroke-linecap:round} .sh-hutp .leg{fill:none;stroke:#5A3A22;stroke-width:4;stroke-linecap:round}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .sh .k5{fill:#3F6632}
+:root:not([data-theme="light"]) .sh .k6{fill:#5D8143}
+:root:not([data-theme="light"]) .sh .v1{fill:#3F6E44}
+:root:not([data-theme="light"]) .sh .v2{fill:#CFC7B4}
+:root:not([data-theme="light"]) .sh .v3{fill:color-mix(in srgb,var(--water) 70%,#BFE0E6)}
+:root:not([data-theme="light"]) .sh .sh-life{opacity:.7}
+:root:not([data-theme="light"]) .sh .sh-man :is(circle,.b):not(.cast){stroke:#1A0E05}
+:root:not([data-theme="light"]) .sh .sh-things .k7{stroke:#D9CDA6}
+}
+:root[data-theme="dark"] .sh .k5{fill:#3F6632}
+:root[data-theme="dark"] .sh .k6{fill:#5D8143}
+:root[data-theme="dark"] .sh .v1{fill:#3F6E44}
+:root[data-theme="dark"] .sh .v2{fill:#CFC7B4}
+:root[data-theme="dark"] .sh .v3{fill:color-mix(in srgb,var(--water) 70%,#BFE0E6)}
+:root[data-theme="dark"] .sh .sh-life{opacity:.7}
+:root[data-theme="dark"] .sh .sh-man :is(circle,.b):not(.cast){stroke:#1A0E05}
+:root[data-theme="dark"] .sh .sh-things .k7{stroke:#D9CDA6}
