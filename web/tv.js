@@ -1,5 +1,6 @@
 // The big screen: a table on a TV or a laptop for the whole room (#CODE~TV). It joins as a watcher the server never sends
-// a hidden card, and it can't move. The board is made as big as the screen allows; beside it whose turn it is, the news,
+// a hidden card, and it can't move. A screen that opened the table (or was given it) is its host: `host` below is its
+// buttons, made by room.js. The board is made as big as the screen allows; beside it whose turn it is, the news,
 // the evening's score and the code to join. room.js runs the table as usual and hands every state to this panel.
 import { GAMES, W, $, esc, langHTML, lookName, bare, siteBase } from './core.js?v=my93iful';
 import { qrSVG } from './qr.js?v=my93iful';
@@ -71,16 +72,17 @@ export function tvPanel(main, code) {
   }
   const buttons = () => { const L = nightWords(); return `<div class="tv-ctl">${root.requestFullscreen ? `<button class="pf-btn" type="button" data-tv="full">${L.whole}</button>` : ''}<button class="pf-btn" type="button" data-tv="leave">${L.leave}</button></div>`; };
   /** The panel at the side of the board. `news`: the newest lines, in the look's words (HTML). */
-  function update(m, news = []) {
+  function update(m, news = [], host = '') {
     if (el && !main.dataset.tvgame) { main.dataset.tvgame = m.room.game; snap = m; strip(); fit(); refit(); }
     snap = m; const r = m.room, L = nightWords(), over = r.status === 'over';
     const html = `<p class="tv-game">${langHTML(name(r))}${r.night ? `<small>${gameNo(r.night, over)}</small>` : ''}</p>
       ${turnLine(r) ? `<p class="tv-turn">${esc(turnLine(r))}</p>` : ''}<p class="tv-clock" id="tv-clock"></p>
       ${over && r.night && !r.night.plan.length ? `<p class="tv-champ">🏆 ${esc(champLine(r.night))}</p>` : ''}${over && r.night && r.night.plan.length ? `<p class="tv-turn">${langHTML(L.next(nextName(r.night, r.skin)))}</p>` : ''}
-      ${news.length && !over ? `<div class="tv-news"><h2>${L.news}</h2>${news.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
+      ${host}
+      ${news.length && !over && !/data-tmr/.test(host) ? `<div class="tv-news"><h2>${L.news}</h2>${news.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
       ${r.night && r.night.rows.length ? scoreHTML(r.night, -1, r.skin) : ''}
       <div class="tv-join">${qrSVG(link(r), L.join)}<div><b>${esc(full(r))}</b><span>${L.join}</span></div></div>${buttons()}`;
-    if (html !== sideWas) { sideWas = html; side.innerHTML = html; }
+    if (html !== sideWas) { const a = side.contains(document.activeElement) && document.activeElement.dataset.act; sideWas = html; side.innerHTML = html; const b = a && side.querySelector(`[data-act="${a}"]`); if (b) b.focus({ preventScroll: true }); }
     check();
   }
   const onClick = e => {
@@ -88,22 +90,34 @@ export function tvPanel(main, code) {
     if (b.dataset.tv === 'leave') { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (window.opener) window.close(); location.hash = ''; }
     else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else root.requestFullscreen().catch(() => {});
   };
+  /** A TV remote sends arrow keys: they walk between the host's buttons. */
+  const walk = e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || e.target.closest?.('input:not([type="checkbox"]),select')) return;
+    const all = [...main.querySelectorAll(':is(.tv-lobby,.tv-side,.tv-ctl,.pf-pickgame,.pf-planedit) :is(button:not([disabled]),a[href],summary,input)')].filter(x => x.offsetParent !== null || x.closest('.tv-ctl')); if (!all.length) return;
+    const at = all.includes(document.activeElement) ? document.activeElement.getBoundingClientRect() : null; let best = at ? null : all[0], far = Infinity;
+    if (at) for (const x of all) {
+      const b = x.getBoundingClientRect(), dx = (b.left + b.right - at.left - at.right) / 2, dy = (b.top + b.bottom - at.top - at.bottom) / 2, along = dx * d[0] + dy * d[1], off = Math.abs(dx * d[1]) + Math.abs(dy * d[0]);
+      if (x !== document.activeElement && along > 4 && along + off * 2 < far) { far = along + off * 2; best = x; }
+    }
+    if (best) { e.preventDefault(); best.focus(); best.scrollIntoView({ block: 'nearest' }); }
+  };
+  document.addEventListener('keydown', walk);
   const awake = () => { root.classList.add('pf-tvmove'); clearTimeout(idle); idle = setTimeout(() => root.classList.remove('pf-tvmove'), 4000); };
   main.addEventListener('click', onClick); addEventListener('pointermove', awake); addEventListener('keydown', awake); addEventListener('resize', fit); awake();
   return {
     /** The waiting room: how to join, who is here, what is on tonight. */
-    lobby(box, m) {
+    lobby(box, m, host = null) {
       const r = m.room, L = nightWords(); snap = m; el = null; delete main.dataset.tvgame; sideWas = ''; side.innerHTML = ''; main.classList.remove('tv-over');
-      const seats = r.seats.map(s => `<li>${esc(s.name)}</li>`).join('') + Array.from({ length: Math.max(0, r.max - r.seats.length) }, () => `<li class="open">${W.openSeat}</li>`).join('');
+      const seats = r.seats.map((s, i) => `<li>${s.bot ? '🤖 ' : ''}${esc(s.name)}${host ? `<button type="button" data-kick="${i}" aria-label="${W.remove} ${esc(s.name)}">✕</button>` : ''}</li>`).join('') + Array.from({ length: Math.max(0, r.max - r.seats.length) }, () => `<li class="open">${W.openSeat}</li>`).join('');
       box.innerHTML = `<div class="tv-lobby"><div class="tv-how"><h1>${langHTML(name(r))}</h1>${r.night ? `<p class="tv-no">${L.h} · ${gameNo(r.night, false)}</p>` : ''}
-          <div class="tv-qr">${qrSVG(link(r), L.join)}</div><p class="tv-code${full(r).length > 4 ? ' long' : ''}">${esc(full(r))}</p><p class="tv-say">${L.joinHow}</p></div>
-        <div class="tv-who"><ul class="tv-seats">${seats}</ul><p class="tv-say">${r.seats.length >= r.min ? L.wait : W.needMore(r.min, false)}</p>
+          <div class="tv-qr">${qrSVG(link(r), L.join)}</div><p class="tv-code${full(r).length > 4 ? ' long' : ''}">${esc(full(r))}</p><p class="tv-say">${L.joinHow}</p>${host ? `<div class="tv-send">${host.send}<button class="pf-btn" type="button" data-act="invite">${W.copy}</button></div>` : ''}</div>
+        <div class="tv-who"><ul class="tv-seats">${seats}</ul>${host ? `${r.seats.length ? host.go : `<p class="tv-say">${L.nobody}</p>${host.go}`}<div class="tv-host"><button class="pf-btn" type="button" data-act="tvtools" aria-expanded="${!!host.tools}">${L.tools}</button>${host.tools ? `<div class="tv-tools">${host.tools}</div>` : ''}</div>` : `<p class="tv-say">${r.seats.length >= r.min ? L.wait : W.needMore(r.min, false)}</p>`}
           ${r.night ? `<h2>${L.tonight}</h2>${listHTML(r.night, r.game, false, r.skin)}${scoreHTML(r.night, -1, r.skin)}` : ''}</div></div>${buttons()}`;
     },
     /** A new board (it hasn't drawn itself yet: update() measures it). */
     board(x) { el = x; delete main.dataset.tvgame; },
     update, clock(t) { const c = $('tv-clock'); if (c && c.textContent !== t) c.textContent = t; },
     fit: refit,
-    destroy() { muted.forEach(([x, was]) => { x.media.mediaText = was; }); clearTimeout(late); clearTimeout(idle); main.removeEventListener('click', onClick); removeEventListener('pointermove', awake); removeEventListener('keydown', awake); removeEventListener('resize', fit); root.classList.remove('pf-tv', 'pf-tvmove'); delete main.dataset.tvgame; side.remove(); main.classList.remove('tv-over'); },
+    destroy() { document.removeEventListener('keydown', walk); muted.forEach(([x, was]) => { x.media.mediaText = was; }); clearTimeout(late); clearTimeout(idle); main.removeEventListener('click', onClick); removeEventListener('pointermove', awake); removeEventListener('keydown', awake); removeEventListener('resize', fit); root.classList.remove('pf-tv', 'pf-tvmove'); delete main.dataset.tvgame; side.remove(); main.classList.remove('tv-over'); },
   };
 }

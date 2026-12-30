@@ -43,6 +43,8 @@ const TIMERS = [0, 30, 60, 120];       // per-move timer choices in seconds (0 =
 const ROOM_TTL_MS = 48 * 3600e3;      // idle tables are removed after two days
 const LOBBY_TTL_MS = 6 * 3600e3;      // open-table listings older than this are hidden
 const PID_RE = /^[A-Za-z0-9_-]{16,64}$/;
+/** What a big screen that is the host may do: run the table, never play in it. */
+const TV_CAN = ['addBot', 'kick', 'private', 'listed', 'level', 'quick', 'timer', 'hints', 'skin', 'switch', 'night', 'next', 'start', 'rematch', 'close'];
 
 /* ---------------- helpers ---------------- */
 /** A private table's invite key: 6 letters and digits, in the invite link after the code (#ABCD-K3X9Q2). */
@@ -276,7 +278,7 @@ async function route(req, env) {
       for (let i = 0; i < 8; i++) {
         const code = Array.from({ length: 4 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
         const stub = roomStub(env, code);
-        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level, quick: !!body.quick, weekly: body.weekly || '', night: !wk && Array.isArray(body.night) ? body.night : null }) });
+        const r = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, game: body.game, listed: body.listed !== false, hints: !!body.hints, skin: typeof body.skin === 'string' ? body.skin : '', level: body.level, quick: !!body.quick, weekly: body.weekly || '', night: !wk && Array.isArray(body.night) ? body.night : null, tvBy: !wk && PID_RE.test(body.tv || '') ? body.tv : '' }) });
         if (r.status === 201) return json({ code }, 201, origin);
       }
       return json({ error: 'Could not find a free table code. Try again.' }, 503, origin);
@@ -359,8 +361,8 @@ export class Room extends DurableObject {
     await this.load();
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
-      const { code, game, listed, hints, skin, level, quick, weekly, night } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', private: false, key: newKey(), status: 'lobby', host: null, seats: [], state: null, night: night ? { plan: cleanPlan(night, GAMES), done: [] } : null, created: Date.now(), updated: Date.now() };
+      const { code, game, listed, hints, skin, level, quick, weekly, night, tvBy } = await req.json();
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', private: false, key: newKey(), status: 'lobby', host: null, seats: [], state: null, night: night ? { plan: cleanPlan(night, GAMES), done: [] } : null, tvBy: tvBy || '', created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -379,18 +381,23 @@ export class Room extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     // a private table lets in only people with the invite key, and players already seated (coming back)
-    if (this.room.private && (url.searchParams.get('tv') === '1' || !this.room.seats.some(s => s.pid === pid)) && (url.searchParams.get('key') || '').toUpperCase() !== this.room.key) {
+    // a big screen (a TV or laptop for the room) says which device it is on (`by`, never sent to anybody). It is the host
+    // when that device opened the table on it, was given the table by the host, or is the host's own
+    const by = url.searchParams.get('tv') === '1' ? url.searchParams.get('by') || '' : '';
+    const runs = PID_RE.test(by) && (by === this.room.tvBy || by === this.effectiveHost(this.connectedPids()));
+    if (runs && by !== this.room.tvBy) { this.room.tvBy = by; await this.save(); }
+    if (this.room.private && !runs && (url.searchParams.get('tv') === '1' || !this.room.seats.some(s => s.pid === pid)) && (url.searchParams.get('key') || '').toUpperCase() !== this.room.key) {
       server.send(JSON.stringify({ t: 'private' }));
       server.close(4403, 'Private table');
       return new Response(null, { status: 101, webSocket: client });
     }
-    // a big screen (a TV in the room): it watches, is never sent anybody's hidden cards, and can't do anything
+    // a big screen is never sent anybody's hidden cards; one that is the host has the host's buttons, any other only watches
     const tv = url.searchParams.get('tv') === '1';
     const asked = tv ? '' : url.searchParams.get('name') || '', name = cleanName(asked);
     if (badName(asked)) { try { server.send(JSON.stringify({ t: 'error', code: 'name', msg: "That name can't be shown here, so you're playing as Player. You can change it on the home page." })); } catch {} }
     const did = tv ? '' : url.searchParams.get('did') || '';
     const sid = DID_RE.test(did) ? crypto.randomUUID() : null;
-    server.serializeAttachment(tv ? { pid: `tv-${crypto.randomUUID()}`, name: '', sid: null, did: '', tv: true } : { pid, name, sid, did: sid ? did : '' });
+    server.serializeAttachment(tv ? { pid: `tv-${crypto.randomUUID()}`, name: '', sid: null, did: '', tv: true, by, host: runs } : { pid, name, sid, did: sid ? did : '' });
     if (sid) this.note('open', { sid, did, game: this.room.game, code: this.room.code, seated: this.room.seats.some(s => s.pid === pid), status: this.room.status });
     const seat = tv ? null : this.room.seats.find(s => s.pid === pid);
     if (seat && seat.name !== name) { seat.name = name; await this.save(); await this.syncLobby(); }
@@ -412,14 +419,17 @@ export class Room extends DurableObject {
   connectedPids() {
     return new Set(this.openSockets().map(ws => (ws.deserializeAttachment() || {}).pid));
   }
-  /** The stored host when connected, else the first connected seated human. */
+  /** The big screen that runs the table, when it is connected (its attachment), or null. */
+  hostTV() { return this.openSockets().map(ws => ws.deserializeAttachment() || {}).find(a => a.tv && a.host) || null; }
+  /** The big screen that runs the table when connected, else the stored host, else the first connected seated human. */
   effectiveHost(conn) {
-    const r = this.room;
+    const r = this.room, tv = this.hostTV();
+    if (tv) return tv.pid;
     if (r.host && conn.has(r.host)) return r.host;
     const s = r.seats.find(x => !x.bot && conn.has(x.pid));
     return s ? s.pid : r.host;
   }
-  snapshotFor(pid, conn) {
+  snapshotFor(pid, conn, runs = false) {
     const r = this.room, g = this.game();
     const you = r.seats.findIndex(s => s.pid === pid);
     const host = this.effectiveHost(conn);
@@ -437,7 +447,7 @@ export class Room extends DurableObject {
         review: r.status !== 'over' || r.stopped ? '' : r.weekly ? 'shared' : r.rec ? 'yes' : '', // can this game be reviewed? (shared: the deal is still being played by others)
         min: g.meta.minPlayers, max: g.meta.maxPlayers,
         seats: r.seats.map(s => ({ name: s.name, bot: !!s.bot, connected: s.bot ? true : conn.has(s.pid), host: s.pid === host, side: s.side || '', away: !!s.auto })),
-        you, isHost: pid === host,
+        you, isHost: runs || pid === host, tvHost: String(host).startsWith('tv-'),
         spectators: [...conn].filter(p => !String(p).startsWith('tv-') && !r.seats.some(s => s.pid === p)).length,
         tv: [...conn].some(p => String(p).startsWith('tv-')), night: nightView(r),
       },
@@ -451,7 +461,7 @@ export class Room extends DurableObject {
     const conn = this.connectedPids();
     for (const ws of this.openSockets()) {
       const a = ws.deserializeAttachment() || {};
-      try { ws.send(JSON.stringify(this.snapshotFor(a.pid, conn))); } catch { /* socket closing */ }
+      try { ws.send(JSON.stringify(this.snapshotFor(a.pid, conn, !!(a.tv && a.host)))); } catch { /* socket closing */ }
     }
   }
   async syncLobby() {
@@ -584,11 +594,11 @@ export class Room extends DurableObject {
     let msg;
     try { msg = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw)); } catch { return; }
     if (!msg || typeof msg !== 'object') return;
-    const { pid, name, tv } = ws.deserializeAttachment() || {};
-    if (tv) return; // a big screen only watches
+    const { pid, name, tv, host: runs } = ws.deserializeAttachment() || {};
+    if (tv && !(runs && TV_CAN.includes(msg.t))) return; // a big screen only watches, unless it is the host
     const g = this.game();
     const conn = this.connectedPids();
-    const isHost = pid === this.effectiveHost(conn);
+    const isHost = !!(tv && runs) || pid === this.effectiveHost(conn);
     const seatIdx = r.seats.findIndex(s => s.pid === pid);
     const fail = text => { try { ws.send(JSON.stringify({ t: 'error', msg: text })); } catch {} };
     /** A refusal the table page has its own words for, in every look (`code`). */
@@ -644,6 +654,12 @@ export class Room extends DurableObject {
       case 'side': // the side a player would like in a game with roles (Fogbound): '', 'smuggler' or 'patrol'
         if (r.status !== 'lobby' || seatIdx < 0 || !['', 'smuggler', 'patrol'].includes(msg.side)) return;
         r.seats[seatIdx].side = msg.side; changed = true; break;
+      case 'tvhost': { // the host lets the big screen in the room run the table (the newest one, if there are several)
+        const to = isHost && !tv && this.openSockets().filter(s => { const a = s.deserializeAttachment() || {}; return a.tv && PID_RE.test(a.by || ''); }).pop();
+        if (!to) return;
+        const a = to.deserializeAttachment(); to.serializeAttachment({ ...a, host: true }); r.tvBy = a.by;
+        changed = true; break;
+      }
       case 'level': // how well the bots play: 'easy', 'medium' or 'hard' (the host can change it any time)
         if (r.weekly) return; // the weekly challenge is always against a Hard bot
         if (!isHost || !BOT_LEVELS.includes(msg.level)) return;

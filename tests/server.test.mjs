@@ -592,6 +592,41 @@ s1.send({ t: 'close' }); await sleep(200);
   check(await tvKnock('') === 'private' && await tvKnock('&key=' + five[0].last.room.key) === 'state', 'tv: a private table needs its key on the big screen too');
   for (const c of [a, b, tv, late, w, ...five]) try { c.ws.close(); } catch {}
 }
+// A big screen that runs the table: it opens the table and starts it, everybody else joins with the link
+{
+  const box = rid(), made = await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'nightfeast', tv: box, listed: false }) }), cn = made.body.code;
+  const tv = await client(cn, '', rid(), '', `&tv=1&by=${box}`).open(); await tv.until(s => s.room.tvHost);
+  check(tv.last.room.isHost && tv.last.room.you === -1 && !tv.last.room.seats.length, 'tv host: the screen that opened the table is the host, without a seat');
+  const a = await client(cn, 'PhoneA').open(), b = await client(cn, 'PhoneB').open();
+  a.send({ t: 'sit' }); await a.until(s => s.room.you === 0); b.send({ t: 'sit' }); await b.until(s => s.room.you === 1);
+  check(!a.last.room.isHost && a.last.room.tvHost && !a.last.room.seats.some(s => s.host), 'tv host: people who join are players, not the host');
+  a.send({ t: 'start' }); a.send({ t: 'addBot' }); a.send({ t: 'kick', i: 1 }); a.send({ t: 'close' }); await sleep(250);
+  check(a.last.room.status === 'lobby' && a.last.room.seats.length === 2, 'tv host: a phone can\'t start, change or close the table');
+  const other = await client(cn, '', rid(), '', `&tv=1&by=${rid()}`).open(), copy = await client(cn, '', rid(), '', `&tv=1&by=${a.pid}`).open(); await other.until(s => s.room.tv); await copy.until(s => s.room.tv);
+  other.send({ t: 'start' }); copy.send({ t: 'start' }); await sleep(250);
+  check(!other.last.room.isHost && !copy.last.room.isHost && a.last.room.status === 'lobby', 'tv host: another screen with the code only watches');
+  other.ws.close(); copy.ws.close();
+  tv.send({ t: 'sit' }); tv.send({ t: 'addBot' }); await tv.until(s => s.room.seats.length === 3); tv.send({ t: 'kick', i: 2 }); await tv.until(s => s.room.seats.length === 2);
+  tv.send({ t: 'private', on: true }); await tv.until(s => s.room.private);
+  tv.send({ t: 'start' }); await a.until(s => s.room.status === 'playing' && s.view); await tv.until(s => s.view);
+  const hands = JSON.stringify(tv.last.view.players.map(p => p.hand || null)), w = await client(cn, 'W', rid(), '', `&key=${tv.last.room.key}`).open(); await w.until(s => s.view);
+  check(hands === JSON.stringify(w.last.view.players.map(p => p.hand || null)) && !JSON.stringify([a.last, tv.last]).includes(box), 'tv host: it starts the game, sees no hand, and its id is not sent to anybody');
+  tv.send({ t: 'move', move: a.last.view }); tv.send({ t: 'undo' }); await sleep(150); check(a.last.room.status === 'playing', 'tv host: it can\'t play for anybody');
+  tv.ws.close(); await a.until(s => !s.room.tvHost);
+  check(a.last.room.isHost && a.last.room.seats[0].host, 'tv host: when the screen goes, the first player runs the table');
+  const back = await client(cn, '', rid(), '', `&tv=1&by=${box}`).open(); await back.until(s => s.room.isHost); await a.until(s => s.room.tvHost);
+  check(!a.last.room.isHost, 'tv host: the screen comes back (a private table too) and runs it again');
+  for (const c of [a, b, back, w]) try { c.ws.close(); } catch {}
+
+  const m2 = await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'nightfeast', listed: false }) }), c2 = m2.body.code, h = await client(c2, 'Host').open(), g = await client(c2, 'Guest').open();
+  h.send({ t: 'sit' }); await h.until(s => s.room.isHost && s.room.you === 0); g.send({ t: 'sit' }); await g.until(s => s.room.you === 1);
+  const t2 = await client(c2, '', rid(), '', `&tv=1&by=${rid()}`).open(); await h.until(s => s.room.tv);
+  g.send({ t: 'tvhost' }); t2.send({ t: 'tvhost' }); await sleep(200); check(!t2.last.room.isHost && h.last.room.isHost, 'tv host: only the host can hand the table over');
+  h.send({ t: 'tvhost' }); await t2.until(s => s.room.isHost); await h.until(s => s.room.tvHost); check(!h.last.room.isHost, 'tv host: the host hands the table to the screen');
+  t2.ws.close(); await h.until(s => s.room.isHost);
+  const own = await client(c2, '', rid(), '', `&tv=1&by=${h.pid}`).open(); await own.until(s => s.room.isHost); check(true, 'tv host: opened on the host\'s own device, it runs the table at once');
+  own.send({ t: 'close' }); for (const c of [h, g]) try { c.ws.close(); } catch {}
+}
 // Rate limits (last: this uses up this address's allowance for making tables)
 {
   const code6 = (await api('/api/rooms', { method: 'POST', body: JSON.stringify({ game: 'tidemark', listed: false }) })).body.code;

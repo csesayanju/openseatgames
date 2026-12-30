@@ -11,8 +11,10 @@ const WORDS = {
     next: g => `Next game: ${g}`, waitNext: g => `Next: ${g}. The host opens it.`, again: 'Play this one again', edit: "Change tonight's games", add: 'Add another game', done: 'Done', skip: g => `Skip to ${g}`,
     make: 'Make this a game night', stop: 'Not a game night after all', full: 'You are too many for the next game. Pick another one.',
     champ: n => `${n} wins the evening!`, share: n => `The evening goes to ${n}!`, and: ' and ', invite: (n, c) => `${n} invited you to a game night on Open Seat Games. Code: ${c}`,
-    tv: 'Big screen', tvSub: 'Show the table on a TV or a laptop for the whole room. Your cards stay on your phones.', tvHow: c => `On the TV or laptop, open this site, press <b>Big screen</b> and type <b>${c}</b>.`, tvHere: 'Open it on this device', tvGo: 'Show the table',
+    tv: 'Big screen', tvSub: 'Show the table on a TV or a laptop for the whole room. Your cards stay on your phones.', tvHow: c => `On the TV or laptop, open this site, press <b>Host on this screen</b>, then <b>Show a table that is already open</b>, and type <b>${c}</b>.`, tvHere: 'Open it on this device', tvGo: 'Show the table',
     join: 'Play from your phone', joinHow: 'Scan the code, or open the site and type these letters.', turn: n => `${n}'s turn`, all: 'Everybody is choosing', still: l => `Still choosing: ${l}`, news: 'Just now', wait: 'Waiting for the host to start', whole: 'Full screen', leave: 'Close the big screen',
+    host: 'Host on this screen', hostSub: 'This TV or laptop runs the table. Everybody joins from their own phone with a link.', hostTap: 'Tap a game. Tap more to play them one after another.', shown: 'Show a table that is already open', hostPhone: 'Open this site on the TV or laptop and press <b>Host on this screen</b>. Then join from your phone.',
+    tools: 'Host controls', starts: "You're in! The game starts from the big screen.", runs: 'The big screen runs this table.', seen: 'A big screen is showing this table.', give: 'Let the big screen run the game', nobody: 'Nobody has joined yet. Scan the code or send the link.',
   },
   desi: {
     h: 'Game night', sub: 'Aaj shaam ke liye kuch games chuno. Sabke liye ek hi link, aur poori shaam ka ek hi score.', plan: 'Game night plan karo',
@@ -21,8 +23,10 @@ const WORDS = {
     next: g => `Agla game: ${g}`, waitNext: g => `Ab ${g} ki baari. Host kholenge.`, again: 'Yahi ek baar aur', edit: 'Aaj ke games badlo', add: 'Ek game aur jodo', done: 'Ho gaya', skip: g => `Isse chhodo, seedha ${g}`,
     make: 'Isse game night bana do', stop: 'Game night rehne do', full: 'Agle game ke liye log zyada hain. Koi aur game chuno.',
     champ: n => `Aaj ki shaam ${n} ke naam!`, share: n => `Aaj ki shaam ${n} ke naam!`, and: ' aur ', invite: (n, c) => `${n} ne tumhe Open Seat Games pe game night mein bulaya hai. Code: ${c}`,
-    tv: 'Badi screen', tvSub: 'Table ko TV ya laptop pe dikhao, sab saath mein dekhein. Patte apne-apne phone pe hi rahenge.', tvHow: c => `TV ya laptop pe yeh site kholo, <b>Badi screen</b> dabao aur <b>${c}</b> likho.`, tvHere: 'Isi pe kholo', tvGo: 'Table dikhao',
+    tv: 'Badi screen', tvSub: 'Table ko TV ya laptop pe dikhao, sab saath mein dekhein. Patte apne-apne phone pe hi rahenge.', tvHow: c => `TV ya laptop pe yeh site kholo, <b>Isi screen se host karo</b> dabao, phir <b>Khula hua table dikhao</b>, aur <b>${c}</b> likho.`, tvHere: 'Isi pe kholo', tvGo: 'Table dikhao',
     join: 'Apne phone se khelo', joinHow: 'Code scan karo, ya site kholke yeh letters likho.', turn: n => `${n} ki baari`, all: 'Sab chun rahe hain', still: l => `Abhi chunna baaki: ${l}`, news: 'Abhi abhi', wait: 'Host ke shuru karne ka intezaar', whole: 'Full screen', leave: 'Badi screen band karo',
+    host: 'Isi screen se host karo', hostSub: 'Table yahi TV ya laptop chalayega. Baaki sab link se apne phone pe judenge.', hostTap: 'Game dabao. Ek ke baad ek khelne hain toh aur bhi dabao.', shown: 'Khula hua table dikhao', hostPhone: 'TV ya laptop pe yeh site kholo aur <b>Isi screen se host karo</b> dabao. Phir apne phone se judo.',
+    tools: 'Host ke controls', starts: 'Tum aa gaye! Game badi screen se shuru hoga.', runs: 'Yeh table badi screen chala rahi hai.', seen: 'Yeh table ek badi screen pe dikh raha hai.', give: 'Game badi screen ko chalane do', nobody: 'Abhi koi nahi aaya. Code scan karo ya link bhejo.',
   },
   bangla: {
     h: 'খেলার আসর', sub: 'আজ সন্ধের জন্য কয়েকটা খেলা বেছে নাও। সবার একটাই লিংক, আর পয়েন্ট জমবে গোটা আসর জুড়ে।', plan: 'আসর সাজাও',
@@ -31,8 +35,10 @@ const WORDS = {
     next: g => `এবার ${g}`, waitNext: g => `এরপর ${g}। হোস্ট খুললেই শুরু।`, again: 'এটাই আরেকবার', edit: 'আজকের খেলা বদলাও', add: 'আরও একটা খেলা', done: 'হয়ে গেছে', skip: g => `এটা থাক, ${g} হোক`,
     make: 'এই টেবিলেই আসর বসাও', stop: 'আসর আজ থাক', full: 'পরের খেলায় এতজন ধরবে না। অন্য একটা বেছে নাও।',
     champ: n => `আজকের আসর মাত করল ${n}!`, share: n => `আজকের আসর মাত করল ${n}!`, and: ' আর ', invite: (n, c) => `${n} তোমাকে Open Seat Games-এ খেলার আসরে ডাকছে। কোড: ${c}`,
-    tv: 'বড় পর্দা', tvSub: 'টিভি বা ল্যাপটপে টেবিলটা খোলো, ঘরসুদ্ধ সবাই দেখবে। হাতের তাস থাকবে যার যার ফোনে।', tvHow: c => `টিভি বা ল্যাপটপে এই সাইট খুলে <b>বড় পর্দা</b> ছোঁও, তারপর লেখো <b>${c}</b>।`, tvHere: 'এখানেই খোলো', tvGo: 'টেবিল দেখাও',
+    tv: 'বড় পর্দা', tvSub: 'টিভি বা ল্যাপটপে টেবিলটা খোলো, ঘরসুদ্ধ সবাই দেখবে। হাতের তাস থাকবে যার যার ফোনে।', tvHow: c => `টিভি বা ল্যাপটপে এই সাইট খুলে <b>এই পর্দা থেকেই চালাও</b> ছোঁও, তারপর <b>খোলা টেবিল দেখাও</b>, আর লেখো <b>${c}</b>।`, tvHere: 'এখানেই খোলো', tvGo: 'টেবিল দেখাও',
     join: 'নিজের ফোন থেকে খেলো', joinHow: 'কোডটা স্ক্যান করো, নয়তো সাইট খুলে এই অক্ষরগুলো লেখো।', turn: n => `${n}, তোমার দান`, all: 'সবাই বাছছে', still: l => `এখনও বাছছে: ${l}`, news: 'এইমাত্র', wait: 'হোস্ট শুরু করলেই খেলা', whole: 'পুরো পর্দা', leave: 'বড় পর্দা বন্ধ করো',
+    host: 'এই পর্দা থেকেই চালাও', hostSub: 'টেবিল চালাবে এই টিভি বা ল্যাপটপ। বাকিরা লিংক খুলে যার যার ফোন থেকে খেলবে।', hostTap: 'একটা খেলা ছোঁও। পরপর কয়েকটা খেলতে চাইলে আরও ছোঁও।', shown: 'খোলা টেবিল দেখাও', hostPhone: 'টিভি বা ল্যাপটপে এই সাইট খুলে <b>এই পর্দা থেকেই চালাও</b> ছোঁও। তারপর ফোন থেকে যোগ দাও।',
+    tools: 'হোস্টের বোতাম', starts: 'তুমি এসে গেছ! খেলা শুরু হবে বড় পর্দা থেকে।', runs: 'এই টেবিল চালাচ্ছে বড় পর্দা।', seen: 'একটা বড় পর্দায় এই টেবিল দেখা যাচ্ছে।', give: 'বড় পর্দাকেই খেলা চালাতে দাও', nobody: 'এখনও কেউ আসেনি। কোড স্ক্যান করো, নয়তো লিংক পাঠাও।',
   },
 };
 /** The words in the page's look (Bangla shown in English for a player who asked for that). */
@@ -73,18 +79,20 @@ function dialog(html, label) {
   document.body.appendChild(box);
   return { box, close };
 }
-/** Plan a game night: how many people, which games. Calls done(plan). */
-export function askNight(done) {
+/** Plan a game night: how many people, which games. Calls done(plan). `tv`: this screen will host the table (one game is
+ *  enough); shown() is for a table that is open already. */
+export function askNight(done, tv = false, shown = null) {
   if ($('pf-ask')) return;
-  const L = nightWords(); let n = 4, plan = firstPlan(n), touched = false;
-  const body = () => `<p class="pf-note" style="margin:0">${L.sub}</p>
+  const L = nightWords(); let n = 4, plan = tv ? [] : firstPlan(n), touched = tv;
+  const body = () => `<p class="pf-note" style="margin:0">${tv ? L.hostSub : L.sub}</p>
     <div class="pf-botchips" role="group" aria-label="${L.howMany}"><span class="pf-note" style="width:100%;max-width:none">${L.howMany}</span>${[2, 3, 4, 5, 6].map(k => `<button type="button" class="pf-chip" data-n="${k}" aria-pressed="${k === n}">${k}</button>`).join('')}</div>
-    <p class="pf-note" style="margin:0">${L.tap}</p>${planChips(plan, n)}<p class="pf-nighttime" aria-live="polite">${timeLine(plan, n)}</p>`;
-  const { box, close } = dialog(`<div class="pf-nightin">${body()}</div><div class="pf-row"><button class="pf-btn primary" type="submit">${L.open}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div>`, L.h);
+    <p class="pf-note" style="margin:0">${tv ? L.hostTap : L.tap}</p>${planChips(plan, n)}<p class="pf-nighttime" aria-live="polite">${timeLine(plan, n)}</p>`;
+  const { box, close } = dialog(`<div class="pf-nightin">${body()}</div><div class="pf-row"><button class="pf-btn primary" type="submit" ${plan.length ? '' : 'disabled'}>${L.open}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button>${tv ? `<button class="pf-linkbtn" type="button" data-shown>${L.shown}</button>` : ''}</div>`, tv ? L.host : L.h);
   box.addEventListener('click', e => {
+    if (e.target.closest('[data-shown]')) { close(); shown(); return; }
     const b = e.target.closest('[data-n],[data-plan]'); if (!b) return;
     if (b.dataset.n) {
-      n = +b.dataset.n; plan = plan.filter(id => n >= GAMES[id].meta.minPlayers && n <= GAMES[id].meta.maxPlayers); if (!touched || !plan.length) plan = firstPlan(n);
+      n = +b.dataset.n; plan = plan.filter(id => n >= GAMES[id].meta.minPlayers && n <= GAMES[id].meta.maxPlayers); if (!tv && (!touched || !plan.length)) plan = firstPlan(n);
     } else { touched = true; plan = togglePlan(plan, b.dataset.plan); }
     const top = box.querySelector('.pf-planchips').scrollTop, sel = b.dataset.n ? `[data-n="${b.dataset.n}"]` : `[data-plan="${b.dataset.plan}"]`;
     box.querySelector('.pf-nightin').innerHTML = body(); box.querySelector('.pf-planchips').scrollTop = top; box.querySelector(sel).focus({ preventScroll: true });
@@ -102,6 +110,13 @@ export function askTV(code, go) {
     <div class="pf-row">${code && innerWidth < 800 ? '' : `<button class="pf-btn primary" type="submit">${code ? L.tvHere : L.tvGo}</button>`}<button class="pf-btn" type="button" data-ask="cancel">${code ? L.done : W.cancel}</button></div>`, L.tv);
   box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (code && innerWidth < 800) return; const c = (code || $('pf-tvcode').value).trim().toUpperCase(); if (go(c)) close(); });
   setTimeout(() => (box.querySelector('input') || box.querySelector('button')).focus(), 30);
+}
+
+/** Hosting from a phone's home page: a TV or laptop does it, so say how. */
+export function tellHost() {
+  if ($('pf-ask')) return;
+  const L = nightWords(), { box } = dialog(`<p style="margin:0">${L.hostPhone}</p><div class="pf-row"><button class="pf-btn primary" type="button" data-ask="cancel">${L.done}</button></div>`, L.tv);
+  setTimeout(() => box.querySelector('button').focus(), 30);
 }
 
 /** Who has won the evening (or leads it). */

@@ -416,8 +416,10 @@ button.lore-link{font:inherit;font-size:12.5px;font-weight:600;color:var(--accen
 .pf-contbtn span{font-size:12.5px;font-weight:500;color:var(--pf-muted)}
 /* invite tools in the lobby */
 .pf-invite{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.pf-wa{background:#25D366;border-color:#1FAF55;color:#08361C;text-decoration:none}
-.pf-wa:hover:not(:disabled){border-color:#08361C}
+.pf-btn.pf-wa{display:inline-flex;align-items:center;gap:9px;padding:5px 18px 5px 5px;border-radius:999px!important;background:#12713C;border-color:#12713C;color:#fff;text-decoration:none;font-weight:700}
+.pf-wa i{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:#fff}
+.pf-wa svg{width:24px;height:24px}.pf-wa .b{fill:none;stroke:#12713C;stroke-width:2;stroke-linejoin:round}.pf-wa .h{fill:#12713C}
+.pf-btn.pf-wa:hover{background:#0E5C31;border-color:#0E5C31;color:#fff}
 .pf-qrbox{margin:0;display:flex;align-items:center;gap:10px}
 .pf-qr{width:112px;height:112px;border-radius:8px;border:1px solid var(--pf-line);display:block}
 .pf-qrbox figcaption{font-size:13px;color:var(--pf-muted);max-width:12ch}
@@ -916,10 +918,25 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 /* ---------- the big screen (tv.js): sizes follow the screen (1vmin on a TV is about 11px) ---------- */
 .pf-tv{overflow:hidden;font-size:clamp(14px,1.9vmin,34px)}
 .pf-tv body{overflow:hidden}
-.pf-tv :is(.pf-top,.pf-foot,.pf-tablebar,.pf-turnrow,.pf-undo,.pf-hints,.pf-tablefoot,#pf-watch,.pf-tour,.pf-lookhint,.lore-tip,[data-tvoff],.pf-rvbtn,.pf-results>.pf-row,.pf-nightres,.pf-moment){display:none!important}
+.pf-tv :is(.pf-top,.pf-foot,.pf-tablebar,.pf-turnrow,.pf-undo,.pf-hints,.pf-tablefoot,#pf-watch,.pf-tour,.pf-lookhint,.lore-tip,[data-tvoff],.pf-rvbtn,.pf-results>.pf-row,.pf-nightres:not(:has(.pf-planedit)),.pf-moment,.pf-planedit [data-act="plandone"]){display:none!important}
 .pf-tv #main.pf-main{max-width:none;width:100vw;height:100vh;min-height:0;padding:1.6vmin;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,23vw,560px);gap:1.6vmin;margin:0}
 .pf-tv #main>.pf-sr{position:absolute}
 .pf-tv #pf-room{min-width:0;min-height:0;overflow:hidden;position:relative}
+.pf-starts{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--pf-accent);color:var(--pf-accent-ink);font-weight:700}
+.pf-givetv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--pf-accent);font-weight:600}
+:is(.pf-sheet-more,[data-act="bigscreen"]) .pf-bi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pf-sheet-more{align-items:center;gap:8px 18px}.pf-sheet-more .pf-linkbtn,[data-act="bigscreen"]{display:inline-flex;align-items:center;gap:7px}
+.tv-host{display:flex;flex-direction:column;gap:1vmin;flex:0 1 auto;min-height:0;overflow:auto;padding:3px}
+.tv-host .pf-btn{font-size:2vmin;padding:1vmin 1.6vmin}.tv-host .pf-linkbtn{font-size:1.8vmin;align-self:flex-start}
+.tv-side .tv-host .pf-chip{font-size:1.7vmin}
+.tv-who .tv-host{align-items:flex-start;overflow:visible}.tv-tools{display:flex;flex-direction:column;gap:1.4vmin;width:100%}
+.tv-who{max-height:100%;overflow:auto;padding:4px;scrollbar-width:thin;scrollbar-color:var(--pf-line) transparent}
+.tv-tools :is(.pf-chip,.pf-settings>summary,.pf-check,.pf-btn){font-size:max(13px,2vmin)}.tv-tools .pf-linkbtn{font-size:max(13px,1.8vmin)}.tv-tools .pf-chip{padding:.9vmin 1.6vmin}.tv-tools .pf-check input{width:2.4vmin;height:2.4vmin}
+.tv-send .pf-btn{padding:1vmin 2vmin}.tv-send .pf-wa{padding:.6vmin 2vmin .6vmin .6vmin}.tv-send .pf-wa i{width:max(28px,4.2vmin);height:max(28px,4.2vmin)}.tv-send .pf-wa svg{width:70%;height:70%}
+.tv-who .pf-go{gap:1.2vmin}.tv-who .pf-go .pf-btn{font-size:2.4vmin;padding:1.3vmin 2.4vmin}.tv-who .pf-go .pf-startbig{font-size:3vmin;padding:1.5vmin 4vmin}.pf-tv .tv-who .pf-go+.pf-note{display:block;font-size:2.2vmin;margin:0;max-width:none}
+.tv-send{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2vmin;margin-top:1.6vmin}.tv-send .pf-btn{font-size:2vmin}
+.tv-seats li button{float:right;width:4vmin;height:4vmin;min-width:26px;min-height:26px;border-radius:50%;border:0;background:transparent;color:var(--pf-muted);font:inherit;font-size:2vmin;cursor:pointer}.tv-seats li button:is(:hover,:focus-visible){background:var(--pf-accent);color:var(--pf-accent-ink)}
+.pf-tv :is(.tv-lobby,.tv-side,.tv-ctl,.pf-results) :focus-visible{outline:3px solid var(--pf-accent);outline-offset:3px}
 .pf-tv .pf-gamewrap{pointer-events:none;max-width:none}
 .pf-tv .pf-gamewrap [class$="-board"]{max-width:none}
 .pf-tv .tv-over #pf-game{display:none}

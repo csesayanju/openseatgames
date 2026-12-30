@@ -3,8 +3,8 @@ import { wordsIn } from './coach.js?v=my93iful';
 import { cover } from './covers.js?v=my93iful';
 import { dailyArt, weeklyArt, nightArt, GROUP_ART } from './homeart.js?v=my93iful';
 import { deviceId, track } from './stats.js?v=my93iful';
-import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML } from './core.js?v=my93iful';
-import { nightWords, askNight, askTV } from './night.js?v=my93iful';
+import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML, PID } from './core.js?v=my93iful';
+import { nightWords, askNight, askTV, tellHost } from './night.js?v=my93iful';
 import { busyAt, busyRecheck } from './busy.js?v=my93iful';
 
 export let wantPlayers = '', wantQuick = false, wantEasy = false; // the home page's filters
@@ -165,9 +165,10 @@ function challengeBand(kind, head, id = '') {
     <div class="pf-chtext"><h2 id="pf-${kind}-h">${head}</h2><b>${name ? langHTML(name) : '&nbsp;'}</b></div>
     ${id ? `<span class="pf-chcard">${cover(id, pageLook)}</span>` : ''}</div>`;
 }
+const TVI = '<svg class="pf-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 20h8"/></svg>';
 /** An evening with friends: a game night (one table, several games), and the big screen for the room. */
 const nightHTML = () => { const L = nightWords(); return `<section class="pf-tile pf-nighttile" aria-labelledby="pf-night-h"><div class="pf-chband night">${nightArt(pageLook)}<div class="pf-chtext"><h2 id="pf-night-h">${L.h}</h2></div></div>
-  <div class="pf-chbody"><p>${L.sub}</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="night">${L.plan}</button><button class="pf-btn" type="button" data-act="bigscreen" title="${esc(L.tvSub)}">${L.tv}</button></div></div></section>`; };
+  <div class="pf-chbody"><p>${L.sub}</p><div class="pf-row"><button class="pf-btn primary" type="button" data-act="night">${L.plan}</button><button class="pf-btn" type="button" data-act="bigscreen" title="${esc(L.hostSub)}">${TVI}${innerWidth < 800 ? L.tv : L.host}</button></div></div></section>`; };
 /** Five boxes fanned out beside the title, a different five each day; a click opens the game. */
 function heroFan() {
   const ids = Object.keys(GAMES), day = Math.floor(Date.now() / 86400e3), five = [0, 1, 2, 3, 4].map(k => ids[(day * 5 + k * 7) % ids.length]);
@@ -197,7 +198,7 @@ function gameSheet(id, act) {
     <div class="pf-sheet-in"><p class="pf-facts"><span>${W.players(m.minPlayers, m.maxPlayers)}</span><span>${esc(timeFor(id, wantPlayers && !document.querySelector(`[data-game="${id}"]`).hidden ? +wantPlayers : 0))}</span><span class="pf-lvl l${li}" title="${esc(W.levelTips[li])}">${W.levels[li]}</span></p>
       <p class="pf-sheet-p">${esc(blurbFor(id))}</p>
       <div class="pf-sheet-go"><button class="pf-btn primary" type="button" data-create="${id}">${W.start}</button><button class="pf-btn" type="button" data-quick="${id}">${W.playBots}</button></div>
-      <a class="pf-link" href="${pageOf(id)}/">${W.howto}</a></div></div></div>`;
+      <div class="pf-row pf-sheet-more"><a class="pf-link" href="${pageOf(id)}/">${W.howto}</a>${innerWidth < 800 ? '' : `<button class="pf-linkbtn" type="button" data-big="${id}" title="${esc(nightWords().hostSub)}">${TVI}${nightWords().host}</button>`}</div></div></div></div>`;
   document.body.appendChild(box);
   const pic = box.querySelector('.pf-board img'), noPic = () => box.querySelector('.pf-board')?.remove(); // offline, or a game without a picture yet
   pic?.addEventListener('error', noPic);
@@ -211,7 +212,7 @@ function gameSheet(id, act) {
     if (e.shiftKey && n <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && n === f.length - 1) { e.preventDefault(); f[0].focus(); }
   };
   document.addEventListener('keydown', onKey); addEventListener('hashchange', close, { once: true });
-  box.addEventListener('click', e => { if (e.target.closest('.pf-boardbig,[data-zoom]')) zoom(true); else if (e.target === box || e.target.closest('[data-close]')) close(); else if (e.target.closest('[data-create],[data-quick]')) { close(); act(e); } });
+  box.addEventListener('click', e => { if (e.target.closest('.pf-boardbig,[data-zoom]')) zoom(true); else if (e.target === box || e.target.closest('[data-close]')) close(); else if (e.target.closest('[data-create],[data-quick],[data-big]')) { close(); act(e); } });
   box.querySelector('[data-create]').focus({ preventScroll: true });
 }
 export function homeView() {
@@ -264,17 +265,19 @@ export function homeView() {
     return true;
   }
   /** weekly: true for the weekly challenge, 'daily' for today's deal (the server picks the game and its rules). */
-  async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false, teach = false, night = null) {
-    if (quick && !weekly) { ensureName(); $('pf-me').innerHTML = meHTML(); lsSet('lastbots', game); } // vs bots: no pop-up
+  async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false, teach = false, night = null, big = false) {
+    if (big) { /* this screen hosts: nobody plays on it, so it needs no name */ }
+    else if (quick && !weekly) { ensureName(); $('pf-me').innerHTML = meHTML(); lsSet('lastbots', game); } // vs bots: no pop-up
     else if (needName(() => create(game, quick, side, level, short, weekly, teach, night))) return;
     warmGame(game);
     try {
-      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly: weekly === true, daily: weekly === 'daily', hints: teach || lsGet('hints') === '1', level, quick: short, ...(night ? { night, listed: false } : {}), skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly: weekly === true, daily: weekly === 'daily', hints: teach || lsGet('hints') === '1', level, quick: short, ...(night ? { night, listed: false } : {}), ...(big ? { tv: PID, listed: false } : {}), skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
       if (r.status === 429) { toast(W.tooMany); return; }
       { const at = await busyAt(r, b); if (at) { showBusy(at, true); return; } }
       if (!r.ok) throw new Error(b.error || 'failed');
       track('create', game, weekly === 'daily' ? 'daily' : weekly ? 'weekly' : night ? 'night' : quick ? 'bots' : 'friends');
+      if (big) { location.hash = b.code + '~TV'; return; }
       sessionStorage.setItem('osg-autosit', b.code);
       if (teach) sessionStorage.setItem('osg-learn', b.code);
       if (quick) { sessionStorage.setItem('osg-quick', b.code); sessionStorage.setItem('osg-quickn', String(+quick || 2)); sessionStorage.setItem('osg-quickside', side || ''); }
@@ -289,6 +292,9 @@ export function homeView() {
     box.innerHTML = busyHTML(at); box.hidden = false; $('pf-down').hidden = true;
     if (focus) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); const h = box.querySelector('h2'); if (h) h.focus({ preventScroll: true }); }
   }
+  /** This TV or laptop runs the table (#CODE~TV): the others join from their phones with the link. */
+  const hostHere = plan => create(plan[0], false, '', undefined, false, false, false, plan.length > 1 ? plan.slice(1) : null, true);
+  const showTable = () => askTV('', c => { if (!/^[A-Z]{4}(-[A-Z0-9]{6})?$/.test(c)) { toast(W.codeBad); return false; } location.hash = c + '~TV'; return true; });
   function join(code, back = false) { // back: returning to your own seat (Continue), so no name pop-up
     code = (code || $('pf-code').value || '').trim().toUpperCase();
     if (!/^[A-Z]{4}(-[A-Z0-9]{6})?$/.test(code)) { toast(W.codeBad); return; } // a private table's code comes with its key
@@ -303,7 +309,8 @@ export function homeView() {
     else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level, short) => create(t.dataset.quick, n, side, level, short), () => learn(t.dataset.quick));
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'night') askNight(plan => create(plan[0], false, '', undefined, false, false, false, plan.slice(1)));
-    else if (t.dataset.act === 'bigscreen') askTV('', c => { if (!/^[A-Z]{4}(-[A-Z0-9]{6})?$/.test(c)) { toast(W.codeBad); return false; } location.hash = c + '~TV'; return true; });
+    else if (t.dataset.big) hostHere([t.dataset.big]);
+    else if (t.dataset.act === 'bigscreen') { if (innerWidth < 800) tellHost(); else askNight(hostHere, true, showTable); }
     else if (t.dataset.act === 'quickstart') { const id = quickGame(), p = quickPlan(id); create(id, p.bots, p.side, p.level, p.short); }
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join, t.classList.contains('pf-contbtn'));
