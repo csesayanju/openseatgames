@@ -1,7 +1,7 @@
 /* Footlight board styles, scoped to .fl. A touring company's year: the circuit of towns and the market on the
    left; this turn's talent, your hand, the troupes and the playbill on the right. Stacks on phones. */
 .fl{
-  --bg:#F6EFE4; --pane:#FCF7EF; --panel:#FFFFFF; --ink:#2A1716; --muted:#7A5F58; --line:#E6D5C6; --accent:#A3242F; --accent-ink:#FFFFFF;
+  --bg:#F6EFE4; --pane:#FCF7EF; --panel:#FFFFFF; --ink:#2A1716; --muted:#69524C; --line:#E6D5C6; --accent:#A3242F; --accent-ink:#FFFFFF;
   --drama:#B3263A; --music:#2D64A8; --dance:#9A3C9E; --coin:#B8860B; --help:#3E7A52; --copy:#6B5A9E; --gold:#C99312;
   --s0:#C0392B; --s1:#2471A3; --s2:#1E8449; --s3:#B9770E;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
@@ -187,7 +187,7 @@
 /* Bangla look (Jatra Dol): a Chitpur jatra company, in sindoor red and marigold on white. Same board. */
 .fl.bangla{
   --body:"Instrument Sans", "Hind Siliguri", "Segoe UI", system-ui, sans-serif; --display:"Fraunces", "Tiro Bangla", Georgia, serif;
-  --bg:#FBF3E8; --pane:#FFFAF2; --panel:#FFFFFF; --ink:#2B1410; --muted:#80594C; --line:#EED6C2; --accent:#C1121F; --accent-ink:#FFFFFF;
+  --bg:#FBF3E8; --pane:#FFFAF2; --panel:#FFFFFF; --ink:#2B1410; --muted:#6E4D41; --line:#EED6C2; --accent:#C1121F; --accent-ink:#FFFFFF;
   --gold:#D98E04; --coin:#B07A08; --fl-cut:#FFFAF2}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fl.bangla{
   --bg:#180E0C; --pane:#221513; --panel:#2C1C19; --ink:#F7E8DE; --muted:#C2A293; --line:#47302A; --accent:#FF7A6E; --accent-ink:#250706;
@@ -202,7 +202,7 @@
 
 /* Desi look (Natak Company): a Parsi theatre company on tour, in peacock blue and zari gold. Same board. */
 .fl.desi{
-  --bg:#F2EEE6; --pane:#FBF8F1; --panel:#FFFFFF; --ink:#1A1D2B; --muted:#5E6276; --line:#DCD6C8; --accent:#0F6E7A; --accent-ink:#FFFFFF;
+  --bg:#F2EEE6; --pane:#FBF8F1; --panel:#FFFFFF; --ink:#1A1D2B; --muted:#515465; --line:#DCD6C8; --accent:#0F6E7A; --accent-ink:#FFFFFF;
   --gold:#B8860B; --fl-cut:#FBF8F1}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fl.desi{
   --bg:#0D1418; --pane:#142026; --panel:#1B2A31; --ink:#EAF2F2; --muted:#9DB0B4; --line:#2B3E45; --accent:#4FC3CF; --accent-ink:#06191C;
@@ -281,3 +281,6 @@
 :root[data-theme="dark"] .fl{--sc-grass:#3A2F22; --sc-field:#54431F; --sc-field2:#42411F; --sc-water:#1F4354; --sc-shore:#5A4A30; --sc-hill:#4A3B28; --sc-hill2:#5A472E; --sc-leaf:#5A6B38; --sc-leaf2:#465631; --sc-frame:#4E1420; --cloth:#6E1C2B; --map-edge:#3A0F18}
 :root[data-theme="dark"] .fl.desi{--sc-grass:#40301F; --sc-frame:#451330; --cloth:#5F1A3E}
 :root[data-theme="dark"] .fl.bangla{--sc-grass:#2C3322; --sc-hill:#37402A; --sc-hill2:#455034; --sc-frame:#5A1A12; --cloth:#742519}
+
+/* == contrast: text 4.5:1, pieces 3:1, measured on the drawn board == */
+.fl .fl-chip{color:color-mix(in srgb,var(--g) 55%,var(--ink))} .fl-cart text{fill:#fff;paint-order:stroke;stroke:#2A1020;stroke-width:3.4px;stroke-linejoin:round}
