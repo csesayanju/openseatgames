@@ -63,6 +63,22 @@ export const SHAPES = {
   hut: () => { const o = []; for (const x of [-1.05, 1.05]) for (const z of [-0.75, 0.75]) box(o, [x, 0, z], [0.24, 1, 0.24], TRUNK, 0.02); box(o, [0, 0.85, 0], [3, 0.2, 2.4], TRUNK, 0.03); box(o, [0, 1.05, 0], [2.5, 1.25, 1.9], WALL, 0.02); box(o, [0, 1.06, 0.93], [0.62, 0.9, 0.1], DOOR, 0.02);
     gable(o, [0, 2.3, 0], [2.6, 0, 2], 1.25, OWN, OWN, 0.42); box(o, [0, 3.62, 0], [3.1, 0.2, 0.34], dark(0.72), 0.05); return o; },
 
+  /* boards, dice, and what else lies on a table; `slab` shows its picture on top */
+  mat: () => { const o = [], q = (y, k) => [[-0.6, -1], [0.6, -1], [1, -0.55], [1, 0.55], [0.6, 1], [-0.6, 1], [-1, 0.55], [-1, -0.55]].map(([x, z]) => [x * k, y, z * k]); stack(o, [q(0, 1), q(1, 1)], OWN, true); return o; },
+  slab: () => { const o = [], q = (y, k) => [[-k, y, -k], [k, y, -k], [k, y, k], [-k, y, k]]; stack(o, [q(0, 1), q(0.8, 1), q(1, 0.985)], OWN, true, p => [p[0] / 2 + 0.5, p[2] / 2 + 0.5]); return o; },
+  chip: () => { const o = []; lathe(o, [[1.5, 0], [1.55, 0.08], [1.55, 0.3], [1.48, 0.38]], hex('#E9DDC0'), 26); const r = Array.from({ length: 26 }, (_, i) => { const t = i / 26 * Math.PI * 2; return [Math.cos(t) * 1.48, 0.38, Math.sin(t) * 1.48]; }); stack(o, [r], hex('#FFFDF6'), true, p => [p[0] / 2.96 + 0.5, p[2] / 2.96 + 0.5]); return o; },
+  coin: () => { const o = []; lathe(o, [[1, 0], [1.04, 0.05], [1.04, 0.24], [0.98, 0.3], [0.8, 0.3], [0.76, 0.26], [0.01, 0.26]], OWN, 20); return o; },
+  die: () => { const o = [], W = hex('#FFFBEF'), f = (a, b, c, d, k) => { const u = k / 3 + 0.004, w = (k + 1) / 3 - 0.004; tri(o, a, b, c, W, null, [[u, 0.99], [w, 0.99], [w, 0.01]]); tri(o, a, c, d, W, null, [[u, 0.99], [w, 0.01], [u, 0.01]]); }, P = (x, y, z) => [x * 0.9, y * 0.9 + 0.9, z * 0.9];
+    f(P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1), P(-1, 1, -1), 0); f(P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1), 1); f(P(1, -1, -1), P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1), 1); f(P(1, -1, 1), P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), 2); f(P(-1, -1, -1), P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1), 2); return o; },
+  storm: () => { const o = []; for (let i = 0; i < 7; i++) lathe(o, [[0.3 + i * 0.19, i * 0.52], [0.52 + i * 0.22, i * 0.52 + 0.2], [0.42 + i * 0.22, i * 0.52 + 0.5]], dark(0.72 + i * 0.05), 14, [Math.sin(i * 1.2) * 0.24, Math.cos(i * 1.2) * 0.2]); ball(o, [0, 3.7, 0], 1.55, OWN, 12); ball(o, [1.1, 3.5, 0.3], 0.95, dark(0.88), 10); ball(o, [-1.1, 3.55, -0.2], 1, dark(0.88), 10); return o; },
+  peak: () => { const o = []; for (const [x, z, r, h] of [[0, 0, 1.5, 2.9], [1.25, 0.4, 1, 1.8], [-1.1, 0.5, 0.95, 1.5]]) { lathe(o, [[r, 0], [r * 0.62, h * 0.45], [r * 0.3, h * 0.76]], OWN, 6, [x, z]); lathe(o, [[r * 0.3, h * 0.76], [0.01, h]], hex('#F7F5EF'), 6, [x, z]); } return o; },
+  sheaf: () => { const o = []; for (const [x, z] of [[0, 0], [1.1, 0.3], [0.45, -0.75]]) { lathe(o, [[0.42, 0], [0.2, 0.62], [0.46, 1.25], [0.3, 1.5], [0.01, 1.55]], OWN, 9, [x, z]); lathe(o, [[0.23, 0.52], [0.26, 0.62], [0.23, 0.72]], TRUNK, 9, [x, z]); } return o; },
+  turf: () => { const o = []; for (const [x, y, z] of [[-0.7, 0, 0], [0.05, 0, 0.05], [0.8, 0, 0], [-0.32, 0.42, 0], [0.42, 0.42, 0.04], [0.05, 0.84, 0]]) box(o, [x, y, z], [0.68, 0.4, 1], OWN, 0.06); return o; },
+  /* a town seen from above: walls in cream, the roof in the piece's colour; `floor` is one storey, put one on another */
+  floor: () => { const o = []; box(o, [0, 0, 0], [1.7, 0.86, 1.5], hex('#F3E3C3'), 0.03); for (const x of [-0.45, 0.45]) for (const z of [0.74, -0.74]) box(o, [x, 0.26, z], [0.4, 0.42, 0.06], DOOR, 0.01); box(o, [0, 0.8, 0], [1.82, 0.1, 1.62], OWN, 0.02); return o; },
+  roof: () => { const o = []; gable(o, [0, 0, 0], [1.7, 0, 1.5], 0.85, OWN, OWN, 0.2); return o; },
+  tower: () => { const o = []; box(o, [0, 0, 0], [1.7, 4, 1.7], hex('#E7D8BC'), 0.03); box(o, [0, 2.6, 0.84], [0.8, 0.8, 0.08], hex('#FFFDF6'), 0.01); lathe(o, [[1.32, 4], [0.01, 6.6]], OWN, 4); return o; },
+
   /* what grows and lies about */
   pine: () => { const o = []; lathe(o, [[0.2, 0], [0.16, 0.7]], TRUNK, 7); for (const [y, r, h] of [[0.55, 0.95, 1.15], [1.25, 0.74, 1.05], [1.9, 0.5, 0.95]]) lathe(o, [[0.02, y], [r, y + 0.02], [0.01, y + h]], OWN, 9); return o; },
   tree: () => { const o = []; lathe(o, [[0.22, 0], [0.15, 1]], TRUNK, 7); ball(o, [0, 1.65, 0], 0.85, OWN, 10); ball(o, [0.5, 1.3, 0.25], 0.55, dark(0.9), 9); return o; },

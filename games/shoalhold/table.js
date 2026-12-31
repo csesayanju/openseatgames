@@ -1,6 +1,7 @@
 // Shoalhold on a real table: the river in a wooden tray, islands that stand out of the water, settlers and huts as wooden
 // pieces. What a family has not landed yet waits in its corner of the table, next to its name and the card it played.
 import { HEXES, HEX_NAME, N, SETTLERS, HUTS, cardDir, cardStrength, actors } from './engine.js?v=my93iful';
+import { text, plate, badge as sign3, colours } from '../../table/paint.js?v=my93iful';
 import { settle } from '../tableview.js?v=my93iful';
 
 const X = HEXES.map(h => 8.66 * (h.q + h.r / 2)), Z = HEXES.map(h => 7.5 * h.r), TOP = [0.55, 1.8, 2.8];
@@ -13,7 +14,6 @@ const THEMES = {
 const CORNER = [[-1, 1], [-1, -1], [1, -1], [1, 1]];
 const SPOTS = [[], [[0, 0.5]], [[-1.9, 0.6], [1.9, 0.6]], [[-2.5, 0.9], [0, -0.7], [2.5, 0.9]]], FRONT = [[], [[0, 2]], [[-1.7, 1.9], [1.7, 1.9]], [[-2.5, 1.5], [0, 2.5], [2.5, 1.5]]];
 
-const text = (g, s, x, y, size, fill, font = '700', align = 'center', line = '') => { g.font = `${font} ${size}px "Bricolage Grotesque","Hind Siliguri","Tiro Bangla",sans-serif`; g.textAlign = align; g.textBaseline = 'middle'; if (line) { g.lineJoin = 'round'; g.lineWidth = size * 0.24; g.strokeStyle = line; g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y); };
 const hexPath = (g, r, c = 128) => { g.beginPath(); for (let i = 0; i < 6; i++) { const t = (i * 60 - 90) * Math.PI / 180; g.lineTo(c + Math.cos(t) * r, c + Math.sin(t) * r); } g.closePath(); };
 const arrowPath = (g, k) => { g.beginPath(); for (const [x, y] of [[-30, -8], [4, -8], [4, -22], [34, 0], [4, 22], [4, 8], [-30, 8]]) g.lineTo(x * k, y * k); g.closePath(); };
 
@@ -28,9 +28,9 @@ const ring = (key, colour, wide, fill = '') => ({ key, w: 256, h: 256, draw(g) {
 const sign = (key, colour, strokes) => ({ key, w: 128, h: 128, draw(g) { g.lineCap = g.lineJoin = 'round'; for (const [c, w] of [['#fff', 34], [colour, 20]]) { g.strokeStyle = c; g.lineWidth = w; for (const l of strokes) { g.beginPath(); l.forEach(([x, y]) => g.lineTo(x, y)); g.stroke(); } } } });
 
 export function table(skin, el) { // -> { theme, scene(state) }
-  const T = THEMES[skin] || THEMES[''], css = getComputedStyle(el), colour = i => { const c = css.getPropertyValue(`--c${i}`).trim(); return /^#[0-9a-f]{6}$/i.test(c) ? c : ['#C8372D', '#2356C5', '#F0B400', '#7B2F9B'][i]; };
+  const T = THEMES[skin] || THEMES[''], css = colours(el), colour = i => css(`c${i}`, ['#C8372D', '#2356C5', '#F0B400', '#7B2F9B'][i]);
   let tiles = new Map(), men = [], huts = [], made = 0;
-  const badge = (m, i) => ({ y: 1.28, w: 1.22, lift: 1.1, tex: { key: `b${m}${i}`, w: 96, h: 96, draw(g) { g.fillStyle = 'rgba(30,15,5,.5)'; g.beginPath(); g.arc(48, 50, 44, 0, 7); g.fill(); g.fillStyle = '#FFFDF4'; g.beginPath(); g.arc(48, 47, 42, 0, 7); g.fill(); text(g, m, 48, 50, 60, '#24170C', '800'); } } });
+  const badge = m => sign3(m, 1.28, 1.22, 1.1);
 
   function scene({ v, names, marks, me, points, can, from, info, fc, focus }) {
     const things = [], flat = [], spots = [], add = o => things.push(o), n = v.players.length, seat = i => CORNER[(i - Math.max(0, me) + n) % n === 1 && n === 2 ? 2 : (i - Math.max(0, me) + n) % n];
@@ -59,14 +59,10 @@ export function table(skin, el) { // -> { theme, scene(state) }
         const list = Array.from({ length: total }, (_, k) => `${kind}${i}-${k}`), want = [...on, ...Array.from({ length: Math.max(0, total - on.length) }, (_, k) => (k < spare ? `spare${k}` : 'out'))];
         const got = settle(store[i] || new Map(), list, want); store[i] = got; return [...got].filter(([, w]) => w !== 'out').map(([id, w]) => { if (!w.startsWith('spare')) return [id, spot(w), w]; const [x, z] = (kind === 'm' ? S.man : S.hut)(+w.slice(5)); return [id, [x, 0, z], w]; });
       };
-      for (const [id, [x, y, z]] of pieces(men, SETTLERS, 'm', v.men.flatMap((q, h) => Array.from({ length: q[i] }, (_, k) => `${i}/${h}/${k}`)), p.supply, w => at.get(w))) add({ id, kind: 'pawn', x, y, z, size: 1.12, color: c, badge: badge(marks[i], i) });
+      for (const [id, [x, y, z]] of pieces(men, SETTLERS, 'm', v.men.flatMap((q, h) => Array.from({ length: q[i] }, (_, k) => `${i}/${h}/${k}`)), p.supply, w => at.get(w))) add({ id, kind: 'pawn', x, y, z, size: 1.12, color: c, badge: badge(marks[i]) });
       for (const [id, [x, y, z], w] of pieces(huts, HUTS, 'h', v.huts.flatMap((q, h) => (q === i ? [`hut${h}`] : [])), p.huts, w => { const h = +w.slice(3); return [X[h], TOP[v.land[h]] || TOP[0], Z[h] - 1.7]; })) add({ id, kind: 'hut', x, y, z, size: w.startsWith('spare') ? 0.82 : 1.05, color: c });
       const [a, b] = [S.a, S.b], nm = names[i], turn = !v.over && actors(v).includes(i);
-      flat.push({ x: a * 30.6, y: 0.05, z: b > 0 ? 33 : -26, w: 16, d: 3.75, tex: { key: `p${i}${nm}${p.points}${turn}${marks[i]}`, w: 512, h: 120, draw(g) {
-        g.fillStyle = turn ? '#FFF6D6' : 'rgba(255,248,232,.86)'; g.beginPath(); g.roundRect(6, 8, 500, 104, 22); g.fill(); g.lineWidth = turn ? 10 : 4; g.strokeStyle = turn ? c : 'rgba(60,30,10,.45)'; g.stroke();
-        g.fillStyle = c; g.beginPath(); g.arc(62, 60, 36, 0, 7); g.fill(); text(g, marks[i], 62, 64, 44, i === 2 ? '#241A00' : '#fff', '800'); text(g, String(p.points), 480, 64, 62, '#2A180A', '800', 'right');
-        let s = 50; do { g.font = `700 ${s}px "Bricolage Grotesque","Hind Siliguri","Tiro Bangla",sans-serif`; s -= 3; } while (g.measureText(nm).width > 300 && s > 22); text(g, nm, 112, 64, s, '#2A180A', '700', 'left');
-      } } });
+      flat.push({ x: a * 31.3, y: 0.05, z: b > 0 ? 33 : -26, w: 16, d: 3.75, tex: plate(marks[i], nm, p.points, c, turn) });
       // the current card: face down when it has been played, turned over with the tide
       const shown = v.shown && v.phase === 'act' ? v.shown.cards[i] : null, hidden = !v.over && v.phase === 'tide' && !actors(v).includes(i);
       if (shown !== null || hidden) add({ id: `k${i}`, kind: 'card', x: a * 36.6, y: 0.02, z: b * 11.6, size: 0.95, from: [a * 36.6, 0, b * 44], tex: hidden ? { key: 'back', w: 176, h: 252, draw(g) { g.fillStyle = '#FFFDF6'; g.fillRect(0, 0, 176, 252); g.fillStyle = T.back; g.beginPath(); g.roundRect(12, 12, 152, 228, 14); g.fill(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 6; for (let y = 50; y < 230; y += 38) { g.beginPath(); for (let x = 24; x <= 152; x += 4) g.lineTo(x, y + Math.sin(x / 12) * 7); g.stroke(); } } }
