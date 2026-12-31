@@ -836,6 +836,8 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
   .pf-gamewrap [data-fit="tall"] svg.tall{width:100%;height:100%}
   .pf-gamewrap[data-ptab] :is([data-pcol],.p-status)::before{content:none!important} /* the game's name: it is in the bar at the top */
   .pf-gamewrap[data-ptab] [data-pt]{align-self:stretch;padding:8px 10px}
+  /* a move is ready to be confirmed: its button stays just above the bar of tabs, however tall the board is */
+  .pf-gamewrap[data-ptab]:is(.dc,.fw,.ed) [data-r="act"]:has(.primary:not(:disabled)){position:sticky;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--pane,var(--panel));border-radius:10px;box-shadow:0 0 0 5px var(--pane,var(--panel))}
   .pf-gamewrap[data-ptab] details[data-pt]>summary{pointer-events:none;list-style:none}
   .pf-gamewrap[data-ptab] details.rules[data-pt]>summary{pointer-events:auto}
   .pf-gamewrap[data-ptab]:is([data-ptab="play"],[data-ptab="map"],[data-ptab="cards"]) :is(.lore-tip,.lab-tip){display:none}
@@ -846,6 +848,7 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
   .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-status"]{order:-2;flex:0 1 auto;font-size:18px;line-height:1.25}
   .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-label"]:first-child{order:-1;flex:1 1 0;margin:0 0 0 auto;text-align:right;white-space:nowrap}
   .pf-gamewrap[data-ptab] [data-r="status"]>[class$="-hint"]{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  @media (max-height:700px){.pf-gamewrap[data-ptab]:is(.dc,.fw,.hn,.pb) [data-r="status"]>[class$="-hint"]{-webkit-line-clamp:1}} /* a short phone: one line, a tap opens it */
   .pf-gamewrap[data-ptab] [data-full]{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}
   .pf-gamewrap[data-ptab="more"] details.rules{order:1}
   /* one bar at the top instead of two: the table's code and buttons sit in the site's header */

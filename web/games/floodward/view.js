@@ -103,7 +103,7 @@ export function mount(el, ctx) {
   el.innerHTML = `${ICONS}<div class="fw-board">
     <div class="fw-main">
       <section class="fw-pane" data-r="status"></section>
-      <section class="fw-pane fw-river"><h2 class="fw-label"><span>${esc(S.river)}</span><span class="fw-sub">${esc(S.upstream)} → ${esc(S.downstream)}</span></h2><div class="fw-mapbox"><div class="fw-map">${sceneDefs(PIECES_FW)}${landSVG('wide', land)}${landSVG('tall', land)}<div data-r="river"></div></div></div></section>
+      <section class="fw-pane fw-river"><h2 class="fw-label"><span>${esc(S.river)}</span><span class="fw-sub">${esc(S.upstream)} → ${esc(S.downstream)}</span></h2><div class="fw-mapbox"><div class="fw-map" data-own>${sceneDefs(PIECES_FW)}${landSVG('wide', land)}${landSVG('tall', land)}<div data-r="river"></div></div></div></section>
       <section class="fw-pane"><h2 class="fw-label">${esc(S.hand)}</h2><div data-r="hand"></div><div data-r="act"></div></section>
     </div>
     <div class="fw-side">
