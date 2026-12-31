@@ -7,6 +7,7 @@
 //   thing: { id, kind, x, y, z, yaw, size, color, tex, from: [x, y, z], glide } - `kind` is a shape from pieces.js. A thing whose
 //          id was there before travels to its new place (in an arc, or along the ground with `glide`); a new one comes from `from`.
 //          `badge` ({ tex, y, w, lift }) is a round sign on the piece that always faces the player.
+//          `via` ([[x, z], ...]) are places it steps on along the way.
 //   mark:  { x, y, z, w, d, tex, up, yaw, alpha } - a picture lying flat, or (up) facing the player.
 //   spot:  a place that can be tapped: onTap(key).
 //   tex:   { key, w, h, draw(ctx, w, h) } - painted once and kept.
@@ -142,8 +143,8 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
     const lists = {}, signs = [];
     for (const [id, s] of stands) {
       if (s.go) {
-        const q = Math.min(1, Math.max(0, (t - s.go.t0) / s.go.ms)), f = ease(q), a = s.go.a, b = s.go.b; s.at = a.map((x, i) => x + (b[i] - x) * f); s.at[1] += Math.sin(q * Math.PI) * s.go.hop; busy = true;
-        if (q >= 1) { s.at = b.slice(); s.go = null; if (s.gone) { stands.delete(id); continue; } }
+        const q = Math.min(1, Math.max(0, (t - s.go.t0) / s.go.ms)), w = s.go.way, leg = w ? Math.min(w.length - 2, Math.floor(q * (w.length - 1))) : 0, p = w ? q * (w.length - 1) - leg : q, f = ease(p), a = w ? w[leg] : s.go.a, b = w ? w[leg + 1] : s.go.b; s.at = a.map((x, i) => x + (b[i] - x) * f); s.at[1] += Math.sin(p * Math.PI) * s.go.hop; busy = true;
+        if (q >= 1) { s.at = s.go.b.slice(); s.go = null; if (s.gone) { stands.delete(id); continue; } }
       }
       const { thing: o } = s, r = o.tex ? place(o.tex) : o.wood ? [0, 0, -1, 0] : o.water ? [0, 0, -2, 0] : [0, 0, 0, 0], z = s.at[4], S = o.scale || [1, 1, 1];
       if (o.badge && z > 0.6) signs.push(s.at[0], s.at[1] + o.badge.y * z, s.at[2], 0, o.badge.w * z / 2, o.badge.w * z / 2, -1, o.badge.lift * z, ...place(o.badge.tex));
@@ -175,9 +176,9 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
     const seen = new Set(); let late = 0;
     for (const o of next.things) {
       seen.add(o.id); o.rgb = o.color ? rgb(o.color) : null; const b = [o.x, o.y || 0, o.z, o.yaw || 0, o.size ?? 1], s = stands.get(o.id);
-      if (!s) { stands.set(o.id, { thing: o, at: b, go: null }); if (first || still || o.fixed) continue; const a = o.from ? [...o.from, b[3], b[4]] : [b[0], b[1], b[2], b[3], 0]; const n = stands.get(o.id); n.at = a; n.go = { a, b, t0: t + 90 * late++, ms: o.from ? 620 : 320, hop: o.from ? 7 : 0 }; continue; }
+      if (!s) { stands.set(o.id, { thing: o, at: b, go: null }); if (first || still || o.fixed) continue; const a = o.from ? [o.from[0], o.from[1], o.from[2], b[3] + (o.from[3] || 0), b[4]] : [b[0], b[1], b[2], b[3], 0]; const n = stands.get(o.id); n.at = a; n.go = { a, b, t0: t + 90 * late++, ms: o.from ? 620 : 320, hop: o.from ? 7 : 0 }; continue; }
       s.thing = o; s.gone = false; const to = s.go ? s.go.b : s.at;
-      if (to.some((x, i) => Math.abs(x - b[i]) > 0.01)) { const far = Math.hypot(to[0] - b[0], to[2] - b[2]); if (still) { s.at = b; s.go = null; } else s.go = { a: s.at.slice(), b, t0: t + (far > 1 && !o.glide ? 80 * late++ : 0), ms: o.glide ? 900 : Math.min(760, 260 + far * 12), hop: o.glide || far < 0.6 ? 0 : Math.min(9, 2 + far * 0.22) }; }
+      if (to.some((x, i) => Math.abs(x - b[i]) > 0.01)) { const far = Math.hypot(to[0] - b[0], to[2] - b[2]); if (still) { s.at = b; s.go = null; } else if (o.via && o.via.length) { const way = [s.at.slice(), ...o.via.map(([x, z]) => [x, b[1], z, b[3], b[4]]), b]; s.go = { a: way[0], b, way, t0: t, ms: Math.min(2600, 190 * (way.length - 1)), hop: 1.5 }; } else s.go = { a: s.at.slice(), b, t0: t + (far > 1 && !o.glide ? 80 * late++ : 0), ms: o.glide ? 900 : Math.min(760, 260 + far * 12), hop: o.glide || far < 0.6 ? 0 : Math.min(9, 2 + far * 0.22) }; }
     }
     for (const [id, s] of stands) if (!seen.has(id) && !s.gone) { if (still || s.thing.fixed) { stands.delete(id); continue; } s.gone = true; const a = s.at.slice(); s.go = { a, b: [a[0], a[1] - 1, a[2], a[3], 0], t0: t, ms: 320, hop: 0 }; }
     wake();
@@ -188,7 +189,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
   const spotAt = e => {
     const r = canvas.getBoundingClientRect(), X = ((e.clientX - r.left) / r.width * 2 - 1) * Math.tan(FOV / 2) * now.asp, Y = (1 - (e.clientY - r.top) / r.height * 2) * Math.tan(FOV / 2);
     const d = unit([0, 1, 2].map(i => now.f[i] + now.r[i] * X + now.u[i] * Y)); let best = null, near = 1e9;
-    for (const s of scene.spots) for (const y of s.tall ? [s.y + s.tall, s.y + s.tall / 2, s.y] : [s.y]) { const k = (y - now.e[1]) / d[1]; if (k <= 0) continue; const x = now.e[0] + d[0] * k - s.x, z = now.e[2] + d[2] * k - s.z, off = Math.hypot(x, z) / (y > s.y ? s.r * 0.55 : s.r); if (off < 1 && k < near) { near = k; best = s; } }
+    for (const s of scene.spots) for (const y of s.tall ? [s.y + s.tall, s.y + s.tall / 2, s.y] : [s.y]) { const k = (y - now.e[1]) / d[1]; if (k <= 0) continue; const x = now.e[0] + d[0] * k - s.x, z = now.e[2] + d[2] * k - s.z, off = Math.hypot(x, z) / (y > s.y ? s.r * 0.55 : s.r); if (off < 1 && (k < near - 1.5 || (k < near + 1.5 && off < best.off))) { near = Math.min(near, k); best = { key: s.key, off }; } }
     return best;
   };
   const clamp = () => { want.tilt = Math.max(0.42, Math.min(1.53, want.tilt)); want.zoom = Math.max(0.75, Math.min(3.2, want.zoom)); const m = scene ? Math.max(...scene.box) * 0.8 : 30; want.x = Math.max(-m, Math.min(m, want.x)); want.z = Math.max(-m, Math.min(m, want.z)); wake(); };

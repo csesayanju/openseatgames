@@ -12,6 +12,7 @@ import { swapper, wantsEnglish } from '../reword.js?v=my93iful';
 import { keyboard } from '../keys.js?v=my93iful';
 import { SCENE_DEFS, puts, sheet, blob, keep } from '../scenery.js?v=my93iful';
 import { mover, turnOf } from '../moves.js?v=my93iful';
+import { tableView } from '../tableview.js?v=my93iful';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -93,6 +94,8 @@ const markOf = (names, i) => { const L = names.map(n => ([...String(n).trim()][0
 const PIPS = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]];
 export const die = n => `<svg class="dd-die" viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-11" y="-11" width="22" height="22" rx="5"/>${PIPS[n].map(([x, y]) => `<circle cx="${x * 5.5}" cy="${y * 5.5}" r="2.1"/>`).join('')}</svg>`;
 /** Where a space stands in the ring: [column, row], clockwise from the top left. */
+/** The same place on the 3D table (table.js): x, height, z. */
+export const placeOf = i => { const [c, r] = spot(i); return [(c - 4) * 6.6, 1.2, (r - 5) * 5.7]; };
 const spot = i => (i <= 6 ? [i + 1, 1] : i <= 14 ? [7, i - 5] : i <= 20 ? [21 - i, 9] : [1, 29 - i]);
 const pips = n => `<span class="fl" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`;
 
@@ -139,7 +142,7 @@ export function mount(el, ctx) {
       <section class="dd-pane" data-r="status"></section>
       <section class="dd-pane dd-offer" data-r="offer" hidden></section>
       <section class="dd-pane dd-offer" data-r="debt" hidden></section>
-      <section class="dd-pane dd-town" data-r="town" role="group" aria-label="${esc(S.townH)}"></section>
+      <section class="dd-pane dd-town" role="group" aria-label="${esc(S.townH)}"><div data-r="town"></div></section>
       <section class="dd-pane" data-r="mine"></section>
       <section class="dd-pane" data-r="desk" hidden></section>
     </div>
@@ -151,7 +154,7 @@ export function mount(el, ctx) {
     </div></div><div data-r="overlay"></div>`;
   const $ = panes(el);
   // sheet: a space whose deed is open, or a story ({ lore }); bid: the sum being chosen; stroll: choosing a Short Cut
-  let snap = null, busy = false, sheet = null, bid = null, bidFor = '', stroll = false, seen = null, seenBox = '';
+  let snap = null, busy = false, sheet = null, bid = null, bidFor = '', stroll = false, seen = null, seenBox = '', onTable = null, table = null;
   const kinds = [{ id: 'cash', name: S.money, icon: ico('coin'), money: true }, ...DEEDS.map(x => ({ id: `d${x.d}`, name: S.deed[x.d], icon: `<span class="dd-gi g${x.g}">${ico(`g${x.g}`)}</span>`, one: true }))];
   const desk = tradeDesk({ kinds, words: S.trades, same: true });
 
@@ -236,6 +239,7 @@ export function mount(el, ctx) {
     const now = v.owner.map((o, d) => `${o}|${v.floors[d]}`), at = v.players.map(x => x.at), walked = seen ? at.findIndex((x, k) => x !== seen.at[k]) : -1, ride = can('ride');
     $('town').innerHTML = `<div class="dd-ring ${ride ? 'ride' : ''}">${SPACES.map((x, k) => spaceHTML(v, k, { S, names: names(), you: i, moved: walked, fresh: seen && x.t === 'deed' && now[x.d] !== seen.now[x.d], cls: `${v.sale && x.d === D ? 'sel' : ''} ${ride && x.t === 'deed' ? 'can' : ''}` })).join('')}${keep(`dd-${skin}`, () => SQUARE(skin))}<div class="dd-mid" data-r="mid">${middle()}</div></div>`;
     seen = { now, at };
+    onTable = { v, names: names(), marks: names().map((_, k) => markOf(names(), k)), me: i, deed: S.deed, space: S.space, sale: v.sale ? D : -1, ride }; if (table) table.draw();
 
     renderMine();
     // the trade desk
@@ -353,8 +357,8 @@ export function mount(el, ctx) {
 
   // what just happened: the walker walks, coins change purses, and deeds and floors land in the town
   const moves = mover(el, { you, show(e, k, a, b) {
-    const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.dd-purse'), space = d => k.one(`[data-sp="${DEEDS[d].at}"]`), pay = (i, n, delay = 600) => k.float(home(i), n > 0 ? `+${n}` : `−${-n}`, { delay, cls: cls(i) });
-    if (['roll', 'stroll', 'ride'].includes(e.k)) k.fly(k.one(`[data-sp="${a.players[e.p].at}"]`), k.one(`[data-sp="${b.players[e.p].at}"]`), token(e.p));
+    const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.dd-purse'), space = d => (table && table.on && table.box(...placeOf(DEEDS[d].at))) || k.one(`[data-sp="${DEEDS[d].at}"]`), pay = (i, n, delay = 600) => k.float(home(i), n > 0 ? `+${n}` : `−${-n}`, { delay, cls: cls(i) });
+    if (['roll', 'stroll', 'ride'].includes(e.k)) { if (table && table.on) return; k.fly(k.one(`[data-sp="${a.players[e.p].at}"]`), k.one(`[data-sp="${b.players[e.p].at}"]`), token(e.p)); }
     else if (e.k === 'wage') pay(e.p, e.n);
     else if (e.k === 'buy' || e.k === 'won') k.fly(home(e.p), space(e.d), k.bit(ico('coin'), e.n), { onLand: () => k.bump(space(e.d)) });
     else if (e.k === 'rent') { k.fly(home(e.p), home(e.q), k.bit(ico('coin'), e.n), { delay: 700 }); k.float(space(e.d), `−${e.n}`, { delay: 500, cls: cls(e.p) }); }
@@ -389,6 +393,7 @@ export function mount(el, ctx) {
   }
   const onKey = e => { if (e.key !== 'Escape') return; if (sheet) { sheet = null; renderSheet(); } else if (stroll) { stroll = false; render(); } };
   el.addEventListener('click', onClick);
+  if (ctx.table) table = tableView(el, { pane: '.dd-town', skin: ctx.skin || '', load: () => import('./table.js?v=my93iful'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.dd-sp:focus-visible')?.dataset.sp ?? -1) }, tap: k => openSheet({ sp: k }) });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
@@ -403,7 +408,7 @@ export function mount(el, ctx) {
     detail: r => S.detail(r.coins, r.deeds, r.floors, r.loans), // one line under each name in the results panel
     note: () => S.note(V().rounds),
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
-    destroy() { unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('dd'); },
+    destroy() { if (table) table.destroy(); unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('dd'); },
   };
 }
 

@@ -12,6 +12,7 @@ import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=my93iful';
 import { swapper, wantsEnglish } from '../reword.js?v=my93iful';
 import { keyboard } from '../keys.js?v=my93iful';
 import { still, fly, bump, tumble } from '../motion.js?v=my93iful';
+import { tableView } from '../tableview.js?v=my93iful';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -88,6 +89,7 @@ export const ICONS = `<svg style="position:absolute;width:0;height:0;overflow:hi
 const markOf = (names, i) => { const L = names.map(n => ([...String(n).trim()][0] || '?').toUpperCase()); return L.filter(x => x === L[i]).length > 1 ? String(i + 1) : L[i]; };
 
 /* ---------- the island as an SVG ---------- */
+const X3 = x => (x - 3) * 4.33, Z3 = y => (y - 7.5) * 2.5; // the same places on the 3D table (table.js)
 const X = x => +(x * 43.3).toFixed(1), Y = y => y * 25; // engine places to picture units: an edge is 50 long
 const PT = VERTS.map(v => [X(v.x), Y(v.y)]), MID = EDGES.map(e => [(PT[e.a][0] + PT[e.b][0]) / 2, (PT[e.a][1] + PT[e.b][1]) / 2]);
 const HEX = '0,-50 43.3,-25 43.3,25 0,50 -43.3,25 -43.3,-25';
@@ -180,7 +182,7 @@ export function mount(el, ctx) {
     </div></div><div data-r="overlay"></div>`;
   const $ = panes(el);
   // mode: what a tap on the island picks ('road', 'village', 'town', 'watch' for the Storm Watch card, or null); sel: the place picked
-  let snap = null, busy = false, mode = null, sel = {}, q = null, picks = {}, ask = null, lore = null, seen = null, seenOffer = '', desk = tradeDesk({ kinds: GOODS.map(g => ({ id: g, name: S.good[g], icon: ico(g) })), words: S.trades });
+  let snap = null, busy = false, mode = null, sel = {}, q = null, picks = {}, ask = null, lore = null, seen = null, seenOffer = '', onTable = null, table = null, desk = tradeDesk({ kinds: GOODS.map(g => ({ id: g, name: S.good[g], icon: ico(g) })), words: S.trades });
 
   const V = () => snap.view, R = () => snap.room;
   const nameOf = i => (R().seats[i] ? R().seats[i].name : `${i + 1}`), names = () => V().players.map((_, i) => nameOf(i));
@@ -275,6 +277,7 @@ export function mount(el, ctx) {
     const now = new Set([...v.roads.flatMap((r, e) => (r === null ? [] : ['e' + e])), ...v.corners.flatMap((c, k) => (c ? ['v' + k + (c[1] === 2 ? 't' : '')] : []))]);
     const fresh = seen ? new Set([...now].filter(x => !seen.has(x)).map(x => x.replace('t', ''))) : null; seen = now;
     $('map').innerHTML = `<div class="fh-map">${islandSVG(v, { S, names: names(), ...T, sel, you: i, fresh, paid: v.phase === 'main' && v.dice ? v.dice[0] + v.dice[1] : 0 })}</div>`;
+    onTable = { v, names: names(), marks: names().map((_, k) => markOf(names(), k)), me: i, ...T, sel, mode, paid: v.phase === 'main' && v.dice ? v.dice[0] + v.dice[1] : 0 }; if (table) table.draw();
     renderAct(T);
 
     // your goods and what they build
@@ -358,7 +361,8 @@ export function mount(el, ctx) {
      build with leaves your hand, another player's token flies to what they built, and the gale crosses the island. */
   const tile = g => $('hand').querySelectorAll('.fh-goods>*')[GOODS.indexOf(g)];
   const seatOf = i => el.querySelector(`[data-seat="${i}"] .fh-tok`);
-  const hexAt = h => $('map').querySelectorAll('.fh-hex')[h];
+  const onBoard = (x, y, other) => (table && table.on && table.box(X3(x), 2.5, Z3(y))) || other; // on the 3D table things fly to where they stand there
+  const hexAt = h => onBoard(HEXES[h].x, HEXES[h].y, $('map').querySelectorAll('.fh-hex')[h]);
   function happened(a, b) {
     const news = b.log.filter(e => e.seq > (a.log[0] ? a.log[0].seq : 0)).reverse(), i = you();
     if (still() || !news.length || news.length > 6) return;
@@ -377,7 +381,8 @@ export function mount(el, ctx) {
         if (g && a.gale !== b.gale) g.animate([{ transform: `translate(${X(HEXES[a.gale].x) - X(HEXES[b.gale].x)}px,${Y(HEXES[a.gale].y) - Y(HEXES[b.gale].y)}px)` }, { transform: 'none' }], { duration: 800, easing: 'ease-in-out' });
         if (e.q !== null) { const to = e.p === i ? (e.g ? tile(e.g) : $('hand')) : seatOf(e.p); fly(el, e.q === i ? (e.g ? tile(e.g) : $('hand')) : seatOf(e.q), to, ico(e.g || 'card'), { delay: 750 }); }
       } else if (e.k === 'road' || e.k === 'village' || e.k === 'town') {
-        const spot = $('map').querySelector(e.k === 'road' ? '.fh-road.fresh' : '.fh-home.fresh'); if (!spot) continue;
+        const el3 = $('map').querySelector(e.k === 'road' ? '.fh-road.fresh' : '.fh-home.fresh'); if (!el3) continue; if (table && table.on && e.p !== i) continue; // the piece itself moves there
+        const laid = EDGES[b.roads.findIndex((r, k) => r !== null && a.roads[k] === null)], q3 = e.k !== 'road' ? VERTS[e.v] : laid && { x: (VERTS[laid.a].x + VERTS[laid.b].x) / 2, y: (VERTS[laid.a].y + VERTS[laid.b].y) / 2 }, spot = q3 ? onBoard(q3.x, q3.y, el3) : el3;
         if (e.p !== i) fly(el, seatOf(e.p), spot, token(e.p));
         else if (!(e.k === 'road' && a.free)) Object.keys(COST[e.k]).forEach((g, k) => fly(el, tile(g), spot, ico(g), { delay: k * 60, ms: 520 }));
       }
@@ -437,6 +442,7 @@ export function mount(el, ctx) {
   }
   const onKey = e => { if (e.key !== 'Escape') return; if (lore !== null) { lore = null; renderSheet(); } else if (mode || ask || sel.v !== undefined || sel.h !== undefined) { reset(); render(); } };
   el.addEventListener('click', onClick);
+  if (ctx.table) table = tableView(el, { pane: '.fh-island', skin: ctx.skin || '', load: () => import('./table.js?v=my93iful'), state: () => { const d = el.querySelector('.fh-map :focus-visible')?.dataset; return onTable && { ...onTable, focus: d ? (d.v !== undefined ? `v${d.v}` : d.e !== undefined ? `e${d.e}` : d.h !== undefined ? `h${d.h}` : '') : '' }; }, tap: k => pick(k[0], +k.slice(1)) });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
@@ -461,7 +467,7 @@ export function mount(el, ctx) {
     detail: r => S.detail(r.villages, r.towns, r.marks, r.road, r.guard), // one line under each name in the results panel
     note: () => S.note(V().win),
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
-    destroy() { unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('fh'); },
+    destroy() { if (table) table.destroy(); unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('fh'); },
   };
 }
 
