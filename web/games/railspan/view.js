@@ -6,13 +6,14 @@ import {
   CITY, ROUTES, ADJ, TICKETS, routePoints, closed, payments, ticketDone,
 } from './engine.js?v=my93iful';
 import { sceneDefs } from '../scenery.js?v=my93iful';
-import { mapSVG, MARK, PIECES_RS } from './map.js?v=my93iful';
+import { mapSVG, MARK, PIECES_RS, onTable as spotOf, slotsOf } from './map.js?v=my93iful';
 import { PROLOGUE, CITY_LORE } from './lore.js?v=my93iful';
 import { DESI } from './desi.js?v=my93iful';
 import { BANGLA } from './bangla.js?v=my93iful';
 import { swapper, wantsEnglish } from '../reword.js?v=my93iful';
 import { keyboard } from '../keys.js?v=my93iful';
 import { mover, turnOf } from '../moves.js?v=my93iful';
+import { tableView } from '../tableview.js?v=my93iful';
 
 const s1 = n => (n === 1 ? '' : 's');
 const COLOR = { r: 'red', b: 'blue', g: 'green', y: 'yellow', v: 'violet', k: 'black', w: 'wild' };
@@ -104,7 +105,7 @@ export function mount(el, ctx) {
       ${S.rules || RULES}
     </div></div><p class="rs-live" aria-live="polite" data-r="live"></p><div data-r="overlay"></div>`;
   const $ = panes(el);
-  let snap = null, busy = false, sheet = null, back = null, keep = new Set(), offerKey = '', look = null, zoom = false;
+  let snap = null, busy = false, sheet = null, back = null, keep = new Set(), offerKey = '', look = null, zoom = false, onTable = null, table = null;
 
   const V = () => snap.view, R = () => snap.room;
   const nameOf = i => (R().seats[i] ? R().seats[i].name : `${i + 1}`);
@@ -207,6 +208,7 @@ export function mount(el, ctx) {
     const box = $('map'), at = [box.scrollLeft, box.scrollTop];
     box.innerHTML = mapSVG(v, { skin: MAP, city: S.city, marks: marksOf(names), hot, can: new Set(can.map(r => r.id)), shut: shutSet(v), fresh: last ? last.r : null, title: S.mapH, label: i => S.cityLabel(S.city[i], ADJ[i].length) });
     if (zoom) { box.scrollLeft = at[0]; box.scrollTop = at[1]; }
+    onTable = { v, names, marks: marksOf(names), me: meI, look: MAP, city: S.city, can: new Set(can.map(r => r.id)), shut: shutSet(v), hot, fresh: last ? last.r : null, act }; if (table) table.draw();
 
     // what you can pay for now
     $('can').hidden = !canClaim();
@@ -264,7 +266,7 @@ export function mount(el, ctx) {
     if (e.k === 'cards') {
       const c = e.cs[e.cs.length - 1], fresh = own ? b.players[e.p].fresh : [], got = own ? fresh[fresh.length - 1] : c, home = own && got && got !== '?' ? k.one(`.rs-hand .k-${got}`) : k.seat(e.p);
       k.fly(c === '?' ? k.one('.rs-card.deck') : k.was('.rs-card[data-open]', a.open.indexOf(c)), home, got && got !== '?' ? `<span class="rs-hc k-${got}">${markSVG(got)}</span>` : k.bit(ico('card')), { onLand: () => k.bump(home) });
-    } else if (e.k === 'claim') { const t = k.one('.rs-tr.fresh'); if (t) [...t.querySelectorAll('.car')].forEach((c, n) => c.animate && c.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 300 + n * 90, easing: 'ease-out', fill: 'backwards' })); k.scraps(t, ['#FFF6E3', '#8A5138', '#C9A24A'], { n: 8, spread: 46, up: 20, delay: 420 }); k.fly(own ? k.one('.rs-hand') : k.seat(e.p), t, k.bit(ico('train'))); k.float(t, `+${e.n}`, { delay: 600, cls: me }); k.float(k.seat(e.p), `+${e.n}`, { delay: 700, cls: me }); }
+    } else if (e.k === 'claim') { const on3 = table && table.on && spotOf(MAP, ...slotsOf(MAP, ROUTES[e.r]).at[ROUTES[e.r].len >> 1]), t = (on3 && table.box(on3[0], 1.5, on3[1])) || k.one('.rs-tr.fresh'); if (t && !on3) [...t.querySelectorAll('.car')].forEach((c, n) => c.animate && c.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 300 + n * 90, easing: 'ease-out', fill: 'backwards' })); k.scraps(t, ['#FFF6E3', '#8A5138', '#C9A24A'], { n: 8, spread: 46, up: 20, delay: 420 }); k.fly(own ? k.one('.rs-hand') : k.seat(e.p), t, k.bit(ico('train'))); k.float(t, `+${e.n}`, { delay: 600, cls: me }); k.float(k.seat(e.p), `+${e.n}`, { delay: 700, cls: me }); }
     else if (e.k === 'tickets') k.fly(k.one('.rs-card.deck'), k.seat(e.p), k.bit(ico('ticket'), e.n));
   } });
 
@@ -291,6 +293,9 @@ export function mount(el, ctx) {
   }
   function onKey(e) { if (e.key === 'Escape' && sheet) closeSheet(); }
   el.addEventListener('click', onClick);
+  if (ctx.table) table = tableView(el, { pane: '.p-map', skin: MAP || (ctx.skin === 'bangla' ? '' : ctx.skin) || '', load: () => import('./table.js?v=my93iful'), state: () => { const d = el.querySelector('.rs-map :focus-visible')?.dataset; return onTable && { ...onTable, focus: d && d.city !== undefined ? `c${d.city}` : '' }; }, tap(k) {
+    const n = +k.slice(1); if (k === 'deck') { if (canAct()) send({ k: 'deck' }); } else if (k[0] === 'o') { if (canAct()) send({ k: 'open', i: n }); } else openSheet(k[0] === 'c' ? { kind: 'city', i: n } : { kind: 'link', link: n }, null);
+  } });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
@@ -301,7 +306,7 @@ export function mount(el, ctx) {
     detail: r => S.detail(r.done, r.missed, r.line), // one line under each name in the results panel
     note: () => S.note,
     word: LOOK ? say : null, // for error pop-ups and suggested moves, which the app draws
-    destroy() { unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('rs'); },
+    destroy() { if (table) table.destroy(); unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('rs'); },
   };
 }
 

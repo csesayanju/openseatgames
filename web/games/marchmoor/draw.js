@@ -48,6 +48,9 @@ const xy = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`, path = pts => `M${pts.m
 const SHAPE = REGIONS.map((_, r) => `M${CELL[r].flatMap(e => line(e).slice(0, -1)).map(xy).join('L')}z`);
 /** The middle of each region, where its banner stands. */
 export const MID = REGIONS.map((_, r) => { const p = CELL[r].map(e => e.a), m = k => p.reduce((a, x) => a + x[k], 0) / p.length; return [m(0), m(1)]; });
+/** For the 3D table (table.js): the outline of a region as corners, and the lines between regions by kind: coast, prov, crag, in. */
+export const outline = r => CELL[r].flatMap(e => line(e).slice(0, -1));
+export const linesOf = kind => LINES.filter(l => l.kind === kind).map(l => l.pts);
 /** Borders between two regions: [region, region, length] (tests compare them with map.js). */
 export const BORDERS = [...EDGES.values()].filter(e => e.a >= 0 && e.b >= 0).map(e => [e.a, e.b, e.len]);
 const isCrag = e => CRAGS.some(([a, b]) => (a === e.a && b === e.b) || (a === e.b && b === e.a));
@@ -55,13 +58,13 @@ const LINES = [...EDGES.values()].map(e => ({ d: path(e.pts), pts: e.pts, kind: 
 const all = kind => LINES.filter(l => l.kind === kind).map(l => l.d).join('');
 const COAST = all('coast'), PROV = all('prov'), INNER = all('in'), CRAG = all('crag');
 const ROCKS = LINES.filter(l => l.kind === 'crag').map(l => l.pts.filter((_, k) => k % 2 === 1).map(([x, y], k) => `<path d="M${(x - 11).toFixed(1)} ${(y + 7).toFixed(1)}l${k % 2 ? '8-15 5 6 4-5 6 14' : '7-10 5-6 10 16'}z"/>`).join('')).join('');
-const SAIL = FERRIES.map(([a, b], k) => { // a dotted way over the water, with a little boat on it
+export const SAIL = FERRIES.map(([a, b], k) => { // a dotted way over the water, with a little boat on it
   const [p, q] = [MID[a], MID[b]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), bow = [0, 34, 34, 14][k], c = [(p[0] + q[0]) / 2 - (q[1] - p[1]) / l * bow, (p[1] + q[1]) / 2 + (q[0] - p[0]) / l * bow];
-  return { d: `M${xy(p)}Q${xy(c)} ${xy(q)}`, x: (p[0] + q[0] + 2 * c[0]) / 4, y: (p[1] + q[1] + 2 * c[1]) / 4 };
+  return { p, q, c, d: `M${xy(p)}Q${xy(c)} ${xy(q)}`, x: (p[0] + q[0] + 2 * c[0]) / 4, y: (p[1] + q[1] + 2 * c[1]) / 4 };
 });
 /** Where each province's sign stands: on the water beside it. */
 const spot = (row, col, dx = 0, dy = 0) => [50 + col * 92 + (row & 1 ? 46 : 0) + dx, 50 + row * 92 + dy];
-const SIGN = [spot(1, 2, -6, 8), spot(2, 5, -14, -8), spot(2, 0, 2, 0), spot(4, 2, 0, 0), spot(3, 5, -3, 16), spot(5, 0, 5, 4)];
+export const SIGN = [spot(1, 2, -6, 8), spot(2, 5, -14, -8), spot(2, 0, 2, 0), spot(4, 2, 0, 0), spot(3, 5, -3, 16), spot(5, 0, 5, 4)];
 /* What stands on the moor. Every province has a country of its own, so its regions belong together before a word is read:
    yellow broom on dry hills, pools and willows, dark peat with trees, grey tors, white salt flats, and heather with beehives. */
 const P = (c, d) => `<path class="${c}" d="${d}"/>`;

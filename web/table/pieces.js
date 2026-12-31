@@ -1,14 +1,14 @@
 // The things that stand on the table, made of points. Every shape is a flat list of corners, twelve numbers each:
 // place (x, y, z), which way it faces (x, y, z), where its picture is (u, v; -1 = none), and colour (r, g, b, how much of the
 // piece's own colour it takes). One unit is about a fifth of a hex; y is up and a shape stands on y = 0.
-const OWN = [1, 1, 1, 1], hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).concat(0), dark = (k, a = 1) => [k, k, k, a];
+export const OWN = [1, 1, 1, 1]; const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).concat(0), dark = (k, a = 1) => [k, k, k, a]; export { dark };
 
-function tri(o, a, b, c, col, n = null, uv = null) {
+export function tri(o, a, b, c, col, n = null, uv = null) {
   const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
   const f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...f) || 1;
   [a, b, c].forEach((p, i) => { const m = n ? n[i] : f.map(x => x / l); o.push(...p, ...m, ...(uv ? uv[i] : [-1, -1]), ...col); });
 }
-const quad = (o, a, b, c, d, col) => { tri(o, a, b, c, col); tri(o, a, c, d, col); };
+export const quad = (o, a, b, c, d, col) => { tri(o, a, b, c, col); tri(o, a, c, d, col); };
 
 /** A box with its edges taken off. */
 function box(o, [x, y, z], [w, h, d], col, e = 0.08) {
@@ -16,7 +16,7 @@ function box(o, [x, y, z], [w, h, d], col, e = 0.08) {
   stack(o, [ring(0, y), ring(0, y + h - e), ring(e, y + h)], col, true);
 }
 /** Rings of points one above the other, joined; the last one is closed. */
-function stack(o, rings, col, top, face = null) {
+export function stack(o, rings, col, top, face = null) {
   for (let k = 0; k + 1 < rings.length; k++) { const a = rings[k], b = rings[k + 1], n = a.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; quad(o, a[j], a[i], b[i], b[j], Array.isArray(col[0]) ? col[k] : col); } }
   if (!top) return; const t = rings[rings.length - 1], c = Array.isArray(col[0]) ? col[col.length - 1] : col;
   for (let i = 1; i + 1 < t.length; i++) tri(o, t[0], t[i + 1], t[i], c, null, face && [face(t[0]), face(t[i + 1]), face(t[i])]);
@@ -78,6 +78,23 @@ export const SHAPES = {
   floor: () => { const o = []; box(o, [0, 0, 0], [1.7, 0.86, 1.5], hex('#F3E3C3'), 0.03); for (const x of [-0.45, 0.45]) for (const z of [0.74, -0.74]) box(o, [x, 0.26, z], [0.4, 0.42, 0.06], DOOR, 0.01); box(o, [0, 0.8, 0], [1.82, 0.1, 1.62], OWN, 0.02); return o; },
   roof: () => { const o = []; gable(o, [0, 0, 0], [1.7, 0, 1.5], 0.85, OWN, OWN, 0.2); return o; },
   tower: () => { const o = []; box(o, [0, 0, 0], [1.7, 4, 1.7], hex('#E7D8BC'), 0.03); box(o, [0, 2.6, 0.84], [0.8, 0.8, 0.08], hex('#FFFDF6'), 0.01); lathe(o, [[1.32, 4], [0.01, 6.6]], OWN, 4); return o; },
+
+  /* a railway: two units long along x, on wheels; stations; and small sights for a map */
+  wagon: () => { const o = []; box(o, [0, 0.02, 0], [1.84, 0.2, 0.8], hex('#2B2420'), 0.02); box(o, [0, 0.2, 0], [1.94, 0.56, 1], OWN, 0.05); box(o, [0, 0.74, 0], [1.76, 0.16, 0.8], dark(0.78), 0.06); return o; },
+  loco: () => { const o = []; box(o, [0, 0.02, 0], [1.9, 0.2, 0.8], hex('#2B2420'), 0.02); box(o, [0.28, 0.2, 0], [1.34, 0.56, 0.78], OWN, 0.14); box(o, [-0.62, 0.2, 0], [0.7, 0.98, 1], OWN, 0.04); box(o, [-0.62, 1.16, 0], [0.84, 0.12, 1.1], dark(0.7), 0.03); lathe(o, [[0.14, 0.7], [0.14, 1.12], [0.24, 1.22], [0.22, 1.34], [0.01, 1.34]], hex('#2B2420'), 10, [0.62, 0]); lathe(o, [[0.16, 0.7], [0.14, 0.9], [0.01, 0.98]], hex('#E3B23C'), 10, [0.12, 0]); return o; },
+  stop: () => { const o = []; lathe(o, [[1.06, 0], [1.1, 0.1], [1.06, 0.3], [0.86, 0.36]], OWN, 24); lathe(o, [[0.86, 0.36], [0.4, 0.37]], hex('#FFFBEF'), 24); lathe(o, [[0.4, 0.37], [0.36, 0.5], [0.01, 0.52]], OWN, 16); return o; },
+  hall: () => { const o = []; gable(o, [0, 0, 0], [2, 1.05, 1.2], 0.8, WALL, OWN, 0.16); box(o, [0, 0, 0.61], [0.4, 0.62, 0.06], DOOR, 0.01); return o; },
+  spire: () => { const o = []; gable(o, [0.5, 0, 0], [1.5, 0.95, 1.1], 0.7, WALL, OWN, 0.14); box(o, [-0.55, 0, 0], [0.8, 1.9, 0.8], WALL, 0.02); lathe(o, [[0.62, 1.9], [0.01, 3.2]], OWN, 4, [-0.55, 0]); return o; },
+  dome: () => { const o = []; box(o, [0, 0, 0], [1.9, 0.9, 1.5], WALL, 0.04); lathe(o, [[0.72, 0.88], [0.8, 1.15], [0.62, 1.6], [0.26, 1.9], [0.06, 2], [0.05, 2.4], [0.01, 2.42]], OWN, 16); return o; },
+  mound: () => { const o = []; lathe(o, [[1.2, 0], [1.2, 0.18], [1, 0.2], [1.02, 0.6], [0.7, 1.05], [0.28, 1.25]], WALL, 18); lathe(o, [[0.3, 1.22], [0.3, 1.45], [0.12, 1.5], [0.01, 2.1]], OWN, 12); return o; },
+  light: () => { const o = []; lathe(o, [[0.66, 0], [0.5, 1.1]], hex('#F7F0DF'), 14); lathe(o, [[0.5, 1.1], [0.42, 1.8]], OWN, 14); lathe(o, [[0.42, 1.8], [0.38, 2.3], [0.5, 2.34], [0.5, 2.46]], hex('#F7F0DF'), 14); lathe(o, [[0.3, 2.44], [0.3, 2.86]], hex('#FFD95A'), 10); lathe(o, [[0.42, 2.86], [0.01, 3.24]], OWN, 12); return o; },
+  mill: () => { const o = []; lathe(o, [[0.72, 0], [0.48, 1.7]], WALL, 12); lathe(o, [[0.58, 1.68], [0.01, 2.3]], OWN, 12); for (const a of [0.5, 2.07, 3.64, 5.21]) { const c = Math.cos(a), s = Math.sin(a), p = (r, w) => [c * r - s * w, 1.7 + s * r + c * w, 0.66]; quad(o, p(0.1, -0.05), p(1.4, -0.05), p(1.4, 0.3), p(0.1, 0.14), hex('#FFFBEF')); } return o; },
+  blocks: () => { const o = []; for (const [x, h, k] of [[-0.62, 1.7, 0.9], [0, 2.5, 1], [0.62, 1.4, 0.82]]) { box(o, [x, 0, 0], [0.56, h, 0.8], hex('#E9DFCB').map((c, i) => (i < 3 ? c * k : c)), 0.02); box(o, [x, h - 0.02, 0], [0.62, 0.12, 0.86], OWN, 0.02); } return o; },
+
+  /* troops: one, five and ten, all in their owner's colour */
+  troop: () => { const o = []; lathe(o, [[0.56, 0], [0.6, 0.1], [0.55, 0.26], [0.38, 0.36], [0.34, 0.9], [0.4, 1.06], [0.16, 1.2]], OWN, 14); ball(o, [0, 1.42, 0], 0.32, OWN, 12); lathe(o, [[0.5, 1.5], [0.48, 1.58], [0.24, 1.62], [0.2, 1.84], [0.01, 1.88]], dark(0.72), 12); return o; },
+  bearer: () => { const o = []; lathe(o, [[0.74, 0], [0.78, 0.12], [0.72, 0.32], [0.5, 0.46], [0.44, 1.15], [0.52, 1.36], [0.2, 1.52]], OWN, 16); ball(o, [0, 1.82, 0], 0.4, OWN, 12); lathe(o, [[0.62, 1.92], [0.6, 2.02], [0.3, 2.08], [0.24, 2.34], [0.01, 2.38]], dark(0.72), 12); box(o, [0.62, 0, 0], [0.12, 3.5, 0.12], TRUNK, 0.02); box(o, [1.16, 2.5, 0], [1, 0.86, 0.08], OWN, 0.02); return o; },
+  fort: () => { const o = []; lathe(o, [[1.08, 0], [1.12, 0.14], [0.94, 0.3], [0.84, 1.9], [1.02, 2.06], [1.02, 2.3], [0.7, 2.3], [0.7, 2.2], [0.01, 2.2]], OWN, 18); for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2; box(o, [Math.cos(t) * 0.84, 2.26, Math.sin(t) * 0.84], [0.36, 0.4, 0.36], OWN, 0.04); } box(o, [0, 0, 0.84], [0.5, 0.9, 0.16], DOOR, 0.02); box(o, [0, 2.2, 0], [0.12, 1.9, 0.12], TRUNK, 0.02); box(o, [0.5, 3.3, 0], [0.9, 0.7, 0.08], OWN, 0.02); return o; },
 
   /* what grows and lies about */
   pine: () => { const o = []; lathe(o, [[0.2, 0], [0.16, 0.7]], TRUNK, 7); for (const [y, r, h] of [[0.55, 0.95, 1.15], [1.25, 0.74, 1.05], [1.9, 0.5, 0.95]]) lathe(o, [[0.02, y], [r, y + 0.02], [0.01, y + h]], OWN, 9); return o; },
