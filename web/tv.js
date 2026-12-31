@@ -14,7 +14,7 @@ const MIN = 760, MAX = 1900, STEP = 95; // widths tried for the board, in its ow
 export function tvPanel(main, code) {
   const root = document.documentElement; root.classList.add('pf-tv');
   const side = document.createElement('aside'); side.className = 'tv-side'; side.id = 'tv-side'; main.appendChild(side);
-  let el = null, hidden = [], best = 0, late = 0, idle = 0, snap = null, sideWas = '', wide = 0;
+  let el = null, hidden = [], best = 0, late = 0, idle = 0, snap = null, sideWas = '', wide = 0, last = null;
   const link = r => `${siteBase()}?s=tv#${r.private && r.key ? `${code}-${r.key}` : code}`;
   const full = r => (r.private && r.key ? `${code}-${r.key}` : code);
 
@@ -43,6 +43,10 @@ export function tvPanel(main, code) {
     const box = $('pf-room'), res = $('pf-results'), over = res && !res.hidden, it = over ? res : el; if (!it || !box) return;
     main.classList.toggle('tv-over', !!over);
     const W0 = box.clientWidth, H0 = box.clientHeight; if (!W0 || !H0) return;
+    if (!over && el.table3d && el.table3d.on) { // the 3D table fills the space by itself; only the row of players grows with the screen
+      el.style.cssText = `width:${W0}px;height:${H0}px`; const row = el.querySelector('.tb-row'); if (row) { row.style.minHeight = ''; row.style.zoom = Math.max(0.8, H0 / 860); } best = 0; return;
+    }
+    el.style.height = ''; { const row = el.querySelector('.tb-row'); if (row) row.style.zoom = ''; }
     const q = !over && snap ? mapOf(snap.room.game) : '', map = q && el.querySelector(q), least = 1.22 * H0 / 1047;
     wideRules();
     const tries = []; it.style.zoom = 1;
@@ -61,7 +65,7 @@ export function tvPanel(main, code) {
   function check() {
     const box = $('pf-room'), res = $('pf-results'), over = !!(res && !res.hidden); if (!el || !box) return;
     if (over !== main.classList.contains('tv-over')) { fit(); refit(); return; }
-    if (over) { refit(); return; }
+    if (over) { refit(); return; } if (!best) return;
     const h = el.scrollHeight * best; if (h > box.clientHeight + 3 || h < box.clientHeight * 0.72 && wide * best < box.clientWidth * 0.9) fit();
   }
   const name = r => bare(lookName(r.game, r.skin) || GAMES[r.game].meta.name);
@@ -70,30 +74,35 @@ export function tvPanel(main, code) {
     const on = (r.actors || []).map(i => r.seats[i] && r.seats[i].name).filter(Boolean);
     return !on.length ? '' : on.length === r.seats.length && on.length > 1 ? L.all : on.length > 1 || (r.together && !(snap.view && snap.view.oneByOne)) ? L.still(on.join(', ')) : L.turn(on[0]);
   }
-  const buttons = () => { const L = nightWords(); return `<div class="tv-ctl">${root.requestFullscreen ? `<button class="pf-btn" type="button" data-tv="full">${L.whole}</button>` : ''}<button class="pf-btn" type="button" data-tv="leave">${L.leave}</button></div>`; };
+  const tableBtn = () => (el && el.table3d ? `<button class="pf-btn tv-3d" type="button" data-tv="table"${el.table3d.off ? ' disabled' : ''}>${el.table3d.label}</button>` : '');
+  const buttons = (more = '') => { const L = nightWords(); return `<div class="tv-ctl">${more}${root.requestFullscreen ? `<button class="pf-btn" type="button" data-tv="full">${L.whole}</button>` : ''}<button class="pf-btn" type="button" data-tv="leave">${L.leave}</button></div>`; };
   /** The panel at the side of the board. `news`: the newest lines, in the look's words (HTML). */
   function update(m, news = [], host = '') {
+    last = [m, news, host];
     if (el && !main.dataset.tvgame) { main.dataset.tvgame = m.room.game; snap = m; strip(); fit(); refit(); }
     snap = m; const r = m.room, L = nightWords(), over = r.status === 'over';
     const html = `<p class="tv-game">${langHTML(name(r))}${r.night ? `<small>${gameNo(r.night, over)}</small>` : ''}</p>
       ${turnLine(r) ? `<p class="tv-turn">${esc(turnLine(r))}</p>` : ''}<p class="tv-clock" id="tv-clock"></p>
       ${over && r.night && !r.night.plan.length ? `<p class="tv-champ">🏆 ${esc(champLine(r.night))}</p>` : ''}${over && !host && r.night && r.night.plan.length ? `<p class="tv-turn">${langHTML(L.next(nextName(r.night, r.skin)))}</p>` : ''}
-      ${host}
+      ${host}${host && !over && !/data-tmr/.test(host) ? tableBtn() : ''}
       ${news.length && !over && !/data-tmr/.test(host) ? `<div class="tv-news"><h2>${L.news}</h2>${news.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
       ${r.night && r.night.rows.length ? scoreHTML(r.night, -1, r.skin) : ''}
-      <div class="tv-join">${qrSVG(link(r), L.join)}<div><b>${esc(full(r))}</b><span>${L.join}</span></div></div>${buttons()}`;
-    if (html !== sideWas) { const a = side.contains(document.activeElement) && document.activeElement.dataset.act; sideWas = html; side.innerHTML = html; const b = a && side.querySelector(`[data-act="${a}"]`); if (b) b.focus({ preventScroll: true }); }
+      <div class="tv-join">${qrSVG(link(r), L.join)}<div><b>${esc(full(r))}</b><span>${L.join}</span></div></div>${buttons(host || over ? '' : tableBtn())}`;
+    if (html !== sideWas) { const f = side.contains(document.activeElement) && document.activeElement.dataset, a = f && (f.act ? `[data-act="${f.act}"]` : f.tv ? `[data-tv="${f.tv}"]` : ''); sideWas = html; side.innerHTML = html; const b = a && side.querySelector(a); if (b) b.focus({ preventScroll: true }); }
     check();
   }
+  /** Another size, or the 3D table came or went: measure again, and the switch says the other thing. */
+  const turned = () => { fit(); if (el && last && main.dataset.tvgame && !main.classList.contains('tv-over')) update(...last); };
   const onClick = e => {
     const b = e.target.closest('[data-tv]'); if (!b) return;
+    if (b.dataset.tv === 'table') { if (el && el.table3d) el.table3d.flip(); return; }
     if (b.dataset.tv === 'leave') { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (window.opener) window.close(); location.hash = ''; }
     else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else root.requestFullscreen().catch(() => {});
   };
   /** A TV remote sends arrow keys: they walk between the host's buttons. */
   const walk = e => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || e.target.closest?.('input:not([type="checkbox"]),select')) return;
-    const all = [...main.querySelectorAll(':is(.tv-lobby,.tv-side,.tv-ctl,.pf-pickgame,.pf-planedit) :is(button:not([disabled]),a[href],summary,input)')].filter(x => x.offsetParent !== null || x.closest('.tv-ctl')); if (!all.length) return;
+    const all = [...main.querySelectorAll(':is(.tv-lobby,.tv-side,.tv-ctl,.tb-tools,.pf-pickgame,.pf-planedit) :is(button:not([disabled]),a[href],summary,input)')].filter(x => x.offsetParent !== null || x.closest('.tv-ctl')); if (!all.length) return;
     const at = all.includes(document.activeElement) ? document.activeElement.getBoundingClientRect() : null; let best = at ? null : all[0], far = Infinity;
     if (at) for (const x of all) {
       const b = x.getBoundingClientRect(), dx = (b.left + b.right - at.left - at.right) / 2, dy = (b.top + b.bottom - at.top - at.bottom) / 2, along = dx * d[0] + dy * d[1], off = Math.abs(dx * d[1]) + Math.abs(dy * d[0]);
@@ -103,7 +112,7 @@ export function tvPanel(main, code) {
   };
   document.addEventListener('keydown', walk);
   const awake = () => { root.classList.add('pf-tvmove'); clearTimeout(idle); idle = setTimeout(() => root.classList.remove('pf-tvmove'), 4000); };
-  main.addEventListener('click', onClick); addEventListener('pointermove', awake); addEventListener('keydown', awake); addEventListener('resize', fit); awake();
+  main.addEventListener('click', onClick); addEventListener('pointermove', awake); addEventListener('keydown', awake); addEventListener('resize', turned); awake();
   return {
     /** The waiting room: how to join, who is here, what is on tonight. */
     lobby(box, m, host = null) {
@@ -118,6 +127,6 @@ export function tvPanel(main, code) {
     board(x) { el = x; delete main.dataset.tvgame; },
     update, clock(t) { const c = $('tv-clock'); if (c && c.textContent !== t) c.textContent = t; },
     fit: refit,
-    destroy() { document.removeEventListener('keydown', walk); muted.forEach(([x, was]) => { x.media.mediaText = was; }); clearTimeout(late); clearTimeout(idle); main.removeEventListener('click', onClick); removeEventListener('pointermove', awake); removeEventListener('keydown', awake); removeEventListener('resize', fit); root.classList.remove('pf-tv', 'pf-tvmove'); delete main.dataset.tvgame; side.remove(); main.classList.remove('tv-over'); },
+    destroy() { document.removeEventListener('keydown', walk); muted.forEach(([x, was]) => { x.media.mediaText = was; }); clearTimeout(late); clearTimeout(idle); main.removeEventListener('click', onClick); removeEventListener('pointermove', awake); removeEventListener('keydown', awake); removeEventListener('resize', turned); root.classList.remove('pf-tv', 'pf-tvmove'); delete main.dataset.tvgame; side.remove(); main.classList.remove('tv-over'); },
   };
 }

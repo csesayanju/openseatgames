@@ -36,7 +36,7 @@ export function table(skin, el) { // -> { theme, scene(state) }
   /** A good's small picture: the board's own icon, ready a moment later (then the table is drawn again). */
   const icon = (k, again) => { if (icons[k]) return icons[k].complete && icons[k].naturalWidth ? icons[k] : null; const sym = el.querySelector(`#fh-i-${k}`), im = icons[k] = new Image(); if (!sym) return null; im.onload = again; im.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="${sym.getAttribute('viewBox')}" color="#22323E">${sym.innerHTML.replace(/var\([^)]*\)/g, '#FFFDF6')}</svg>`)}`; return null; };
 
-  function scene({ v, names, marks, me, tv, te, th, sel, mode, paid, focus }, { tall, again }) {
+  function scene({ v, names, marks, me, tv, te, th, sel, mode, paid, focus }, { tall, tv: big, again }) {
     const things = [], flat = [], spots = [], add = o => things.push(o), n = v.players.length, first = Math.max(0, me);
     // your corner is at the front left; the others follow clockwise
     const corner = i => (n === 2 ? [[-1, 1], [1, -1]] : [[-1, 1], [-1, -1], [1, -1], [1, 1]])[(i - first + n) % n];
@@ -68,17 +68,17 @@ export function table(skin, el) { // -> { theme, scene(state) }
       const [a, b] = corner(i), c = colour(i), mine = i === me, turn = !v.over && actors(v).includes(i), f = b > 0;
       const row = (kind, k) => (tall
         ? [a * { road: 20.4, village: 21.6, town: 21.4 }[kind], b * { road: 28, village: 21.9, town: 25.2 }[kind], 0]
-        : kind === 'road' ? [a * (26 + (k % 8) * 1.62), f ? 13.6 + (k >> 3) * 3.9 : -15.4 - (k >> 3) * 3.9, Math.PI / 2] : [a * (26.6 + k * (kind === 'town' ? 3.7 : 3)), f ? (kind === 'town' ? 5.6 : 9.6) : kind === 'town' ? -27 : -23.4, 0]);
+        : kind === 'road' ? [a * (26 + (k % 8) * (big ? 1.4 : 1.62)), f ? 13.6 + (k >> 3) * 3.9 : -15.4 - (k >> 3) * 3.9, Math.PI / 2] : [a * (26.6 + k * (kind === 'town' ? (big ? 3.2 : 3.7) : big ? 2.5 : 3)), f ? (kind === 'town' ? 5.6 : 9.6) : kind === 'town' ? -27 : -23.4, 0]);
       const pieces = (kind, on, hold, at) => {
         const total = PIECES[kind], used = hold ? [...on, hold] : on, left = Math.max(0, total - used.length), key = `${kind}${i}`, ids = Array.from({ length: total }, (_, k) => `${key}-${k}`);
         const want = [...used, ...Array.from({ length: total - used.length }, (_, k) => (!tall || k === 0 ? `s${k}` : `x${k}`))], got = settle(stores[key] || new Map(), ids, want); stores[key] = got;
-        for (const [id, w] of got) { if (w[0] === 'x') continue; const spare = w[0] === 's', [x, y, z, yaw] = spare ? (([rx, rz, ry]) => [rx, 0, rz, ry])(row(kind, +w.slice(1))) : at(w); add({ id, kind: kind === 'road' ? 'road' : kind === 'town' ? 'city' : 'house', x, y, z, yaw, size: kind === 'road' ? 1 : spare ? 0.86 : 1.06, scale: kind === 'road' ? [0.66, 1, 0.92] : undefined, color: c, badge: spare || kind === 'road' ? undefined : badge(marks[i], 0.55, 1.05, 1.5) }); }
+        for (const [id, w] of got) { if (w[0] === 'x') continue; const spare = w[0] === 's', [x, y, z, yaw] = spare ? (([rx, rz, ry]) => [rx, 0, rz, ry])(row(kind, +w.slice(1))) : at(w); add({ id, kind: kind === 'road' ? 'road' : kind === 'town' ? 'city' : 'house', x, y, z, yaw, size: kind === 'road' ? 1 : spare ? (big ? 0.74 : 0.86) : 1.06, scale: kind === 'road' ? [0.66, 1, 0.92] : undefined, color: c, badge: spare || kind === 'road' ? undefined : badge(marks[i], 0.55, 1.05, 1.5) }); }
         if (tall) { const [x, z] = row(kind, 0); flat.push({ x: x - a * 3.9, y: 0.62, z: z - 0.2, w: 3.6, d: 2.4, tex: { key: `x${left}`, w: 132, h: 88, draw(g) { text(g, `×${left}`, 66, 46, 62, '#FFF6E2', '800', 'center', 'rgba(40,18,4,.8)'); } } }); }
       };
       const home = w => { const k = +w.slice(1), up = w[0] === 'H'; return [P[k][0], TOP + (up ? 1.5 : 0), P[k][1] - (up && v.corners[k] ? 0.6 : 0), 0]; }, way = w => { const k = +w.slice(1); return [M[k][0], TOP + (w[0] === 'H' ? 1.3 : 0), M[k][1], TURN[k]]; };
       pieces('road', v.roads.flatMap((r, e) => (r === i ? [`r${e}`] : [])), mine && lay >= 0 ? `H${lay}` : '', way);
       for (const [kind, lv] of [['village', 1], ['town', 2]]) pieces(kind, v.corners.flatMap((q, k) => (q && q[0] === i && q[1] === lv ? [`c${k}`] : [])), mine && drop && drop[2] === kind ? `H${drop[1]}` : '', home);
-      flat.push(tall ? { x: a * 12.4, y: 0.05, z: b * (f ? 31 : 32.4), w: 15.6, d: 3.7, tex: plate(marks[i], names[i], points(v, i), c, turn) } : { x: a * 32.6, y: 0.05, z: f ? 23.6 : -11, w: 15.8, d: 3.7, tex: plate(marks[i], names[i], points(v, i), c, turn) });
+      flat.push(tall ? { x: a * 12.4, y: 0.05, z: b * (f ? 31 : 32.4), w: 15.6, d: 3.7, tex: plate(marks[i], names[i], points(v, i), c, turn) } : { x: a * (big ? 31 : 32.6), y: 0.05, z: f ? 23.6 : -11, w: big ? 13 : 15.8, d: big ? 3.05 : 3.7, tex: plate(marks[i], names[i], points(v, i), c, turn) });
     });
 
     // where a tap can build
@@ -88,7 +88,7 @@ export function table(skin, el) { // -> { theme, scene(state) }
     if (focus) { const [x, z] = placeOf(focus), k = focus[0]; flat.push({ x, y: TOP + 0.16, z, w: k === 'h' ? 10 : 3.6, d: k === 'h' ? 10 : 3.6, tex: k === 'h' ? hexRing('focus', '#FFFFFF', 14, 'rgba(255,255,255,.2)') : dot('dfocus', '#FFFFFF') }); } // picked out with the keyboard
 
     if (v.dice) v.dice.forEach((d, k) => add({ id: `die${k}.${v.turns}`, kind: 'die', x: tall ? -1.5 + k * 2.9 : 31 + k * 3.2, y: 0, z: tall ? 30.6 + k * 0.6 : -5.4 + k * 0.8, yaw: 0.35 - k * 0.8, tex: dieTex(d), from: [tall ? 6 : 30, 9, 40, 5] }));
-    return { box: tall ? [24.6, 33.8] : [40.6, 28.6], things, marks: flat, spots };
+    return { box: tall ? [24.6, 33.8] : [big ? 37.7 : 40.6, 28.6], things, marks: flat, spots };
   }
   return { theme: T, scene };
 }
