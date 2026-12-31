@@ -116,7 +116,7 @@ export function mount(el, ctx) {
     drawn = v.cart.map((_, i) => key(i)).join(',');
     const next = !v.over ? `<div class="ed-slot next ${v.cart.length + 1 >= DEEP ? 'deepzone' : ''}">${v.peek ? card(v.peek, { ghost: true }) : `<span class="ed-card back">${v.peeked ? ico('lantern') : '?'}</span>`}
       <span class="ed-depth">${v.peek ? 'next' : v.peeked ? 'peeked' : 'next'}</span></div>` : '';
-    $('tunnel').innerHTML = `<div class="ed-tunnel">${mineSVG(v.cart.length, v.cart.filter(id => cardOf(id).kind === 'gem').length, LOOK ? ctx.skin : ctx.skin === 'bangla' ? 'bangla' : '')}${cards}${next}</div>
+    $('tunnel').innerHTML = `<div class="ed-tunnel" style="--n:${v.cart.length + (v.over ? 0 : 1)}">${mineSVG(v.cart.length, v.cart.filter(id => cardOf(id).kind === 'gem').length, LOOK ? ctx.skin : ctx.skin === 'bangla' ? 'bangla' : '')}${cards}${next}</div>
       <div class="ed-cartrow"><span class="ed-cart">${ico(S === CLASSIC ? 'cart' : 'tokri')}<b>${value}</b><span>${S.inCart}</span></span>
         <span class="ed-crk">${meterHTML(cracks, cracks >= CAVE_IN - 2)}<span>${cracks} of ${CAVE_IN} cracks</span></span></div>
       ${!v.over && v.cart.length < DEEP ? `<p class="ed-hint">${S.deep}: from card ${DEEP} on, gems are worth +${DEEP_BONUS}.</p>` : !v.over ? `<p class="ed-hint ed-glow">You're in the ${S.deep.toLowerCase()}: every gem is worth +${DEEP_BONUS}.</p>` : ''}`;

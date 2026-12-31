@@ -110,9 +110,9 @@ export function phoneBoard(el, id, look, main, stage = null) {
     flex.style.setProperty('--fit', `${Math.floor(size)}px`); stretch();
   }
   /** Signs stand at a share of the map's height but keep their own size, so a low one can hang over the edge: move it up
-   *  as far as the sign above it allows, and only then make the map taller. */
+   *  as far as the sign above it allows, and only then make the map taller. A map with data-own spaces its signs itself. */
   function unclip() {
-    if (how !== 'tall' || !size || !mq.matches || !flex.getClientRects().length) return;
+    if (how !== 'tall' || 'own' in flex.dataset || !size || !mq.matches || !flex.getClientRects().length) return;
     const signs = [...flex.querySelectorAll('li,.mh-shop,.hn-stall,.hn-shut')].filter(x => getComputedStyle(x).position === 'absolute');
     for (let k = 0; k < 14; k++) {
       signs.forEach(x => { x.style.translate = ''; });

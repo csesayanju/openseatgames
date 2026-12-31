@@ -273,3 +273,9 @@ button.ed-left1{color:var(--ink)}
 @media (max-width:560px){.ed.ed .ed-tunnel.ed-tunnel{height:auto;min-height:138px} .ed.ed .ed-tunnel .ed-card.deep>.ico{margin:9px 0 0 14px}}
 .ed .ed-glow{color:color-mix(in srgb,var(--gold) 45%,var(--ink))}
 .ed .ed-card .nm{opacity:1}
+/* a long dig stays on one row: when the cards no longer fit side by side, each lies over the one before it, so the newest card and the way on are always in view */
+.ed .ed-tunnel.ed-tunnel{--cw:78px;flex-wrap:nowrap;gap:0}
+.ed-tunnel>.ed-slot{flex:none;width:var(--cw)} .ed-tunnel>.ed-slot~.ed-slot{margin-left:min(10px,calc((100% - var(--n)*var(--cw))/(var(--n) - 1)))}
+@media (max-width:560px){.ed .ed-tunnel.ed-tunnel{--cw:58px} .ed[data-ptab] .ed-cartrow{flex-wrap:nowrap;white-space:nowrap;gap:10px;justify-content:space-between} .ed[data-ptab] .ed-crk{gap:6px;font-size:12px}}
+@media (max-width:560px) and (max-height:700px){.ed.ed .ed-tunnel.ed-tunnel{min-height:96px} .ed[data-ptab] [data-r="status"]>.ed-hint{-webkit-line-clamp:1}}
+@media (max-width:400px){.ed[data-ptab] .ed-cart>span{display:none}} /* the cart and its number say enough */
