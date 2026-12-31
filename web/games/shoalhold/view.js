@@ -10,6 +10,7 @@ import { BANGLA } from './bangla.js?v=my93iful';
 import { swapper, wantsEnglish } from '../reword.js?v=my93iful';
 import { keyboard } from '../keys.js?v=my93iful';
 import { mover, turnOf } from '../moves.js?v=my93iful';
+import { tableView } from '../tableview.js?v=my93iful';
 
 const join = (xs, and = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
 const s1 = n => (n === 1 ? '' : 's'), hexes = n => `${n} hex${n === 1 ? '' : 'es'}`;
@@ -184,7 +185,7 @@ export function mount(el, ctx) {
       ${S.rules || rules(S)}
     </div></div><div data-r="overlay"></div>`;
   const $ = panes(el);
-  let snap = null, busy = false, mode = 'land', from = -1, num = 1, info = -1, card = -1, fd = -1, fs = 2, lore = null, seen = -1;
+  let snap = null, busy = false, mode = 'land', from = -1, num = 1, info = -1, card = -1, fd = -1, fs = 2, lore = null, seen = -1, onTable = null, table = null;
 
   const V = () => snap.view, R = () => snap.room;
   const nameOf = i => (R().seats[i] ? R().seats[i].name : `${i + 1}`), names = () => V().players.map((_, i) => nameOf(i));
@@ -259,6 +260,7 @@ export function mount(el, ctx) {
       ${riverSVG(v, { S, names: names(), targets: can, verb: mode === 'move' && from < 0 ? 'from' : mode, from, info, fc, fresh })}</div>
       ${fc && (fc.washed.length || fc.worn.length) ? `<p class="sh-key"><span class="k-wash">× ${S.keyWash}</span>${fc.worn.length ? `<span class="k-worn">∨ ${S.keyWorn}</span>` : ''}${fc.grown.length ? `<span class="k-grown">+ ${S.keyGrown}</span>` : ''}</p>` : ''}`;
     if (v.shown) seen = v.shown.round;
+    onTable = { v, names: names(), marks: names().map((_, i) => markOf(names(), i)), me, can, from, info, fc }; if (table) table.draw();
     $('info').innerHTML = info >= 0 && v.land[info] ? `<p class="sh-hint">${S.hexInfo(HEX_NAME[info], S.landName[v.land[info]], lands(v)(info), esc([...v.players.map((_, i) => (v.men[info][i] ? S.whoMen(nameOf(i), v.men[info][i]) : '')), v.huts[info] !== null ? S.whoHut(nameOf(v.huts[info])) : ''].filter(Boolean).join(', ') || S.nobody))}</p>` : '';
 
     // your steps
@@ -342,6 +344,7 @@ export function mount(el, ctx) {
   // what just happened: settlers, reeds and huts go where they were put; the tide says who lost settlers; islands pay points
   const moves = mover(el, { you, show(e, k) {
     const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i, '.sh-purse'), hex = h => k.one(`.sh-hex[data-h="${h}"]`);
+    if (table && table.on && 'land move reeds hut'.includes(e.k)) return; // the pieces on the table walk there themselves
     if (e.k === 'land') k.fly(home(e.p), hex(e.h), token(e.p), { onLand: () => { k.bump(k.one(`.sh-hex[data-h="${e.h}"] .sh-things`)); k.scraps(hex(e.h), ['#EAF6F7', '#EFD493', '#8CC3CB'], { n: 7, spread: 34, up: 18 }); } });
     else if (e.k === 'move') k.fly(hex(e.from), hex(e.to), token(e.p));
     else if (e.k === 'reeds' || e.k === 'hut') k.fly(home(e.p), hex(e.h), k.bit(ico(e.k)));
@@ -367,6 +370,7 @@ export function mount(el, ctx) {
   }
   function onKey(e) { if (e.key === 'Escape' && lore !== null) { lore = null; renderSheet(); } }
   el.addEventListener('click', onClick);
+  if (ctx.table) table = tableView(el, { pane: '.sh-river', flat: '.sh-svg', skin: LOOK ? ctx.skin : '', load: () => import('./table.js?v=my93iful'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.sh-hex:focus-visible')?.dataset.h ?? -1) }, tap: tapHex });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
@@ -385,7 +389,7 @@ export function mount(el, ctx) {
     note: () => S.note(V().rounds),
     reveal: () => (snap && snap.view && V().shown ? { id: V().shown.round, pane: $('tide') } : null), // the tide just settled (see room.js)
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
-    destroy() { unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('sh'); },
+    destroy() { if (table) table.destroy(); unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('sh'); },
   };
 }
 
