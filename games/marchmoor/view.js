@@ -3,13 +3,14 @@
 import { panes } from '../panes.js?v=my93iful';
 import { REGIONS, PROVINCES, NEXT, ROUNDS, QUICK_ROUNDS, LAND, CROWN, CARDS, SAME, MIXED, HAND_MAX, PER_TROOP, MIN_TROOPS, BACK_TROOPS, FOLK, FOLK_TROOPS,
   actor, income, landOf, provincesOf, troopsOf, targets, joined, landings, setWorth, odds } from './engine.js?v=my93iful';
-import { moorSVG, markOf, esc, DEFS } from './draw.js?v=my93iful';
+import { moorSVG, markOf, esc, DEFS, MID, W, H } from './draw.js?v=my93iful';
 import { PROLOGUE, STORIES } from './lore.js?v=my93iful';
 import { DESI } from './desi.js?v=my93iful';
 import { BANGLA } from './bangla.js?v=my93iful';
 import { swapper, wantsEnglish } from '../reword.js?v=my93iful';
 import { keyboard } from '../keys.js?v=my93iful';
 import { mover, turnOf } from '../moves.js?v=my93iful';
+import { tableView } from '../tableview.js?v=my93iful';
 
 const s1 = n => (n === 1 ? '' : 's');
 
@@ -91,7 +92,7 @@ export function mount(el, ctx) {
     </div></div><div data-r="overlay"></div>`;
   const $ = panes(el);
   // sel, to: the regions picked; num: how many troops (null: as many as can go); march: choosing the last march; show: a province lit up
-  let snap = null, busy = false, sel = -1, to = -1, num = null, march = false, show = -1, zoom = false, lore = null;
+  let snap = null, busy = false, sel = -1, to = -1, num = null, march = false, show = -1, zoom = false, lore = null, onTable = null, table = null;
 
   const V = () => snap.view, R = () => snap.room;
   const nameOf = i => (i === FOLK ? S.folk : R().seats[i] ? R().seats[i].name : `${i + 1}`), names = () => V().players.map((_, i) => nameOf(i));
@@ -173,6 +174,7 @@ export function mount(el, ctx) {
     map.classList.toggle('big', zoom);
     map.innerHTML = moorSVG(v, { S, look: ctx.skin || '', names: names(), can, verb, sel: my && v.phase === 'follow' ? v.follow.from : sel, to: my && v.phase === 'follow' ? v.follow.to : to, light, hot: f && !my ? f.to : -1 });
     if (zoom) { map.scrollLeft = was[0]; map.scrollTop = was[1]; }
+    onTable = { v, names: names(), marks: names().map((_, k) => markOf(names(), k)), me: i, words: { region: S.region, prov: S.prov }, can, sel: my && v.phase === 'follow' ? v.follow.from : sel, to: my && v.phase === 'follow' ? v.follow.to : to, light, hot: f && !my && !v.over ? f.to : -1 }; if (table) table.draw();
     $('zoom').textContent = zoom ? S.unzoom : S.zoom; $('zoom').setAttribute('aria-pressed', String(zoom));
     renderAct(can);
 
@@ -256,11 +258,11 @@ export function mount(el, ctx) {
 
   // what just happened: troops arrive and march, both sides see what a fight cost, and cards and points go to their owner
   const moves = mover(el, { you, show(e, k) {
-    const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i), at = r => k.one(`[data-at="${r}"]`);
+    const cls = i => (i === you() ? 'me' : ''), home = i => k.seat(i), at = r => (table && table.on && table.box((MID[r][0] - W / 2) * 0.095, 2.5, (MID[r][1] - H / 2) * 0.095)) || k.one(`[data-at="${r}"]`), walk = !(table && table.on); // on the 3D table the troops walk there themselves
     if (e.k === 'turn') { if (e.pts) k.float(home(e.p), `+${e.pts}`, { cls: cls(e.p) }); }
-    else if (e.k === 'place') { k.fly(e.p === you() ? k.one('.mm-act') : home(e.p), at(e.r), token(e.p)); k.float(at(e.r), `+${e.n}`, { delay: 600, cls: cls(e.p) }); }
+    else if (e.k === 'place') { if (walk) k.fly(e.p === you() ? k.one('.mm-act') : home(e.p), at(e.r), token(e.p)); k.float(at(e.r), `+${e.n}`, { delay: 600, cls: cls(e.p) }); }
     else if (e.k === 'fight') { k.scraps(at(e.to), ['#FFF6E0', '#4F6B3E', '#7A3E8C', '#C8A45A'], { n: 10, spread: 48, up: 28, delay: 420 }); if (e.won) { const f = el.querySelectorAll('.mm-flag')[e.to]; if (f && f.animate) f.animate([{ transform: 'translateY(-26px) rotate(-7deg)' }, { transform: 'translateY(0) rotate(4deg)', offset: 0.6 }, { transform: 'none' }], { duration: 520, delay: 480, easing: 'ease-out', fill: 'backwards' }); } k.fly(at(e.r), at(e.to), token(e.p)); if (e.la) k.float(at(e.r), `−${e.la}`, { delay: 500, cls: cls(e.p) }); if (e.ld) k.float(at(e.to), `−${e.ld}`, { delay: 700, cls: cls(e.q) }); }
-    else if (e.k === 'move') { k.fly(at(e.r), at(e.to), token(e.p)); k.float(at(e.to), `+${e.n}`, { delay: 700, cls: cls(e.p) }); }
+    else if (e.k === 'move') { if (walk) k.fly(at(e.r), at(e.to), token(e.p)); k.float(at(e.to), `+${e.n}`, { delay: 700, cls: cls(e.p) }); }
     else if (e.k === 'back') k.fly(home(e.p), at(e.r), token(e.p));
     else if (e.k === 'card') k.fly(k.one('.mm-map'), e.p === you() ? k.one('.mm-cards') : home(e.p), e.c && e.p === you() ? k.bit(cardPic(e.c)) : k.bit('+1'));
     else if (e.k === 'set') k.float(k.one('.mm-act') || home(e.p), `+${e.n}`, { cls: cls(e.p) });
@@ -292,6 +294,7 @@ export function mount(el, ctx) {
   }
   const onKey = e => { if (e.key !== 'Escape') return; if (lore !== null) { lore = null; renderSheet(); } else if (sel >= 0 || march || show >= 0) { reset(); show = -1; if (snap) render(); } };
   el.addEventListener('click', onClick);
+  if (ctx.table) table = tableView(el, { pane: '.mm-moor', skin: LOOK ? ctx.skin : '', load: () => import('./table.js?v=my93iful'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.mm-reg:focus-visible')?.dataset.at ?? -1) }, tap(r) { if (mine()) { show = -1; pick(r); } } });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
@@ -311,7 +314,7 @@ export function mount(el, ctx) {
     detail: r => S.detail(r.land, r.provinces, r.troops, r.crown), // one line under each name in the results panel
     note: () => S.note(V().rounds),
     word: LOOK ? swapper(LOOK) : null, // for error pop-ups and suggested moves, which the app draws
-    destroy() { unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('mm'); },
+    destroy() { if (table) table.destroy(); unkeys(); if (ctx.skin) el.classList.remove(ctx.skin); el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); el.innerHTML = ''; el.classList.remove('mm'); },
   };
 }
 

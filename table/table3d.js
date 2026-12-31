@@ -9,8 +9,9 @@
 //          `badge` ({ tex, y, w, lift }) is a round sign on the piece that always faces the player.
 //          `via` ([[x, z], ...]) are places it steps on along the way.
 //   mark:  { x, y, z, w, d, tex, up, yaw, alpha } - a picture lying flat, or (up) facing the player.
-//   spot:  a place that can be tapped: onTap(key).
-//   tex:   { key, w, h, draw(ctx, w, h) } - painted once and kept.
+//   spot:  a place that can be tapped: onTap(key). `holds(x, z)`: only there, for land with a shape of its own.
+//   tex:   { key, w, h, draw(ctx, w, h) } - painted once and kept. With `big` it gets a picture of its own: the printed board of a
+//          game, one on the table at a time.
 import { SHAPES } from './pieces.js?v=my93iful';
 
 const VS = `#version 300 es
@@ -21,9 +22,10 @@ void main(){ float s=sin(iPos.w), k=cos(iPos.w); vec3 q=p*iSize.xyz, m=n/iSize.x
  vP=r*q+iPos.xyz; vN=r*m; vUV=uv; vC=mix(c.rgb,iCol.rgb*c.rgb,c.a); vT=iTex; vec4 l=uLight*vec4(vP+normalize(vN)*.12,1.); vS=l.xyz*.5+.5; gl_Position=uVP*vec4(vP,1.); }`;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow; in vec3 vP, vN; in vec2 vUV; in vec3 vC; flat in vec4 vT; in vec3 vS; out vec4 o;
-uniform sampler2D uAtlas, uWood; uniform sampler2DShadow uShade; uniform vec3 uSun, uEye, uW1, uW2; uniform float uPx;
+uniform sampler2D uAtlas, uWood, uBoard; uniform sampler2DShadow uShade; uniform vec3 uSun, uEye, uW1, uW2; uniform float uPx;
 void main(){ vec3 b=vC, N=normalize(vN), V=normalize(uEye-vP); float shine=.10, tight=24.;
  if(vT.z>0.&&vUV.x>=0.){ vec4 t=texture(uAtlas,vT.xy+vUV*vT.zw); b=t.rgb+b*(1.-t.a); }
+ else if(vT.z==-3.){ if(vUV.x>=0.) b=texture(uBoard,vUV).rgb; shine=.05; }
  else if(vT.z==-1.){ b*=texture(uWood,vP.xz*.013).rgb*1.12; shine=.16; }
  else if(vT.z==-2.){ vec2 w=vP.xz; float y=w.y/2.7+sin(w.x*.95+floor(w.y/2.7+.5)*1.7)*.13, l=1.-smoothstep(.03,.075,abs(fract(y)-.5));
    b=mix(uW1,uW2,.5+.5*sin(w.x*.09+w.y*.13)); b=mix(b,vec3(.92,.98,1.),l*.26);
@@ -105,6 +107,9 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
     const r = [(sx + 0.5) / SHEET, (sy + 0.5) / SHEET, (w - 1) / SHEET, (h - 1) / SHEET]; places.set(t.key, r); sx += w + gap; row = Math.max(row, h); wet = true; return r;
   };
 
+  const bigTex = texture(3, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([200, 180, 140, 255])); gl.generateMipmap(gl.TEXTURE_2D); let bigKey = '';
+  const printed = t => { if (t.key !== bigKey) { const c = document.createElement('canvas'), k = small ? 0.75 : 1; c.width = Math.round(t.w * k); c.height = Math.round(t.h * k); const g = c.getContext('2d'); g.scale(k, k); t.draw(g, t.w, t.h); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, bigTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); bigKey = t.key; } return [0, 0, -3, 0]; };
+
   /* the lamp's shadows */
   const shadeTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, shadeTex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADE, SHADE);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -113,7 +118,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
 
   /* the camera: where it is now and where it is going */
   // a narrow window looks down more steeply, so that the board still fills it
-  const seat = () => { const a = canvas.clientWidth / (canvas.clientHeight || 1); return Math.max(0.82, Math.min(1.12, 1.12 - (a - 1) * 0.5)); };
+  const seat = () => { const a = canvas.clientWidth / (canvas.clientHeight || 1); return Math.max(theme.tilt || 0.82, Math.min(1.12, 1.12 - (a - 1) * 0.5)); }; // (a tall board asks for more: theme.tilt)
   const cam = { yaw: 0, tilt: seat(), zoom: 1, x: 0, z: 0 }, want = { ...cam };
   let scene = null, lost = false, dead = false, frame = 0, last = 0, now = {}, dist = 100, mid = 0;
   const FOV = 0.56, stands = new Map(); // id -> { thing, at: [x,y,z,yaw,size], go }
@@ -146,7 +151,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
         const q = Math.min(1, Math.max(0, (t - s.go.t0) / s.go.ms)), w = s.go.way, leg = w ? Math.min(w.length - 2, Math.floor(q * (w.length - 1))) : 0, p = w ? q * (w.length - 1) - leg : q, f = ease(p), a = w ? w[leg] : s.go.a, b = w ? w[leg + 1] : s.go.b; s.at = a.map((x, i) => x + (b[i] - x) * f); s.at[1] += Math.sin(p * Math.PI) * s.go.hop; busy = true;
         if (q >= 1) { s.at = s.go.b.slice(); s.go = null; if (s.gone) { stands.delete(id); continue; } }
       }
-      const { thing: o } = s, r = o.tex ? place(o.tex) : o.wood ? [0, 0, -1, 0] : o.water ? [0, 0, -2, 0] : [0, 0, 0, 0], z = s.at[4], S = o.scale || [1, 1, 1];
+      const { thing: o } = s, r = o.tex ? (o.tex.big ? printed(o.tex) : place(o.tex)) : o.wood ? [0, 0, -1, 0] : o.water ? [0, 0, -2, 0] : [0, 0, 0, 0], z = s.at[4], S = o.scale || [1, 1, 1];
       if (o.badge && z > 0.6) signs.push(s.at[0], s.at[1] + o.badge.y * z, s.at[2], 0, o.badge.w * z / 2, o.badge.w * z / 2, -1, o.badge.lift * z, ...place(o.badge.tex));
       if (z > 0.01) (lists[o.kind] ||= []).push(s.at[0], s.at[1], s.at[2], s.at[3], z * S[0], z * S[1], z * S[2], 0, ...(o.rgb || [1, 1, 1]), 1, ...r);
     }
@@ -161,7 +166,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.CULL_FACE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadeBuf); gl.viewport(0, 0, SHADE, SHADE); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(depth.p); gl.uniformMatrix4fv(depth.u.uVP, false, light); every();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0.07, 0.045, 0.03, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(solid.p); const u = solid.u; gl.uniformMatrix4fv(u.uVP, false, v.vp); gl.uniformMatrix4fv(u.uLight, false, light); gl.uniform1i(u.uAtlas, 0); gl.uniform1i(u.uWood, 1); gl.uniform1i(u.uShade, 2); gl.uniform1f(u.uPx, 1 / SHADE);
+    gl.useProgram(solid.p); const u = solid.u; gl.uniformMatrix4fv(u.uVP, false, v.vp); gl.uniformMatrix4fv(u.uLight, false, light); gl.uniform1i(u.uAtlas, 0); gl.uniform1i(u.uWood, 1); gl.uniform1i(u.uShade, 2); gl.uniform1i(u.uBoard, 3); gl.uniform1f(u.uPx, 1 / SHADE);
     gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uEye, v.e); gl.uniform3fv(u.uW1, rgb(theme.water[0])); gl.uniform3fv(u.uW2, rgb(theme.water[1])); every();
     if (marks.length) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.useProgram(flat.p); gl.uniformMatrix4fv(flat.u.uVP, false, v.vp); gl.uniform1i(flat.u.uAtlas, 0); gl.uniform3fv(flat.u.uR, v.r); gl.uniform3fv(flat.u.uU, v.u); gl.uniform3fv(flat.u.uE, v.e);
@@ -189,7 +194,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
   const spotAt = e => {
     const r = canvas.getBoundingClientRect(), X = ((e.clientX - r.left) / r.width * 2 - 1) * Math.tan(FOV / 2) * now.asp, Y = (1 - (e.clientY - r.top) / r.height * 2) * Math.tan(FOV / 2);
     const d = unit([0, 1, 2].map(i => now.f[i] + now.r[i] * X + now.u[i] * Y)); let best = null, near = 1e9;
-    for (const s of scene.spots) for (const y of s.tall ? [s.y + s.tall, s.y + s.tall / 2, s.y] : [s.y]) { const k = (y - now.e[1]) / d[1]; if (k <= 0) continue; const x = now.e[0] + d[0] * k - s.x, z = now.e[2] + d[2] * k - s.z, off = Math.hypot(x, z) / (y > s.y ? s.r * 0.55 : s.r); if (off < 1 && (k < near - 1.5 || (k < near + 1.5 && off < best.off))) { near = Math.min(near, k); best = { key: s.key, off }; } }
+    for (const s of scene.spots) for (const y of s.tall ? [s.y + s.tall, s.y + s.tall / 2, s.y] : [s.y]) { const k = (y - now.e[1]) / d[1]; if (k <= 0) continue; const x = now.e[0] + d[0] * k - s.x, z = now.e[2] + d[2] * k - s.z; if (s.holds && !s.holds(x + s.x, z + s.z)) continue; const off = Math.hypot(x, z) / (y > s.y ? s.r * 0.55 : s.r); if (off < 1 && (k < near - 1.5 || (k < near + 1.5 && off < best.off))) { near = Math.min(near, k); best = { key: s.key, off }; } }
     return best;
   };
   const clamp = () => { want.tilt = Math.max(0.42, Math.min(1.53, want.tilt)); want.zoom = Math.max(0.75, Math.min(3.2, want.zoom)); const m = scene ? Math.max(...scene.box) * 0.8 : 30; want.x = Math.max(-m, Math.min(m, want.x)); want.z = Math.max(-m, Math.min(m, want.z)); wake(); };
@@ -212,7 +217,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
   };
   for (const [k, f] of Object.entries(on)) canvas.addEventListener(k, f, k === 'wheel' ? { passive: false } : undefined);
   const watch = new ResizeObserver(wake); watch.observe(canvas);
-  document.fonts?.ready.then(() => { if (!dead) { wipe(); wake(); } });
+  document.fonts?.ready.then(() => { if (!dead) { wipe(); bigKey = ''; wake(); } });
 
   return {
     draw,
@@ -220,7 +225,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
     view(k) { Object.assign(want, { yaw: 0, zoom: 1, x: 0, z: 0, tilt: k === 'top' ? 1.53 : seat() }); const c = cam.yaw % 6.28318; cam.yaw = c > Math.PI ? c - 6.28318 : c < -Math.PI ? c + 6.28318 : c; aim(); clamp(); },
     zoom(k) { want.zoom *= k; clamp(); }, turn(a) { want.yaw += a; clamp(); },
     get top() { return want.tilt > 1.4; },
-    /** Every piece and where it stands or is heading (for tests). */ pieces: () => [...stands].filter(([, s]) => !s.gone).map(([id, s]) => [id, ...(s.go ? s.go.b : s.at)]),
+    /** Every piece and where it stands or is heading (for tests). */ pieces: () => [...stands].filter(([, s]) => !s.gone).map(([id, s]) => [id, ...(s.go ? s.go.b : s.at), s.thing.color]),
     /** What a tap there would pick. */ hit: e => spotAt(e)?.key ?? null,
     /** Where a place on the table is on the page (for tests, and for things that fly in from outside). */
     spot(x, y, z) { const M = now.vp; if (!M) return null; const w = M[3] * x + M[7] * y + M[11] * z + M[15], r = canvas.getBoundingClientRect(); return [r.left + ((M[0] * x + M[4] * y + M[8] * z + M[12]) / w + 1) / 2 * r.width, r.top + (1 - (M[1] * x + M[5] * y + M[9] * z + M[13]) / w) / 2 * r.height]; },

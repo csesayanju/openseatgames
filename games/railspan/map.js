@@ -60,7 +60,8 @@ const coast = d => { const out = []; let x = 0, y = 0;
 const within = (C, x, y) => { let on = false; for (let i = 0, j = C.length - 1; i < C.length; j = i++) if ((C[i][1] > y) !== (C[j][1] > y) && x < (C[j][0] - C[i][0]) * (y - C[i][1]) / (C[j][1] - C[i][1]) + C[i][0]) on = !on; return on; };
 const AFLOAT = ['boat', 'nouka', 'light', 'span', 'nets', 'crane'];
 /** What stands in the country: a sight beside every town, then farms wherever the lines leave a wide enough gap. All kept clear of tracks, towns and names. */
-function sights(look, M, names) {
+function sights(look, M, names) { const [farms, out] = standing(look, M, names); return farms + puts(out); }
+function standing(look, M, names) {
   const P = M.pos, out = [], C = M.sea.map(coast), wet = (x, y) => C.some(c => within(c, x, y)), dry = b => ![[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].some(q => wet(...q)), boxes = P.map(([x, y], i) => { const [dx, dy, an] = SIDE[M.lab[i]], w = Math.max(6, names[i].length) * 10 + 8, l = an === 'middle' ? -w / 2 : an === 'end' ? -w : 0; return [x + dx + l - 3, y + dy - 19, x + dx + l + w, y + dy + 6]; });
   const [bx, by, bw, bh] = M.box.split(' ').map(Number);
   const free = (x0, y0, x1, y1) => x0 > bx + 8 && x1 < bx + bw - 8 && y0 > by + 8 && y1 < by + bh - 8 && boxes.every(b => x1 < b[0] || x0 > b[2] || y1 < b[1] || y0 > b[3]) && out.every(o => x1 < o[4] || x0 > o[6] || y1 < o[5] || y0 > o[7])
@@ -79,7 +80,7 @@ function sights(look, M, names) {
     farms += field(x, y, 48 * s, 24 * s, i, i % 2 ? 'sc-field' : 'sc-field2'); const W = WILD[look] || WILD[''];
     out.push([W[i % 5], x - 10 * s, y + 4, 0.85 * s, ...b]); if (s === 1) out.push([W[(i + 2) % 5], x + 13, y + 7, 0.75, ...b]);
   }
-  return farms + puts(out);
+  return [farms, out];
 }
 /** The mark of each colour, so nobody has to tell colours apart: drawn on tracks, cards and in lists. */
 export const MARK = {
@@ -87,6 +88,18 @@ export const MARK = {
   v: '<path d="M-2-5.600h4V-2h3.600v4H2v3.600h-4V2h-3.600v-4H-2z"/>', k: '<path d="M-4.6-4.600h9.200v9.200h-9.200z"/>',
   w: '<path d="M-1.3-6h2.600v3.600l3.1-1.8 1.3 2.300L2.6 0l3.1 1.9-1.3 2.3-3.1-1.800V6h-2.600V2.400l-3.1 1.8-1.3-2.300L-2.6 0l-3.1-1.9 1.3-2.3 3.1 1.800z"/>',
 };
+/* ---------- the same map on the 3D table (table.js) ---------- */
+/** A place on the paper as a place on the table: x, z. */
+export const onTable = (look, x, y) => { const [bx, by, bw, bh] = (LAYOUT[look] || LAYOUT['']).box.split(' ').map(Number); return [(x - bx - bw / 2) * 0.08, (y - by - bh / 2) * 0.08]; };
+/** The slots of a track: the middle of each [x, y], how long one is, and the turn of the track. The same sums as in mapSVG. */
+export const slotsOf = (look, R) => { const P = (LAYOUT[look] || LAYOUT['']).pos, a = P[R.a], b = P[R.b], d = Math.hypot(b[0] - a[0], b[1] - a[1]), c = (b[0] - a[0]) / d, s = (b[1] - a[1]) / d, off = R.twin === null ? 0 : R.twin > R.id ? -9.5 : 9.5, w = (d - 34 - 4 * (R.len - 1)) / R.len;
+  return { w, turn: Math.atan2(s, c), at: Array.from({ length: R.len }, (_, i) => { const x = 17 + i * (w + 4) + w / 2; return [a[0] + c * x - s * off, a[1] + s * x + c * off]; }) }; };
+/** What is printed on the paper, from the bottom up: [class, path]. */
+export const printOf = look => { const M = LAYOUT[look] || LAYOUT['']; return [...[...ground(M).matchAll(/class="(\w+)" d="([^"]+)"/g)].map(m => [m[1], m[2]]), ...M.river.flatMap(d => [['bank', d], ['river', d]]), ...M.sea.flatMap(d => [['beach', d], ['deep', d], ['sea', d]])]; };
+/** What stands on it: [kind, x, y, size], the woods and hills, then a sight beside every town and the farms. */
+export const standsOf = (look, names) => { const M = LAYOUT[look] || LAYOUT['']; return [...M.art.split(',').flatMap((t, i) => [...scenery(t, i).matchAll(/#sc-(\w+)" transform="translate\(([-\d.]+) ([-\d.]+)\)(?: scale\(([\d.]+)\))?/g)].map(m => [m[1], +m[2], +m[3], +(m[4] || 1)])), ...standing(look, M, names)[1].map(o => o.slice(0, 4))]; };
+/** Where a name goes: x, y, side. */
+export const nameAt = (look, i) => { const M = LAYOUT[look] || LAYOUT[''], [x, y, side] = SIDE[M.lab[i]]; return [M.pos[i][0] + x, M.pos[i][1] + y, side]; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** One piece of scenery, moved a little and sized a little differently each time so it doesn't stand in rows; some are left out. */
 const scenery = (t, i) => {
