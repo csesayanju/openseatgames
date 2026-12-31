@@ -3,6 +3,10 @@
 // Nothing of the 3D part is loaded until somebody asks for it; the choice is remembered for every game that has a table.
 //
 //   const table = tableView(el, { pane: '.sh-river', skin, load: () => import('./shoalhold/table.js'), state, tap });
+//
+// On the big screen (tv.js) the table takes the whole room of the board, with the players in a row under it. Its switch is
+// tv.js's, through `el.table3d`; the mouse may turn the table, but nothing on it can be played from there.
+//
 //   table.draw() after every redraw · table.destroy()
 const KEY = 'osg-table';
 const WORDS = {
@@ -15,15 +19,18 @@ const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></sv
 const ICON = { cube: 'M12 2.5 20.500 7v10L12 21.500 3.500 17V7zM3.500 7 12 11.500 20.500 7M12 11.500v10', flat: 'M3.500 5h17v14h-17zM3.500 12h17M12 5v14', near: 'M12 5v14M5 12h14', far: 'M5 12h14', turn: 'M4 12a8 8 0 0 1 14-5.300L20.500 9M20.500 4v5h-5M20 12a8 8 0 0 1-14 5.300', top: 'M12 3v11M7.500 9.500 12 14l4.500-4.500M4 20h16' };
 
 export function tableView(el, { pane, skin = '', load, state, tap }) {
-  const W = WORDS[skin] || WORDS[''], box = el.querySelector(pane), btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'tb-switch'; box.classList.add('tb-pane'); box.prepend(btn);
+  const W = WORDS[skin] || WORDS[''], box = el.querySelector(pane), btn = document.createElement('button'), tv = document.documentElement.classList.contains('pf-tv');
+  btn.type = 'button'; btn.className = 'tb-switch'; box.classList.add('tb-pane'); if (!tv) box.prepend(btn);
   let stage = null, bar = null, table = null, scene = null, on = false, busy = false, gone = false, tall = false, eye = null;
+  const row = tv && el.querySelector('[data-r="players"]')?.closest('section'); if (row) row.classList.add('tb-row');
   const label = () => { btn.innerHTML = `${I(on ? ICON.flat : ICON.cube)}<span>${on ? W.off : W.on}</span>`; };
-  const draw = () => { if (!table || !on) return; const s = state(); if (s) table.draw(scene(s, { tall, small: stage.clientWidth < 480, again: draw })); };
+  /** The row of players keeps the most height it ever needed: the table must not change size with every turn. */
+  const steady = row && new ResizeObserver(() => { if (on && row.offsetHeight > (parseFloat(row.style.minHeight) || 0) + 1) row.style.minHeight = `${row.offsetHeight}px`; }); if (row) steady.observe(row);
+  const draw = () => { if (!table || !on) return; const s = state(); if (s) table.draw(scene(s, { tall, small: stage.clientWidth < 480, tv, again: draw })); };
   const shape = () => { const t = stage.clientWidth < stage.clientHeight * 1.5, was = tall; tall = t; return was !== t; }; // a narrow window has the players' things in front and behind, not beside
   function close(why = '') {
     if (eye) eye.disconnect(); eye = null;
-    if (table) table.destroy(); if (stage) stage.remove(); if (bar) bar.remove(); table = stage = bar = scene = null; on = false; box.classList.remove('tb-on'); label();
+    if (table) table.destroy(); if (stage) stage.remove(); if (bar) bar.remove(); table = stage = bar = scene = null; on = false; box.classList.remove('tb-on'); el.classList.remove('tb-tv'); if (row) row.style.minHeight = ''; label();
     if (why) { btn.querySelector('span').textContent = why; btn.disabled = true; }
     dispatchEvent(new Event('resize'));
   }
@@ -33,10 +40,10 @@ export function tableView(el, { pane, skin = '', load, state, tap }) {
       const [kit, game] = await Promise.all([import('../table/table3d.js?v=my93iful'), load()]); if (gone) return;
       stage = document.createElement('div'); stage.className = 'tb-stage';
       stage.innerHTML = `<canvas aria-hidden="true"></canvas><p class="tb-tip">${W.tip}</p>`;
-      bar = document.createElement('div'); bar.className = 'tb-tools'; bar.innerHTML = `${[['near', W.near], ['far', W.far], ['turn', W.turn], ['top', W.top]].map(([k, t]) => `<button type="button" data-tb="${k}" aria-label="${t}" title="${t}">${I(ICON[k])}</button>`).join('')}`; btn.after(bar);
-      box.classList.add('tb-on'); (box.querySelector('[data-r]') || box.lastChild).before(stage);
+      bar = document.createElement('div'); bar.className = 'tb-tools'; bar.innerHTML = `${[['near', W.near], ['far', W.far], ['turn', W.turn], ['top', W.top]].map(([k, t]) => `<button type="button" data-tb="${k}" aria-label="${t}" title="${t}">${I(ICON[k])}</button>`).join('')}`; 
+      box.classList.add('tb-on'); if (tv) { el.classList.add('tb-tv'); el.append(stage); stage.append(bar); } else { btn.after(bar); (box.querySelector('[data-r]') || box.lastChild).before(stage); }
       const canvas = stage.firstChild, made = game.table(skin, el);
-      table = kit.table3d(canvas, { theme: made.theme, onTap: k => { tap(k); } }); if (!table) { close(W.no); return; }
+      table = kit.table3d(canvas, { theme: made.theme, onTap: k => { if (!tv) tap(k); }, quiet: tv, most: tv ? 3.4e6 : 0 }); if (!table) { close(W.no); return; }
       scene = made.scene; on = true; shape(); eye = new ResizeObserver(() => { if (stage && stage.clientWidth && shape()) draw(); }); eye.observe(stage); canvas.addEventListener('table-lost', () => close(), { once: true });
       stage.table = table; // for the tests
       stage.addEventListener('pointerdown', () => stage.classList.add('used'), { once: true });
@@ -44,11 +51,13 @@ export function tableView(el, { pane, skin = '', load, state, tap }) {
       { const s = stage; setTimeout(() => s.classList.add('used'), 7000); } label(); draw(); dispatchEvent(new Event('resize'));
     } catch (e) { console.error('table view', e); close(W.no); } finally { busy = false; if (on || !btn.disabled || !table) btn.disabled = btn.textContent.includes(W.no); }
   }
-  btn.addEventListener('click', e => { e.stopPropagation(); if (on) { store.set(false); close(); } else { store.set(true); open(); } });
+  const flip = () => { if (on) { store.set(false); close(); } else { store.set(true); open(); } };
+  btn.addEventListener('click', e => { e.stopPropagation(); flip(); });
+  if (tv) el.table3d = { flip, get on() { return on; }, get label() { return btn.innerHTML; }, get off() { return btn.disabled && !busy; } };
   const again = () => { if (on) requestAnimationFrame(draw); }; box.addEventListener('focusin', again); box.addEventListener('focusout', again); // a hex picked with the keyboard is ringed on the table
   label(); if (store.get()) open();
   return { draw, get on() { return on; }, get kit() { return table; }, /** A place on the table as a box on the page, for things that fly there. */ box: (x, y, z) => { const p = on && table && table.spot(x, y, z); return p && { left: p[0] - 9, right: p[0] + 9, top: p[1] - 9, bottom: p[1] + 9, width: 18, height: 18 }; },
-    destroy() { gone = true; if (eye) eye.disconnect(); if (table) table.destroy(); table = null; } };
+    destroy() { gone = true; if (eye) eye.disconnect(); if (steady) steady.disconnect(); if (table) table.destroy(); table = null; } };
 }
 
 /** Who goes where, so that a piece keeps being the same piece: those already standing in a wanted place stay, the others

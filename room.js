@@ -340,7 +340,7 @@ export function roomView(code, key = '', big = false) {
       if (!alive || mode !== 'game') return;
       gameMod = mod;
       if (big || !m.room.tv) startMusic(lookName(m.room.game, m.room.skin) ? m.room.skin : m.room.game);
-      gameView = mod.mount(gameEl, { send: sendMove, command: send, toast, table: !tv, skin: m.room.skin || '' });
+      gameView = mod.mount(gameEl, { send: sendMove, command: send, toast, table: true, skin: m.room.skin || '' });
       if (tv) tv.board(gameEl); else phone = phoneBoard(gameEl, m.room.game, guideLook(), main);
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.

@@ -27,7 +27,7 @@ export function table(skin, el) { // -> { theme, scene(state) }
   };
   const frame = (key, c, wide) => ({ key, w: 224, h: 192, draw(g) { g.strokeStyle = 'rgba(30,20,5,.65)'; g.lineWidth = wide + 8; g.strokeRect(12, 12, 200, 168); g.strokeStyle = c; g.lineWidth = wide; g.strokeRect(12, 12, 200, 168); } });
 
-  function scene({ v, names, marks, me, deed, space, sale, ride, focus }, { tall }) {
+  function scene({ v, names, marks, me, deed, space, sale, ride, focus }, { tall, tv }) {
     const things = [], flat = [], spots = [], add = o => things.push(o), n = v.players.length, first = Math.max(0, me), S = { deed, space };
     add({ id: 'top', kind: 'top', x: 0, z: 0, wood: true, fixed: true }); add({ id: 'edge', kind: 'slab', x: 0, z: 0, scale: [24.6, 0.9, 27.1], color: T.edge, fixed: true }); add({ id: 'lane', kind: 'slab', x: 0, y: 0.1, z: 0, scale: [23.9, 0.9, 26.4], color: T.lane, fixed: true });
     add({ id: 'green', kind: 'slab', x: 0, y: 0.2, z: 0, scale: [16.2, 0.9, 19.7], color: T.green, fixed: true });
@@ -59,12 +59,12 @@ export function table(skin, el) { // -> { theme, scene(state) }
     // purses: a name plate with the coins, and the coins themselves in stacks of ten
     v.players.forEach((p, i) => {
       const s = (i - first + n) % n, c = colour(i), turn = !v.over && actors(v).includes(i), big = Math.min(tall ? 6 : 24, Math.floor(p.coins / 10)), high = tall ? 6 : 6;
-      const front = Math.ceil(n / 2), [x, z] = tall ? (s < front ? [(s - (front - 1) / 2) * 16.2, 30.4] : [((s - front) - (n - front - 1) / 2) * -16.2, -30.6]) : s < front ? [-34.4, 21 - s * 17] : [34.4, 21 - (n - 1 - s) * 17];
-      flat.push({ x, y: 0.05, z, w: 15.4, d: 3.6, tex: plate(marks[i], names[i], p.coins, c, turn) }); if (tall) return;
+      const front = Math.ceil(n / 2), [x, z] = tall ? (s < front ? [(s - (front - 1) / 2) * 16.2, 30.4] : [((s - front) - (n - front - 1) / 2) * -16.2, -30.6]) : s < front ? [tv ? -31.9 : -34.4, 21 - s * 17] : [tv ? 31.9 : 34.4, 21 - (n - 1 - s) * 17];
+      flat.push({ x, y: 0.05, z, w: tv && !tall ? 13 : 15.4, d: tv && !tall ? 3.05 : 3.6, tex: plate(marks[i], names[i], p.coins, c, turn) }); if (tall) return;
       for (let k = 0; k < big; k++) add({ id: `m${i}.${k}`, kind: 'coin', x: x - 5.4 + (k / high | 0) * 2.9, y: (k % high) * 0.31, z: z - 4.4, size: 1.2, yaw: k, color: '#E0AE3A' });
-      const mine = v.owner.flatMap((o, d) => (o === i ? [d] : [])); mine.slice(0, 14).forEach((d, k) => add({ id: `c${d}`, kind: 'slab', x: x - 6.6 + (k % 7) * 2.2, y: 0.02, z: z - 7.7 - (k > 6 ? 2.9 : 0), scale: [0.95, 0.12, 1.25], color: hue(DEEDS[d].g), from: [placeOf(DEEDS[d].at)[0], 1.4, placeOf(DEEDS[d].at)[2]] }));
+      const mine = v.owner.flatMap((o, d) => (o === i ? [d] : [])); mine.slice(0, 14).forEach((d, k) => add({ id: `c${d}`, kind: 'slab', x: x - (tv ? 5.9 : 6.6) + (k % 7) * (tv ? 2.05 : 2.2), y: 0.02, z: z - 7.7 - (k > 6 ? 2.9 : 0), scale: [0.95, 0.12, 1.25], color: hue(DEEDS[d].g), from: [placeOf(DEEDS[d].at)[0], 1.4, placeOf(DEEDS[d].at)[2]] }));
     });
-    return { box: tall ? [25, 32.6] : [42.8, 27.8], things, marks: flat, spots };
+    return { box: tall ? [25, 32.6] : [tv ? 38.6 : 42.8, 27.8], things, marks: flat, spots };
   }
   return { theme: T, scene };
 }

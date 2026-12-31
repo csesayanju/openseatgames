@@ -67,7 +67,8 @@ function woodPicture(tone) {
   return c;
 }
 
-export function table3d(canvas, { theme, onTap = () => {} }) {
+/** `quiet`: nothing here can be tapped (the big screen). `most`: no more pixels than this, for a TV's small chip. */
+export function table3d(canvas, { theme, onTap = () => {}, quiet = false, most = 0 }) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const small = Math.min(innerWidth, innerHeight) < 600, SHADE = small ? 1024 : 2048, SHEET = small ? 1024 : 2048, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -121,15 +122,17 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
   const seat = () => { const a = canvas.clientWidth / (canvas.clientHeight || 1); return Math.max(theme.tilt || 0.82, Math.min(1.12, 1.12 - (a - 1) * 0.5)); }; // (a tall board asks for more: theme.tilt)
   const cam = { yaw: 0, tilt: seat(), zoom: 1, x: 0, z: 0 }, want = { ...cam };
   let scene = null, lost = false, dead = false, frame = 0, last = 0, now = {}, dist = 100, mid = 0;
-  const FOV = 0.56, stands = new Map(); // id -> { thing, at: [x,y,z,yaw,size], go }
+  const FOV = 0.56, room = { across: 0, along: 0 }, stands = new Map(); // id -> { thing, at: [x,y,z,yaw,size], go }
 
   function aim() {
     const w = canvas.width || 1, h = canvas.height || 1, asp = w / h, [bx, bz] = scene ? scene.box : [40, 34];
     const at = (d, m) => { const e = [0, Math.sin(want.tilt) * d, Math.cos(want.tilt) * d + m]; const v = look(e, [0, 0, m], [0, 1, 0]); return mul(lens(FOV, asp, 5, 600), v.m); };
     const see = M => { let x = 0, lo = 9, hi = -9; for (const X of [-bx, bx]) for (const [Y, Z] of [[0, bz], [0, -bz], [4, -bz]]) { const W = M[3] * X + M[7] * Y + M[11] * Z + M[15], y = (M[1] * X + M[5] * Y + M[9] * Z + M[13]) / W; x = Math.max(x, Math.abs((M[0] * X + M[4] * Y + M[8] * Z + M[12]) / W)); lo = Math.min(lo, y); hi = Math.max(hi, y); } return { x, lo, hi }; };
     let d = 60, m = 0; for (let k = 0; k < 24; k++) { const s = see(at(d, m)); m -= (s.lo + s.hi) / 2 * d * 0.25; d *= 1 + (Math.max(s.x, (s.hi - s.lo) / 2) / 0.985 - 1) * 0.7; }
-    dist = d; mid = m;
+    dist = d; mid = m; const s = see(at(d, m)); room.across = s.x; room.along = (s.hi - s.lo) / 2;
   }
+  /** A chair in front of a TV can't be moved: lean over a wide table until it fills the screen from top to bottom too. */
+  const lean = () => { for (want.tilt = seat(); ; want.tilt += 0.03) { aim(); if (want.tilt > 1.08 || room.along > room.across) break; } };
   function eye() {
     const a = [cam.x + mid * Math.sin(cam.yaw), 0, cam.z + mid * Math.cos(cam.yaw)], d = dist / cam.zoom, c = Math.cos(cam.tilt) * d;
     const e = [a[0] + Math.sin(cam.yaw) * c, Math.sin(cam.tilt) * d, a[2] + Math.cos(cam.yaw) * c];
@@ -137,8 +140,8 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
   }
 
   function size() {
-    const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * k), h = Math.round(r.height * k); if (!w || !h) return false;
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; aim(); } return true;
+    const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2, most ? Math.sqrt(most / (r.width * r.height || 1)) : 2), w = Math.round(r.width * k), h = Math.round(r.height * k); if (!w || !h) return false;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; if (quiet && scene && !moved) lean(); else aim(); } return true;
   }
 
   function paint(t) {
@@ -177,7 +180,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
   const wake = () => { if (!frame && !dead) frame = requestAnimationFrame(paint); };
 
   function draw(next) {
-    const t = performance.now(), first = !scene, had = scene && scene.box.join(); scene = next; if (first || had !== next.box.join()) { size(); aim(); }
+    const t = performance.now(), first = !scene, had = scene && scene.box.join(); scene = next; if (first || had !== next.box.join()) { size(); if (quiet) { lean(); if (first) cam.tilt = want.tilt; } else aim(); }
     const seen = new Set(); let late = 0;
     for (const o of next.things) {
       seen.add(o.id); o.rgb = o.color ? rgb(o.color) : null; const b = [o.x, o.y || 0, o.z, o.yaw || 0, o.size ?? 1], s = stands.get(o.id);
@@ -202,7 +205,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
   const on = {
     pointerdown(e) { down.set(e.pointerId, [e.clientX, e.clientY]); if (down.size === 1) moved = 0; pinch = null; if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); },
     pointermove(e) {
-      const a = down.get(e.pointerId); if (!a) { if (e.pointerType === 'mouse' && scene) canvas.style.cursor = spotAt(e) ? 'pointer' : 'grab'; return; }
+      const a = down.get(e.pointerId); if (!a) { if (e.pointerType === 'mouse' && scene) canvas.style.cursor = !quiet && spotAt(e) ? 'pointer' : 'grab'; return; }
       const dx = e.clientX - a[0], dy = e.clientY - a[1]; moved += Math.abs(dx) + Math.abs(dy); down.set(e.pointerId, [e.clientX, e.clientY]); if (moved < 6) return;
       if (down.size === 1) { if (e.buttons === 2 || e.shiftKey) slide(dx, dy); else { want.yaw -= dx * 0.007; if (e.pointerType === 'mouse') want.tilt += dy * 0.005; } } else {
         const [p, q] = [...down.values()], far = Math.hypot(p[0] - q[0], p[1] - q[1]), cx = (p[0] + q[0]) / 2, cy = (p[1] + q[1]) / 2;
@@ -222,7 +225,7 @@ export function table3d(canvas, { theme, onTap = () => {} }) {
   return {
     draw,
     /** Straight down like a map, or back to your own chair. */
-    view(k) { Object.assign(want, { yaw: 0, zoom: 1, x: 0, z: 0, tilt: k === 'top' ? 1.53 : seat() }); const c = cam.yaw % 6.28318; cam.yaw = c > Math.PI ? c - 6.28318 : c < -Math.PI ? c + 6.28318 : c; aim(); clamp(); },
+    view(k) { Object.assign(want, { yaw: 0, zoom: 1, x: 0, z: 0, tilt: k === 'top' ? 1.53 : seat() }); if (quiet && k !== 'top') lean(); const c = cam.yaw % 6.28318; cam.yaw = c > Math.PI ? c - 6.28318 : c < -Math.PI ? c + 6.28318 : c; aim(); clamp(); },
     zoom(k) { want.zoom *= k; clamp(); }, turn(a) { want.yaw += a; clamp(); },
     get top() { return want.tilt > 1.4; },
     /** Every piece and where it stands or is heading (for tests). */ pieces: () => [...stands].filter(([, s]) => !s.gone).map(([id, s]) => [id, ...(s.go ? s.go.b : s.at), s.thing.color]),
