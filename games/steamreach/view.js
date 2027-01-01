@@ -1,15 +1,15 @@
 // Steamreach board for the Open Seat Games website. Draws the map and sends moves;
 // the server decides what is legal.
-import { panes } from '../panes.js?v=my93iful';
-import { sceneDefs, contours, stage, grain, puts, scatter, field, river, curve, noise, beside, blob, sheet, keep, engine, markOf } from '../scenery.js?v=my93iful';
+import { panes } from '../panes.js?v=myctotmw';
+import { sceneDefs, contours, stage, grain, puts, scatter, field, river, curve, noise, beside, blob, sheet, keep, engine, markOf } from '../scenery.js?v=myctotmw';
 import { COLORS, CN, GOOD, NODES, EDGES, isCity, linkOn, checkLink, linkOptions, deliveries, finalScore,
-  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=my93iful';
-import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=my93iful';
-import { DESI, DESI_RW } from './desi.js?v=my93iful';
-import { BANGLA, BANGLA_RW } from './bangla.js?v=my93iful';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=my93iful';
-import { keyboard } from '../keys.js?v=my93iful';
-import { mover, turnOf } from '../moves.js?v=my93iful';
+  START_SHARES, SHARE_CASH, MAX_SHARES, SHARE_POINTS, BUILDS, MAX_LOCO, CITY_CAP, INCOME_POINTS } from './engine.js?v=myctotmw';
+import { PROLOGUE, GOOD_LORE, LOCO_LORE, SHARE_LORE, NODE_LORE } from './lore.js?v=myctotmw';
+import { DESI, DESI_RW } from './desi.js?v=myctotmw';
+import { BANGLA, BANGLA_RW } from './bangla.js?v=myctotmw';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=myctotmw';
+import { keyboard } from '../keys.js?v=myctotmw';
+import { mover, turnOf } from '../moves.js?v=myctotmw';
 
 /** Every player-facing word a look can change. Desi Tadka (Rail Gaadi) lives in desi.js, Bangla (কু ঝিক ঝিক) in bangla.js; map, rules and numbers never change. */
 const CLASSIC = { title: 'Steamreach', cur: '£', companies: 'Railway companies', log: 'The Reach Railway Times', goods: 'Goods', cn: CN, good: GOOD,

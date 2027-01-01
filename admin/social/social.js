@@ -1,8 +1,8 @@
 // The admin's social page: write a post from a draft, copy it, post it yourself, and see how many people it brought.
 // It never posts, votes or comments anywhere, and signs in to nothing but our own game server.
-import { GAMES, LOOKS, BLURB_BN, BLURB_DESI } from '../../core.js?v=my93iful';
-import { ART } from '../../art.js?v=my93iful';
-import { PLACES, KINDS, LANGS, DRAFTS, timeIn, postLink, nextCheck } from './drafts.js?v=my93iful';
+import { GAMES, LOOKS, BLURB_BN, BLURB_DESI } from '../../core.js?v=myctotmw';
+import { ART } from '../../art.js?v=myctotmw';
+import { PLACES, KINDS, LANGS, DRAFTS, timeIn, postLink, nextCheck } from './drafts.js?v=myctotmw';
 
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : ((window.OSG_CONFIG && window.OSG_CONFIG.api) || '').replace(/\/$/, '');

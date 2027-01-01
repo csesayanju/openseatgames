@@ -2,10 +2,10 @@
 // a hidden card, and it can't move. A screen that opened the table (or was given it) is its host: `host` below is its
 // buttons, made by room.js. The board is made as big as the screen allows; beside it whose turn it is, the news,
 // the evening's score and the code to join. room.js runs the table as usual and hands every state to this panel.
-import { GAMES, W, $, esc, langHTML, lookName, bare, siteBase } from './core.js?v=my93iful';
-import { qrSVG } from './qr.js?v=my93iful';
-import { mapOf } from './phone.js?v=my93iful';
-import { nightWords, scoreHTML, listHTML, gameNo, champLine, nextName } from './night.js?v=my93iful';
+import { GAMES, W, $, esc, langHTML, lookName, bare, siteBase } from './core.js?v=myctotmw';
+import { qrSVG } from './qr.js?v=myctotmw';
+import { mapOf } from './phone.js?v=myctotmw';
+import { nightWords, scoreHTML, listHTML, gameNo, champLine, nextName } from './night.js?v=myctotmw';
 
 // parts that are for a player's own hands, or that the panel says itself
 const OFF = ['log', 'act', 'riveract', 'hand', 'handlabel', 'bid', 'desk', 'fc', 'stories', 'rules', 'zoom', 'bank', 'live', 'markethint', 'provs', 'overlay', 'legend', 'stacks', 'glimpses', 'holds', 'stamps', 'lore'];
