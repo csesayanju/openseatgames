@@ -1,8 +1,8 @@
 // Railspan on a real table: the map printed on a board with its woods, hills and towns standing on it, trains in every
 // player's colour on the tracks they own, the trains they have left in front of them, and the open cards beside the board.
-import { ROUTES, CITY } from './engine.js?v=mycvrs1n';
-import { LAYOUT, MARK, onTable, slotsOf, printOf, standsOf, nameAt } from './map.js?v=mycvrs1n';
-import { text, plate, badge, colours } from '../../table/paint.js?v=mycvrs1n';
+import { ROUTES, CITY } from './engine.js?v=mycy11ya';
+import { LAYOUT, MARK, onTable, slotsOf, printOf, standsOf, nameAt } from './map.js?v=mycy11ya';
+import { text, plate, badge, colours } from '../../table/paint.js?v=mycy11ya';
 
 const TOP = 0.5, K = 0.08, TILT = 1.22;
 const THEMES = {

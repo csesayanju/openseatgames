@@ -12,7 +12,7 @@
 //   spot:  a place that can be tapped: onTap(key). `holds(x, z)`: only there, for land with a shape of its own.
 //   tex:   { key, w, h, draw(ctx, w, h) } - painted once and kept. With `big` it gets a picture of its own: the printed board of a
 //          game, one on the table at a time.
-import { SHAPES } from './pieces.js?v=mycvrs1n';
+import { SHAPES } from './pieces.js?v=mycy11ya';
 
 const VS = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec4 c;

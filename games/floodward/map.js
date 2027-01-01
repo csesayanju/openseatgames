@@ -1,7 +1,7 @@
 // The river of Floodward as a drawn map: eight villages on alternate banks, in order from the hills to the sea. Drawn once for each of
 // two shapes of board (wide: the river runs left to right; tall, for phones: top to bottom) and for each look.
 // The signs with what each village needs are HTML on top (view.js); floodSVG adds the water that has come in.
-import { put, puts, curve, line, river, waves, field, scatter, near, sea, contours, stage, grain, sheet } from '../scenery.js?v=mycvrs1n';
+import { put, puts, curve, line, river, waves, field, scatter, near, sea, contours, stage, grain, sheet } from '../scenery.js?v=mycy11ya';
 
 const eight = f => Array.from({ length: 8 }, (_, i) => f(i, i % 2));
 /** sign: the top middle of each village's sign (the bottom middle on the far bank of the wide map); art: where its houses stand; k: their size. */

@@ -2,7 +2,7 @@
 // draws, it keeps the keyboard and screen readers, and a tap on the table does exactly what a tap on the flat board does.
 // Nothing of the 3D part is loaded until somebody asks for it; the choice is remembered for every game that has a table.
 //
-//   const table = tableView(el, { pane: '.sh-river', skin, load: () => import('./shoalhold/table.js?v=mycvrs1n'), state, tap });
+//   const table = tableView(el, { pane: '.sh-river', skin, load: () => import('./shoalhold/table.js?v=mycy11ya'), state, tap });
 //
 // On the big screen (tv.js) the table takes the whole room of the board, with the players in a row under it. Its switch is
 // tv.js's, through `el.table3d`; the mouse may turn the table, but nothing on it can be played from there.
@@ -37,7 +37,7 @@ export function tableView(el, { pane, skin = '', load, state, tap }) {
   async function open() {
     if (busy || on) return; busy = true; btn.disabled = true;
     try {
-      const [kit, game] = await Promise.all([import('../table/table3d.js?v=mycvrs1n'), load()]); if (gone) return;
+      const [kit, game] = await Promise.all([import('../table/table3d.js?v=mycy11ya'), load()]); if (gone) return;
       stage = document.createElement('div'); stage.className = 'tb-stage';
       stage.innerHTML = `<canvas aria-hidden="true"></canvas><p class="tb-tip">${W.tip}</p>`;
       bar = document.createElement('div'); bar.className = 'tb-tools'; bar.innerHTML = `${[['near', W.near], ['far', W.far], ['turn', W.turn], ['top', W.top]].map(([k, t]) => `<button type="button" data-tb="${k}" aria-label="${t}" title="${t}">${I(ICON[k])}</button>`).join('')}`; 
