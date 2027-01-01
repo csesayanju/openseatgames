@@ -1,6 +1,6 @@
 // Fogbound's "Watch a round" (played by web/demo.js on the real board, through the real engine), as the smuggler: land cargo, slip away, get heard, run.
-import { setup, DROPS_TO_WIN, NIGHT_LENGTH, SAIL, FAST_SAILS } from './engine.js?v=myctotmw';
-import { seeded, others, NAMES } from '../demokit.js?v=myctotmw';
+import { setup, DROPS_TO_WIN, NIGHT_LENGTH, SAIL, FAST_SAILS } from './engine.js?v=mycvrs1n';
+import { seeded, others, NAMES } from '../demokit.js?v=mycvrs1n';
 
 const SAY = {
   '': {

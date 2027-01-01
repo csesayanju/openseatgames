@@ -1,7 +1,7 @@
 // Pollbury's "Watch a round" (played by web/demo.js on the real board, through the real engine): answer the town, win voters, hold a district, buy a favour.
-import { setup, DISTRICTS, HAND, STEP1 } from './engine.js?v=myctotmw';
-import { skinOf } from './view.js?v=myctotmw';
-import { seeded, others } from '../demokit.js?v=myctotmw';
+import { setup, DISTRICTS, HAND, STEP1 } from './engine.js?v=mycvrs1n';
+import { skinOf } from './view.js?v=mycvrs1n';
+import { seeded, others } from '../demokit.js?v=mycvrs1n';
 
 const SAY = {
   '': {

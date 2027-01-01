@@ -1,6 +1,6 @@
 // Tidemark's "Watch a round" (played by web/demo.js on the real board, through the real engine).
-import { setup, GOODS, ORDERS, setBonus, LEFTOVER } from './engine.js?v=myctotmw';
-import { seeded, others, ta } from '../demokit.js?v=myctotmw';
+import { setup, GOODS, ORDERS, setBonus, LEFTOVER } from './engine.js?v=mycvrs1n';
+import { seeded, others, ta } from '../demokit.js?v=mycvrs1n';
 
 const SAY = {
   '': {

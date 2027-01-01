@@ -2,8 +2,8 @@
 // the game's own bots: the share of those games a seat wins is its win chance there. A move is judged against the bots'
 // best ideas in the same position, over the same deals of everything that player could not see (games/redeal.js). No server and
 // no outside service: it runs in the player's browser (reviewworker.js), a little at a time, and gets surer as it goes on.
-import { redeal } from './games/redeal.js?v=myctotmw';
-import { dice, withDice } from './games/chance.js?v=myctotmw';
+import { redeal } from './games/redeal.js?v=mycvrs1n';
+import { dice, withDice } from './games/chance.js?v=mycvrs1n';
 
 const copy = x => (typeof structuredClone === 'function' ? structuredClone(x) : JSON.parse(JSON.stringify(x)));
 const same = (a, b) => canon(a) === canon(b);

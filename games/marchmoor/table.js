@@ -1,10 +1,10 @@
 // Marchmoor on a real table: every region is a piece of land cut to its own shape and painted in its owner's colour, and
 // the troops stand on it: a soldier for one, a banner bearer for five, a tower for ten. A picked region rises.
-import { REGIONS, PROVINCES, NEXT, FOLK } from './engine.js?v=myctotmw';
-import { MID, W, H, SIGN, SAIL, outline, linesOf } from './draw.js?v=myctotmw';
-import { SHAPES, OWN, dark, quad, stack } from '../../table/pieces.js?v=myctotmw';
-import { text, fitted, plate, dieTex, colours, on } from '../../table/paint.js?v=myctotmw';
-import { settle } from '../tableview.js?v=myctotmw';
+import { REGIONS, PROVINCES, NEXT, FOLK } from './engine.js?v=mycvrs1n';
+import { MID, W, H, SIGN, SAIL, outline, linesOf } from './draw.js?v=mycvrs1n';
+import { SHAPES, OWN, dark, quad, stack } from '../../table/pieces.js?v=mycvrs1n';
+import { text, fitted, plate, dieTex, colours, on } from '../../table/paint.js?v=mycvrs1n';
+import { settle } from '../tableview.js?v=mycvrs1n';
 
 const K = 0.095, TOP = 1.5, X = W * K / 2 + 1.6, Z = H * K / 2 + 1.6, P = ([x, y]) => [(x - W / 2) * K, (y - H / 2) * K];
 export const placeOf = r => { const [x, z] = P(MID[r]); return [x, TOP + 1, z]; };

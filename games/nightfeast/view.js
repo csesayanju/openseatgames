@@ -1,14 +1,14 @@
 // Nightfeast board for the Open Seat Games website. Draws the server's view and sends moves;
 // the server decides what is legal.
-import { panes } from '../panes.js?v=myctotmw';
-import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=myctotmw';
-import { dishArt } from './dishes.js?v=myctotmw';
-import { DISH_LORE, CRAVING_LORE } from './lore.js?v=myctotmw';
-import { BANGLA } from './bangla.js?v=myctotmw';
-import { DESI } from './desi.js?v=myctotmw';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=myctotmw';
-import { keyboard } from '../keys.js?v=myctotmw';
-import { mover, turnOf } from '../moves.js?v=myctotmw';
+import { panes } from '../panes.js?v=mycvrs1n';
+import { CN, CA, CARDS, CRAVINGS, PRICES, HAND, MAX_COINS, START_COINS, START_HAND, REST, SERVE_PAY, CRAVING_PTS, LEFTOVER, feastBonus, samplerBonus, platterKind, platterPoints, cravingsFor } from './engine.js?v=mycvrs1n';
+import { dishArt } from './dishes.js?v=mycvrs1n';
+import { DISH_LORE, CRAVING_LORE } from './lore.js?v=mycvrs1n';
+import { BANGLA } from './bangla.js?v=mycvrs1n';
+import { DESI } from './desi.js?v=mycvrs1n';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mycvrs1n';
+import { keyboard } from '../keys.js?v=mycvrs1n';
+import { mover, turnOf } from '../moves.js?v=mycvrs1n';
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

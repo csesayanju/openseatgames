@@ -1,7 +1,7 @@
 // Game night: one table for a whole evening. The server keeps the games to come and the running score (server/src/night.js);
 // here are the words, the picker for the games (home page, waiting room, results) and the score as a table. The words of
 // the big screen (tv.js) are here too, since the home page and the waiting room offer both.
-import { GAMES, W, pageLook, bnOn, lookName, bare, langHTML, esc, $ } from './core.js?v=myctotmw';
+import { GAMES, W, pageLook, bnOn, lookName, bare, langHTML, esc, $ } from './core.js?v=mycvrs1n';
 
 const WORDS = {
   '': {

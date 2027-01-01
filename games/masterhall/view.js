@@ -1,20 +1,20 @@
 // Masterhall board for the Open Seat Games website. Draws the server's view and sends moves; the server decides
 // what is legal. A turn: pick one of your workers, then a workshop (and a commission, to take or deliver one).
 // After a job at the top skill, pick the hall your new master joins.
-import { panes } from '../panes.js?v=myctotmw';
+import { panes } from '../panes.js?v=mycvrs1n';
 import {
   SHOPS, SHOP_NAME, HALLS, HALL_NAME, GOODS, TOP, SEATS, SQUEEZE, HIRE_COST, UNFINISHED, COINS_PER, ORDER_LIMIT, MAX_WORKERS, MIN_WORKERS, START_WORKERS, NO_SEAT,
   STORES_MORE, SCHOOL_START, PURSE_COINS, MAKERS_FREE, PATRON_POINTS, BONUS_MAX, STORES_PER, SCHOOL_PER, PURSE_PER, MAKERS_PER, PATRONS_PER,
   ORDERS, ORDER_NAME, kindOf, order, placesAt, seatsIn, idle, yieldOf, hireCost, entry, missing, blocked, hasHall, bonusEach, total,
-} from './engine.js?v=myctotmw';
-import { PROLOGUE, SHOP_LORE, HALL_LORE, ORDER_LORE, WORKERS } from './lore.js?v=myctotmw';
-import { DESI } from './desi.js?v=myctotmw';
-import { BANGLA } from './bangla.js?v=myctotmw';
-import { swapper, wantsEnglish } from '../reword.js?v=myctotmw';
-import { keyboard } from '../keys.js?v=myctotmw';
-import { sceneDefs, traveller } from '../scenery.js?v=myctotmw';
-import { SHAPES, CRAFT, landSVG, workersSVG, spot, walk } from './map.js?v=myctotmw';
-import { mover, turnOf } from '../moves.js?v=myctotmw';
+} from './engine.js?v=mycvrs1n';
+import { PROLOGUE, SHOP_LORE, HALL_LORE, ORDER_LORE, WORKERS } from './lore.js?v=mycvrs1n';
+import { DESI } from './desi.js?v=mycvrs1n';
+import { BANGLA } from './bangla.js?v=mycvrs1n';
+import { swapper, wantsEnglish } from '../reword.js?v=mycvrs1n';
+import { keyboard } from '../keys.js?v=mycvrs1n';
+import { sceneDefs, traveller } from '../scenery.js?v=mycvrs1n';
+import { SHAPES, CRAFT, landSVG, workersSVG, spot, walk } from './map.js?v=mycvrs1n';
+import { mover, turnOf } from '../moves.js?v=mycvrs1n';
 
 const s1 = n => (n === 1 ? '' : 's');
 const pc = n => `${n} piece${s1(n)}`, cn = n => `${n} coin${s1(n)}`;

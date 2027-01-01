@@ -1,7 +1,7 @@
 // Illustrated How to play slides for Sootwater (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). The pictures are small made-up stretches of the Vale.
-import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=myctotmw';
-import { ICONS, PCOL } from './view.js?v=myctotmw';
+import { TILES, ROMAN, LOAN, LOAN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, PORT_LINK } from './engine.js?v=mycvrs1n';
+import { ICONS, PCOL } from './view.js?v=mycvrs1n';
 
 /** Inline copy of an icon from the board's sprite, so each picture stands on its own. */
 const glyph = name => (ICONS.match(new RegExp(`id="iv-i-${name}" viewBox="0 0 24 24">([\\s\\S]*?)</symbol>`)) || [, ''])[1];
@@ -95,9 +95,9 @@ export const slides = [
   },
 ];
 
-import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=myctotmw';
-import { BANGLA, TOWN_BN } from './bangla.js?v=myctotmw';
-import { wantsEnglish } from '../reword.js?v=myctotmw';
+import { SLIDES_DESI, CAPS_DESI } from './desi.js?v=mycvrs1n';
+import { BANGLA, TOWN_BN } from './bangla.js?v=mycvrs1n';
+import { wantsEnglish } from '../reword.js?v=mycvrs1n';
 
 // The Bangla look's slides, written in Bengali, in the same order as `slides`.
 const SLIDES_BN = [
