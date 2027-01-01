@@ -1,8 +1,8 @@
 // Farholm on a real table: a sea mat with the island on it, land that stands up, and villages, towns and roads as wooden
 // pieces. What a player has not built yet lies in front of them. The piece you are about to place hovers over its spot.
-import { HEXES, VERTS, EDGES, PIECES, HARBOUR_RATE, GOOD_RATE, count, roadsOf, points, actors, pips } from './engine.js?v=my93iful';
-import { text, plate, badge, dieTex, colours } from '../../table/paint.js?v=my93iful';
-import { settle } from '../tableview.js?v=my93iful';
+import { HEXES, VERTS, EDGES, PIECES, HARBOUR_RATE, GOOD_RATE, count, roadsOf, points, actors, pips } from './engine.js?v=myctotmw';
+import { text, plate, badge, dieTex, colours } from '../../table/paint.js?v=myctotmw';
+import { settle } from '../tableview.js?v=myctotmw';
 
 const wx = x => (x - 3) * 4.33, wz = y => (y - 7.5) * 2.5, TOP = 1.9;
 const P = VERTS.map(v => [wx(v.x), wz(v.y)]), M = EDGES.map(e => [(P[e.a][0] + P[e.b][0]) / 2, (P[e.a][1] + P[e.b][1]) / 2]), TURN = EDGES.map(e => Math.atan2(P[e.a][1] - P[e.b][1], P[e.b][0] - P[e.a][0]));

@@ -1,7 +1,7 @@
 // Deedham's "Watch a round" (played by web/demo.js on the real board, through the real engine): walk, complete a district, win an auction, build, pay rent.
-import { setup, DEEDS, GROUPS, WAGE, TOP, OFFERS } from './engine.js?v=my93iful';
-import { skinOf } from './view.js?v=my93iful';
-import { seeded, others } from '../demokit.js?v=my93iful';
+import { setup, DEEDS, GROUPS, WAGE, TOP, OFFERS } from './engine.js?v=myctotmw';
+import { skinOf } from './view.js?v=myctotmw';
+import { seeded, others } from '../demokit.js?v=myctotmw';
 
 const SAY = {
   '': {

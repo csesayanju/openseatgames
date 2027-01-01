@@ -1,9 +1,9 @@
 // Illustrated How to play slides for Farholm (shown by tour.js beside the part of the board each one is about, `sel`,
 // or on the How to play page beside the matching rule, `page`). Each look has its own titles and texts; the pictures
 // are drawn by the board itself.
-import { HEXES, VERTS, EDGES, COST, WIN, QUICK_WIN, RATE, HARBOUR_RATE, GOOD_RATE, HAND_SAFE, OFFERS, ROAD_MIN, GUARD_MIN, TITLE_POINTS } from './engine.js?v=my93iful';
-import { skinOf, islandSVG, costChips, die } from './view.js?v=my93iful';
-import { wantsEnglish } from '../reword.js?v=my93iful';
+import { HEXES, VERTS, EDGES, COST, WIN, QUICK_WIN, RATE, HARBOUR_RATE, GOOD_RATE, HAND_SAFE, OFFERS, ROAD_MIN, GUARD_MIN, TITLE_POINTS } from './engine.js?v=myctotmw';
+import { skinOf, islandSVG, costChips, die } from './view.js?v=myctotmw';
+import { wantsEnglish } from '../reword.js?v=myctotmw';
 
 const row = (inner, gap = 10) => `<div class="ht-row" style="gap:${gap}px">${inner}</div>`;
 const col = (inner, cap) => `<div class="ht-col">${inner}<span class="ht-cap">${cap}</span></div>`;

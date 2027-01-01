@@ -4,7 +4,7 @@
 //
 //   const t = tape();  t.keep(m, changed)   every table, as it comes · t.steps() how many moves there are to show
 //   playBack({ from, steps, id, skin, name, look, onClose })
-import { phoneBoard } from './phone.js?v=my93iful';
+import { phoneBoard } from './phone.js?v=myctotmw';
 const WORDS = {
   '': { title: 'What happened', close: 'Close', pause: 'Pause', go: 'Play', next: 'Next', of: (a, b) => `Move ${a} of ${b}`, back: 'Back to the game', again: 'Watch again' },
   desi: { title: 'Kya hua?', close: 'Band karo', pause: 'Roko', go: 'Chalao', next: 'Aage', of: (a, b) => `${b} mein se chaal ${a}`, back: 'Game par wapas', again: 'Phir se dekho' },

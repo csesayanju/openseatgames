@@ -1,16 +1,16 @@
 // Marchmoor board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The moor is one SVG (draw.js): tap a region, set how many troops, and confirm with the button under the map or a second tap.
-import { panes } from '../panes.js?v=my93iful';
+import { panes } from '../panes.js?v=myctotmw';
 import { REGIONS, PROVINCES, NEXT, ROUNDS, QUICK_ROUNDS, LAND, CROWN, CARDS, SAME, MIXED, HAND_MAX, PER_TROOP, MIN_TROOPS, BACK_TROOPS, FOLK, FOLK_TROOPS,
-  actor, income, landOf, provincesOf, troopsOf, targets, joined, landings, setWorth, odds } from './engine.js?v=my93iful';
-import { moorSVG, markOf, esc, DEFS, MID, W, H } from './draw.js?v=my93iful';
-import { PROLOGUE, STORIES } from './lore.js?v=my93iful';
-import { DESI } from './desi.js?v=my93iful';
-import { BANGLA } from './bangla.js?v=my93iful';
-import { swapper, wantsEnglish } from '../reword.js?v=my93iful';
-import { keyboard } from '../keys.js?v=my93iful';
-import { mover, turnOf } from '../moves.js?v=my93iful';
-import { tableView } from '../tableview.js?v=my93iful';
+  actor, income, landOf, provincesOf, troopsOf, targets, joined, landings, setWorth, odds } from './engine.js?v=myctotmw';
+import { moorSVG, markOf, esc, DEFS, MID, W, H } from './draw.js?v=myctotmw';
+import { PROLOGUE, STORIES } from './lore.js?v=myctotmw';
+import { DESI } from './desi.js?v=myctotmw';
+import { BANGLA } from './bangla.js?v=myctotmw';
+import { swapper, wantsEnglish } from '../reword.js?v=myctotmw';
+import { keyboard } from '../keys.js?v=myctotmw';
+import { mover, turnOf } from '../moves.js?v=myctotmw';
+import { tableView } from '../tableview.js?v=myctotmw';
 
 const s1 = n => (n === 1 ? '' : 's');
 
@@ -294,7 +294,7 @@ export function mount(el, ctx) {
   }
   const onKey = e => { if (e.key !== 'Escape') return; if (lore !== null) { lore = null; renderSheet(); } else if (sel >= 0 || march || show >= 0) { reset(); show = -1; if (snap) render(); } };
   el.addEventListener('click', onClick);
-  if (ctx.table) table = tableView(el, { pane: '.mm-moor', skin: LOOK ? ctx.skin : '', load: () => import('./table.js?v=my93iful'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.mm-reg:focus-visible')?.dataset.at ?? -1) }, tap(r) { if (mine()) { show = -1; pick(r); } } });
+  if (ctx.table) table = tableView(el, { pane: '.mm-moor', skin: LOOK ? ctx.skin : '', load: () => import('./table.js?v=myctotmw'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.mm-reg:focus-visible')?.dataset.at ?? -1) }, tap(r) { if (mine()) { show = -1; pick(r); } } });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 
