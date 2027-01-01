@@ -1,7 +1,7 @@
 // The game boxes' covers. Everywhere a box is shown it is a ready picture (boxes/<game>.webp, made by tools/boxes.mjs from
 // the drawings in covers-live.js), because the paper shadows are slow to paint twenty-two at a time. The live, moving
 // drawing is fetched and laid over it on the box under the mouse and on a box that stands open (class "play").
-import { META } from './games/meta.js?v=mycvrs1n';
+import { META } from './games/meta.js?v=mycy11ya';
 const P = (d, f) => `<path d="${d}" fill="${f}"/>`, rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 /** The look's own border round a cover: truck-art scallops for Desi, alpona vines for Bangla. */
 const FRAME = {
@@ -12,7 +12,7 @@ const frame = look => (FRAME[look] ? FRAME[look]() : ''), lookNow = () => docume
 const V = new URL(import.meta.url).search;
 let live = null;
 async function enliven(still, cls) {
-  live ||= import('./covers-live.js?v=mycvrs1n').catch(() => (live = null)); const m = await live;
+  live ||= import('./covers-live.js?v=mycy11ya').catch(() => (live = null)); const m = await live;
   if (m && still.isConnected && !still.parentNode.querySelector('.pf-live')) still.insertAdjacentHTML('afterend', m.liveCover(still.dataset.cover, frame(lookNow()), 'pf-live ' + cls));
 }
 if (typeof document !== 'undefined') document.addEventListener('pointerover', e => {

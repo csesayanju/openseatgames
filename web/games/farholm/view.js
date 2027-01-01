@@ -1,18 +1,18 @@
 // Farholm board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The island is one SVG; places are picked by tap and confirmed with a second tap or the button under the map.
 // Trading is the shared panel in ../tradeview.js.
-import { panes } from '../panes.js?v=mycvrs1n';
+import { panes } from '../panes.js?v=mycy11ya';
 import { HEXES, VERTS, EDGES, GOODS, COST, CARDS, PIECES, OFFERS, HAND_SAFE, ROAD_MIN, GUARD_MIN, TITLE_POINTS, RATE, HARBOUR_RATE, GOOD_RATE, DUEL_RATE, WIN, QUICK_WIN, BANK_SHOWN,
-  actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=mycvrs1n';
-import { PROLOGUE, STORIES } from './lore.js?v=mycvrs1n';
-import { DESI } from './desi.js?v=mycvrs1n';
-import { BANGLA } from './bangla.js?v=mycvrs1n';
-import { covers, sizeOf } from '../trade.js?v=mycvrs1n';
-import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=mycvrs1n';
-import { swapper, wantsEnglish } from '../reword.js?v=mycvrs1n';
-import { keyboard } from '../keys.js?v=mycvrs1n';
-import { still, fly, bump, tumble } from '../motion.js?v=mycvrs1n';
-import { tableView } from '../tableview.js?v=mycvrs1n';
+  actors, spots, victims, playable, points, openPoints, rates, roadLength, roadsOf, count, badBank, pips } from './engine.js?v=mycy11ya';
+import { PROLOGUE, STORIES } from './lore.js?v=mycy11ya';
+import { DESI } from './desi.js?v=mycy11ya';
+import { BANGLA } from './bangla.js?v=mycy11ya';
+import { covers, sizeOf } from '../trade.js?v=mycy11ya';
+import { tradeDesk, TRADE_CSS, TRADE_WORDS } from '../tradeview.js?v=mycy11ya';
+import { swapper, wantsEnglish } from '../reword.js?v=mycy11ya';
+import { keyboard } from '../keys.js?v=mycy11ya';
+import { still, fly, bump, tumble } from '../motion.js?v=mycy11ya';
+import { tableView } from '../tableview.js?v=mycy11ya';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -442,7 +442,7 @@ export function mount(el, ctx) {
   }
   const onKey = e => { if (e.key !== 'Escape') return; if (lore !== null) { lore = null; renderSheet(); } else if (mode || ask || sel.v !== undefined || sel.h !== undefined) { reset(); render(); } };
   el.addEventListener('click', onClick);
-  if (ctx.table) table = tableView(el, { pane: '.fh-island', skin: ctx.skin || '', load: () => import('./table.js?v=mycvrs1n'), state: () => { const d = el.querySelector('.fh-map :focus-visible')?.dataset; return onTable && { ...onTable, focus: d ? (d.v !== undefined ? `v${d.v}` : d.e !== undefined ? `e${d.e}` : d.h !== undefined ? `h${d.h}` : '') : '' }; }, tap: k => pick(k[0], +k.slice(1)) });
+  if (ctx.table) table = tableView(el, { pane: '.fh-island', skin: ctx.skin || '', load: () => import('./table.js?v=mycy11ya'), state: () => { const d = el.querySelector('.fh-map :focus-visible')?.dataset; return onTable && { ...onTable, focus: d ? (d.v !== undefined ? `v${d.v}` : d.e !== undefined ? `e${d.e}` : d.h !== undefined ? `h${d.h}` : '') : '' }; }, tap: k => pick(k[0], +k.slice(1)) });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 

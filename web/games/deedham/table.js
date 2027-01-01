@@ -1,8 +1,8 @@
 // Deedham on a real table: the lane as a wooden board with painted deeds, houses that grow a storey at a time, and people
 // who walk it step by step. In the middle lies the town with the dice; everyone's coins stand in stacks before them.
-import { SPACES, DEEDS, N, rentOf, actors } from './engine.js?v=mycvrs1n';
-import { placeOf } from './view.js?v=mycvrs1n';
-import { text, fitted, plate, badge, dieTex, colours, on } from '../../table/paint.js?v=mycvrs1n';
+import { SPACES, DEEDS, N, rentOf, actors } from './engine.js?v=mycy11ya';
+import { placeOf } from './view.js?v=mycy11ya';
+import { text, fitted, plate, badge, dieTex, colours, on } from '../../table/paint.js?v=mycy11ya';
 
 const THEMES = {
   '': { wood: '#A8713F', edge: '#6E4426', lane: '#D9C9A6', green: '#9DB77B', water: ['#4F8FA8', '#7DB4C6'], cell: '#FFFDF7', corner: '#F1E0B8', leaf: '#4B7A3E', tree: 'tree', roofs: ['#A9512B', '#35508F', '#8F2338', '#4B7A25', '#8B3F78'] },

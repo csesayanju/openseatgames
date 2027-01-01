@@ -13,7 +13,7 @@ const WORDS = {
   desi: { kicker: n => `${n}: ek round dekho`, skip: 'Chhodo', pause: 'Roko', go: 'Chalao', next: 'Aage', of: (a, b) => `${b} mein se ${a} · tum ho Mira`, endH: 'Bas, yahi hai game', end: 'Ab tumhari baari.', play: 'Chalo, khelte hain!', again: 'Phir se dekho', rules: 'Rules dekho', you: 'Mira' },
   bangla: { kicker: n => `${n}: এক রাউন্ড দেখো`, skip: 'থাক', pause: 'থামাও', go: 'চালাও', next: 'এগোও', of: (a, b) => `${b} ধাপের ${a} · তুমি মীরা`, endH: 'ব্যস, এই হল খেলা', end: 'এবার তোমার পালা।', play: 'চলো খেলি', again: 'আবার দেখো', rules: 'নিয়ম দেখো', you: 'মীরা' },
 };
-import { NAMES } from './games/demokit.js?v=mycvrs1n';
+import { NAMES } from './games/demokit.js?v=mycy11ya';
 const HAND = '<svg viewBox="0 0 48 56" width="48" height="56"><path d="M17 5a5 5 0 0 1 10 0v18l1-1a5 5 0 0 1 8 2 5 5 0 0 1 8 4v11c0 9-6 15-14 15h-3c-5 0-8-2-11-6L4 34c-3-5 3-9 7-6l6 6z" fill="#fff" stroke="#14110A" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 
 let open = null;
@@ -25,9 +25,9 @@ export async function playDemo({ id, skin = '', name = '', english = false, onCl
   const look = english && skin === 'bangla' ? '' : skin, W = WORDS[look] || WORDS[''];
   let D, V, E;
   try {
-    [D, V, E] = await Promise.all([import(`./games/${id}/demo.js?v=mycvrs1n`), import(`./games/${id}/view.js?v=mycvrs1n`), import(`./games/${id}/engine.js?v=mycvrs1n`)]);
+    [D, V, E] = await Promise.all([import(`./games/${id}/demo.js?v=mycy11ya`), import(`./games/${id}/view.js?v=mycy11ya`), import(`./games/${id}/engine.js?v=mycy11ya`)]);
     if (!document.querySelector(`link[data-game="${id}"]`)) await new Promise(done => {
-      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`./games/${id}/${id}.css?v=mycvrs1n`, import.meta.url).href;
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`./games/${id}/${id}.css?v=mycy11ya`, import.meta.url).href;
       l.dataset.game = id; l.onload = l.onerror = done; document.head.appendChild(l);
     });
   } catch (e) { open = null; throw e; }

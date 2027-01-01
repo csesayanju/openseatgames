@@ -1,24 +1,24 @@
 // Open Seat Games website: shared data, words, helpers, sound controls and dialogs used by every page part.
-import { META } from './games/meta.js?v=mycvrs1n'; // names, players, time and blurbs only: each game's rules load when it is opened
-import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mycvrs1n';
-import { siteLook, applyLook, wordsFor } from './looks.js?v=mycvrs1n';
-import { isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mycvrs1n';
-import { busyTime } from './busy.js?v=mycvrs1n';
-import { DEMOS } from './games/demos.js?v=mycvrs1n';
-import { pageOf } from './games/pages.js?v=mycvrs1n';
+import { META } from './games/meta.js?v=mycy11ya'; // names, players, time and blurbs only: each game's rules load when it is opened
+import { play, isMuted, setMuted, getVolume, setVolume } from './sfx.js?v=mycy11ya';
+import { siteLook, applyLook, wordsFor } from './looks.js?v=mycy11ya';
+import { isMusicOn, setMusicOn, getMusicVolume, setMusicVolume, previewMusic } from './music.js?v=mycy11ya';
+import { busyTime } from './busy.js?v=mycy11ya';
+import { DEMOS } from './games/demos.js?v=mycy11ya';
+import { pageOf } from './games/pages.js?v=mycy11ya';
 export { pageOf };
 
 const styled = {};
 /** Load a game's stylesheet once, then its board module. */
 export function loadGame(id) {
-  const href = `games/${id}/${id}.css?v=mycvrs1n`;
+  const href = `games/${id}/${id}.css?v=mycy11ya`;
   if (![...document.styleSheets].some(s => (s.href || '').endsWith(href)) && !document.querySelector(`link[data-game="${id}"]`)) {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.game = id;
     styled[id] = new Promise(r => { l.onload = l.onerror = r; setTimeout(r, 4000); }); // the board waits for its styles, so it never shows undressed
     document.head.appendChild(l);
   }
   // the rules come with the board; keep them for working out whose turn it is
-  return Promise.all([import(`./games/${id}/view.js?v=mycvrs1n`), import(`./games/${id}/engine.js?v=mycvrs1n`), styled[id]])
+  return Promise.all([import(`./games/${id}/view.js?v=mycy11ya`), import(`./games/${id}/engine.js?v=mycy11ya`), styled[id]])
     .then(([view, engine]) => { GAMES[id].engine = engine; return view; });
 }
 
@@ -26,7 +26,7 @@ export function loadGame(id) {
 export function warmGame(id) {
   if (!GAMES[id]) return;
   GAMES[id].load().catch(() => {});
-  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import('./coach.js?v=mycvrs1n').catch(() => {}); import(`./games/${id}/howto.js?v=mycvrs1n`).catch(() => {}); }
+  if (lsGet('howto-' + id) !== '1') { tourMod().catch(() => {}); import('./coach.js?v=mycy11ya').catch(() => {}); import(`./games/${id}/howto.js?v=mycy11ya`).catch(() => {}); }
 }
 
 export const GAMES = {
@@ -302,7 +302,7 @@ export const busyHTML = (retryAt, more = '') => `<div class="pf-card pf-busy" ro
 export function setConn(text) { const c = $('conn'); document.documentElement.classList.toggle('pf-offline', !!text); if (text) { c.textContent = text; c.hidden = false; } else c.hidden = true; }
 
 /* ================= site tour ================= */
-export const tourMod = () => import('./tour.js?v=mycvrs1n');
+export const tourMod = () => import('./tour.js?v=mycy11ya');
 
 /* ================= sound ================= */
 export const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on

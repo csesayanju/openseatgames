@@ -1,8 +1,8 @@
 // Shoalhold on a real table: the river in a wooden tray, islands that stand out of the water, settlers and huts as wooden
 // pieces. What a family has not landed yet waits in its corner of the table, next to its name and the card it played.
-import { HEXES, HEX_NAME, N, SETTLERS, HUTS, cardDir, cardStrength, actors } from './engine.js?v=mycvrs1n';
-import { text, plate, badge as sign3, colours } from '../../table/paint.js?v=mycvrs1n';
-import { settle } from '../tableview.js?v=mycvrs1n';
+import { HEXES, HEX_NAME, N, SETTLERS, HUTS, cardDir, cardStrength, actors } from './engine.js?v=mycy11ya';
+import { text, plate, badge as sign3, colours } from '../../table/paint.js?v=mycy11ya';
+import { settle } from '../tableview.js?v=mycy11ya';
 
 const X = HEXES.map(h => 8.66 * (h.q + h.r / 2)), Z = HEXES.map(h => 7.5 * h.r), TOP = [0.55, 1.8, 2.8];
 const THEMES = {

@@ -5,7 +5,7 @@
 //   const dock = makeDock(boardEl);   dock.stop() when the board goes
 //
 // It looks for the confirm button the boards already have (`.primary` or `.go`, enabled) in an act row.
-import { PHONE } from './phone.js?v=mycvrs1n';
+import { PHONE } from './phone.js?v=mycy11ya';
 
 const GO = '.primary:not(:disabled),.go:not(:disabled)', ROW = '[data-r="act"],[class*="actrow"],[class$="-act"],[class*="-act "],[class$="-acts"]', AWAY = '[role="dialog"],[class$="-sheet"],.pf-dock,[hidden]';
 
