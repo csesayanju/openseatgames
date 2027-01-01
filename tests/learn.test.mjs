@@ -16,7 +16,9 @@ for (const id of Object.keys(CARD)) {
     assert.equal((look ? h.skinned(look) : h.slides).length, count);
   }
   for (const s of Object.values(LESSON[id])) assert.ok(s > 0 && s < count, `${id}: no slide ${s}`);
-  const seats = Math.max(2, g.meta.minPlayers), s = g.setup(Array.from({ length: seats }, () => ({})), Math.random, { quick: !!g.meta.quick }), seen = [], t0 = Date.now();
+  const need = Math.min(4, count - 2); let seen = [];
+  for (let game = 0; game < 6 && (!game || seen.length < need); game++) { // a game can be over in a few moves (a smuggler caught at once): then another
+  const seats = Math.max(2, g.meta.minPlayers), s = g.setup(Array.from({ length: seats }, () => ({})), Math.random, { quick: !!g.meta.quick }), t0 = Date.now(); seen = [];
   for (let i = 0; i < 4000 && !g.isOver(s) && Date.now() - t0 < 1500; i++) {
     const on = g.actors ? g.actors(s) : [g.actor(s)], p = on[0];
     if (p === 0 && seen.length < count - 1) {
@@ -26,7 +28,8 @@ for (const id of Object.keys(CARD)) {
     }
     const err = g.applyMove(s, p, g.botMove(s, p)); assert.ok(!err, `${id}: ${err}`);
   }
-  assert.ok(seen.length >= Math.min(4, count - 2), `${id}: only ${seen} taught`); n++;
+  }
+  assert.ok(seen.length >= need, `${id}: only ${seen} taught`); n++;
   if (process.argv.includes('--show')) console.log(id, seen.join(' '), `of ${count - 1}`);
 }
 // A quick game has its own target: the short guide and the slides must name both, in every look.

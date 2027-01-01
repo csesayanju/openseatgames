@@ -4,7 +4,7 @@
 // with no move of their own come up in between, one a turn. '*' stands for a game whose moves have no kind.
 export const LESSON = {
   dawnchalk: { '*': 1 }, deedham: { roll: 1, buy: 2, auction: 2, bid: 2, build: 4, offer: 5, sell: 6, pledge: 6 }, emberdeep: { dig: 1, haul: 3, peek: 4 },
-  farholm: { start: 1, roll: 2, road: 3, village: 3, town: 3, offer: 4, bank: 5, gale: 6, lose: 6, buy: 7, play: 7 }, floodward: { lamp: 2, send: 3, store: 3 }, fogbound: { sail: 2, patrol: 4 },
+  farholm: { start: 1, roll: 2, road: 3, village: 3, town: 3, offer: 4, bank: 5, gale: 6, lose: 6, buy: 7, play: 7 }, floodward: { lamp: 2, dark: 2, send: 3, store: 3 }, fogbound: { sail: 2, patrol: 4 },
   footlight: { playall: 1, play: 1, move: 2, buy: 3, stage: 4, end: 5 }, glasshouse: { take: 1, buy: 2, reserve: 4 }, glimpse: { first: 2, last: 3 }, hopnight: { pick: 1, sign: 4, shortcut: 5 },
   ironvale: { build: 1, link: 4, sell: 5, loan: 6 }, kitefall: { bid: 2, play: 3 }, loomhall: { '*': 1 }, marchmoor: { place: 1, attack: 2, set: 4, move: 5 }, masterhall: { work: 1, retire: 3 },
   nightfeast: { take: 1, serve: 2, rest: 5 }, pollbury: { answer: 1, win: 2, swap: 5, move: 5, favour: 6, play: 6 }, railspan: { keep: 1, open: 2, deck: 2, claim: 3, tickets: 6 },
