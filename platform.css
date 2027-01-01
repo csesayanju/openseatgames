@@ -872,6 +872,22 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 /* what the others did, played again (replay.js) */
 .pf-turnrow{display:flex;align-items:center;gap:10px;margin:0 0 8px;min-height:36px}
 .pf-turnrow .pf-turnline{flex:1 1 auto;min-width:0;margin:0}
+/* a laptop: the button that finishes your move floats at the bottom edge while its own place is off the screen (dock.js) */
+.pf-dock{position:fixed;bottom:10px;z-index:12;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;box-sizing:border-box;background:var(--pane,var(--panel,var(--pf-surface)));border:1px solid var(--line,var(--pf-line));border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0 / .4)}
+.pf-dock[hidden]{display:none}
+.pf-dock>button{margin:0!important;position:static!important}
+/* and the board starts higher up: the suggestions side by side, less air above them */
+@media (min-width:900px){
+  .pf-hints:not(.pf-coach) ol{flex-direction:row;flex-wrap:wrap;gap:6px 26px;list-style-position:inside;padding-left:0}
+  .pf-hints:not(.pf-coach) li{padding:0}
+}
+@media (min-width:900px) and (max-height:860px){
+  .pf-ingame.pf-main{padding-block:10px 32px;gap:8px}
+  .pf-ingame .pf-turnrow{margin-bottom:6px;min-height:30px}
+  .pf-ingame .pf-hints:not(.pf-coach){display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;padding:6px 14px;margin-bottom:8px}
+  .pf-ingame .pf-hints:not(.pf-coach)[hidden]{display:none}
+  .pf-ingame .pf-hints:not(.pf-coach) h2{margin:0}
+}
 .pf-replaybtn{flex:none;height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;border-color:var(--pf-accent);white-space:nowrap}
 .pf-replaybtn[hidden]{display:none}
 .pf-replay .pf-replay-t{min-height:4.2em;max-height:30dvh;overflow:auto;font-size:17px;line-height:1.4;font-weight:600}

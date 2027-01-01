@@ -210,10 +210,12 @@ export function rememberCrew(names, game, code) {
   lsSet('crews', JSON.stringify([{ key, names, game, code, at: Date.now() }, ...rest].slice(0, CREWS_MAX)));
 }
 export function forgetCrew(key) { lsSet('crews', JSON.stringify(crews().filter(c => c.key !== key))); }
-/** Bot levels: Easy, Medium (the default) or Hard; the last pick is remembered. */
+/** Bot levels: Easy (the default), Medium or Hard; the last pick is remembered. 'first' is the gentle one for a first game (levels.js). */
 export const LEVELS_BOT = ['easy', 'medium', 'hard'];
-export const botLevel = () => (LEVELS_BOT.includes(lsGet('level')) ? lsGet('level') : 'medium');
-export const levelChips = (cur, attr) => `<span class="pf-note" style="width:100%;max-width:none">${W.levelQ}</span>${LEVELS_BOT.map(l => `<button type="button" class="pf-chip" ${attr}="${l}" aria-pressed="${l === cur}">${W.lv[l]}</button>`).join('')}`;
+export const botLevel = () => (LEVELS_BOT.includes(lsGet('level')) ? lsGet('level') : 'easy');
+/** Your first game of a title, on this device: never finished, and never set up by yourself (a player who always picks the strongest bots gets those). */
+export const newTo = id => lsGet('done-' + id) !== '1' && !lsGet('bots-' + id) && lsGet('level') !== 'hard';
+export const levelChips = (cur, attr, fresh) => `<span class="pf-note" style="width:100%;max-width:none">${W.levelQ}</span>${[...(fresh || cur === 'first' ? ['first'] : []), ...LEVELS_BOT].map(l => `<button type="button" class="pf-chip" ${attr}="${l}" aria-pressed="${l === cur}">${W.lv[l]}</button>`).join('')}`;
 export const sideChips = (id, cur, attr) => `<span class="pf-note" style="width:100%;max-width:none">${W.sideQ}</span>${['', ...SIDES[id]].map(s => `<button type="button" class="pf-chip" ${attr}="${s}" aria-pressed="${s === cur}">${s ? W.sides[s] : W.sideAny}</button>`).join('')}`;
 /** The look on screen: the player's site look, or at a table the table's own. W holds the app's words in that look. */
 /** The static home-page footer (English in the HTML, for search engines) in the look's words, and back to English for
