@@ -219,6 +219,7 @@ function hatHTML(style, hair) {
   }
 }
 const PROP = {
+  fern: '<path d="M34 40c0-5-.5-9 1.500-14" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.3" fill="none"/><path d="M34 37l-4.500-2.500M34 34l-4-2.500M34.300 31l-3-2.500M34 37l4.500-2M34.200 34l4-2.500M34.600 31l3-2.500" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.500" stroke-linecap="round" fill="none"/>',
   seed: '<rect x="30" y="29" width="8" height="10" rx="1.5" fill="#D9C59A"/><path d="M30 32h8" stroke="#A8834A"/><circle cx="34" cy="35.5" r="1.4" fill="#86532F"/>',
   flower: `<path d="M34 39v-9" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.3"/>${petals(34, 28, 5, 2.2, 1.5, 0, 'fill="#6E8FD8"')}<circle cx="34" cy="28" r="1.2" fill="#F2C04A"/>`,
   orchid: `<path d="M33 39c0-4 1-7 3-9" style="stroke:var(--leaf,#3F8A55)" stroke-width="1.3" fill="none"/>${petals(36, 28, 3, 2.6, 1.4, 0, 'fill="#E8D8F0"')}<circle cx="36" cy="28.5" r="1.1" fill="#C2412D"/>`,

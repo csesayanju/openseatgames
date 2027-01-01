@@ -103,6 +103,10 @@ for (const n of [2, 3, 4]) for (let i = FIRST; i < FIRST + GAMES; i++) {
   check(G.isOver(s), `${n} players, game ${i} finished`);
   check(totals(s) === sum, `${n} players, game ${i}: no element lost`);
 }
+{ // every visitor's portrait has all its parts
+  const { natPortrait } = await import('../web/games/glasshouse/plants.js');
+  Object.keys(G.NATS).forEach(id => check(!/undefined|NaN/.test(natPortrait(+id.slice(1))), `portrait ${id} is whole`));
+}
 if (failed) { console.log(`\n${failed} check(s) failed`); process.exit(1); }
 console.log(`OK glasshouse: ${GAMES * 3} bot games, ${moves} moves, none refused, ${passes} passes, ${blocked} ended with everyone stuck`);
 process.exit(0);
