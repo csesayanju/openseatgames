@@ -10,6 +10,7 @@ import { DEMOS } from './games/demos.js?v=mycvrs1n';
 import { still } from './games/motion.js?v=mycvrs1n';
 import { wantsEnglish } from './games/reword.js?v=mycvrs1n';
 import { phoneBoard } from './phone.js?v=mycvrs1n';
+import { makeDock } from './dock.js?v=mycvrs1n';
 import { tape, playBack, closeReplay } from './replay.js?v=mycvrs1n';
 import { nightWords, planChips, togglePlan, timeLine, scoreHTML, listHTML, gameNo, champLine, nextName, askTV } from './night.js?v=mycvrs1n';
 import { tvPanel } from './tv.js?v=mycvrs1n';
@@ -46,7 +47,7 @@ export function roomView(code, key = '', big = false) {
   let shownResults = '', pickOpen = false, settingsOpen = false, resultHead = '';
   // move timer and last move: server clock offset, the last move seen, log lines added since your own last move
   let clockOff = 0, lastN = 0, warned = 0; const fresh = new Set();
-  const past = tape(); let phone = null; // the others' moves since yours (replay.js); the board's tabs on a phone (phone.js)
+  const past = tape(); let phone = null, dock = null; // (dock.js: the confirm button on a laptop) the others' moves since yours (replay.js); the board's tabs on a phone (phone.js)
   let heard = [], scores = null; // the others' newest log lines (copies, to read out), and the last scores read out
   const clockTimer = setInterval(() => { if (mode === 'game') renderTurn(); }, 1000);
 
@@ -341,7 +342,7 @@ export function roomView(code, key = '', big = false) {
       gameMod = mod;
       if (big || !m.room.tv) startMusic(lookName(m.room.game, m.room.skin) ? m.room.skin : m.room.game);
       gameView = mod.mount(gameEl, { send: sendMove, command: send, toast, table: true, skin: m.room.skin || '' });
-      if (tv) tv.board(gameEl); else phone = phoneBoard(gameEl, m.room.game, guideLook(), main);
+      if (tv) tv.board(gameEl); else { phone = phoneBoard(gameEl, m.room.game, guideLook(), main); dock = makeDock(gameEl); }
       setTourButton(true);
       // First time this device plays this game: show the illustrated How to play once the board has drawn.
       if (m.room.you >= 0 && lsGet(`howto-${m.room.game}`) !== '1') setTimeout(() => { if (alive && mode === 'game') gameTour(); }, 600);
@@ -555,6 +556,7 @@ export function roomView(code, key = '', big = false) {
       return;
     }
     if (!rk || !rk.length) { el.hidden = true; el.innerHTML = ''; shownResults = ''; pickOpen = false; record = stats = null; asked = ''; return; }
+    if (r.you >= 0 && !r.stopped) lsSet('done-' + r.game, '1'); // no longer new to this game (newTo in core.js)
     if (r.review === 'yes') askRecord(r);
     const name = i => (r.seats[i] ? r.seats[i].name : '?'), top = rk[0].points;
     // the engine's order already applies its tie-breaks; only games that mark winners (shared wins, teams) can have several
@@ -730,7 +732,7 @@ export function roomView(code, key = '', big = false) {
   function startCoach() {
     const r = snap.room, id = r.game, look = guideLook(), name = guideName();
     sessionStorage.setItem('osg-learn', code);
-    if (r.isHost && alone()) { if (!r.hints) send({ t: 'hints', on: true }); if (r.level !== 'easy') send({ t: 'level', level: 'easy' }); }
+    if (r.isHost && alone()) { if (!r.hints) send({ t: 'hints', on: true }); if (r.level !== 'first') send({ t: 'level', level: 'first' }); }
     Promise.all([import('./coach.js?v=mycvrs1n'), import(`./games/${id}/howto.js?v=mycvrs1n`)]).then(([c, h]) => {
       if (!alive || mode !== 'game' || snap.room.game !== id) return;
       coach = c.makeCoach({ id, code, look, name, slides: look && h.skinned ? h.skinned(look) : h.slides }); renderHints(); seeCoach();
@@ -780,7 +782,7 @@ export function roomView(code, key = '', big = false) {
     clearTimeout(tasteTimer); startMusic(theme);
     tasteTimer = setTimeout(() => { if (mode === 'lobby') stopMusic(); }, 3000);
   }
-  function teardownGame() { coach = null; closeReplay(); past.clear(); if (phone) phone.destroy(); phone = null; const gd = $('pf-guide'); if (gd) gd.remove(); closeReveal(); if (document.querySelector('.pf-review')) import('./review.js?v=mycvrs1n').then(x => x.closeReview()).catch(() => {}); record = stats = null; asked = ''; hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=mycvrs1n').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
+  function teardownGame() { coach = null; closeReplay(); past.clear(); if (phone) phone.destroy(); phone = null; if (dock) dock.stop(); dock = null; const gd = $('pf-guide'); if (gd) gd.remove(); closeReveal(); if (document.querySelector('.pf-review')) import('./review.js?v=mycvrs1n').then(x => x.closeReview()).catch(() => {}); record = stats = null; asked = ''; hold('tour', false); main.classList.remove('pf-ingame'); stopMusic(); gameMod = null; lastSeq = null; setTourButton(false); tourMod().then(t => t.closeTour()).catch(() => {}); if (document.querySelector('.pf-demo')) import('./demo.js?v=mycvrs1n').then(d => d.closeDemo()); toldTurns.clear(); moment = null; if (gameView) { gameView.destroy(); gameView = null; } gameEl = null; }
 
   function skinPicker(r, g) {
     const ks = g ? (g.meta.skins || []).filter(k => LOOKS[k] && LOOKS[k].games[r.game]) : [];
@@ -883,7 +885,7 @@ export function roomView(code, key = '', big = false) {
     const a = t.dataset.act;
     if (t.dataset.shortgame !== undefined) { const on = t.getAttribute('aria-pressed') !== 'true'; lsSet('quick-' + snap.room.game, on ? '1' : ''); send({ t: 'quick', on }); return; }
     if (t.dataset.tmr !== undefined) { send({ t: 'timer', sec: +t.dataset.tmr }); return; }
-    if (t.dataset.blvl) { lsSet('level', t.dataset.blvl); send({ t: 'level', level: t.dataset.blvl }); return; }
+    if (t.dataset.blvl) { if (t.dataset.blvl !== 'first') lsSet('level', t.dataset.blvl); send({ t: 'level', level: t.dataset.blvl }); return; }
     if (t.dataset.myside !== undefined) { lsSet('side-' + snap.room.game, t.dataset.myside); send({ t: 'side', side: t.dataset.myside }); return; }
     if (a === 'review') { showReview(); return; }
     if (a === 'nextgame') { plan = null; t.disabled = true; setTimeout(() => { t.disabled = false; }, 1500); send({ t: 'next' }); return; }

@@ -3,7 +3,7 @@ import { wordsIn } from './coach.js?v=mycvrs1n';
 import { cover } from './covers.js?v=mycvrs1n';
 import { dailyArt, weeklyArt, nightArt, GROUP_ART } from './homeart.js?v=mycvrs1n';
 import { deviceId, track } from './stats.js?v=mycvrs1n';
-import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML, PID } from './core.js?v=mycvrs1n';
+import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, newTo, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML, PID } from './core.js?v=mycvrs1n';
 import { nightWords, askNight, askTV, tellHost } from './night.js?v=mycvrs1n';
 import { busyAt, busyRecheck } from './busy.js?v=mycvrs1n';
 
@@ -44,13 +44,13 @@ function askBots(id, done, learn) {
   if ($('pf-ask')) return;
   const L = wordsIn(pageLook === 'bangla' && !bnOn() ? '' : pageLook);
   warmGame(id);
-  const g = GAMES[id], m = g.meta, best = bestBots(id), lo = Math.max(1, m.minPlayers - 1), hi = m.maxPlayers - 1;
+  const g = GAMES[id], m = g.meta, first = newTo(id), lo = Math.max(1, m.minPlayers - 1), best = first ? lo : bestBots(id), hi = m.maxPlayers - 1;
   // start from the players filter if it fits this game, else the last pick for this game, else the best number
   const fromFilter = wantPlayers && +wantPlayers - 1 >= lo && +wantPlayers - 1 <= hi ? +wantPlayers - 1 : 0;
   const last = +lsGet('bots-' + id);
   let pick = fromFilter || (last >= lo && last <= hi ? last : best);
   let side = SIDES[id] ? lsGet('side-' + id) || '' : '';
-  let level = botLevel(), short = !!m.quick && lsGet('quick-' + id) === '1';
+  let level = first ? 'first' : botLevel(), short = !!m.quick && (first || lsGet('quick-' + id) === '1'); // a first game: one gentle bot, the short version
   const name = (lookName(id, pageLook) || m.name).replace(/ \(.*\)$/, ''), time = bnOn() ? TIME_BN(m.time) : m.time;
   const box = document.createElement('div');
   box.id = 'pf-ask'; box.className = 'pf-ask';
@@ -60,7 +60,7 @@ function askBots(id, done, learn) {
     <h2 id="pf-ask-h">${langHTML(W.botsH(name))}</h2>
     <div class="pf-botchips" role="radiogroup" aria-label="${W.botsQ}"><span class="pf-note" style="width:100%;max-width:none">${W.botsQ}</span>${chips()}</div>
     ${SIDES[id] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(id, side, 'data-side')}</div>` : ''}
-    <div class="pf-botchips pf-levels" role="group" aria-label="${W.levelQ}">${levelChips(level, 'data-lvl')}</div>
+    <div class="pf-botchips pf-levels" role="group" aria-label="${W.levelQ}">${levelChips(level, 'data-lvl', first)}</div>
     ${quickChip(id, short, 'data-short')}
     <p class="pf-note" style="margin:0" id="pf-asktime">${esc(W.timeWith(timeFor(id, pick + 1, short), pick + 1))}</p>
     ${lsGet('howto-' + id) === '1' ? '' : `<button class="pf-learnbtn" type="button" data-ask="learn"><b>🎓 ${L.learn}</b><small>${L.learnSub}</small></button>`}
@@ -86,7 +86,7 @@ function askBots(id, done, learn) {
     const lv = e.target.closest('[data-lvl]'); if (lv) { level = lv.dataset.lvl; box.querySelectorAll('[data-lvl]').forEach(b => b.setAttribute('aria-pressed', String(b === lv))); }
     const sd = e.target.closest('[data-side]'); if (sd) { side = sd.dataset.side; box.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b === sd))); }
   });
-  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); lsSet('bots-' + id, String(pick)); if (SIDES[id]) lsSet('side-' + id, side); lsSet('level', level); if (m.quick) lsSet('quick-' + id, short ? '1' : ''); close(); done(pick, side, level, short); });
+  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (SIDES[id]) lsSet('side-' + id, side); if (level !== 'first') { lsSet('bots-' + id, String(pick)); lsSet('level', level); } if (m.quick && level !== 'first') lsSet('quick-' + id, short ? '1' : ''); close(); done(pick, side, level, short); });
   setTimeout(() => { const c = group.querySelector('[aria-checked="true"]'); if (c) c.focus(); }, 30);
 }
 /** A small pop-up asking for the player's name. Calls done(name) once they continue. */
@@ -129,6 +129,7 @@ function quickGame() {
 /** The settings Quick start uses for a game: the last pick from the bots picker, else the recommended ones. */
 function quickPlan(id) {
   const m = GAMES[id].meta, lo = Math.max(1, m.minPlayers - 1), hi = m.maxPlayers - 1, last = +lsGet('bots-' + id);
+  if (newTo(id)) return { bots: lo, side: '', level: 'first', short: !!m.quick };
   return { bots: last >= lo && last <= hi ? last : bestBots(id), side: SIDES[id] ? lsGet('side-' + id) || '' : '', level: botLevel(), short: !!m.quick && lsGet('quick-' + id) === '1' };
 }
 function quickStartHTML() {
@@ -284,8 +285,8 @@ export function homeView() {
       location.hash = b.code;
     } catch { toast(W.createFail); }
   }
-  /** A guided first game: as few easy bots as the game allows, its shorter version, and the coach (coach.js). */
-  const learn = id => create(id, Math.max(1, GAMES[id].meta.minPlayers - 1), '', 'easy', !!GAMES[id].meta.quick, false, true);
+  /** A guided first game: as few gentle bots as the game allows, its shorter version, and the coach (coach.js). */
+  const learn = id => create(id, Math.max(1, GAMES[id].meta.minPlayers - 1), '', 'first', !!GAMES[id].meta.quick, false, true);
   /** The free game server is full for today: say when it opens again (and, after a tap, move there). */
   function showBusy(at, focus = false) {
     const box = $('pf-busy'); if (!box) return;

@@ -4,7 +4,7 @@
 //   Lobby — a single directory of tables that are waiting for players.
 import { DurableObject } from 'cloudflare:workers';
 import { GAMES, useTestGames } from './games.js';
-import { levelMove, BOT_LEVELS } from '../../web/games/levels.js';
+import { levelMove, BOT_LEVELS, FIRST } from '../../web/games/levels.js';
 import { Stats, parseUA, DID_RE, SRC_RE } from './stats.js';
 import { weekOf, dayOf, PERIOD_RE, seeded, who, saveScore, topScores, weeklyScore, reportScore, boardFor, hideScore } from './weekly.js';
 import { readBoards, putBoards } from './backup.js';
@@ -13,7 +13,7 @@ import { tryMove, botTurn, safely, stalled, MOVE_LIMIT } from './guard.js';
 import { quiet, keep } from './undo.js';
 import { cleanPlan, addGame, nightView } from './night.js';
 import { newSeed, startRecord, record, unrecord } from './record.js';
-import { together, actorsOf, nextClocks, seatDue } from './turns.js';
+import { together, actorsOf, nextClocks, seatDue, botPause } from './turns.js';
 import { lockout } from './lockout.js';
 import { Busy, viaDO, busyReply, nextReset } from './busy.js';
 export { Stats };
@@ -35,7 +35,6 @@ const BOT_NAMES = {
 const botName = r => { const used = r.seats.map(s => s.name); return (BOT_NAMES[r.skin || ''] || BOT_NAMES['']).find(n => !used.includes(n)) || 'Bot'; };
 const REPORTS_MAX = 3, REPORT_CHARS = 500, REPORT_STATE = 150e3; // problem reports: per player and game, the note, the game's copy
 const BOT_DELAY_MS = 900;
-const BOT_STEP = 0.6;                  // times the pause: a bot's later steps in one turn come quicker, so long turns drag less
 const READ_MS = 180e3;                 // the longest the bots wait while the one person at the table reads the guide or a round's result
 const UNDO_PAUSE = 3;                  // times BOT_DELAY_MS: time to take back a slip before a bot answers it
 const AWAY_MS = 45e3;                  // a player who drops out gets this long on their move before a bot stands in
@@ -362,7 +361,7 @@ export class Room extends DurableObject {
     if (url.pathname === '/init') {
       if (this.room) return new Response('taken', { status: 409 });
       const { code, game, listed, hints, skin, level, quick, weekly, night, tvBy } = await req.json();
-      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', private: false, key: newKey(), status: 'lobby', host: null, seats: [], state: null, night: night ? { plan: cleanPlan(night, GAMES), done: [] } : null, tvBy: tvBy || '', created: Date.now(), updated: Date.now() };
+      this.room = { code, game, listed: !!listed, hints: !!hints, skin: skinFor(game, skin), level: BOT_LEVELS.includes(level) || level === FIRST ? level : 'medium', timer: 0, quick: !!quick, weekly: weekly || '', private: false, key: newKey(), status: 'lobby', host: null, seats: [], state: null, night: night ? { plan: cleanPlan(night, GAMES), done: [] } : null, tvBy: tvBy || '', created: Date.now(), updated: Date.now() };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       await this.syncLobby();
@@ -497,7 +496,7 @@ export class Room extends DurableObject {
     const held = this.reading && this.solo() && conn.has(this.reading.pid) ? this.reading.until : 0; // (kept in memory: if the table is put to sleep, its alarm is already set)
     return this.onMove().map(i => {
       const again = !multi && r.last && r.last.seat === i && !r.last.undo; // the next step of the same turn
-      const due = seatDue(r.seats[i], { ...opts, pause: again ? pause * BOT_STEP : pause, at: multi && r.at && r.at[i] != null ? r.at[i] : base, connected: conn.has(r.seats[i].pid) });
+      const due = seatDue(r.seats[i], { ...opts, pause: botPause(pause, { again, solo: this.solo() && !multi, run: r.run || 0 }), at: multi && r.at && r.at[i] != null ? r.at[i] : base, connected: conn.has(r.seats[i].pid) });
       return { i, due: due !== null && due < held ? held : due };
     });
   }
@@ -528,6 +527,7 @@ export class Room extends DurableObject {
       r.at = nextClocks(before, was, seat, this.onMove(), now);
     }
     r.moveAt = now;
+    r.run = r.seats[seat].bot ? (r.run || 0) + 1 : 0; // the bots' moves since a person's
     r.last = { seat, n: ((r.last && r.last.n) || 0) + 1, auto };
   }
   async alarm() {
@@ -660,9 +660,9 @@ export class Room extends DurableObject {
         const a = to.deserializeAttachment(); to.serializeAttachment({ ...a, host: true }); r.tvBy = a.by;
         changed = true; break;
       }
-      case 'level': // how well the bots play: 'easy', 'medium' or 'hard' (the host can change it any time)
+      case 'level': // how well the bots play: 'easy', 'medium', 'hard' or 'first' (the host can change it any time)
         if (r.weekly) return; // the weekly challenge is always against a Hard bot
-        if (!isHost || !BOT_LEVELS.includes(msg.level)) return;
+        if (!isHost || !(BOT_LEVELS.includes(msg.level) || msg.level === FIRST)) return;
         r.level = msg.level; changed = true; break;
       case 'preview': { // "confirm each move": check a move on a copy and describe it, without playing it
         if (r.status !== 'playing' || !r.state || seatIdx < 0) return;
@@ -719,12 +719,14 @@ export class Room extends DurableObject {
         if (msg.t === 'rematch' && r.status !== 'over') return;
         if (r.seats.length < g.meta.minPlayers) return fail(`You need at least ${g.meta.minPlayers} players.`);
         if (r.weekly && (r.seats.length !== 2 || r.seats.filter(x => x.bot).length !== 1)) return fail(`${r.weekly[0] === 'd' ? 'Today’s deal' : 'The weekly challenge'} is one player against one bot.`);
+        // you won your first game: from now on the bots play a little better
+        if (msg.t === 'rematch' && r.level === FIRST && safely(() => { const k = g.ranking(r.state), won = k.some(x => x.won !== undefined) ? k.filter(x => x.won) : [k[0]]; return won.some(x => !r.seats[x.seat].bot); }, false)) r.level = g.meta.coop ? 'medium' : 'easy';
         // the weekly challenge deals the same cards to everyone this week (a rematch replays the same deal)
         try { r.state = g.setup(r.seats.map(s => ({ bot: s.bot, side: s.side || '' })), r.weekly ? seeded(`${r.weekly}:${r.game}`) : undefined, { quick: !!(r.quick && g.meta.quick) }); } catch (e) { await this.logError('setup', { crash: String((e && e.stack) || e).slice(0, 400) }); return fail('This game could not start. Please try again.'); }
         r.rec = startRecord(r.state);
         r.stopped = ''; r.moves = 0; r.undo = []; r.reports = {}; this.history = [];
         r.weeklyRes = null;
-        r.status = 'playing'; r.moveAt = Date.now(); r.at = null; r.last = null;
+        r.status = 'playing'; r.moveAt = Date.now(); r.at = null; r.last = null; r.run = 0;
         r.seats.forEach(x => { x.auto = false; });
         this.note('game', { code: r.code, game: r.game, humans: r.seats.filter(s => !s.bot).length, bots: r.seats.filter(s => s.bot).length });
         changed = lobbyChanged = true; break;

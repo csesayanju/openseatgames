@@ -22,6 +22,12 @@ export function nextClocks(before, clocks, mover, after, now) {
   return out;
 }
 
+/** How long a bot waits before its move. `again`: the next step of the same turn. Playing alone against bots (`solo`),
+ *  the moves after your own come quicker and quicker (`run`: how many there have been), so a long round doesn't drag:
+ *  the first ones are easy to follow, and "What happened" shows the others again. */
+export const botPause = (base, { again = false, solo = false, run = 0 } = {}) =>
+  Math.round(base * (again ? 0.6 : 1) * (solo ? Math.max(0.35, 0.86 ** run) : 1));
+
 /** When one seat on move must have moved, or null (no deadline). `at` is when its clock started.
  *  Bots after a short pause; a player who dropped out after `awayMs` (then at bot speed while a stand-in plays for
  *  them); everyone else only when the table has a move timer. */
