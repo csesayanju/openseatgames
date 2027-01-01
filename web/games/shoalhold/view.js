@@ -1,16 +1,16 @@
 // Shoalhold board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The river is one SVG of 37 hexes; the forecast (what a current would do) is worked out here with the engine's
 // own drift(), so what a player sees is exactly what the rules will do.
-import { panes } from '../panes.js?v=myctotmw';
+import { panes } from '../panes.js?v=mycvrs1n';
 import { HEXES, NEAR, HEX_NAME, N, STEPS, CROWD, HUT_WORTH, STEADY, STRONG, SETTLERS, HUTS, RIVER_PUSH, DIR_NAME, STRENGTH_NAME, cardDir, cardStrength,
-  combine, forecast, islandsOf, scoreNow, scoringRounds, whyNot, actors } from './engine.js?v=myctotmw';
-import { PROLOGUE, STORIES } from './lore.js?v=myctotmw';
-import { DESI } from './desi.js?v=myctotmw';
-import { BANGLA } from './bangla.js?v=myctotmw';
-import { swapper, wantsEnglish } from '../reword.js?v=myctotmw';
-import { keyboard } from '../keys.js?v=myctotmw';
-import { mover, turnOf } from '../moves.js?v=myctotmw';
-import { tableView } from '../tableview.js?v=myctotmw';
+  combine, forecast, islandsOf, scoreNow, scoringRounds, whyNot, actors } from './engine.js?v=mycvrs1n';
+import { PROLOGUE, STORIES } from './lore.js?v=mycvrs1n';
+import { DESI } from './desi.js?v=mycvrs1n';
+import { BANGLA } from './bangla.js?v=mycvrs1n';
+import { swapper, wantsEnglish } from '../reword.js?v=mycvrs1n';
+import { keyboard } from '../keys.js?v=mycvrs1n';
+import { mover, turnOf } from '../moves.js?v=mycvrs1n';
+import { tableView } from '../tableview.js?v=mycvrs1n';
 
 const join = (xs, and = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
 const s1 = n => (n === 1 ? '' : 's'), hexes = n => `${n} hex${n === 1 ? '' : 'es'}`;
@@ -370,7 +370,7 @@ export function mount(el, ctx) {
   }
   function onKey(e) { if (e.key === 'Escape' && lore !== null) { lore = null; renderSheet(); } }
   el.addEventListener('click', onClick);
-  if (ctx.table) table = tableView(el, { pane: '.sh-river', skin: LOOK ? ctx.skin : '', load: () => import('./table.js?v=myctotmw'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.sh-hex:focus-visible')?.dataset.h ?? -1) }, tap: tapHex });
+  if (ctx.table) table = tableView(el, { pane: '.sh-river', skin: LOOK ? ctx.skin : '', load: () => import('./table.js?v=mycvrs1n'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.sh-hex:focus-visible')?.dataset.h ?? -1) }, tap: tapHex });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 

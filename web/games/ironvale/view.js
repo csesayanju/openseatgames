@@ -1,15 +1,15 @@
 // Sootwater board for the Open Seat Games website. Draws the valley map and sends moves;
 // the server decides what is legal.
-import { panes } from '../panes.js?v=myctotmw';
-import { sceneDefs, tiers, stage, grain, put, puts, scatter, beside, blob, keep, noise, engine, markOf } from '../scenery.js?v=myctotmw';
+import { panes } from '../panes.js?v=mycvrs1n';
+import { sceneDefs, tiers, stage, grain, put, puts, scatter, beside, blob, keep, noise, engine, markOf } from '../scenery.js?v=mycvrs1n';
 import { TYPES, TN, TILES, ROMAN, NODES, PORTS, EDGES, PORT_LINK, COAL_PRICES, IRON_PRICES, COAL_EMPTY, IRON_EMPTY, LOAN, LOAN_INCOME, MIN_INCOME, CANAL_COST, RAIL_COST, FIRST_SALE_BONUS, ERA_NAME,
-  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=myctotmw';
-import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=myctotmw';
-import { BANGLA } from './bangla.js?v=myctotmw';
-import { DESI, TOWN_DESI } from './desi.js?v=myctotmw';
-import { reword, swapper, wantsEnglish } from '../reword.js?v=myctotmw';
-import { keyboard } from '../keys.js?v=myctotmw';
-import { mover, turnOf } from '../moves.js?v=myctotmw';
+  checkBuild, checkLink, sellable, buildOptions, linkOptions, nextLevel, tileAt, linkOn, linkValue, eraScore, portsFor, network } from './engine.js?v=mycvrs1n';
+import { PROLOGUE, TYPE_LORE, ERA_LORE, NODE_LORE } from './lore.js?v=mycvrs1n';
+import { BANGLA } from './bangla.js?v=mycvrs1n';
+import { DESI, TOWN_DESI } from './desi.js?v=mycvrs1n';
+import { reword, swapper, wantsEnglish } from '../reword.js?v=mycvrs1n';
+import { keyboard } from '../keys.js?v=mycvrs1n';
+import { mover, turnOf } from '../moves.js?v=mycvrs1n';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const PCOL = ['#D9480F', '#1C7ED6', '#2F9E44', '#AE3EC9'];

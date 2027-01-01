@@ -1,12 +1,12 @@
 // Open Seat Games website: start-up and routing (home page or a table room). The parts live in core.js, home.js and room.js.
-import { trackVisit } from './stats.js?v=myctotmw';
-import { setSiteLook, mountLookPicker } from './looks.js?v=myctotmw';
-import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker, current, setCurrent } from './core.js?v=myctotmw';
-import { homeView } from './home.js?v=myctotmw';
+import { trackVisit } from './stats.js?v=mycvrs1n';
+import { setSiteLook, mountLookPicker } from './looks.js?v=mycvrs1n';
+import { pageLook, W, showLook, API, $, toast, setConn, tourMod, soundCheck, setPendingTour, setPicker, current, setCurrent } from './core.js?v=mycvrs1n';
+import { homeView } from './home.js?v=mycvrs1n';
 
 /* ================= routing ================= */
 // current (the page part on screen) lives in core.js, so the look switcher can see it
-const roomMod = () => import('./room.js?v=myctotmw');
+const roomMod = () => import('./room.js?v=mycvrs1n');
 const later = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 800));
 let asked = 0; // counts page changes, so a table page that arrives late doesn't replace a newer one
 /** `moved`: the visitor went to another page (not the first load, not a change of look), which starts at its top. */
@@ -51,6 +51,6 @@ if (!API) {
 
 // Installable app and a friendly offline page (see sw.js). Register now if the page has already loaded.
 if ('serviceWorker' in navigator) {
-  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=myctotmw', import.meta.url)).catch(() => {});
+  const sw = () => navigator.serviceWorker.register(new URL('./sw.js?v=mycvrs1n', import.meta.url)).catch(() => {});
   if (document.readyState === 'complete') sw(); else addEventListener('load', sw);
 }

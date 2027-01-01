@@ -1,18 +1,18 @@
 // Deedham board for the Open Seat Games website. Draws the server's view and sends moves; the server decides what is
 // legal. The lane is a ring of buttons, 7 across and 9 down, with the dice and the turn's choices in the middle, so a
 // phone needs no scrolling to take a turn. Tap any space to read its deed. Trading is the shared panel in ../tradeview.js.
-import { panes } from '../panes.js?v=myctotmw';
+import { panes } from '../panes.js?v=mycvrs1n';
 import { SPACES, DEEDS, GROUPS, BRIDGES, POST, KEPT, START, FIRST, WAGE, LOAN, OFFERS, TOP, TOLL, FAVOUR, STROLL, ROUNDS, QUICK_ROUNDS,
-  actors, deedsOf, holder, rentOf, worth, whyNot, sellPrice, stockOf } from './engine.js?v=myctotmw';
-import { PROLOGUE, STORIES } from './lore.js?v=myctotmw';
-import { DESI } from './desi.js?v=myctotmw';
-import { BANGLA } from './bangla.js?v=myctotmw';
-import { tradeDesk, TRADE_CSS, TRADE_WORDS, ONE_WORDS } from '../tradeview.js?v=myctotmw';
-import { swapper, wantsEnglish } from '../reword.js?v=myctotmw';
-import { keyboard } from '../keys.js?v=myctotmw';
-import { SCENE_DEFS, puts, sheet, blob, keep } from '../scenery.js?v=myctotmw';
-import { mover, turnOf } from '../moves.js?v=myctotmw';
-import { tableView } from '../tableview.js?v=myctotmw';
+  actors, deedsOf, holder, rentOf, worth, whyNot, sellPrice, stockOf } from './engine.js?v=mycvrs1n';
+import { PROLOGUE, STORIES } from './lore.js?v=mycvrs1n';
+import { DESI } from './desi.js?v=mycvrs1n';
+import { BANGLA } from './bangla.js?v=mycvrs1n';
+import { tradeDesk, TRADE_CSS, TRADE_WORDS, ONE_WORDS } from '../tradeview.js?v=mycvrs1n';
+import { swapper, wantsEnglish } from '../reword.js?v=mycvrs1n';
+import { keyboard } from '../keys.js?v=mycvrs1n';
+import { SCENE_DEFS, puts, sheet, blob, keep } from '../scenery.js?v=mycvrs1n';
+import { mover, turnOf } from '../moves.js?v=mycvrs1n';
+import { tableView } from '../tableview.js?v=mycvrs1n';
 
 const s1 = n => (n === 1 ? '' : 's');
 const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -393,7 +393,7 @@ export function mount(el, ctx) {
   }
   const onKey = e => { if (e.key !== 'Escape') return; if (sheet) { sheet = null; renderSheet(); } else if (stroll) { stroll = false; render(); } };
   el.addEventListener('click', onClick);
-  if (ctx.table) table = tableView(el, { pane: '.dd-town', skin: ctx.skin || '', load: () => import('./table.js?v=myctotmw'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.dd-sp:focus-visible')?.dataset.sp ?? -1) }, tap: k => openSheet({ sp: k }) });
+  if (ctx.table) table = tableView(el, { pane: '.dd-town', skin: ctx.skin || '', load: () => import('./table.js?v=mycvrs1n'), state: () => onTable && { ...onTable, focus: +(el.querySelector('.dd-sp:focus-visible')?.dataset.sp ?? -1) }, tap: k => openSheet({ sp: k }) });
   const unkeys = keyboard(el, TAPS);
   document.addEventListener('keydown', onKey);
 

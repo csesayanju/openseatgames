@@ -1,8 +1,8 @@
 // The guild town of Masterhall as a drawn map: eight workshops along two streets round the square, with the river on the clay side.
 // One town for each look (an old guild town, a craft bazaar, and Kumartuli by the Ganga), in two shapes: wide, and tall for phones.
 // The signs with what a job gives are HTML on top (view.js); the workers stand in front of the workshop they were sent to.
-import { SHOPS } from './engine.js?v=myctotmw';
-import { put, puts, curve, road, river, bridges, field, scatter, near, person, markOf, contours, stage, grain, sheet, far, line as way } from '../scenery.js?v=myctotmw';
+import { SHOPS } from './engine.js?v=mycvrs1n';
+import { put, puts, curve, road, river, bridges, field, scatter, near, person, markOf, contours, stage, grain, sheet, far, line as way } from '../scenery.js?v=mycvrs1n';
 
 /** at: the foot of each workshop, in the order of SHOPS; its sign hangs just below. home: the square the workers come from. */
 export const SHAPES = {
