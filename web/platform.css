@@ -792,8 +792,6 @@ a.pf-btn:not(.primary){color:var(--pf-ink)}
 .pf-guide-go,.pf-guide-more{display:flex;flex-wrap:wrap;gap:8px}
 .pf-guide-go .pf-btn{flex:1 1 150px;justify-content:center;text-align:center}
 .pf-guide-more .pf-btn{font-size:14px}
-.pf-learnbtn{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 14px;border:1px solid var(--pf-accent);border-radius:12px;background:none;color:var(--pf-ink);font:inherit;cursor:pointer}
-.pf-learnbtn small{color:var(--pf-muted)}
 .pf-hints.pf-coach{padding:12px 14px}
 .pf-hints.pf-coach.wait{opacity:1}.pf-coach.wait h3,.pf-coach.wait ol{opacity:.5}
 .pf-hints h3{font-size:13px;margin:10px 0 6px;font-weight:700;color:var(--pf-muted)}
@@ -1380,3 +1378,48 @@ html,body{overflow-x:clip}
 .tb-pane.tb-on :is(.sh-svg,.fh-map,.dd-sp,.rs-mapbox,.mm-map){overflow:hidden;position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media (max-width:560px){.tb-stage{height:clamp(230px,41dvh,420px)}.fh-island .tb-stage{height:clamp(300px,55dvh,520px)}.dd-town .tb-stage{height:clamp(280px,49dvh,480px)}.p-map .tb-stage{height:clamp(300px,54dvh,520px)}.mm-moor .tb-stage{height:clamp(280px,49dvh,480px)}.tb-tip{font-size:11.5px;border-radius:12px;padding:4px 10px;left:8px;transform:none;max-width:calc(100% - 16px)}.tb-pane .tb-switch.tb-switch{min-height:32px;padding:3px 10px;margin:2px 4px 4px 8px;font-size:12px}.tb-pane .tb-tools.tb-tools button{width:34px;height:34px}.tb-tools{gap:5px;margin:1px 0 4px}}
 @media print{.tb-switch,.tb-stage{display:none}}
+
+/* ---------- starting a game: one dialog against bots, and the same controls in the waiting room ---------- */
+.pf-opt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pf-opt .pf-optq,.pf-flip b{margin:0;font-size:14px;font-weight:700;line-height:1.3;color:var(--pf-ink)}
+.pf-opt .pf-optsub,.pf-flip small{margin:0;font-size:13px;line-height:1.35;color:var(--pf-muted);font-weight:400}
+.pf-seg{display:flex;border:1px solid var(--pf-line);border-radius:12px;overflow:hidden}
+.pf-seg[hidden]{display:none}
+.pf-seg button{flex:1 1 0;min-width:0;min-height:44px;padding:5px 4px;border:0;border-right:1px solid var(--pf-line);background:none;color:var(--pf-ink);font:inherit;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer;overflow-wrap:anywhere}
+.pf-seg button:last-child{border-right:0}
+.pf-seg button:hover{background:color-mix(in srgb,var(--pf-accent) 14%,transparent)}
+.pf-seg :is([aria-pressed="true"],[aria-checked="true"]){background:var(--pf-accent);color:var(--pf-accent-ink,#fff)}
+.pf-seg button:focus-visible{outline:3px solid var(--pf-ink);outline-offset:-4px;border-radius:12px}
+.pf-flip{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pf-flip>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-flip>i{flex:none;position:relative;width:46px;height:26px;border-radius:13px;background:color-mix(in srgb,var(--pf-muted) 55%,transparent);transition:background .15s}
+.pf-flip>i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .4);transition:transform .15s}
+.pf-flip[aria-checked="true"]>i{background:var(--pf-accent)}
+.pf-flip[aria-checked="true"]>i::after{transform:translateX(20px)}
+@media (prefers-reduced-motion:reduce){.pf-flip>i,.pf-flip>i::after{transition:none}}
+.pf-start{gap:14px;width:min(420px,100%)}
+.pf-start-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px -8px -6px 0}
+.pf-start-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--pf-ink);font-size:18px;cursor:pointer}
+.pf-start-x:hover{background:color-mix(in srgb,var(--pf-ink) 12%,transparent)}
+/* the start button stays in view, however long the dialog */
+.pf-start-go{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px 20px;background:var(--pf-surface);border-radius:0 0 12px 12px}
+.pf-start-go .pf-btn{width:100%;min-height:52px;font-size:17px;justify-content:center}
+.pf-tableopts{gap:16px}
+@media (min-width:821px){.pf-tableopts:has(.pf-flip){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 40px;align-items:start}.pf-tableopts>.pf-settings{grid-column:1/-1}}
+.pf-settings>.pf-opt{max-width:520px}.pf-settings[open]>:not(summary){margin-top:12px}
+.tv-tools .pf-seg button,.tv-tools .pf-opt .pf-optq,.tv-tools .pf-flip b{font-size:max(13px,2vmin)}.tv-tools .pf-opt .pf-optsub,.tv-tools .pf-flip small{font-size:max(12px,1.6vmin)}
+/* a laptop: the host's switches come into view under the table */
+@media (min-width:821px) and (max-height:860px){.pf-ticket,.pf-tablecard{gap:10px;padding-block:16px}.pf-tablecard .pf-seats{min-height:170px;padding-block:16px}.pf-tablecard>.pf-note{margin:0}}
+/* a phone: the code, the seats and Start take less room, so the host's choices come up */
+@media (max-width:560px){
+  .pf-ticket:not(.pf-guest) .pf-bigcode{font-size:28px}.pf-ticket:not(.pf-guest) .pf-bigcode i{height:46px}
+  .pf-ticket:not(.pf-guest),.pf-tablecard{padding:12px 14px;gap:8px}
+  .pf-tablecard .pf-seats{padding:12px 2px;gap:8px 1px}
+  .pf-tablecard .pf-seat,:root[data-look] .pf-tablecard .pf-seat{flex-basis:min(54px,15vw);gap:2px}
+  .pf-tablecard .pf-seat .n{font-size:12.5px;line-height:1.2}
+  .pf-tablecard .pf-seat.open .n{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .pf-ticket:not(.pf-guest){display:grid;grid-template-columns:1fr auto;align-items:center}.pf-ticket:not(.pf-guest)>:not(.pf-invite,.pf-tvlink){grid-column:1/-1}
+  .pf-tablecard .pf-ava{width:42px;height:42px;font-size:19px}.pf-tablecard .pf-dot{top:30px;left:calc(50% + 9px)}
+  .pf-tablecard .pf-go{gap:8px}.pf-tablecard .pf-go .pf-startbig{flex-basis:100%;min-height:52px}.pf-tablecard .pf-go .pf-btn:not(.primary){flex:1 1 0;min-height:44px}
+  .pf-tablecard>.pf-note{margin:0;font-size:13px}
+}

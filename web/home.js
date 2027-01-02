@@ -1,9 +1,8 @@
 // Open Seat Games website: the home page (game list, filters, open tables, Play vs bots and name pop-ups).
-import { wordsIn } from './coach.js?v=mycy11ya';
 import { cover } from './covers.js?v=mycy11ya';
 import { dailyArt, weeklyArt, nightArt, GROUP_ART } from './homeart.js?v=mycy11ya';
 import { deviceId, track } from './stats.js?v=mycy11ya';
-import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, newTo, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML, PID } from './core.js?v=mycy11ya';
+import { pageOf, warmGame, GAMES, FIND, isQuick, isEasy, isLight, LEVELS, LOOKS, meHTML, bestBots, newTo, helpFor, seg, bare, installHTML, blurbFor, TIME_BN, timeFor, SIDES, sideChips, pageLook, W, picker, bnOn, lookName, looksOf, API, $, esc, langHTML, lsGet, lsSet, myName, toast, recentTables, tourMod, takePendingTour, botLevel, levelChips, HELP, quickChip, setChallenge, crews, forgetCrew, newPid, maxMinutes, busyHTML, PID } from './core.js?v=mycy11ya';
 import { nightWords, askNight, askTV, tellHost } from './night.js?v=mycy11ya';
 import { busyAt, busyRecheck } from './busy.js?v=mycy11ya';
 
@@ -40,9 +39,8 @@ function wireFinder() {
 }
 
 /** Play vs bots: pick how many bots (one already chosen), then Play. Calls done(bots). */
-function askBots(id, done, learn) {
+function askBots(id, done) {
   if ($('pf-ask')) return;
-  const L = wordsIn(pageLook === 'bangla' && !bnOn() ? '' : pageLook);
   warmGame(id);
   const g = GAMES[id], m = g.meta, first = newTo(id), lo = Math.max(1, m.minPlayers - 1), best = first ? lo : bestBots(id), hi = m.maxPlayers - 1;
   // start from the players filter if it fits this game, else the last pick for this game, else the best number
@@ -50,24 +48,23 @@ function askBots(id, done, learn) {
   const last = +lsGet('bots-' + id);
   let pick = fromFilter || (last >= lo && last <= hi ? last : best);
   let side = SIDES[id] ? lsGet('side-' + id) || '' : '';
-  let level = first ? 'first' : botLevel(), short = !!m.quick && (first || lsGet('quick-' + id) === '1'); // a first game: one gentle bot, the short version
-  const name = (lookName(id, pageLook) || m.name).replace(/ \(.*\)$/, ''), time = bnOn() ? TIME_BN(m.time) : m.time;
+  let level = first ? 'first' : botLevel(), help = helpFor(id), short = !!m.quick && (first || lsGet('quick-' + id) === '1'); // a first game: one gentle bot, the short version
+  const name = (lookName(id, pageLook) || m.name).replace(/ \(.*\)$/, '');
   const box = document.createElement('div');
   box.id = 'pf-ask'; box.className = 'pf-ask';
-  const chips = () => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).map(b => `<button type="button" class="pf-chip pf-botchip" role="radio" aria-checked="${b === pick}" data-bots="${b}" tabindex="${b === pick ? 0 : -1}">
-      <b>${W.botsOpt(b, b + 1)}</b>${b === best ? `<small>★ ${W.recommended}</small>` : ''}</button>`).join('');
-  box.innerHTML = `<form class="pf-ask-card" role="dialog" aria-modal="true" aria-labelledby="pf-ask-h">
-    <h2 id="pf-ask-h">${langHTML(W.botsH(name))}</h2>
-    <div class="pf-botchips" role="radiogroup" aria-label="${W.botsQ}"><span class="pf-note" style="width:100%;max-width:none">${W.botsQ}</span>${chips()}</div>
+  const chips = () => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).map(b => `<button type="button" role="radio" aria-checked="${b === pick}" data-bots="${b}" tabindex="${b === pick ? 0 : -1}" aria-label="${esc(W.botsOpt(b, b + 1))}${b === best ? `, ${W.recommended}` : ''}">${b}${b === best ? ' <span aria-hidden="true">★</span>' : ''}</button>`).join('');
+  const howLong = () => W.timeWith(timeFor(id, pick + 1, short), pick + 1);
+  box.innerHTML = `<form class="pf-ask-card pf-start" role="dialog" aria-modal="true" aria-labelledby="pf-ask-h">
+    <div class="pf-start-h"><h2 id="pf-ask-h">${langHTML(W.botsH(name))}</h2><button class="pf-start-x" type="button" data-ask="cancel" aria-label="${W.cancel}">✕</button></div>
+    <div class="pf-opt"><p class="pf-optq">${W.botsQ}</p><div class="pf-seg" role="radiogroup" aria-label="${W.botsQ}"${lo === hi ? ' hidden' : ''}>${chips()}</div><p class="pf-optsub" id="pf-asktime">${esc(howLong())}</p></div>
     ${SIDES[id] ? `<div class="pf-botchips pf-sides" role="group" aria-label="${W.sideQ}">${sideChips(id, side, 'data-side')}</div>` : ''}
-    <div class="pf-botchips pf-levels" role="group" aria-label="${W.levelQ}">${levelChips(level, 'data-lvl', first)}</div>
+    ${levelChips(level, 'data-lvl', first)}
     ${quickChip(id, short, 'data-short')}
-    <p class="pf-note" style="margin:0" id="pf-asktime">${esc(W.timeWith(timeFor(id, pick + 1, short), pick + 1))}</p>
-    ${lsGet('howto-' + id) === '1' ? '' : `<button class="pf-learnbtn" type="button" data-ask="learn"><b>🎓 ${L.learn}</b><small>${L.learnSub}</small></button>`}
-    <div class="pf-row"><button class="pf-btn primary" type="submit">${W.play}</button><button class="pf-btn" type="button" data-ask="cancel">${W.cancel}</button></div></form>`;
+    ${seg(W.helpQ, 'data-help', HELP.map(h => [h, W.help[h]]), help, W.helpSub[help])}
+    <div class="pf-start-go"><button class="pf-btn primary" type="submit">${W.startGame}</button></div></form>`;
   document.body.appendChild(box);
-  const back = document.activeElement, group = box.querySelector('.pf-botchips');
-  const redraw = focus => { group.querySelectorAll('[data-bots]').forEach(c => { const on = +c.dataset.bots === pick; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; if (on && focus) c.focus(); }); $('pf-asktime').textContent = W.timeWith(timeFor(id, pick + 1, short), pick + 1); };
+  const back = document.activeElement, group = box.querySelector('[role=radiogroup]');
+  const redraw = focus => { group.querySelectorAll('[data-bots]').forEach(c => { const on = +c.dataset.bots === pick; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; if (on && focus) c.focus(); }); $('pf-asktime').textContent = howLong(); };
   const close = () => { box.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
   const onKey = e => {
     if (e.key === 'Escape') { close(); return; }
@@ -80,13 +77,13 @@ function askBots(id, done, learn) {
   document.addEventListener('keydown', onKey);
   box.addEventListener('click', e => {
     if (e.target === box || e.target.closest('[data-ask="cancel"]')) { close(); return; }
-    if (e.target.closest('[data-ask="learn"]')) { close(); learn(); return; }
     const c = e.target.closest('[data-bots]'); if (c) { pick = +c.dataset.bots; redraw(true); }
-    const sh = e.target.closest('[data-short]'); if (sh) { short = !short; sh.setAttribute('aria-pressed', String(short)); redraw(false); }
+    const sh = e.target.closest('[data-short]'); if (sh) { short = !short; sh.setAttribute('aria-checked', String(short)); redraw(false); }
     const lv = e.target.closest('[data-lvl]'); if (lv) { level = lv.dataset.lvl; box.querySelectorAll('[data-lvl]').forEach(b => b.setAttribute('aria-pressed', String(b === lv))); }
+    const hp = e.target.closest('[data-help]'); if (hp) { help = hp.dataset.help; lsSet('help', help); box.querySelectorAll('[data-help]').forEach(b => b.setAttribute('aria-pressed', String(b === hp))); hp.closest('.pf-opt').querySelector('.pf-optsub').textContent = W.helpSub[help]; }
     const sd = e.target.closest('[data-side]'); if (sd) { side = sd.dataset.side; box.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b === sd))); }
   });
-  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (SIDES[id]) lsSet('side-' + id, side); if (level !== 'first') { lsSet('bots-' + id, String(pick)); lsSet('level', level); } if (m.quick && level !== 'first') lsSet('quick-' + id, short ? '1' : ''); close(); done(pick, side, level, short); });
+  box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (SIDES[id]) lsSet('side-' + id, side); if (level !== 'first') { lsSet('bots-' + id, String(pick)); lsSet('level', level); } if (m.quick && level !== 'first') lsSet('quick-' + id, short ? '1' : ''); close(); done(pick, side, level, short, help); });
   setTimeout(() => { const c = group.querySelector('[aria-checked="true"]'); if (c) c.focus(); }, 30);
 }
 /** A small pop-up asking for the player's name. Calls done(name) once they continue. */
@@ -266,13 +263,15 @@ export function homeView() {
     return true;
   }
   /** weekly: true for the weekly challenge, 'daily' for today's deal (the server picks the game and its rules). */
-  async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false, teach = false, night = null, big = false) {
+  async function create(game, quick = false, side = '', level = botLevel(), short = false, weekly = false, teach = false, night = null, big = false, help = '') {
+    if (help) teach = help === 'coach'; // against bots: off, suggested moves, or the coach (who needs them too)
     if (big) { /* this screen hosts: nobody plays on it, so it needs no name */ }
     else if (quick && !weekly) { ensureName(); $('pf-me').innerHTML = meHTML(); lsSet('lastbots', game); } // vs bots: no pop-up
     else if (needName(() => create(game, quick, side, level, short, weekly, teach, night))) return;
     warmGame(game);
     try {
-      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly: weekly === true, daily: weekly === 'daily', hints: teach || lsGet('hints') === '1', level, quick: short, ...(night ? { night, listed: false } : {}), ...(big ? { tv: PID, listed: false } : {}), skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
+      const r = await fetch(`${API}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, weekly: weekly === true, daily: weekly === 'daily', listed: false, hints: teach || (help ? help === 'moves' : lsGet('hints') === '1'), // nobody finds a table until its host makes it public
+        level, quick: short, ...(night ? { night } : {}), ...(big ? { tv: PID } : {}), skin: looksOf(game).includes(pageLook) ? pageLook : '' }) });
       const b = await r.json();
       if (r.status === 429) { toast(W.tooMany); return; }
       { const at = await busyAt(r, b); if (at) { showBusy(at, true); return; } }
@@ -307,12 +306,12 @@ export function homeView() {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.open) gameSheet(t.dataset.open, onClick);
     else if (t.dataset.create) create(t.dataset.create);
-    else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level, short) => create(t.dataset.quick, n, side, level, short), () => learn(t.dataset.quick));
+    else if (t.dataset.quick) askBots(t.dataset.quick, (n, side, level, short, help) => create(t.dataset.quick, n, side, level, short, false, false, null, false, help));
     else if (t.dataset.act === 'join') join();
     else if (t.dataset.act === 'night') askNight(plan => create(plan[0], false, '', undefined, false, false, false, plan.slice(1)));
     else if (t.dataset.big) hostHere([t.dataset.big]);
     else if (t.dataset.act === 'bigscreen') { if (innerWidth < 800) tellHost(); else askNight(hostHere, true, showTable); }
-    else if (t.dataset.act === 'quickstart') { const id = quickGame(), p = quickPlan(id); create(id, p.bots, p.side, p.level, p.short); }
+    else if (t.dataset.act === 'quickstart') { const id = quickGame(), p = quickPlan(id); create(id, p.bots, p.side, p.level, p.short, false, false, null, false, helpFor(id)); }
     else if (t.dataset.act === 'rename') askName(() => { $('pf-me').innerHTML = meHTML(); }, myName());
     else if (t.dataset.join) join(t.dataset.join, t.classList.contains('pf-contbtn'));
     else if (t.dataset.report) { // report a name on the weekly board (once per name from this device)
@@ -338,7 +337,7 @@ export function homeView() {
     try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { /* ignore */ }
     if (wanted === forGame) create(wanted); // asks for a name first if there isn't one
     else if (teachFor === forGame) learn(forGame);
-    else askBots(forGame, (n, side, level, short) => create(forGame, n, side, level, short), () => learn(forGame));
+    else askBots(forGame, (n, side, level, short, help) => create(forGame, n, side, level, short, false, false, null, false, help));
   }
 
   // This week's challenge: the game, time left, the best scores, and your own best (kept on this device). The same

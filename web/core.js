@@ -188,8 +188,12 @@ export const TIME_BN = t => t.replace(/min/, 'মিনিট');
 export const timeFor = (id, n, quick = false) => { const m = GAMES[id].meta, t = (quick && m.quick && m.quick[n]) || (m.times && m.times[n]) || m.time; return bnOn() ? TIME_BN(t) : t; };
 /** Games with sides a player can ask for (the engine reads seat.side). */
 export const SIDES = { fogbound: ['smuggler', 'patrol'] };
-/** A "Quick game" chip for long games that have a shorter version (meta.quick), with what changes. */
-export const quickChip = (id, on, attr) => (GAMES[id].meta.quick ? `<div class="pf-botchips pf-quick"><button type="button" class="pf-chip" ${attr} aria-pressed="${!!on}">⚡ ${W.quickQ}</button><span class="pf-note" style="width:100%;max-width:none">${esc(W.quickWhat[id] || '')}</span></div>` : '');
+/** One choice out of a few, side by side: [[value, label]]. Helper text goes under it (sub). */
+export const seg = (q, attr, opts, cur, sub = '') => `<div class="pf-opt"><p class="pf-optq">${q}</p><div class="pf-seg" role="group" aria-label="${esc(q)}">${opts.map(([v, l]) => `<button type="button" ${attr}="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>${sub ? `<p class="pf-optsub">${sub}</p>` : ''}</div>`;
+/** An on/off switch with a title and one line about it. */
+export const flip = (attr, on, title, sub = '') => `<button type="button" class="pf-flip" role="switch" aria-checked="${!!on}" ${attr}><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><i aria-hidden="true"></i></button>`;
+/** The "Quick game" switch for long games that have a shorter version (meta.quick), with what changes. */
+export const quickChip = (id, on, attr) => (GAMES[id].meta.quick ? flip(attr, on, `⚡ ${W.quickQ}`, esc(W.quickWhat[id] || '')) : '');
 /** Links the site hands out. They open the game's own page (so chat apps show that game's picture), which
  *  forwards a table code to the table. s= says how the link was sent, for the admin page. */
 export const siteBase = () => new URL('./', location.href.split('#')[0].split('?')[0]).href;
@@ -215,7 +219,10 @@ export const LEVELS_BOT = ['easy', 'medium', 'hard'];
 export const botLevel = () => (LEVELS_BOT.includes(lsGet('level')) ? lsGet('level') : 'easy');
 /** Your first game of a title, on this device: never finished, and never set up by yourself (a player who always picks the strongest bots gets those). */
 export const newTo = id => lsGet('done-' + id) !== '1' && !lsGet('bots-' + id) && lsGet('level') !== 'hard';
-export const levelChips = (cur, attr, fresh) => `<span class="pf-note" style="width:100%;max-width:none">${W.levelQ}</span>${[...(fresh || cur === 'first' ? ['first'] : []), ...LEVELS_BOT].map(l => `<button type="button" class="pf-chip" ${attr}="${l}" aria-pressed="${l === cur}">${W.lv[l]}</button>`).join('')}`;
+export const levelChips = (cur, attr, fresh) => seg(W.levelQ, attr, [...(fresh || cur === 'first' ? ['first'] : []), ...LEVELS_BOT].map(l => [l, W.lv[l]]), cur);
+/** Help against bots: 'off', 'moves' (the 3 best each turn) or 'coach' (lessons too). The last pick is kept; until there is one, a first game has the coach. */
+export const HELP = ['off', 'moves', 'coach'];
+export const helpFor = id => (HELP.includes(lsGet('help')) ? lsGet('help') : lsGet('hints') === '1' ? 'moves' : newTo(id) ? 'coach' : 'off');
 export const sideChips = (id, cur, attr) => `<span class="pf-note" style="width:100%;max-width:none">${W.sideQ}</span>${['', ...SIDES[id]].map(s => `<button type="button" class="pf-chip" ${attr}="${s}" aria-pressed="${s === cur}">${s ? W.sides[s] : W.sideAny}</button>`).join('')}`;
 /** The look on screen: the player's site look, or at a table the table's own. W holds the app's words in that look. */
 /** The static home-page footer (English in the HTML, for search engines) in the look's words, and back to English for
